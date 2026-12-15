@@ -1,0 +1,17 @@
+<main class="km-picker">
+  <h1>Choose your character</h1>
+  <p>You can change this later.</p>
+  <%= form_with url: kenneymini_character_path, method: :post, class: "km-picker__form" do |f| %>
+    <div class="km-picker__grid">
+      <% @characters.each_with_index do |id, i| %>
+        <label class="km-picker__option">
+          <%= radio_button_tag :character, id, i.zero?, data: { testid: "character-#{id}" } %>
+          <img src="/kenneymini/assets/characters/previews/<%= id %>.png" alt="" width="96" height="96" loading="lazy">
+          <span><%= Kenneymini::Character.label(id) %></span>
+        </label>
+      <% end %>
+    </div>
+    <%= f.submit "Enter Kenney Mini", class: "km-button" %>
+  <% end %>
+  <p><%= link_to "Back to Mingle Town", root_path %></p>
+</main>

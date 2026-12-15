@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Mingle Town" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="application-name" content="Mingle Town">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= vite_client_tag %>
+    <%= vite_typescript_tag "mingletown" %>
+  </head>
+
+  <body class="mt">
+    <div id="mt-loading" class="mt-loading" aria-hidden="true">
+      <div class="mt-loading__logo">Mingle Town</div>
+      <div class="mt-loading__bar"><span></span></div>
+    </div>
+
+    <header class="mt-header">
+      <%= link_to "Mingle Town", root_path, class: "mt-header__brand" %>
+      <% if current_username %>
+        <nav class="mt-header__nav">
+          <span class="mt-header__name" data-testid="current-name"><%= current_username %></span>
+          <%= link_to "Settings", settings_path %>
+          <%= button_to "Log out", session_path, method: :delete, class: "mt-link-button" %>
+        </nav>
+      <% end %>
+    </header>
+
+    <main class="mt-main">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

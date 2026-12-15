@@ -1,0 +1,27 @@
+<% if current_username %>
+  <section class="mt-card">
+    <h1>Choose a world</h1>
+    <ul class="mt-worlds">
+      <% @worlds.each do |world| %>
+        <li class="mt-world">
+          <h2><%= world.name %></h2>
+          <p><%= world.tagline %></p>
+          <%= link_to "Enter #{world.name}", world.path, class: "mt-button" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% else %>
+  <section class="mt-card mt-login">
+    <h1>Welcome to Mingle Town</h1>
+    <p>Pick a name to get started. Anyone can use a name nobody is using right now.
+       Set a password in Settings later if you want to keep it.</p>
+    <%= form_with url: session_path, method: :post, class: "mt-form" do |f| %>
+      <%= f.label :username, "Name" %>
+      <%= f.text_field :username, required: true, autofocus: true, autocomplete: "username", maxlength: 20 %>
+      <%= f.label :password, "Password (only for claimed names)" %>
+      <%= f.password_field :password, autocomplete: "current-password" %>
+      <%= f.submit "Enter", class: "mt-button" %>
+    <% end %>
+  </section>
+<% end %>

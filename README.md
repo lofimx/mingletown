@@ -1,2 +1,69 @@
-# mingletown
-Mingle Town
+# Mingle Town
+
+[mingle.town](https://mingle.town) hosts Gather-Town-style shared worlds. You pick a name, choose a world, and hang out with whoever else is there.
+
+The first world is **Kenney Mini**: a small 3D town built from Kenney's CC0 [Mini packs](https://kenney.nl/assets/series:Mini). It lives at `/kenneymini`.
+
+## Tech Stack
+
+- **Backend:** Rails 8.1, PostgreSQL, Action Cable, Solid Cache/Queue/Cable, Kamal
+- **Frontend:** object-oriented TypeScript, Vite (vite_rails), Three.js (Kenney Mini only)
+- **Tests:** Minitest (models, integration, channels), Vitest (frontend core), Capybara + headless Chrome (acceptance)
+
+## Running Locally
+
+Requires Ruby (see `.ruby-version`), Node 24, PostgreSQL (your user must be able to create databases) and, for acceptance tests, Google Chrome.
+
+```bash
+bundle install
+npm install
+bin/rails db:prepare db:seed   # creates databases and the Kenney Mini "Plaza" map
+bin/dev                        # http://localhost:3000
+```
+
+`bin/dev` builds the frontend on demand. For hot reloading, also run `bin/vite dev` in a second terminal.
+
+To try multiplayer on one machine, open a second browser (or a private window) and log in with a different name.
+
+### Kenney Mini assets
+
+The runtime models are committed under `public/kenneymini/assets/` (~12 MB). To re-import them, download the seven Mini zips by hand (kenney.nl blocks scripted downloads) and run:
+
+```bash
+script/kenneymini/import_assets.sh ~/Downloads
+```
+
+## Tests and Checks
+
+```bash
+bin/rails test            # models, integration, channels
+bin/rails test:system     # acceptance: headless Chrome drives Mingle Town -> Kenney Mini
+npx vitest run            # frontend functional core
+npx tsc -p .              # typecheck
+bin/rubocop -a            # lint
+bin/brakeman --no-pager   # security scan
+npm audit --omit=dev
+```
+
+## Layout
+
+| What | Where |
+|------|-------|
+| Mingle Town shell (login, world picker, settings) | `app/controllers/{home,sessions,settings}_controller.rb`, `app/frontend/mingletown/` |
+| Shared frontend framework | `app/frontend/framework/` |
+| Kenney Mini backend (`km_*` tables) | `app/{models,controllers,channels}/kenneymini/` |
+| Kenney Mini frontend | `app/frontend/kenneymini/` (`core/` is pure and unit-tested) |
+| Kenney Mini assets | `public/kenneymini/assets/` |
+
+## Admins
+
+Admins are claimed names (with a password) flagged by a rake task:
+
+```bash
+bin/rails mingletown:admin[name]
+```
+
+## License
+
+`AGPL-3.0`
+

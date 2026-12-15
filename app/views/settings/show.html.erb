@@ -1,0 +1,23 @@
+<section class="mt-card">
+  <h1>Settings</h1>
+  <% if current_user %>
+    <p>Your name <strong><%= current_user.username %></strong> is claimed. Only someone with its password can use it.</p>
+    <h2>Change password</h2>
+  <% else %>
+    <p>Your name <strong><%= current_username %></strong> isn't claimed. Anyone can use it when you're offline.
+       Set a password to keep it, and your direct messages, to yourself.</p>
+    <h2>Set a password</h2>
+  <% end %>
+  <%= form_with url: password_settings_path, method: :patch, class: "mt-form" do |f| %>
+    <% if current_user %>
+      <%= f.label :current_password, "Current password" %>
+      <%= f.password_field :current_password, autocomplete: "current-password", required: true %>
+    <% end %>
+    <%= f.label :password, "New password (8+ characters)" %>
+    <%= f.password_field :password, autocomplete: "new-password", required: true, minlength: 8 %>
+    <%= f.label :password_confirmation, "Confirm password" %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %>
+    <%= f.submit "Save password", class: "mt-button" %>
+  <% end %>
+  <p><%= link_to "Back to worlds", root_path %></p>
+</section>

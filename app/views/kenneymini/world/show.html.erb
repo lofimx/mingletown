@@ -1,0 +1,23 @@
+<%= tag.div id: "km-game", class: "km-game",
+      data: {
+        username: current_username.display,
+        map_id: @map.id,
+        map_url: kenneymini_map_path(@map, format: :json),
+        player: player.as_wire.to_json,
+        assets_url: "/kenneymini/assets",
+        ready: "false"
+      } do %>
+  <div class="km-hud km-hud--top-left">
+    <div class="km-hud__map"><%= @map.name %></div>
+    <div class="km-roster" aria-live="polite">
+      <div class="km-roster__count" data-testid="roster-count">Connecting…</div>
+      <ul class="km-roster__list" id="km-roster"></ul>
+    </div>
+  </div>
+  <nav class="km-hud km-hud--top-right">
+    <span class="km-hud__name"><%= current_username %></span>
+    <%= link_to "Character", new_kenneymini_character_path %>
+    <%= link_to "Mingle Town", root_path %>
+  </nav>
+  <div class="km-overlay" id="km-overlay" hidden></div>
+<% end %>

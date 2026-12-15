@@ -1,0 +1,65 @@
+:root {
+  --km-panel: rgba(255, 255, 255, 0.88);
+  --km-text: #1f2a30;
+  --km-muted: #5a6a72;
+  --km-accent: #2f80ed;
+  --km-border: rgba(31, 42, 48, 0.15);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --km-panel: rgba(24, 30, 34, 0.88);
+    --km-text: #eef3f5;
+    --km-muted: #9fb0b8;
+    --km-border: rgba(238, 243, 245, 0.18);
+  }
+}
+
+* { box-sizing: border-box; }
+body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--km-text); background: #9fd3e8; }
+
+.km-game { position: fixed; inset: 0; }
+.km-canvas, .km-labels { position: absolute; inset: 0; }
+.km-labels { pointer-events: none; }
+
+.km-label {
+  padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.55); color: #fff;
+}
+.km-label--self { background: var(--km-accent); }
+
+.km-hud {
+  position: absolute; z-index: 2; padding: 0.6rem 0.8rem; border-radius: 10px;
+  background: var(--km-panel); border: 1px solid var(--km-border); backdrop-filter: blur(6px);
+}
+.km-hud--top-left { top: 12px; left: 12px; min-width: 160px; }
+.km-hud--top-right { top: 12px; right: 12px; display: flex; gap: 0.9rem; align-items: center; }
+.km-hud a { color: var(--km-accent); }
+.km-hud__map { font-weight: 800; }
+.km-hud__name { font-weight: 700; }
+
+.km-roster__count { color: var(--km-muted); font-size: 13px; }
+.km-roster__list { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.km-roster__list li::before { content: "● "; color: #3bb273; }
+.km-roster__self { font-weight: 700; }
+
+.km-overlay {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; text-align: center;
+  padding: 1rem; font-size: 1.2rem; font-weight: 600; background: var(--km-panel);
+}
+.km-overlay[hidden] { display: none; }
+
+.km-picker { max-width: 900px; margin: 0 auto; padding: 1.5rem 16px; overflow: auto; height: 100vh; }
+.km-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.km-picker__option {
+  display: grid; justify-items: center; gap: 0.25rem; padding: 0.6rem; cursor: pointer;
+  position: relative; border-radius: 10px; background: var(--km-panel); border: 2px solid transparent;
+}
+.km-picker__option:has(input:checked) { border-color: var(--km-accent); }
+.km-picker__option input { position: absolute; opacity: 0; }
+.km-picker__option img { width: 96px; height: 96px; object-fit: contain; }
+.km-button {
+  font: inherit; font-weight: 700; cursor: pointer; padding: 0.6rem 1.2rem; border: 0; border-radius: 8px;
+  background: var(--km-accent); color: #fff;
+}
+.mt-flash { margin: 12px; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--km-panel); }
