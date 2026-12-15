@@ -11,10 +11,13 @@ module ActiveSupport
     def username(name) = Username.new(name)
 
     def plaza
-      Kenneymini::Map.find_or_create_by!(slug: "plaza") do |m|
-        m.name = "Plaza"
-        m.map_data = Kenneymini::SeedMap.plaza
-      end
+      Kenneymini::SeedMap.seed! unless Kenneymini::Map.exists?(slug: "plaza")
+      Kenneymini::Map.find_by!(slug: "plaza")
+    end
+
+    def meeting_room
+      plaza
+      Kenneymini::Map.find_by!(slug: "meeting-room")
     end
   end
 end

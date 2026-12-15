@@ -2,7 +2,10 @@
       data: {
         username: current_username.display,
         map_id: @map.id,
+        map_slug: @map.slug,
+        map_name: @map.name,
         map_url: kenneymini_map_path(@map, format: :json),
+        video_mode: @map.video_mode,
         player: player.as_wire.to_json,
         assets_url: "/kenneymini/assets",
         ready: "false"

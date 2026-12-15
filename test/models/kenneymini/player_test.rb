@@ -31,4 +31,11 @@ class Kenneymini::PlayerTest < ActiveSupport::TestCase
     player.reload.enter(plaza)
     assert_equal [ 5.5, 10.0 ], [ player.x, player.z ]
   end
+
+  test "entering at an arrival point overrides the last position" do
+    player = Kenneymini::Player.for(username("Kim"))
+    player.enter(plaza)
+    player.enter(meeting_room, at: { "x" => 5, "z" => 6 })
+    assert_equal [ meeting_room.id, 5.0, 6.0 ], [ player.map_id, player.x, player.z ]
+  end
 end

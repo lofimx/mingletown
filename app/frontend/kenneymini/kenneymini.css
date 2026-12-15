@@ -63,3 +63,19 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
   background: var(--km-accent); color: #fff;
 }
 .mt-flash { margin: 12px; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--km-panel); }
+
+/* Portal labels (clickable: walks you to the portal) */
+.km-portal {
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; pointer-events: auto; white-space: nowrap;
+  padding: 3px 10px; border-radius: 999px; border: 2px solid #fff; background: #7b4fd6; color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.km-portal:focus-visible { outline: 3px solid var(--km-accent); outline-offset: 2px; }
+
+/* Roster call actions */
+.km-roster__list li { display: flex; align-items: center; gap: 0.5rem; }
+.km-roster__action {
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: auto;
+  padding: 1px 8px; border-radius: 999px; border: 0; background: var(--km-accent); color: #fff;
+}
+.km-roster__badge { margin-left: auto; font-size: 12px; color: var(--km-muted); }

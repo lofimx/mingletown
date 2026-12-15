@@ -3,7 +3,7 @@ require "application_system_test_case"
 # Acceptance tests: the happy path of the Kenney Mini world inside Mingle Town,
 # driven through a real (headless) browser with WebGL.
 class KenneyminiHappyPathTest < ApplicationSystemTestCase
-  WORLD_LOAD = 60 # seconds; SwiftShader + ~60 GLB downloads on a cold Vite build
+  include KenneyminiSystemHelpers
 
   setup { plaza }
 
@@ -22,7 +22,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     # Coming back later keeps the character and position.
     visit root_path
     click_on "Enter Kenney Mini"
-    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD # no pre-join: remembered for the session
     assert_equal moved_to, self_cell
     assert_equal "character-knight", player("Alice").character
   end
@@ -81,54 +81,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
       click_on "Enter Kenney Mini"
       choose "Worker", allow_label_click: true
       click_on "Enter Kenney Mini"
-      assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
-    end
-  end
-
-  private
-
-  def log_in_as(name, password: nil)
-    visit root_path
-    fill_in "Name", with: name
-    fill_in "Password (only for claimed names)", with: password if password
-    click_on "Enter"
-  end
-
-  def enter_world_as(name, character:)
-    log_in_as name
-    assert_selector "h1", text: "Choose a world"
-    click_on "Enter Kenney Mini"
-    assert_selector "h1", text: "Choose your character"
-    choose character, allow_label_click: true
-    click_on "Enter Kenney Mini"
-    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
-    assert_selector "#km-roster li[data-username=#{name}]", wait: 10
-  end
-
-  def self_cell = find("#km-game")["data-self-cell"]
-
-  # Holds a movement key until the player has moved to another cell.
-  #
-  # Press and release are separate actions with real waiting in between: inside
-  # a single Selenium action chain, headless Chrome doesn't run animation frames
-  # during a pause. Waiting for the cell to change (instead of a fixed duration)
-  # keeps this reliable on slow CI renderers.
-  def walk(key)
-    start = self_cell
-    page.driver.browser.action.key_down(key).perform
-    assert_no_selector "#km-game[data-self-cell='#{start}']", wait: 15
-  ensure
-    page.driver.browser.action.key_up(key).perform
-    sleep 0.5 # let the final "came to rest" position report land (MoveReporter throttles to 100 ms)
-  end
-
-  def player(name) = Kenneymini::Player.find_by!(username_key: name.downcase)
-
-  def wait_until(timeout: 5)
-    deadline = Time.current + timeout
-    until yield
-      raise "condition not met within #{timeout}s" if Time.current > deadline
-      sleep 0.1
+      join :without_media
     end
   end
 end

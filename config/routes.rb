@@ -7,11 +7,14 @@ Rails.application.routes.draw do
   resource :settings, only: [ :show ] do
     patch :password, action: :update_password
   end
+  namespace :api do
+    resource :ice_servers, only: :show
+  end
 
   # Kenney Mini world: everything lives under /kenneymini
   scope "/kenneymini", module: :kenneymini, as: :kenneymini do
     root "world#show"
     resource :character, only: [ :new, :create ]
-    resources :maps, only: [ :show ]
+    resources :maps, only: [ :show ], param: :slug
   end
 end

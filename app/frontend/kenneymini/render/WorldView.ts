@@ -2,7 +2,7 @@ import {
   AmbientLight, Color, DirectionalLight, Group, HemisphereLight, Object3D, OrthographicCamera,
   PCFSoftShadowMap, Plane, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from "three";
-import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import type { MapData, Placement } from "../core/MapData";
 import type { ModelLibrary } from "./ModelLibrary";
 import type { Vec2 } from "../core/types";
@@ -54,6 +54,13 @@ export class WorldView {
       group.add(object);
     }
     this.scene.add(group);
+  }
+
+  /** A clickable label floating over a ground cell (e.g. a portal's destination). */
+  addLabel(element: HTMLElement, at: Vec2, height = 1.3): void {
+    const label = new CSS2DObject(element);
+    label.position.set(at.x, height, at.z);
+    this.scene.add(label);
   }
 
   add(object: Object3D): void {

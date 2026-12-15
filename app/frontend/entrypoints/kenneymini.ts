@@ -1,3 +1,4 @@
+import "../framework/media/media.css";
 import "../kenneymini/kenneymini.css";
 import { KenneyMiniGame } from "../kenneymini/KenneyMiniGame";
 import { RosterPanel } from "../kenneymini/hud/RosterPanel";
@@ -10,7 +11,10 @@ if (root) {
     {
       username: data.username!,
       mapId: Number(data.mapId),
+      mapSlug: data.mapSlug!,
+      mapName: data.mapName!,
       mapUrl: data.mapUrl!,
+      videoMode: data.videoMode as "explicit" | "room" | "proximity",
       assetsUrl: data.assetsUrl!,
       player: JSON.parse(data.player!),
     },

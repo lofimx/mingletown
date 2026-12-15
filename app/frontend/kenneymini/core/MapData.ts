@@ -13,6 +13,14 @@ export interface ObjectPlacement extends Placement {
   readonly blocks: boolean;
 }
 
+/** Walking onto this cell takes you to another map. */
+export interface Portal {
+  readonly x: number;
+  readonly z: number;
+  readonly to: string;
+  readonly label: string;
+}
+
 export class MapDataError extends Error {}
 
 /**
@@ -26,6 +34,7 @@ export class MapData {
     readonly spawn: Vec2,
     readonly ground: readonly Placement[],
     readonly objects: readonly ObjectPlacement[],
+    readonly portals: readonly Portal[],
   ) {}
 
   static parse(json: unknown): MapData {
@@ -38,7 +47,20 @@ export class MapData {
       ...placement(o, `objects[${i}]`),
       blocks: asRecord(o, `objects[${i}]`).blocks !== false,
     }));
-    return new MapData(width, height, { x: asNumber(spawn.x, "spawn.x"), z: asNumber(spawn.z, "spawn.z") }, ground, objects);
+    const portals = asArray(data.portals ?? [], "portals").map((p, i) => {
+      const r = asRecord(p, `portals[${i}]`);
+      return {
+        x: asInt(r.x, `portals[${i}].x`),
+        z: asInt(r.z, `portals[${i}].z`),
+        to: asString(r.to, `portals[${i}].to`),
+        label: asString(r.label, `portals[${i}].label`),
+      };
+    });
+    return new MapData(width, height, { x: asNumber(spawn.x, "spawn.x"), z: asNumber(spawn.z, "spawn.z") }, ground, objects, portals);
+  }
+
+  portalAt(cx: number, cz: number): Portal | undefined {
+    return this.portals.find((p) => p.x === cx && p.z === cz);
   }
 
   /** Every distinct "pack/model" the map needs loaded. */

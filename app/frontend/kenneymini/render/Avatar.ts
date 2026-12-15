@@ -1,4 +1,4 @@
-import { AnimationAction, AnimationMixer, Group } from "three";
+import { AnimationAction, AnimationMixer, DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { ModelLibrary } from "./ModelLibrary";
 import { angleDelta } from "../core/Movement";
@@ -16,6 +16,7 @@ export class Avatar {
   private moving = false;
   private target: Vec2;
   private targetFacing: number;
+  private readonly ring: Mesh;
 
   private constructor(
     readonly username: string,
@@ -27,6 +28,15 @@ export class Avatar {
     this.root.rotation.y = state.facing;
     this.target = { x: state.x, z: state.z };
     this.targetFacing = state.facing;
+
+    this.ring = new Mesh(
+      new RingGeometry(0.32, 0.42, 32),
+      new MeshBasicMaterial({ color: "#ffd23f", side: DoubleSide, transparent: true, opacity: 0.9 }),
+    );
+    this.ring.rotation.x = -Math.PI / 2;
+    this.ring.position.y = 0.02;
+    this.ring.visible = false;
+    this.root.add(this.ring);
 
     const label = document.createElement("div");
     label.className = remote ? "km-label" : "km-label km-label--self";
@@ -51,6 +61,11 @@ export class Avatar {
     this.target = { x, z };
     this.targetFacing = facing;
     if (!this.remote) this.root.position.set(x, 0, z);
+  }
+
+  /** The "you can call this player" aura. */
+  setHighlighted(on: boolean): void {
+    this.ring.visible = on;
   }
 
   setMoving(moving: boolean): void {

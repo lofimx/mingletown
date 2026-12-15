@@ -25,6 +25,8 @@ bin/dev                        # http://localhost:3000
 
 To try multiplayer on one machine, open a second browser (or a private window) and log in with a different name.
 
+Kenney Mini has two maps: **Plaza** (click a player, or "Call" in the player list, to start a video call) and the **Meeting Room** (everyone inside is in one call, max 6). Walk through the gate, or click its floating label, to move between them. Camera and microphone need `localhost` or HTTPS.
+
 ### Kenney Mini assets
 
 The runtime models are committed under `public/kenneymini/assets/` (~12 MB). To re-import them, download the seven Mini zips by hand (kenney.nl blocks scripted downloads) and run:

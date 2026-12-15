@@ -1,7 +1,13 @@
 import { CableClient, type Subscription } from "../framework/cable/CableClient";
+import { DevicePreferences } from "../framework/media/DevicePreferences";
+import { LocalMedia } from "../framework/media/LocalMedia";
+import { PreJoin } from "../framework/media/PreJoin";
+import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { MapData } from "./core/MapData";
 import { MoveReporter } from "./core/MoveReporter";
+import { nearest } from "./core/Picking";
 import { MAX_FRAME, advance, facingFor, towards } from "./core/Movement";
+import { PortalWatch } from "./core/PortalWatch";
 import { Roster } from "./core/Roster";
 import { keysToWorldDirection } from "./core/ScreenDirection";
 import { cellOf, type PlayerState, type Vec2 } from "./core/types";
@@ -9,13 +15,18 @@ import { Walkability } from "./core/Walkability";
 import { RosterPanel } from "./hud/RosterPanel";
 import { KeyboardInput } from "./input/KeyboardInput";
 import { Avatar } from "./render/Avatar";
+import { CallLines } from "./render/CallLines";
 import { ModelLibrary } from "./render/ModelLibrary";
 import { WorldView } from "./render/WorldView";
+import { CallSession, type VideoMode } from "./video/CallSession";
 
 export interface GameConfig {
   readonly username: string;
   readonly mapId: number;
+  readonly mapSlug: string;
+  readonly mapName: string;
   readonly mapUrl: string;
+  readonly videoMode: VideoMode;
   readonly assetsUrl: string;
   readonly player: PlayerState;
 }
@@ -23,8 +34,9 @@ export interface GameConfig {
 const HEARTBEAT_MS = 15_000;
 
 /**
- * Imperative shell for the Kenney Mini world: wires the cable, input and
- * renderer to the pure core (Roster, Movement, Walkability, MoveReporter).
+ * Imperative shell for the Kenney Mini world: wires the cable, input, renderer
+ * and call session to the pure core (Roster, Movement, Walkability, MoveReporter,
+ * PortalWatch).
  */
 export class KenneyMiniGame {
   private readonly library: ModelLibrary;
@@ -32,13 +44,22 @@ export class KenneyMiniGame {
   private readonly cable = new CableClient();
   private readonly avatars = new Map<string, Avatar>();
   private readonly pendingAvatars = new Set<string>();
+  private readonly prefs = new DevicePreferences();
+  private readonly media = new LocalMedia(this.prefs);
+  private readonly speaker = new SpeakerOutput();
+  private readonly callLines = new CallLines();
   private view!: WorldView;
+  private map!: MapData;
   private walk!: Walkability;
   private self!: Avatar;
   private subscription!: Subscription;
+  private call!: CallSession;
   private roster = Roster.empty();
   private reporter = MoveReporter.start();
+  private portals!: PortalWatch;
   private clickTarget: Vec2 | null = null;
+  private hovered: string | null = null;
+  private leaving = false;
   private facing: number;
   private lastFrame = 0;
 
@@ -50,25 +71,32 @@ export class KenneyMiniGame {
   ) {
     this.library = new ModelLibrary(config.assetsUrl);
     this.facing = config.player.facing;
+    this.speaker.follow(this.media);
   }
 
   async start(): Promise<void> {
-    this.showOverlay("Loading Kenney Mini…");
-    const map = MapData.parse((await (await fetch(this.config.mapUrl)).json()).map_data);
-    this.walk = Walkability.fromMap(map);
+    this.showOverlay(`Loading ${this.config.mapName}…`);
+    this.map = MapData.parse((await (await fetch(this.config.mapUrl)).json()).map_data);
+    this.walk = Walkability.fromMap(this.map);
     this.view = new WorldView(this.root);
-    await this.view.addMap(map, this.library);
+    await this.view.addMap(this.map, this.library);
+    this.view.add(this.callLines.root);
+    this.addPortalLabels();
 
-    const start = this.walk.canOccupy(this.config.player.x, this.config.player.z) ? this.config.player : { ...this.config.player, ...map.spawn };
+    const start = this.walk.canOccupy(this.config.player.x, this.config.player.z) ? this.config.player : { ...this.config.player, ...this.map.spawn };
     this.self = await Avatar.create(this.library, start, false);
     this.view.add(this.self.root);
     this.view.follow(this.self.position, 0, true);
+    this.portals = PortalWatch.at(start);
+    this.root.dataset.selfCell = cellOf(start);
+    this.view.render();
+    this.hideOverlay();
+
+    await PreJoin.run(this.root, `Ready to join ${this.config.mapName}?`, this.media, this.speaker, this.prefs);
 
     this.listenForPointer();
     this.connect();
-    this.hideOverlay();
     this.root.dataset.ready = "true";
-    this.root.dataset.selfCell = cellOf(start);
     requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -78,12 +106,25 @@ export class KenneyMiniGame {
       { channel: "Kenneymini::MapChannel", map_id: this.config.mapId },
       {
         received: (msg) => this.receive(msg),
-        rejected: () => this.evicted(),
+        rejected: () => this.showMessage(`Couldn't join ${this.config.mapName}. It may be full.`),
       },
     );
+    this.call = new CallSession(
+      this.root, this.config.username, this.config.videoMode, this.media, this.speaker,
+      (action, data) => this.subscription.perform(action, data),
+      (username) => {
+        const character = this.roster.get(username)?.character;
+        return character ? `${this.config.assetsUrl}/characters/previews/${character}.png` : null;
+      },
+    );
+    this.call.onChange = () => this.renderRoster();
+    this.rosterPanel.onAction = (username) => this.call.activate(username);
     this.cable.connect();
     // Leave the map as soon as the page goes away, so others see us go immediately.
-    window.addEventListener("pagehide", () => this.cable.close());
+    window.addEventListener("pagehide", () => {
+      this.media.stop();
+      this.cable.close();
+    });
     window.setInterval(() => this.subscription.perform("heartbeat"), HEARTBEAT_MS);
   }
 
@@ -105,14 +146,21 @@ export class KenneyMiniGame {
         break;
       case "evicted":
         this.evicted();
-        break;
+        return;
     }
+    this.call.receive(msg);
   }
 
   private setRoster(next: Roster): void {
+    const membershipChanged = next.size !== this.roster.size || next.players().some((p) => !this.roster.has(p.username));
     this.roster = next;
-    this.rosterPanel.render(next.players(), this.config.username);
+    this.renderRoster();
     this.syncAvatars();
+    if (membershipChanged) this.call.rosterChanged(next);
+  }
+
+  private renderRoster(): void {
+    this.rosterPanel.render(this.roster.players(), this.config.username, (u) => this.call.actionFor(u));
   }
 
   private syncAvatars(): void {
@@ -121,7 +169,7 @@ export class KenneyMiniGame {
       const key = p.username.toLowerCase();
       const avatar = this.avatars.get(key);
       if (avatar) avatar.setState(p.x, p.z, p.facing);
-      else if (!this.pendingAvatars.has(key)) this.addAvatar(key, p);
+      else if (!this.pendingAvatars.has(key)) void this.addAvatar(key, p);
     }
     for (const [key, avatar] of this.avatars) {
       if (!this.roster.has(key)) {
@@ -148,9 +196,11 @@ export class KenneyMiniGame {
   private frame(now: number): void {
     const dt = this.lastFrame ? Math.min(MAX_FRAME, (now - this.lastFrame) / 1000) : 0;
     this.lastFrame = now;
-    this.moveSelf(dt, now);
+    if (!this.leaving) this.moveSelf(dt, now);
     for (const avatar of this.avatars.values()) avatar.update(dt);
     this.self.update(dt);
+    this.call.tick(this.self.position, this.roster);
+    this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
     this.view.follow(this.self.position, dt);
     this.view.render();
     requestAnimationFrame((t) => this.frame(t));
@@ -168,7 +218,7 @@ export class KenneyMiniGame {
     const to = advance(from, dir, dt, this.walk);
     const moved = to.x !== from.x || to.z !== from.z;
     if (moved) this.facing = facingFor(dir);
-    else if (this.clickTarget) this.clickTarget = null; // blocked: give up
+    else if (this.clickTarget && dt > 0) this.clickTarget = null; // blocked: give up (see the pathfinding bean)
     this.self.setState(to.x, to.z, this.facing);
     this.self.setMoving(moved);
 
@@ -179,10 +229,43 @@ export class KenneyMiniGame {
       this.root.dataset.selfCell = cellOf(report);
       this.setRoster(this.roster.moved(this.config.username, report.x, report.z, report.facing));
     }
+
+    const [watch, portal] = this.portals.observe(to, this.map);
+    this.portals = watch;
+    if (portal) this.travel(portal.to);
+  }
+
+  /** Walks through a portal: the server places us at the portal's arrival point. */
+  private travel(slug: string): void {
+    this.leaving = true;
+    this.subscription.perform("move", { x: this.self.position.x, z: this.self.position.z, facing: this.facing });
+    window.location.assign(`/kenneymini/maps/${encodeURIComponent(slug)}?from=${encodeURIComponent(this.config.mapSlug)}`);
+  }
+
+  private addPortalLabels(): void {
+    for (const portal of this.map.portals) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "km-portal";
+      button.dataset.portal = portal.to;
+      button.textContent = `→ ${portal.label}`;
+      button.title = `Walk to ${portal.label}`;
+      button.addEventListener("click", () => {
+        this.clickTarget = { x: portal.x, z: portal.z };
+      });
+      this.view.addLabel(button, { x: portal.x, z: portal.z });
+    }
   }
 
   private listenForPointer(): void {
+    this.view.canvas.addEventListener("pointermove", (e) => this.hover(this.playerAt(e.clientX, e.clientY)));
     this.view.canvas.addEventListener("click", (e) => {
+      const player = this.playerAt(e.clientX, e.clientY);
+      const action = player ? this.call.actionFor(player) : null;
+      if (player && (action === "call" || action === "join")) {
+        this.call.activate(player);
+        return;
+      }
       const at = this.view.groundAt(e.clientX, e.clientY);
       if (at) this.clickTarget = { x: Math.round(at.x), z: Math.round(at.z) };
     });
@@ -192,19 +275,50 @@ export class KenneyMiniGame {
     }, { passive: false });
   }
 
+  /** The other player nearest a screen point, if close enough on the ground. */
+  private playerAt(clientX: number, clientY: number): string | null {
+    const at = this.view.groundAt(clientX, clientY);
+    const hit = at ? nearest(this.avatars.values(), at) : null;
+    return hit ? hit.username : null;
+  }
+
+  private hover(username: string | null): void {
+    const action = username ? this.call.actionFor(username) : null;
+    const target = action === "call" || action === "join" ? username : null;
+    if (target === this.hovered) return;
+    if (this.hovered) this.avatars.get(this.hovered.toLowerCase())?.setHighlighted(false);
+    if (target) this.avatars.get(target.toLowerCase())?.setHighlighted(true);
+    this.hovered = target;
+    this.view.canvas.style.cursor = target ? "pointer" : "";
+  }
+
+  private positionOf(username: string): Vec2 | null {
+    if (this.isSelf(username)) return this.self.position;
+    return this.avatars.get(username.toLowerCase())?.position ?? null;
+  }
+
   private isSelf(username: string): boolean {
     return username.toLowerCase() === this.config.username.toLowerCase();
   }
 
   private evicted(): void {
     this.cable.close();
-    this.showOverlay(
-      `Someone else is using the name ${this.config.username} now. <a href="/">Back to Mingle Town</a>`,
-    );
+    this.media.stop();
+    this.showMessage(`Someone else is using the name ${this.config.username} now.`);
   }
 
-  private showOverlay(html: string): void {
-    this.overlay.innerHTML = html;
+  private showMessage(text: string): void {
+    const link = document.createElement("a");
+    link.href = "/";
+    link.textContent = "Back to Mingle Town";
+    const p = document.createElement("p");
+    p.textContent = text;
+    this.overlay.replaceChildren(p, link);
+    this.overlay.hidden = false;
+  }
+
+  private showOverlay(text: string): void {
+    this.overlay.textContent = text;
     this.overlay.hidden = false;
   }
 

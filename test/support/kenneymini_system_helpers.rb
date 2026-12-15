@@ -1,0 +1,72 @@
+# Shared acceptance-test steps for the Kenney Mini world.
+module KenneyminiSystemHelpers
+  WORLD_LOAD = 60 # seconds; SwiftShader + ~60 GLB downloads on a cold Vite build
+  CONNECT = 30 # seconds; WebRTC between two headless browsers
+
+  def log_in_as(name, password: nil)
+    visit root_path
+    fill_in "Name", with: name
+    fill_in "Password (only for claimed names)", with: password if password
+    click_on "Enter"
+  end
+
+  # media: :without_media or :with_media (fake camera + mic)
+  def enter_world_as(name, character:, media: :without_media)
+    log_in_as name
+    assert_selector "h1", text: "Choose a world"
+    click_on "Enter Kenney Mini"
+    assert_selector "h1", text: "Choose your character"
+    choose character, allow_label_click: true
+    click_on "Enter Kenney Mini"
+    join media
+    assert_selector "#km-roster li[data-username=#{name}]", wait: 10
+  end
+
+  # Answers the pre-join check.
+  def join(media)
+    assert_selector "[role=dialog]", text: "Ready to join", wait: WORLD_LOAD
+    if media == :with_media
+      assert_selector ".mt-prejoin button[aria-pressed=true]", text: "Camera: on", wait: 10
+      click_on "Join now"
+    else
+      click_on "Join without camera and mic"
+    end
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+  end
+
+  def self_cell = find("#km-game")["data-self-cell"]
+
+  # Holds a movement key until the player has moved to another cell.
+  #
+  # Press and release are separate actions with real waiting in between: inside
+  # a single Selenium action chain, headless Chrome doesn't run animation frames
+  # during a pause. Waiting for the cell to change (instead of a fixed duration)
+  # keeps this reliable on slow CI renderers.
+  def walk(key)
+    start = self_cell
+    page.driver.browser.action.key_down(key).perform
+    assert_no_selector "#km-game[data-self-cell='#{start}']", wait: 15
+  ensure
+    page.driver.browser.action.key_up(key).perform
+    sleep 0.5 # let the final "came to rest" position report land (MoveReporter throttles to 100 ms)
+  end
+
+  # Clicks a portal's floating label (which walks you there) and waits to arrive on the other map.
+  def take_portal(label, to:)
+    find(".km-portal", text: label).click
+    assert_current_path(%r{/kenneymini/maps/#{to}}, wait: 30)
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+  end
+
+  def tile(name, connected: true) = "[data-tile=#{name}][data-connected=#{connected}]"
+
+  def player(name) = Kenneymini::Player.find_by!(username_key: name.downcase)
+
+  def wait_until(timeout: 5)
+    deadline = Time.current + timeout
+    until yield
+      raise "condition not met within #{timeout}s" if Time.current > deadline
+      sleep 0.1
+    end
+  end
+end

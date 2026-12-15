@@ -13,11 +13,14 @@ module Kenneymini
 
     def character_chosen? = character.present?
 
-    # Places the player on +map+, keeping their last position if it was on that map.
-    def enter(map)
-      return if map_id == map.id && !x.nil?
-
-      update!(map: map, x: map.spawn["x"], z: map.spawn["z"], facing: 0.0)
+    # Places the player on +map+: at +at+ (e.g. a portal's arrival point) if given,
+    # otherwise where they last were on that map, otherwise at its spawn.
+    def enter(map, at: nil)
+      if at
+        update!(map: map, x: at["x"], z: at["z"], facing: 0.0)
+      elsif map_id != map.id || x.nil?
+        update!(map: map, x: map.spawn["x"], z: map.spawn["z"], facing: 0.0)
+      end
     end
 
     def move_to(x:, z:, facing:)

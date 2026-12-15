@@ -11,6 +11,9 @@ export interface SubscriptionCallbacks {
 }
 
 export class Subscription {
+  /** Set when the server rejects the subscription; actions are then dropped. */
+  rejected = false;
+
   constructor(
     private readonly client: CableClient,
     readonly identifier: string,
@@ -18,6 +21,7 @@ export class Subscription {
   ) {}
 
   perform(action: string, data: Record<string, unknown> = {}): void {
+    if (this.rejected) return;
     this.client.send({ command: "message", identifier: this.identifier, data: JSON.stringify({ action, ...data }) });
   }
 }
@@ -76,7 +80,10 @@ export class CableClient {
     const sub = frame.identifier ? this.subscriptions.get(frame.identifier) : undefined;
     if (!sub) return;
     if (frame.type === "confirm_subscription") sub.callbacks.connected?.();
-    else if (frame.type === "reject_subscription") sub.callbacks.rejected?.();
+    else if (frame.type === "reject_subscription") {
+      sub.rejected = true;
+      sub.callbacks.rejected?.();
+    }
     else if (frame.message && typeof frame.message === "object") sub.callbacks.received(frame.message as Record<string, unknown>);
   }
 }
