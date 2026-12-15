@@ -1,0 +1,27 @@
+/**
+ * Decorative line icons for the shared call UI, drawn inline so the framework
+ * doesn't depend on any world's sprite. Same style as Kenney Mini's sprite:
+ * 24×24, 2 px currentColor strokes, round caps. Always label the control, not
+ * the icon (icons are aria-hidden).
+ */
+const PATHS = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+  "mic-off": '<path d="M15 9.3V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.9 2.3M19 11a7 7 0 0 1-1.1 3.8M5 11a7 7 0 0 0 11.4 5.4M12 18v3M8 21h8M3 3l18 18"/>',
+  camera: '<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/>',
+  "camera-off": '<path d="M10 6h3a2 2 0 0 1 2 2v3l6-4v10M15 15.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1M3 3l18 18"/>',
+  settings: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  "hang-up": '<path d="M2 14.2c5.5-5.2 14.5-5.2 20 0l-2.6 3.1-4.2-1.6v-3.1a10.5 10.5 0 0 0-6.4 0v3.1l-4.2 1.6z"/>',
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function icon(name: IconName, className = ""): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("class", `mt-icon ${className}`.trim());
+  svg.dataset.icon = name;
+  svg.innerHTML = `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</g>`;
+  return svg;
+}

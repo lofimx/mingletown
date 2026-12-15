@@ -1,6 +1,6 @@
 import { DevicePanel, el } from "../media/DevicePanel";
 import type { LocalMedia } from "../media/LocalMedia";
-import { setPressed, toggleButton } from "../media/PreJoin";
+import { iconButton, iconToggle, setPressed } from "../media/PreJoin";
 import type { SpeakerOutput } from "../media/SpeakerOutput";
 
 /**
@@ -16,16 +16,12 @@ export class CallControls {
     const bar = el("div", "mt-controls");
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "Call controls");
-    const mic = toggleButton("Microphone", () => void media.setMic(!media.micOn), "Mic");
-    const camera = toggleButton("Camera", () => void media.setCamera(!media.cameraOn), "Cam");
-    const devices = el("button", "mt-toggle", "Devices") as HTMLButtonElement;
-    devices.type = "button";
+    const mic = iconToggle("Microphone", "mic", "mic-off", () => void media.setMic(!media.micOn));
+    const camera = iconToggle("Camera", "camera", "camera-off", () => void media.setCamera(!media.cameraOn));
+    const devices = iconButton("Audio and video settings", "settings", () => this.openDialog());
     devices.setAttribute("aria-haspopup", "dialog");
-    this.leaveButton = el("button", "mt-toggle mt-toggle--danger", "Leave") as HTMLButtonElement;
-    this.leaveButton.setAttribute("aria-label", "Leave call");
-    this.leaveButton.type = "button";
+    this.leaveButton = iconButton("Leave call", "hang-up", () => this.onLeave(), "mt-toggle--danger");
     this.leaveButton.hidden = true;
-    this.leaveButton.addEventListener("click", () => this.onLeave());
     bar.append(mic, camera, devices, this.leaveButton);
     root.append(bar);
 
@@ -43,7 +39,6 @@ export class CallControls {
       dialog.replaceChildren(el("h2", undefined, "Audio and video"), panel.element, close);
       dialog.showModal();
     };
-    devices.addEventListener("click", this.openDialog);
     dialog.addEventListener("close", () => {
       panel?.dispose();
       panel = null;

@@ -26,7 +26,7 @@ module KenneyminiSystemHelpers
   def join(media)
     assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
     if media == :with_media
-      assert_selector ".mt-prejoin button[aria-pressed=true]", text: "Camera: on", wait: 10
+      assert_selector ".mt-prejoin button[aria-pressed=true][aria-label='Camera: on']", wait: 10
       click_on "Join now"
     else
       click_on "Join without camera and mic"

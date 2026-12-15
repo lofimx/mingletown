@@ -25,6 +25,25 @@
 .mt-button-secondary, .mt-toggle { background: var(--mt-call-panel); color: var(--mt-call-text); }
 .mt-toggle[aria-pressed="false"] { background: var(--mt-call-danger); color: #fff; border-color: transparent; }
 .mt-toggle--danger { background: var(--mt-call-danger); color: #fff; border-color: transparent; }
+
+/* Round icon buttons (mic, camera, settings, leave). Off = red fill + slashed icon. */
+.mt-toggle--icon {
+  position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0;
+}
+.mt-toggle--icon:hover { filter: brightness(0.94); }
+.mt-icon { width: 24px; height: 24px; }
+.mt-toggle--icon[aria-pressed="true"] .mt-icon--off,
+.mt-toggle--icon[aria-pressed="false"] .mt-icon--on { display: none; }
+
+/* Tooltips from data-tooltip (see framework/ui/Tooltip.ts); hidden from assistive tech. */
+[data-tooltip]:is(:hover, :focus-visible):not([data-tooltip-dismissed])::after {
+  content: attr(data-tooltip) / "";
+  position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); z-index: 4;
+  padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+  /* The transparent border bridges the gap, so the pointer can move onto the tooltip (1.4.13 hoverable). */
+  border-bottom: 8px solid transparent; background-clip: padding-box;
+  font-size: 13px; font-weight: 600; color: #fff; background-color: rgba(20, 24, 28, 0.92);
+}
 :is(.mt-button-primary, .mt-button-secondary, .mt-toggle):focus-visible { outline: 3px solid var(--mt-call-accent); outline-offset: 2px; }
 
 /* Device settings (pre-join and dialog) */
@@ -109,14 +128,9 @@
   .mt-tile { width: 96px; flex: none; }
   .mt-tile--enlarged { width: min(320px, calc(100vw - 16px)); }
   .mt-controls { bottom: max(8px, env(safe-area-inset-bottom)); gap: 0.25rem; max-width: calc(100vw - 16px); }
-  .mt-controls .mt-toggle { padding: 0.5rem 0.7rem; font-size: 13px; }
+  .mt-controls .mt-toggle--icon { width: 44px; height: 44px; }
   .mt-prejoin { padding: 1rem 16px; }
   .mt-prejoin[open] { align-content: start; }
 }
 
 .mt-toggle { white-space: nowrap; }
-.mt-toggle__short { display: none; }
-@media (max-width: 640px) {
-  .mt-controls .mt-toggle__long { display: none; }
-  .mt-controls .mt-toggle__short { display: inline; }
-}

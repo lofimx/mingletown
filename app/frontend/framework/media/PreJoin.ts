@@ -1,4 +1,6 @@
 import { DevicePanel, el } from "./DevicePanel";
+import { icon, type IconName } from "../ui/icons";
+import { tooltip } from "../ui/Tooltip";
 import type { DevicePreferences, JoinChoice } from "./DevicePreferences";
 import type { LocalMedia } from "./LocalMedia";
 import type { SpeakerOutput } from "./SpeakerOutput";
@@ -33,8 +35,8 @@ export class PreJoin {
     heading.id = "mt-prejoin-title";
     const panel = new DevicePanel(media, speaker);
     const toggles = el("div", "mt-prejoin__toggles");
-    const micButton = toggleButton("Microphone", () => void media.setMic(!media.micOn));
-    const cameraButton = toggleButton("Camera", () => void media.setCamera(!media.cameraOn));
+    const micButton = iconToggle("Microphone", "mic", "mic-off", () => void media.setMic(!media.micOn));
+    const cameraButton = iconToggle("Camera", "camera", "camera-off", () => void media.setCamera(!media.cameraOn));
     toggles.append(micButton, cameraButton);
     const join = el("button", "mt-button-primary", "Join now") as HTMLButtonElement;
     const without = el("button", "mt-button-secondary", "Join without camera and mic") as HTMLButtonElement;
@@ -73,31 +75,39 @@ export class PreJoin {
   }
 }
 
-export function toggleButton(label: string, onClick: () => void, short = label): HTMLButtonElement {
+/**
+ * A round icon toggle (mic or camera). Both icons are in the button; CSS shows
+ * the one matching `aria-pressed`, so toggling never rebuilds it.
+ */
+export function iconToggle(label: string, onIcon: IconName, offIcon: IconName, onClick: () => void): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "mt-toggle";
+  button.className = "mt-toggle mt-toggle--icon";
   button.dataset.label = label;
-  button.dataset.short = short;
+  button.append(icon(onIcon, "mt-icon--on"), icon(offIcon, "mt-icon--off"));
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+/** A round icon button with a fixed name (settings, leave). */
+export function iconButton(label: string, name: IconName, onClick: () => void, className = ""): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `mt-toggle mt-toggle--icon ${className}`.trim();
+  button.setAttribute("aria-label", label);
+  button.append(icon(name));
+  tooltip(button, label);
   button.addEventListener("click", onClick);
   return button;
 }
 
 /**
- * Shows on/off state. The accessible name is always the full "Microphone: on";
- * narrow screens show a short visible label ("Mic: on").
+ * Shows on/off state: `aria-pressed`, the accessible name ("Microphone: on"),
+ * the icon (slashed when off, via CSS) and a tooltip with the action.
  */
 export function setPressed(button: HTMLButtonElement, on: boolean): void {
   const label = button.dataset.label ?? "";
-  const state = on ? "on" : "off";
   button.setAttribute("aria-pressed", String(on));
-  button.setAttribute("aria-label", `${label}: ${state}`);
-  button.title = `Turn ${label.toLowerCase()} ${on ? "off" : "on"}`;
-  const long = document.createElement("span");
-  long.className = "mt-toggle__long";
-  long.textContent = `${label}: ${state}`;
-  const short = document.createElement("span");
-  short.className = "mt-toggle__short";
-  short.textContent = `${button.dataset.short ?? label}: ${state}`;
-  button.replaceChildren(long, short);
+  button.setAttribute("aria-label", `${label}: ${on ? "on" : "off"}`);
+  tooltip(button, `Turn ${on ? "off" : "on"} ${label.toLowerCase()}`);
 }

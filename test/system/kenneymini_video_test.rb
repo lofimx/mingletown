@@ -18,15 +18,15 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
       assert_select "Microphone", selected: "System default"
       assert_select "Camera", selected: "System default"
       assert_selector "select[data-kind=videoinput] option", minimum: 3 # System default + 2 fake cameras
-      assert_selector "button[aria-pressed=true]", text: "Microphone: on", wait: 10
-      assert_selector "button[aria-pressed=true]", text: "Camera: on"
+      assert_selector "button[aria-pressed=true][aria-label='Microphone: on']", wait: 10
+      assert_selector "button[aria-pressed=true][aria-label='Camera: on']"
     end
     click_on "Join now"
 
     assert_selector "#km-game[data-ready=true]", wait: KenneyminiSystemHelpers::WORLD_LOAD
     within(".mt-controls") do
-      assert_selector "button[aria-pressed=true]", text: "Microphone: on"
-      assert_selector "button[aria-pressed=true]", text: "Camera: on"
+      assert_selector "button[aria-pressed=true][aria-label='Microphone: on']"
+      assert_selector "button[aria-pressed=true][aria-label='Camera: on']"
     end
   end
 
@@ -45,8 +45,16 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
     end
 
     using_session(:alice) do
-      within(".mt-controls") { click_on "Microphone: on" }
-      within(".mt-controls") { click_on "Devices" }
+      within(".mt-controls") do
+        mic = find("button[aria-label='Microphone: on']")
+        assert_icon_shown mic, "mic"
+        mic.click
+        # Off: pressed state, name, slashed icon and red fill all change together.
+        mic = find("button[aria-pressed=false][aria-label='Microphone: off']")
+        assert_icon_shown mic, "mic-off"
+        assert_equal "rgb(217, 48, 37)", evaluate_script("getComputedStyle(arguments[0]).backgroundColor", mic)
+      end
+      within(".mt-controls") { click_on "Audio and video settings" }
       within("dialog[open]") do
         before = find(".mt-devices")["data-video-track"]
         # Options: System default, then the two fake cameras. Pick the one not in use.
@@ -95,5 +103,12 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
       assert_no_selector ".mt-strip--others [data-tile]"
     end
     using_session(:alice) { assert_no_selector "[data-tile=Bob]", wait: 10 }
+  end
+
+  private
+
+  def assert_icon_shown(button, name)
+    shown = evaluate_script("[...arguments[0].querySelectorAll('svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.dataset.icon)", button)
+    assert_equal [ name ], shown
   end
 end

@@ -35,10 +35,13 @@ class AccessibilityTest < ApplicationSystemTestCase
       choose "Knight", allow_label_click: true
       click_on "Enter Kenney Mini"
       assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
-      assert_selector ".mt-prejoin button[aria-pressed=true]", text: "Camera: on", wait: 10
+      assert_selector ".mt-prejoin button[aria-pressed=true][aria-label='Camera: on']", wait: 10
       assert_accessible
       click_on "Join now"
       assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+      assert_accessible
+      within(".mt-controls") { click_on "Camera: on" } # the call bar with a red "off" button
+      assert_selector ".mt-controls button[aria-label='Camera: off']"
       assert_accessible
 
       click_on "Menu"
