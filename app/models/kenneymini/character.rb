@@ -12,6 +12,24 @@ module Kenneymini
 
     def self.valid?(id) = ALL.include?(id)
 
-    def self.label(id) = id.delete_prefix("character-").tr("-", " ").capitalize
+    # Display names for the generic "female/male" models (see doc/characters.md).
+    # The others are named after their model: "character-knight" => "Knight".
+    NAMES = {
+      "character-female-a" => "Lofstrand",
+      "character-female-b" => "Buns",
+      "character-female-c" => "Hairband",
+      "character-female-d" => "Pony Suit",
+      "character-female-e" => "White Suit",
+      "character-female-f" => "Suspenders",
+      "character-male-a" => "Glasses",
+      "character-male-b" => "Bald Beard",
+      "character-male-c" => "Security",
+      "character-male-d" => "Black Suit",
+      "character-male-e" => "Blacksmith",
+      "character-male-f" => "Lumberjack",
+      "character-male-g" => "Pirate"
+    }.freeze
+
+    def self.label(id) = NAMES.fetch(id) { id.delete_prefix("character-").tr("-", " ").capitalize }
   end
 end

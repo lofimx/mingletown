@@ -28,7 +28,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
   end
 
   test "two players see each other arrive, move and leave" do
-    using_session(:alice) { enter_world_as "Alice", character: "Female a" }
+    using_session(:alice) { enter_world_as "Alice", character: "Lofstrand" }
     using_session(:bob) do
       enter_world_as "Bob", character: "Robot"
       assert_selector "[data-testid=roster-count]", text: "2 online"
@@ -53,7 +53,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
   end
 
   test "a name that is online can't be taken by someone else" do
-    using_session(:alice) { enter_world_as "Alice", character: "Female a" }
+    using_session(:alice) { enter_world_as "Alice", character: "Lofstrand" }
     using_session(:impostor) do
       log_in_as "alice"
       assert_selector "[role=alert]", text: "Someone is online with that name"

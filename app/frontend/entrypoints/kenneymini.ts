@@ -2,6 +2,9 @@ import "../framework/media/media.css";
 import "../kenneymini/kenneymini.css";
 import { KenneyMiniGame } from "../kenneymini/KenneyMiniGame";
 import { RosterPanel } from "../kenneymini/hud/RosterPanel";
+import { CharacterPicker } from "../kenneymini/picker/CharacterPicker";
+
+CharacterPicker.start();
 
 const root = document.getElementById("km-game");
 if (root) {
