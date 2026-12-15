@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "support/capybara_chrome_reset"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Headless Chrome with SwiftShader so Three.js gets WebGL without a GPU.

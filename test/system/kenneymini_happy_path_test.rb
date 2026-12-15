@@ -14,9 +14,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     assert_selector "#km-roster li[data-username=Alice]"
     assert_equal "9,9", self_cell
 
-    hold_key :arrow_right, seconds: 0.6
-
-    assert_no_selector "#km-game[data-self-cell='9,9']", wait: 5
+    walk :arrow_right
     moved_to = self_cell
     assert_selector "#km-roster li[data-username=Alice][data-cell='#{moved_to}']"
     wait_until { player("Alice").x.round != 9 }
@@ -39,8 +37,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
     using_session(:alice) do
       assert_selector "#km-roster li[data-username=Bob]"
-      hold_key :arrow_left, seconds: 0.6
-      assert_no_selector "#km-game[data-self-cell='9,9']", wait: 5
+      walk :arrow_left
     end
     alice_cell = using_session(:alice) { self_cell }
 
@@ -110,12 +107,19 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
   def self_cell = find("#km-game")["data-self-cell"]
 
-  # Separate press/release actions with a real sleep: inside a single Selenium
-  # action chain, headless Chrome doesn't run animation frames during the pause.
-  def hold_key(key, seconds:)
+  # Holds a movement key until the player has moved to another cell.
+  #
+  # Press and release are separate actions with real waiting in between: inside
+  # a single Selenium action chain, headless Chrome doesn't run animation frames
+  # during a pause. Waiting for the cell to change (instead of a fixed duration)
+  # keeps this reliable on slow CI renderers.
+  def walk(key)
+    start = self_cell
     page.driver.browser.action.key_down(key).perform
-    sleep seconds
+    assert_no_selector "#km-game[data-self-cell='#{start}']", wait: 15
+  ensure
     page.driver.browser.action.key_up(key).perform
+    sleep 0.5 # let the final "came to rest" position report land (MoveReporter throttles to 100 ms)
   end
 
   def player(name) = Kenneymini::Player.find_by!(username_key: name.downcase)

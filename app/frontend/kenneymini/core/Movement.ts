@@ -21,6 +21,25 @@ export function step(pos: Vec2, dir: Vec2, dt: number, walk: Walkability, speed 
   return candidates.find((c) => (c.x !== pos.x || c.z !== pos.z) && walk.canOccupy(c.x, c.z)) ?? pos;
 }
 
+export const MAX_SUBSTEP = 1 / 30; // seconds; small enough that no substep can skip a cell
+export const MAX_FRAME = 0.5; // seconds; longer gaps (background tabs) are clamped
+
+/**
+ * Frame-rate independent movement: integrates a frame of length dt in
+ * substeps of at most MAX_SUBSTEP, so slow frames cover the full distance
+ * without tunnelling through walls.
+ */
+export function advance(pos: Vec2, dir: Vec2, dt: number, walk: Walkability, speed = WALK_SPEED): Vec2 {
+  let remaining = Math.min(dt, MAX_FRAME);
+  let current = pos;
+  while (remaining > 1e-9) {
+    const slice = Math.min(remaining, MAX_SUBSTEP);
+    current = step(current, dir, slice, walk, speed);
+    remaining -= slice;
+  }
+  return current;
+}
+
 /** Yaw (radians about +y) that makes a model facing +z look along dir. */
 export function facingFor(dir: Vec2): number {
   return Math.atan2(dir.x, dir.z);

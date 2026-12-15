@@ -1,7 +1,7 @@
 import { CableClient, type Subscription } from "../framework/cable/CableClient";
 import { MapData } from "./core/MapData";
 import { MoveReporter } from "./core/MoveReporter";
-import { facingFor, step, towards } from "./core/Movement";
+import { MAX_FRAME, advance, facingFor, towards } from "./core/Movement";
 import { Roster } from "./core/Roster";
 import { keysToWorldDirection } from "./core/ScreenDirection";
 import { cellOf, type PlayerState, type Vec2 } from "./core/types";
@@ -146,7 +146,7 @@ export class KenneyMiniGame {
   }
 
   private frame(now: number): void {
-    const dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
+    const dt = this.lastFrame ? Math.min(MAX_FRAME, (now - this.lastFrame) / 1000) : 0;
     this.lastFrame = now;
     this.moveSelf(dt, now);
     for (const avatar of this.avatars.values()) avatar.update(dt);
@@ -165,7 +165,7 @@ export class KenneyMiniGame {
       if (dir.x === 0 && dir.z === 0) this.clickTarget = null;
     }
 
-    const to = step(from, dir, dt, this.walk);
+    const to = advance(from, dir, dt, this.walk);
     const moved = to.x !== from.x || to.z !== from.z;
     if (moved) this.facing = facingFor(dir);
     else if (this.clickTarget) this.clickTarget = null; // blocked: give up
