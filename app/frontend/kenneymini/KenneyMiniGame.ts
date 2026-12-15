@@ -9,7 +9,9 @@ import { ChatPanel } from "./chat/ChatPanel";
 import { MapData } from "./core/MapData";
 import { MoveReporter } from "./core/MoveReporter";
 import { nearest } from "./core/Picking";
-import { MAX_FRAME, advance, facingFor, towards } from "./core/Movement";
+import { MAX_FRAME, WALK_SPEED, advance, facingFor } from "./core/Movement";
+import { findPath } from "./core/Pathfinder";
+import { PathFollower } from "./core/PathFollower";
 import { PortalWatch } from "./core/PortalWatch";
 import { Roster } from "./core/Roster";
 import { keysToWorldDirection } from "./core/ScreenDirection";
@@ -64,7 +66,7 @@ export class KenneyMiniGame {
   private roster = Roster.empty();
   private reporter = MoveReporter.start();
   private portals!: PortalWatch;
-  private clickTarget: Vec2 | null = null;
+  private path = PathFollower.idle;
   private hovered: string | null = null;
   private leaving = false;
   private facing: number;
@@ -252,16 +254,20 @@ export class KenneyMiniGame {
   private moveSelf(dt: number, now: number): void {
     const from = this.self.position;
     let dir = keysToWorldDirection(this.keyboard.keys);
-    if (dir.x !== 0 || dir.z !== 0) this.clickTarget = null;
-    else if (this.clickTarget) {
-      dir = towards(from, this.clickTarget) ?? { x: 0, z: 0 };
-      if (dir.x === 0 && dir.z === 0) this.clickTarget = null;
+    let walkFor = dt;
+    if (dir.x !== 0 || dir.z !== 0) this.path = PathFollower.idle; // keys cancel click-to-move
+    else if (!this.path.done) {
+      const [rest, next] = this.path.steer(from);
+      this.path = rest;
+      dir = next ?? { x: 0, z: 0 };
+      // Stop at the waypoint rather than overshoot a corner on a slow frame.
+      walkFor = Math.min(dt, Math.hypot(dir.x, dir.z) / WALK_SPEED);
     }
 
-    const to = advance(from, dir, dt, this.walk);
+    const to = advance(from, dir, walkFor, this.walk);
     const moved = to.x !== from.x || to.z !== from.z;
     if (moved) this.facing = facingFor(dir);
-    else if (this.clickTarget && dt > 0) this.clickTarget = null; // blocked: give up (see the pathfinding bean)
+    else if (!this.path.done && dt > 0) this.path = PathFollower.idle; // blocked (e.g. by a corner slide): give up
     this.self.setState(to.x, to.z, this.facing);
     this.self.setMoving(moved);
 
@@ -351,7 +357,7 @@ export class KenneyMiniGame {
       button.textContent = `→ ${portal.label}`;
       button.title = `Walk to ${portal.label}`;
       button.addEventListener("click", () => {
-        this.clickTarget = { x: portal.x, z: portal.z };
+        this.walkTo({ x: portal.x, z: portal.z });
       });
       this.view.addLabel(button, { x: portal.x, z: portal.z });
     }
@@ -367,12 +373,17 @@ export class KenneyMiniGame {
         return;
       }
       const at = this.view.groundAt(e.clientX, e.clientY);
-      if (at) this.clickTarget = { x: Math.round(at.x), z: Math.round(at.z) };
+      if (at) this.walkTo(at);
     });
     this.view.canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       this.view.zoomBy(e.deltaY < 0 ? 1 : -1);
     }, { passive: false });
+  }
+
+  /** Click-to-move: a path around walls and through doors (or as close as you can get). */
+  private walkTo(target: Vec2): void {
+    this.path = PathFollower.along(findPath(this.walk, this.self.position, target));
   }
 
   /** The other player nearest a screen point, if close enough on the ground. */
