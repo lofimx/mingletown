@@ -4,10 +4,22 @@ import type { PlayerAction } from "../video/CallMode";
 
 const ACTION_LABEL: Record<PlayerAction, string> = { call: "Call", join: "Join", "in-call": "On call" };
 
-/** "N online" plus who's on this map, with Call/Join buttons in click-to-call maps. */
+interface Row {
+  readonly li: HTMLLIElement;
+  action: PlayerAction | null;
+}
+
+/**
+ * "N online" plus who's on this map, with Call/Join buttons in click-to-call maps.
+ *
+ * Rows are keyed by player and updated in place: a row is created when a
+ * player arrives and removed when they leave, never rebuilt on movement. That
+ * keeps keyboard focus on its buttons, and keeps DOM references stable for
+ * assistive tech and tests.
+ */
 export class RosterPanel {
   onAction: (username: string) => void = () => {};
-  private rendered = "";
+  private readonly rows = new Map<string, Row>();
 
   constructor(
     private readonly count: HTMLElement,
@@ -15,38 +27,57 @@ export class RosterPanel {
   ) {}
 
   render(players: readonly PlayerState[], self: string, actionFor: (username: string) => PlayerAction | null = () => null): void {
-    // Skip identical re-renders: the roster is refreshed on every cable message,
-    // and rebuilding the list would steal focus and hover from its buttons.
-    const signature = JSON.stringify(players.map((p) => [p.username, cellOf(p), actionFor(p.username)]));
-    if (signature === this.rendered) return;
-    this.rendered = signature;
-    this.count.textContent = `${players.length} online`;
-    this.list.replaceChildren(
-      ...players.map((p) => {
-        const li = document.createElement("li");
-        li.dataset.username = p.username;
-        li.dataset.cell = cellOf(p);
-        const name = document.createElement("span");
-        name.textContent = p.username;
-        li.append(name);
-        if (p.username.toLowerCase() === self.toLowerCase()) li.classList.add("km-roster__self");
-        const action = actionFor(p.username);
-        if (action === "in-call") {
-          const badge = document.createElement("span");
-          badge.className = "km-roster__badge";
-          badge.textContent = ACTION_LABEL[action];
-          li.append(badge);
-        } else if (action) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "km-roster__action";
-          button.textContent = ACTION_LABEL[action];
-          button.setAttribute("aria-label", `${ACTION_LABEL[action]} ${p.username}`);
-          button.addEventListener("click", () => this.onAction(p.username));
-          li.append(button);
-        }
-        return li;
-      }),
-    );
+    const countText = `${players.length} online`;
+    if (this.count.textContent !== countText) this.count.textContent = countText;
+
+    const present = new Set<string>();
+    players.forEach((p, index) => {
+      const key = p.username.toLowerCase();
+      present.add(key);
+      const row = this.rows.get(key) ?? this.addRow(p, key === self.toLowerCase());
+      const cell = cellOf(p);
+      if (row.li.dataset.cell !== cell) row.li.dataset.cell = cell;
+      this.updateAction(row, p.username, actionFor(p.username));
+      if (this.list.children[index] !== row.li) this.list.insertBefore(row.li, this.list.children[index] ?? null);
+    });
+
+    for (const [key, row] of this.rows) {
+      if (!present.has(key)) {
+        row.li.remove();
+        this.rows.delete(key);
+      }
+    }
+  }
+
+  private addRow(p: PlayerState, isSelf: boolean): Row {
+    const li = document.createElement("li");
+    li.dataset.username = p.username;
+    if (isSelf) li.classList.add("km-roster__self");
+    const name = document.createElement("span");
+    name.textContent = p.username;
+    li.append(name);
+    const row: Row = { li, action: null };
+    this.rows.set(p.username.toLowerCase(), row);
+    return row;
+  }
+
+  private updateAction(row: Row, username: string, action: PlayerAction | null): void {
+    if (row.action === action) return;
+    row.action = action;
+    row.li.querySelector(".km-roster__action, .km-roster__badge")?.remove();
+    if (action === "in-call") {
+      const badge = document.createElement("span");
+      badge.className = "km-roster__badge";
+      badge.textContent = ACTION_LABEL[action];
+      row.li.append(badge);
+    } else if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "km-roster__action";
+      button.textContent = ACTION_LABEL[action];
+      button.setAttribute("aria-label", `${ACTION_LABEL[action]} ${username}`);
+      button.addEventListener("click", () => this.onAction(username));
+      row.li.append(button);
+    }
   }
 }
