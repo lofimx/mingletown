@@ -2,6 +2,12 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 
+# Build the frontend once, in the parent process, before parallel workers fork.
+# Otherwise several workers render pages at once, each tries to auto-build Vite,
+# and all but one fail with "Found another Vite build process". Skipped when the
+# build is already fresh.
+ViteRuby.commands.build || abort("Vite build failed; see the output above.")
+
 module ActiveSupport
   class TestCase
     parallelize(workers: :number_of_processors)
