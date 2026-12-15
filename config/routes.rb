@@ -16,5 +16,6 @@ Rails.application.routes.draw do
     root "world#show"
     resource :character, only: [ :new, :create ]
     resources :maps, only: [ :show ], param: :slug
+    resources :names, only: [ :index ]
   end
 end

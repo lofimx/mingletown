@@ -37,6 +37,9 @@ export class KeyboardInput {
   }
 }
 
+/** Keys belong to form fields, dialogs, the menu and the chat panel, not to walking. */
 function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return true;
+  return target.closest("[data-captures-keys], dialog") !== null;
 }

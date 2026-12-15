@@ -3,6 +3,8 @@ import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
 import { PreJoin } from "../framework/media/PreJoin";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
+import { ChatAlerts } from "./chat/ChatAlerts";
+import { ChatPanel } from "./chat/ChatPanel";
 import { MapData } from "./core/MapData";
 import { MoveReporter } from "./core/MoveReporter";
 import { nearest } from "./core/Picking";
@@ -54,6 +56,7 @@ export class KenneyMiniGame {
   private self!: Avatar;
   private subscription!: Subscription;
   private call!: CallSession;
+  private chat!: ChatPanel;
   private roster = Roster.empty();
   private reporter = MoveReporter.start();
   private portals!: PortalWatch;
@@ -117,7 +120,18 @@ export class KenneyMiniGame {
         return character ? `${this.config.assetsUrl}/characters/previews/${character}.png` : null;
       },
     );
-    this.call.onChange = () => this.renderRoster();
+    const alerts = new ChatAlerts(this.speaker);
+    this.chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".km-hud--top-right")!,
+      { username: this.config.username, mapSlug: this.config.mapSlug }, this.cable, alerts);
+    this.bindNotificationSwitch(alerts);
+    this.call.onChange = () => {
+      this.renderRoster();
+      this.chat.setCallThread(this.call.callThread());
+    };
+    this.root.querySelector("[data-menu-action=devices]")?.addEventListener("click", () => {
+      this.root.querySelector<HTMLElement>("#km-menu")?.hidePopover();
+      this.call.openDevices();
+    });
     this.rosterPanel.onAction = (username) => this.call.activate(username);
     this.cable.connect();
     // Leave the map as soon as the page goes away, so others see us go immediately.
@@ -233,6 +247,20 @@ export class KenneyMiniGame {
     const [watch, portal] = this.portals.observe(to, this.map);
     this.portals = watch;
     if (portal) this.travel(portal.to);
+  }
+
+  /** The menu's opt-in switch for DM browser notifications (the app never asks unprompted). */
+  private bindNotificationSwitch(alerts: ChatAlerts): void {
+    const toggle = this.root.querySelector<HTMLButtonElement>("[data-menu-action=dm-notifications]");
+    if (!toggle) return;
+    const note = toggle.querySelector<HTMLElement>(".km-menu__note");
+    const sync = (on: boolean) => {
+      toggle.setAttribute("aria-checked", String(on));
+      if (note) note.textContent = alerts.permissionBlocked ? "Blocked in browser settings" : on ? "On" : "Off";
+    };
+    toggle.closest("li")!.hidden = !ChatAlerts.supported;
+    sync(alerts.notificationsOn);
+    toggle.addEventListener("click", async () => sync(await alerts.setNotifications(toggle.getAttribute("aria-checked") !== "true")));
   }
 
   /** Walks through a portal: the server places us at the portal's arrival point. */

@@ -79,3 +79,152 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
   padding: 1px 8px; border-radius: 999px; border: 0; background: var(--km-accent); color: #fff;
 }
 .km-roster__badge { margin-left: auto; font-size: 12px; color: var(--km-muted); }
+
+/* Icons (sprite in kenneymini/shared/_icons) */
+.km-icon { width: 20px; height: 20px; flex: none; }
+.km-icon-button {
+  display: inline-grid; place-content: center; width: 40px; height: 40px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 999px; background: transparent; color: inherit;
+}
+.km-icon-button:hover { background: var(--km-border); }
+:is(.km-icon-button, .km-menu-button, .km-menu__item):focus-visible { outline: 3px solid var(--km-accent); outline-offset: 2px; }
+
+/* Top-right: character + name + hamburger opens the menu */
+.km-hud--top-right { padding: 0.25rem; }
+.km-menu-button {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 999px; background: transparent; color: var(--km-text);
+}
+.km-menu-button:hover { background: var(--km-border); }
+.km-menu-button__avatar { width: 36px; height: 36px; object-fit: contain; border-radius: 999px; background: var(--km-border); }
+
+/* The menu (a native popover: Escape and outside clicks close it) */
+.km-menu {
+  position: fixed; inset: 60px 12px auto auto; margin: 0; width: min(320px, calc(100vw - 24px)); padding: 0.5rem;
+  border: 1px solid var(--km-border); border-radius: 14px; background: var(--km-panel); color: var(--km-text);
+  backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.km-menu__header { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-bottom: 1px solid var(--km-border); }
+.km-menu__header img { width: 56px; height: 56px; object-fit: contain; }
+.km-menu__header > div { flex: 1; min-width: 0; }
+.km-menu__name { font-weight: 800; font-size: 1.05rem; }
+.km-menu__sub { color: var(--km-muted); font-size: 13px; }
+.km-menu__items { list-style: none; margin: 0; padding: 0.25rem 0 0; }
+.km-menu__item {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 48px; padding: 0 0.75rem;
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  border: 0; border-radius: 10px; background: transparent; color: var(--km-text);
+}
+.km-menu__item:hover { background: var(--km-border); }
+.km-menu__item--exit { color: #d93025; }
+
+/* Roster as a collapsible <details> */
+.km-roster summary { cursor: pointer; list-style: none; }
+.km-roster summary::-webkit-details-marker { display: none; }
+.km-roster summary::before { content: "▸ "; }
+.km-roster[open] summary::before { content: "▾ "; }
+
+/* Phones */
+@media (max-width: 640px) {
+  .km-hud--top-left { top: 8px; left: 8px; min-width: 0; padding: 0.4rem 0.6rem; max-width: 55vw; }
+  .km-hud--top-right { top: 8px; right: 8px; }
+  .km-menu-button__name { display: none; }
+  .km-menu {
+    inset: auto 0 0 0; width: 100%; max-height: 85vh; overflow: auto;
+    border-radius: 16px 16px 0 0; padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .km-portal { font-size: 12px; padding: 2px 8px; }
+}
+
+.km-menu__note { margin-left: auto; font-size: 13px; color: var(--km-muted); }
+.km-menu__item[aria-checked="true"] .km-menu__note { color: var(--km-accent); font-weight: 700; }
+
+/* Unread badges */
+.km-badge {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-content: center;
+  font-size: 12px; font-weight: 800; background: var(--km-accent); color: #fff;
+}
+.km-badge[hidden] { display: none; }
+.km-badge--mention { background: #d93025; }
+
+/* Chat toggle (top-right, beside the menu button) */
+.km-hud--top-right { display: flex; align-items: center; gap: 0.25rem; }
+.km-chat-button {
+  position: relative; display: inline-grid; place-content: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 999px; background: transparent; color: var(--km-text);
+}
+.km-chat-button:hover, .km-chat-button[aria-expanded="true"] { background: var(--km-border); }
+.km-chat-button:focus-visible { outline: 3px solid var(--km-accent); outline-offset: 2px; }
+.km-chat-button .km-icon { width: 24px; height: 24px; }
+.km-chat-button .km-badge { position: absolute; top: 0; right: -2px; }
+
+/* Chat panel: right-hand side on desktop */
+.km-chat {
+  position: absolute; z-index: 4; top: 72px; right: 12px; bottom: 76px; width: 360px;
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--km-border); border-radius: 14px; background: var(--km-panel); color: var(--km-text);
+  backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.km-chat[hidden] { display: none; }
+.km-chat-open .mt-strip--self { right: 384px; }
+.km-chat-open .mt-strip--others { right: 600px; }
+.km-chat__header { display: flex; align-items: center; gap: 0.25rem; padding: 0.4rem; border-bottom: 1px solid var(--km-border); }
+.km-chat__header [hidden] { display: none; }
+.km-chat__title { flex: 1; margin: 0 0.25rem; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-chat__title:focus { outline: none; }
+.km-chat__list, .km-chat__newview { flex: 1; overflow: auto; padding: 0.5rem; }
+.km-chat__list[hidden], .km-chat__newview[hidden], .km-chat__room[hidden] { display: none; }
+.km-chat__section h3 { margin: 0.75rem 0.5rem 0.25rem; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--km-muted); }
+.km-chat__section ul { list-style: none; margin: 0; padding: 0; }
+.km-chat__room-item, .km-chat__new {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0 0.6rem;
+  font: inherit; text-align: left; cursor: pointer; border: 0; border-radius: 10px; background: transparent; color: inherit;
+}
+.km-chat__room-item:hover, .km-chat__new:hover { background: var(--km-border); }
+.km-chat__room-item:focus-visible, .km-chat__new:focus-visible { outline: 3px solid var(--km-accent); outline-offset: -3px; }
+.km-chat__room-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-chat__new { font-weight: 700; color: var(--km-accent); }
+.km-chat__notice { margin: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 10px; background: var(--km-border); font-size: 13px; }
+.km-chat__notice[hidden] { display: none; }
+.km-chat__to { display: grid; gap: 0.25rem; font-weight: 700; }
+.km-chat__to input, .km-chat__composer textarea {
+  font: inherit; width: 100%; padding: 0.55rem 0.7rem; border-radius: 10px;
+  border: 1px solid var(--km-border); background: var(--km-panel); color: var(--km-text);
+}
+.km-chat__hint { margin: 0.5rem 0; font-size: 13px; color: var(--km-muted); }
+
+.km-chat__room { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.km-chat__more { align-self: center; margin: 0.5rem; font: inherit; font-size: 13px; cursor: pointer; border: 0; background: none; color: var(--km-accent); }
+.km-chat__more[hidden] { display: none; }
+.km-chat__log { flex: 1; overflow: auto; list-style: none; margin: 0; padding: 0.25rem 0.75rem; }
+.km-chat__message { padding: 0.35rem 0; }
+.km-chat__message--mentions-me { margin: 0 -0.5rem; padding: 0.35rem 0.5rem; border-radius: 8px; background: rgba(255, 210, 63, 0.25); }
+.km-chat__meta { display: flex; gap: 0.5rem; align-items: baseline; font-size: 13px; }
+.km-chat__meta time { color: var(--km-muted); font-size: 12px; }
+.km-chat__body { margin: 0.1rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.km-mention { font-weight: 700; color: var(--km-accent); }
+.km-chat__status { margin: 0 0.75rem; font-size: 13px; color: #d93025; min-height: 0; }
+.km-chat__status:empty { display: none; }
+.km-chat__composer { position: relative; display: flex; gap: 0.4rem; align-items: flex-end; padding: 0.5rem; border-top: 1px solid var(--km-border); }
+.km-chat__composer[hidden] { display: none; }
+.km-chat__composer textarea { resize: none; max-height: 8rem; field-sizing: content; }
+.km-chat__send { color: var(--km-accent); }
+
+/* @name suggestions */
+.km-autocomplete {
+  position: absolute; z-index: 6; left: 0.5rem; right: 0.5rem; bottom: calc(100% - 0.25rem); margin: 0; padding: 0.25rem; list-style: none;
+  border: 1px solid var(--km-border); border-radius: 10px; background: var(--km-panel); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.km-chat__newview { position: relative; }
+.km-chat__newview .km-autocomplete { position: static; margin-top: 0.25rem; }
+.km-autocomplete[hidden] { display: none; }
+.km-autocomplete li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; cursor: pointer; }
+.km-autocomplete li[aria-selected="true"] { background: var(--km-accent); color: #fff; }
+.km-autocomplete__status { font-size: 12px; opacity: 0.8; }
+
+/* Phones: chat is a full-screen sheet */
+@media (max-width: 640px) {
+  .km-chat { inset: 0; width: auto; border-radius: 0; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .km-chat__room-item, .km-chat__new { min-height: 48px; }
+  .km-chat__composer textarea { font-size: 16px; } /* no iOS zoom on focus */
+}

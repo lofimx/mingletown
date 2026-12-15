@@ -66,18 +66,31 @@ export class PreJoin {
   }
 }
 
-export function toggleButton(label: string, onClick: () => void): HTMLButtonElement {
+export function toggleButton(label: string, onClick: () => void, short = label): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "mt-toggle";
   button.dataset.label = label;
+  button.dataset.short = short;
   button.addEventListener("click", onClick);
   return button;
 }
 
+/**
+ * Shows on/off state. The accessible name is always the full "Microphone: on";
+ * narrow screens show a short visible label ("Mic: on").
+ */
 export function setPressed(button: HTMLButtonElement, on: boolean): void {
   const label = button.dataset.label ?? "";
+  const state = on ? "on" : "off";
   button.setAttribute("aria-pressed", String(on));
-  button.textContent = `${label}: ${on ? "on" : "off"}`;
+  button.setAttribute("aria-label", `${label}: ${state}`);
   button.title = `Turn ${label.toLowerCase()} ${on ? "off" : "on"}`;
+  const long = document.createElement("span");
+  long.className = "mt-toggle__long";
+  long.textContent = `${label}: ${state}`;
+  const short = document.createElement("span");
+  short.className = "mt-toggle__short";
+  short.textContent = `${button.dataset.short ?? label}: ${state}`;
+  button.replaceChildren(long, short);
 }

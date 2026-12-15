@@ -35,16 +35,25 @@ export class SpeakerOutput {
     for (const el of this.elements) this.apply(el);
   }
 
-  /** Plays a short chime on the chosen speaker. */
-  async playTestSound(): Promise<void> {
+  /** Plays a short chime on the chosen speaker (the "Test speaker" button). */
+  playTestSound(): Promise<void> {
+    return this.chime([[660, 0], [880, 0.15]], 0.3);
+  }
+
+  /** A quiet notification blip, e.g. for an incoming DM. */
+  playNotification(): Promise<void> {
+    return this.chime([[880, 0], [1320, 0.09]], 0.15);
+  }
+
+  private async chime(notes: ReadonlyArray<readonly [number, number]>, volume: number): Promise<void> {
     const ctx = new AudioContext();
     const out = ctx.createMediaStreamDestination();
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + 0.05);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
     gain.connect(out);
-    for (const [freq, at] of [[660, 0], [880, 0.15]] as const) {
+    for (const [freq, at] of notes) {
       const osc = ctx.createOscillator();
       osc.frequency.value = freq;
       osc.connect(gain);

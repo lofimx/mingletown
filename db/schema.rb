@@ -10,9 +10,45 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "km_call_threads", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "map_slug", null: false
+    t.jsonb "participants", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_km_call_threads_on_token", unique: true
+  end
+
+  create_table "km_chat_messages", force: :cascade do |t|
+    t.string "room_key", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.text "body", null: false
+    t.jsonb "mentions", default: [], null: false
+    t.datetime "created_at", null: false
+    t.index ["room_key", "id"], name: "index_km_chat_messages_on_room_key_and_id"
+  end
+
+  create_table "km_chat_reads", force: :cascade do |t|
+    t.string "reader_key", null: false
+    t.string "room_key", null: false
+    t.bigint "last_read_id", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reader_key", "room_key"], name: "index_km_chat_reads_on_reader_key_and_room_key", unique: true
+  end
+
+  create_table "km_dm_locks", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.string "lock_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_km_dm_locks_on_username_key", unique: true
+  end
 
   create_table "km_maps", force: :cascade do |t|
     t.string "name", null: false

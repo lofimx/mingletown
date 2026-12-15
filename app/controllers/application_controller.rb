@@ -3,8 +3,17 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   helper_method :current_username, :current_user
+  before_action :ensure_browser_secret
 
   private
+
+  # A permanent random secret per browser (not per name), for things bound to
+  # "this browser" such as Kenney Mini's DM lock. Copied into the session so
+  # Action Cable can identify it alongside the name.
+  def ensure_browser_secret
+    cookies.signed.permanent[:mt_browser] = { value: SecureRandom.hex(32), httponly: true, same_site: :lax } if cookies.signed[:mt_browser].blank?
+    session[:browser_secret] = cookies.signed[:mt_browser]
+  end
 
   # The name this browser session is using. The session cookie expires with the
   # browser session; there is no permanent login cookie.

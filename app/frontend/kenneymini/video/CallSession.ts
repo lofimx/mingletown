@@ -101,6 +101,15 @@ export class CallSession {
     this.refresh();
   }
 
+  /** The current click-to-call group's chat thread token, if any. */
+  callThread(): string | null {
+    return this.mode.thread();
+  }
+
+  openDevices(): void {
+    this.controls.openDevices();
+  }
+
   lines(): ConnectionLineData[] {
     return this.mode.lines();
   }

@@ -1,5 +1,6 @@
 require "test_helper"
 require_relative "support/capybara_chrome_reset"
+require_relative "support/capybara_chrome_detached_node"
 require_relative "support/kenneymini_system_helpers"
 
 # Find controls by their accessible name too (e.g. "Call Bob" buttons labelled via aria-label).

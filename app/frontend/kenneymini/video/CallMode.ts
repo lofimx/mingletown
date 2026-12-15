@@ -23,5 +23,7 @@ export interface CallMode {
   peerConnected(username: string): void;
   peerClosed(username: string): void;
   lines(): ConnectionLineData[];
+  /** The current call's chat-thread token (click-to-call groups only). */
+  thread(): string | null;
   leave(): void;
 }

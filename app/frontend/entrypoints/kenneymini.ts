@@ -5,6 +5,17 @@ import { RosterPanel } from "../kenneymini/hud/RosterPanel";
 
 const root = document.getElementById("km-game");
 if (root) {
+  // The player list starts collapsed on phones, where it would cover the world.
+  const roster = root.querySelector<HTMLDetailsElement>(".km-roster");
+  if (roster && window.matchMedia("(max-width: 640px)").matches) roster.open = false;
+
+  // Opening the menu moves focus into it (and back to its button when it closes).
+  const menu = root.querySelector<HTMLElement>("#km-menu");
+  menu?.addEventListener("toggle", (event) => {
+    if ((event as ToggleEvent).newState === "open") menu.querySelector<HTMLElement>(".km-menu__item")?.focus();
+    else if (menu.contains(document.activeElement)) root.querySelector<HTMLElement>("[data-testid=menu-button]")?.focus();
+  });
+
   const data = root.dataset;
   const game = new KenneyMiniGame(
     root,

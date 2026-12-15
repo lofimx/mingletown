@@ -9,18 +9,20 @@ import type { SpeakerOutput } from "../media/SpeakerOutput";
  */
 export class CallControls {
   private readonly leaveButton: HTMLButtonElement;
+  private readonly openDialog: () => void;
   onLeave: () => void = () => {};
 
   constructor(root: HTMLElement, media: LocalMedia, speaker: SpeakerOutput) {
     const bar = el("div", "mt-controls");
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "Call controls");
-    const mic = toggleButton("Microphone", () => void media.setMic(!media.micOn));
-    const camera = toggleButton("Camera", () => void media.setCamera(!media.cameraOn));
+    const mic = toggleButton("Microphone", () => void media.setMic(!media.micOn), "Mic");
+    const camera = toggleButton("Camera", () => void media.setCamera(!media.cameraOn), "Cam");
     const devices = el("button", "mt-toggle", "Devices") as HTMLButtonElement;
     devices.type = "button";
     devices.setAttribute("aria-haspopup", "dialog");
-    this.leaveButton = el("button", "mt-toggle mt-toggle--danger", "Leave call") as HTMLButtonElement;
+    this.leaveButton = el("button", "mt-toggle mt-toggle--danger", "Leave") as HTMLButtonElement;
+    this.leaveButton.setAttribute("aria-label", "Leave call");
     this.leaveButton.type = "button";
     this.leaveButton.hidden = true;
     this.leaveButton.addEventListener("click", () => this.onLeave());
@@ -35,11 +37,13 @@ export class CallControls {
     close.addEventListener("click", () => dialog.close());
     root.append(dialog);
     let panel: DevicePanel | null = null;
-    devices.addEventListener("click", () => {
+    this.openDialog = () => {
+      panel?.dispose();
       panel = new DevicePanel(media, speaker);
       dialog.replaceChildren(el("h2", undefined, "Audio and video"), panel.element, close);
       dialog.showModal();
-    });
+    };
+    devices.addEventListener("click", this.openDialog);
     dialog.addEventListener("close", () => {
       panel?.dispose();
       panel = null;
@@ -51,6 +55,11 @@ export class CallControls {
     };
     media.onChange(sync);
     sync();
+  }
+
+  /** Opens the audio/video settings dialog (also reachable from a world's menu). */
+  openDevices(): void {
+    this.openDialog();
   }
 
   setLeavable(leavable: boolean): void {

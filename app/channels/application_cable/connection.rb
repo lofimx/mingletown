@@ -2,7 +2,7 @@ module ApplicationCable
   # Identifies the socket by the browser session's name and presence token.
   # Rejects the connection if someone else holds the name.
   class Connection < ActionCable::Connection::Base
-    identified_by :username, :presence_token
+    identified_by :username, :presence_token, :browser_secret
 
     def connect
       session = request.session
@@ -10,6 +10,7 @@ module ApplicationCable
 
       self.username = Username.new(session[:username])
       self.presence_token = session[:presence_token]
+      self.browser_secret = session[:browser_secret]
 
       unless Presence.claim(username, token: presence_token)
         logger.info "[Cable] rejected #{username}: name held by another session"

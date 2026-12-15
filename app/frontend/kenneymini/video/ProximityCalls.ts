@@ -50,6 +50,9 @@ export class ProximityCalls implements CallMode {
   lines(): [] {
     return [];
   }
+  thread(): null {
+    return null;
+  }
   leave(): void {
     this.peers.disconnectAll(true);
     this.near.clear();

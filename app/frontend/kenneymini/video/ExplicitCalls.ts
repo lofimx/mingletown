@@ -3,6 +3,7 @@ import type { SignalType } from "../../framework/video/Negotiation";
 import { VideoMeshSet } from "../../framework/video/VideoMeshSet";
 import type { ConnectionLineData } from "../../framework/video/VideoMesh";
 import type { Roster } from "../core/Roster";
+import { uuid } from "../../framework/uuid";
 import type { CallMode, PlayerAction } from "./CallMode";
 
 /**
@@ -14,6 +15,8 @@ import type { CallMode, PlayerAction } from "./CallMode";
 export class ExplicitCalls implements CallMode {
   readonly leavable = true;
   private readonly meshes: VideoMeshSet;
+  /** This group's chat thread token; shared only with group members via call_group. */
+  private threadToken: string | null = null;
 
   constructor(
     private readonly local: string,
@@ -43,10 +46,11 @@ export class ExplicitCalls implements CallMode {
   activate(username: string): void {
     if (same(username, this.local) || this.peers.has(username) || this.meshes.local.isFull()) return;
     this.meshes.addMembers([this.local, username]);
+    this.threadToken ??= uuid();
     const members = [...this.meshes.members];
-    this.signal(username, "call_group", { members: members.filter((m) => !same(m, username)) });
+    this.signal(username, "call_group", { members: members.filter((m) => !same(m, username)), thread: this.threadToken });
     for (const existing of this.peers.usernames()) {
-      this.signal(existing, "call_group", { members: members.filter((m) => !same(m, existing)) });
+      this.signal(existing, "call_group", { members: members.filter((m) => !same(m, existing)), thread: this.threadToken });
     }
     this.peers.connect(username);
     this.groupChanged();
@@ -54,15 +58,21 @@ export class ExplicitCalls implements CallMode {
 
   handleSignal(from: string, type: SignalType, payload: unknown): boolean {
     if (type !== "call_group") return false;
-    const members = ((payload as { members?: string[] }).members ?? []).filter((m) => typeof m === "string");
+    const data = payload as { members?: unknown[]; thread?: unknown };
+    const members = (data.members ?? []).filter((m): m is string => typeof m === "string");
+    const incoming = typeof data.thread === "string" ? data.thread : null;
     const senderKnows = new Set([from, ...members, this.local].map((m) => m.toLowerCase()));
     this.meshes.addMembers([this.local, ...members]);
+    const chosen = mergeThreads(this.threadToken, incoming);
+    const threadDiffers = chosen !== incoming;
+    this.threadToken = chosen;
 
-    // Merging two groups: tell everyone the full membership so all pairs connect.
+    // Merging two groups: tell everyone the full membership (and the surviving
+    // thread) so all pairs connect and share one chat.
     const full = [...this.meshes.members];
-    if (full.some((m) => !senderKnows.has(m.toLowerCase()))) {
+    if (threadDiffers || full.some((m) => !senderKnows.has(m.toLowerCase()))) {
       for (const member of full) {
-        if (!same(member, this.local)) this.signal(member, "call_group", { members: full.filter((m) => !same(m, member)) });
+        if (!same(member, this.local)) this.signal(member, "call_group", { members: full.filter((m) => !same(m, member)), thread: this.threadToken });
       }
     }
     for (const member of members) {
@@ -90,6 +100,7 @@ export class ExplicitCalls implements CallMode {
     this.meshes.removeMember(username);
     if (this.peers.size === 0) {
       this.meshes.clearLocal();
+      this.threadToken = null;
       this.sendLines([]);
     } else {
       this.groupChanged();
@@ -100,9 +111,14 @@ export class ExplicitCalls implements CallMode {
     return this.meshes.allConnectionLines();
   }
 
+  thread(): string | null {
+    return this.meshes.isInCall() ? this.threadToken : null;
+  }
+
   leave(): void {
     this.peers.disconnectAll(true);
     this.meshes.clearLocal();
+    this.threadToken = null;
     this.sendLines([]);
   }
 
@@ -118,6 +134,13 @@ export class ExplicitCalls implements CallMode {
   private broadcastLines(): void {
     this.sendLines(this.meshes.connectionLines());
   }
+}
+
+/** Two groups merging keep the smaller thread token, so everyone converges on one chat. */
+export function mergeThreads(current: string | null, incoming: string | null): string | null {
+  if (!current) return incoming;
+  if (!incoming) return current;
+  return current < incoming ? current : incoming;
 }
 
 function same(a: string, b: string): boolean {

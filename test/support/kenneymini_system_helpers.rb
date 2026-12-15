@@ -19,7 +19,7 @@ module KenneyminiSystemHelpers
     choose character, allow_label_click: true
     click_on "Enter Kenney Mini"
     join media
-    assert_selector "#km-roster li[data-username=#{name}]", wait: 10
+    assert_selector "#km-roster li[data-username=#{name}]", visible: :all, wait: 10 # collapsed on phones
   end
 
   # Answers the pre-join check.
