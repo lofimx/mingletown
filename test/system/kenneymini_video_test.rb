@@ -14,7 +14,7 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
     choose "Knight", allow_label_click: true
     click_on "Enter Kenney Mini"
 
-    within("[role=dialog]", wait: KenneyminiSystemHelpers::WORLD_LOAD) do
+    within("dialog[open]", wait: KenneyminiSystemHelpers::WORLD_LOAD) do
       assert_select "Microphone", selected: "System default"
       assert_select "Camera", selected: "System default"
       assert_selector "select[data-kind=videoinput] option", minimum: 3 # System default + 2 fake cameras

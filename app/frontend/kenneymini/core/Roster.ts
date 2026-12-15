@@ -43,6 +43,14 @@ export class Roster {
     return this.byKey.size;
   }
 
+  /** Who is in `next` but not here (joined), and here but not in `next` (left), by display name. */
+  changesTo(next: Roster): { joined: string[]; left: string[] } {
+    return {
+      joined: next.players().filter((p) => !this.has(p.username)).map((p) => p.username),
+      left: this.players().filter((p) => !next.has(p.username)).map((p) => p.username),
+    };
+  }
+
   players(): PlayerState[] {
     return [...this.byKey.values()].sort((a, b) => a.username.localeCompare(b.username));
   }

@@ -1,4 +1,4 @@
-<%= tag.div id: "km-game", class: "km-game",
+<%= tag.main id: "km-game", class: "km-game",
       data: {
         username: current_username.display,
         map_id: @map.id,
@@ -14,7 +14,7 @@
     <div class="km-hud__map"><%= @map.name %></div>
     <details class="km-roster" open>
       <summary class="km-roster__count" data-testid="roster-count">Connecting…</summary>
-      <ul class="km-roster__list" id="km-roster" aria-live="polite"></ul>
+      <ul class="km-roster__list" id="km-roster" aria-label="Players on this map"></ul>
     </details>
   </div>
 
@@ -38,12 +38,28 @@
         <%= km_icon(:close) %>
       </button>
     </div>
+    <% if @map.portals.any? %>
+      <ul class="km-menu__items km-menu__items--places" aria-label="Go to">
+        <% @map.portals.each do |portal| %>
+          <li>
+            <button type="button" class="km-menu__item" data-portal-to="<%= portal["to"] %>">
+              <%= km_icon(:door) %><span>Go to <%= portal["label"] %></span>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
     <ul class="km-menu__items">
       <li><%= link_to new_kenneymini_character_path, class: "km-menu__item" do %><%= km_icon(:character) %><span>Change character</span><% end %></li>
       <li><button type="button" class="km-menu__item" data-menu-action="devices"><%= km_icon(:devices) %><span>Audio &amp; video settings</span></button></li>
       <li>
         <button type="button" class="km-menu__item" role="switch" aria-checked="false" data-menu-action="dm-notifications">
           <%= km_icon(:bell) %><span>DM notifications</span><span class="km-menu__note">Off</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="km-menu__item" role="switch" aria-checked="true" data-menu-action="letter-keys">
+          <%= km_icon(:keyboard) %><span>Walk with W A S D keys</span><span class="km-menu__note">On</span>
         </button>
       </li>
       <li><%= link_to settings_path, class: "km-menu__item" do %><%= km_icon(:settings) %><span>Account settings</span><% end %></li>

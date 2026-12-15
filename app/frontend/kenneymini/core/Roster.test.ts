@@ -31,4 +31,10 @@ describe("Roster", () => {
   it("lists players sorted by name", () => {
     expect(Roster.of([bob, alice]).players().map((p) => p.username)).toEqual(["Alice", "bob"]);
   });
+
+  it("lists who joined and who left between two rosters", () => {
+    const carol = { ...bob, username: "Carol" };
+    expect(Roster.of([alice, bob]).changesTo(Roster.of([alice, carol]))).toEqual({ joined: ["Carol"], left: ["bob"] });
+    expect(Roster.of([alice]).changesTo(Roster.of([alice]).moved("alice", 5, 5, 0))).toEqual({ joined: [], left: [] });
+  });
 });

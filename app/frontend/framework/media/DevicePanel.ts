@@ -34,6 +34,9 @@ export class DevicePanel {
     const meterEl = el("div", "mt-meter");
     meterEl.setAttribute("role", "meter");
     meterEl.setAttribute("aria-label", "Microphone level");
+    meterEl.setAttribute("aria-valuemin", "0");
+    meterEl.setAttribute("aria-valuemax", "100");
+    meterEl.setAttribute("aria-valuenow", "0");
     meterEl.append(el("span"));
     this.meter = new AudioMeter(meterEl);
     for (const kind of ["audioinput", "audiooutput", "videoinput"] as const) {

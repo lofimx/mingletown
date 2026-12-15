@@ -24,7 +24,7 @@ module KenneyminiSystemHelpers
 
   # Answers the pre-join check.
   def join(media)
-    assert_selector "[role=dialog]", text: "Ready to join", wait: WORLD_LOAD
+    assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
     if media == :with_media
       assert_selector ".mt-prejoin button[aria-pressed=true]", text: "Camera: on", wait: 10
       click_on "Join now"
@@ -69,4 +69,29 @@ module KenneyminiSystemHelpers
       sleep 0.1
     end
   end
+
+  def open_chat
+    find("[data-testid=chat-button]").click
+    assert_selector "#km-chat", visible: true
+  end
+
+  def open_room(title, section: nil, wait: Capybara.default_max_wait_time)
+    scope = section ? "[data-section=#{section}] " : ""
+    find("#{scope}.km-chat__room-item", text: title, match: :first, wait: wait).click
+    assert_selector ".km-chat__title", text: title
+  end
+
+  def composer = find(".km-chat__composer textarea")
+
+  def say(text)
+    composer.send_keys(text, :enter)
+    assert_selector ".km-chat__message", text: text, wait: 10
+  end
+
+  # What the screen-reader live region last said (see Announcer).
+  def assert_announced(text, wait: 10)
+    assert_selector "[data-testid=announcer]", text: text, visible: :all, wait: wait
+  end
+
+  def focused = evaluate_script("document.activeElement")
 end

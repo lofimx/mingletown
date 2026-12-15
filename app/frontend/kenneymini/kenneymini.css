@@ -2,7 +2,8 @@
   --km-panel: rgba(255, 255, 255, 0.88);
   --km-text: #1f2a30;
   --km-muted: #5a6a72;
-  --km-accent: #2f80ed;
+  --km-accent: #1f6fd1; /* fills behind white text (4.9:1) and focus rings */
+  --km-accent-text: #1f6fd1; /* accent-coloured text on panels */
   --km-border: rgba(31, 42, 48, 0.15);
   color-scheme: light dark;
 }
@@ -12,6 +13,7 @@
     --km-text: #eef3f5;
     --km-muted: #9fb0b8;
     --km-border: rgba(238, 243, 245, 0.18);
+    --km-accent-text: #6aa8ff; /* 6.9:1 on the dark panel */
   }
 }
 
@@ -20,6 +22,7 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 
 .km-game { position: fixed; inset: 0; }
 .km-canvas, .km-labels { position: absolute; inset: 0; }
+.km-canvas:focus-visible { outline: 3px solid var(--km-accent); outline-offset: -3px; }
 .km-labels { pointer-events: none; }
 
 .km-label {
@@ -34,7 +37,7 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 }
 .km-hud--top-left { top: 12px; left: 12px; min-width: 160px; }
 .km-hud--top-right { top: 12px; right: 12px; display: flex; gap: 0.9rem; align-items: center; }
-.km-hud a { color: var(--km-accent); }
+.km-hud a { color: var(--km-accent-text); }
 .km-hud__map { font-weight: 800; }
 .km-hud__name { font-weight: 700; }
 
@@ -50,13 +53,27 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 .km-overlay[hidden] { display: none; }
 
 .km-picker { max-width: 900px; margin: 0 auto; padding: 1.5rem 16px; overflow: auto; height: 100vh; }
+/* The picker's text sits on the sky colour, so it needs a sky that suits the colour scheme. */
+body.km:has(.km-picker) { background: #bfe3f1; }
+@media (prefers-color-scheme: dark) { body.km:has(.km-picker) { background: #16313d; } }
 .km-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
 .km-picker__option {
   display: grid; justify-items: center; gap: 0.25rem; padding: 0.6rem; cursor: pointer;
   position: relative; border-radius: 10px; background: var(--km-panel); border: 2px solid transparent;
 }
-.km-picker__option:has(input:checked) { border-color: var(--km-accent); }
+/* Selected: accent border, tint, bold name and a checkmark (not colour alone). */
+.km-picker__option:has(input:checked) {
+  border-color: var(--km-accent); background: color-mix(in srgb, var(--km-accent) 14%, var(--km-panel));
+}
+.km-picker__option:has(input:checked) span { font-weight: 800; }
+.km-picker__option:has(input:checked)::after {
+  content: "✓" / ""; position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 999px; background: var(--km-accent); color: #fff; font-weight: 800;
+}
+/* Keyboard focus: a ring outside the card, distinct from the selected border. */
+.km-picker__option:has(input:focus-visible) { outline: 3px solid var(--km-text); outline-offset: 3px; }
 .km-picker__option input { position: absolute; opacity: 0; }
+.km-button:focus-visible, .km-picker a:focus-visible { outline: 3px solid var(--km-text); outline-offset: 2px; }
 .km-picker__option img { width: 96px; height: 96px; object-fit: contain; }
 .km-button {
   font: inherit; font-weight: 700; cursor: pointer; padding: 0.6rem 1.2rem; border: 0; border-radius: 8px;
@@ -116,7 +133,9 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
   border: 0; border-radius: 10px; background: transparent; color: var(--km-text);
 }
 .km-menu__item:hover { background: var(--km-border); }
-.km-menu__item--exit { color: #d93025; }
+.km-menu__item--exit { color: #c5221f; }
+.km-menu__items--places { border-bottom: 1px solid var(--km-border); padding-bottom: 0.25rem; }
+@media (prefers-color-scheme: dark) { .km-menu__item--exit { color: #ff8a80; } }
 
 /* Roster as a collapsible <details> */
 .km-roster summary { cursor: pointer; list-style: none; }
@@ -137,7 +156,7 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 }
 
 .km-menu__note { margin-left: auto; font-size: 13px; color: var(--km-muted); }
-.km-menu__item[aria-checked="true"] .km-menu__note { color: var(--km-accent); font-weight: 700; }
+.km-menu__item[aria-checked="true"] .km-menu__note { color: var(--km-accent-text); font-weight: 700; }
 
 /* Unread badges */
 .km-badge {
@@ -183,7 +202,7 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 .km-chat__room-item:hover, .km-chat__new:hover { background: var(--km-border); }
 .km-chat__room-item:focus-visible, .km-chat__new:focus-visible { outline: 3px solid var(--km-accent); outline-offset: -3px; }
 .km-chat__room-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.km-chat__new { font-weight: 700; color: var(--km-accent); }
+.km-chat__new { font-weight: 700; color: var(--km-accent-text); }
 .km-chat__notice { margin: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 10px; background: var(--km-border); font-size: 13px; }
 .km-chat__notice[hidden] { display: none; }
 .km-chat__to { display: grid; gap: 0.25rem; font-weight: 700; }
@@ -194,7 +213,7 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 .km-chat__hint { margin: 0.5rem 0; font-size: 13px; color: var(--km-muted); }
 
 .km-chat__room { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.km-chat__more { align-self: center; margin: 0.5rem; font: inherit; font-size: 13px; cursor: pointer; border: 0; background: none; color: var(--km-accent); }
+.km-chat__more { align-self: center; margin: 0.5rem; font: inherit; font-size: 13px; cursor: pointer; border: 0; background: none; color: var(--km-accent-text); }
 .km-chat__more[hidden] { display: none; }
 .km-chat__log { flex: 1; overflow: auto; list-style: none; margin: 0; padding: 0.25rem 0.75rem; }
 .km-chat__message { padding: 0.35rem 0; }
@@ -202,13 +221,13 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 .km-chat__meta { display: flex; gap: 0.5rem; align-items: baseline; font-size: 13px; }
 .km-chat__meta time { color: var(--km-muted); font-size: 12px; }
 .km-chat__body { margin: 0.1rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.km-mention { font-weight: 700; color: var(--km-accent); }
+.km-mention { font-weight: 700; color: var(--km-accent-text); }
 .km-chat__status { margin: 0 0.75rem; font-size: 13px; color: #d93025; min-height: 0; }
 .km-chat__status:empty { display: none; }
 .km-chat__composer { position: relative; display: flex; gap: 0.4rem; align-items: flex-end; padding: 0.5rem; border-top: 1px solid var(--km-border); }
 .km-chat__composer[hidden] { display: none; }
 .km-chat__composer textarea { resize: none; max-height: 8rem; field-sizing: content; }
-.km-chat__send { color: var(--km-accent); }
+.km-chat__send { color: var(--km-accent-text); }
 
 /* @name suggestions */
 .km-autocomplete {

@@ -21,7 +21,7 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     end
 
     # Opening the menu focuses its first item; keys then go to the menu, not to walking.
-    assert_equal "Change character", evaluate_script("document.activeElement.textContent.trim()")
+    assert_equal "Go to Meeting Room", evaluate_script("document.activeElement.textContent.trim()") # places come first
     start = self_cell
     page.driver.browser.action.send_keys(:arrow_right, :arrow_right).perform
     sleep 0.5

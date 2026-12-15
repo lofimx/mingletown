@@ -29,6 +29,8 @@ Kenney Mini has two maps: **Plaza** (click a player, or "Call" in the player lis
 
 Chat (the speech-bubble button, top right) has rooms for everyone, your current map, direct messages (`+ New message`, then `@name`), and each call. Type `@` to mention someone.
 
+Accessibility: Mingle Town aims for WCAG 2.2 AA. In the world, the arrow keys walk (W/A/S/D too, unless you switch them off in the menu), the menu's **Go to …** list takes you through portals, and screen readers hear who arrives, leaves and calls.
+
 ### Kenney Mini assets
 
 The runtime models are committed under `public/kenneymini/assets/` (~12 MB). To re-import them, download the seven Mini zips by hand (kenney.nl blocks scripted downloads) and run:
@@ -41,7 +43,7 @@ script/kenneymini/import_assets.sh ~/Downloads
 
 ```bash
 bin/rails test            # models, integration, channels
-bin/rails test:system     # acceptance: headless Chrome drives Mingle Town -> Kenney Mini
+bin/rails test:system     # acceptance: headless Chrome drives Mingle Town -> Kenney Mini (incl. axe-core accessibility checks)
 npx vitest run            # frontend functional core
 npx tsc -p .              # typecheck
 bin/rubocop -a            # lint

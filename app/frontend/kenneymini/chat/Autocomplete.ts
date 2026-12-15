@@ -22,6 +22,7 @@ export class Autocomplete {
   private readonly list: HTMLUListElement;
   private items: NameSuggestion[] = [];
   private active = -1;
+  private readonly combobox: boolean;
   private requestId = 0;
   private timer = 0;
 
@@ -35,11 +36,16 @@ export class Autocomplete {
     this.list.className = "km-autocomplete";
     this.list.id = `km-autocomplete-${++counter}`;
     this.list.setAttribute("role", "listbox");
+    this.list.setAttribute("aria-label", "Name suggestions");
     this.list.hidden = true;
     field.after(this.list);
+    // An <input> becomes a full combobox. A <textarea> can't take that role (or
+    // aria-expanded), so it stays a textbox that owns the listbox.
+    this.combobox = field instanceof HTMLInputElement;
+    if (this.combobox) field.setAttribute("role", "combobox");
     field.setAttribute("aria-autocomplete", "list");
     field.setAttribute("aria-controls", this.list.id);
-    field.setAttribute("aria-expanded", "false");
+    this.setExpanded(false);
     field.addEventListener("input", () => this.schedule());
     field.addEventListener("click", () => this.schedule());
     field.addEventListener("blur", () => window.setTimeout(() => this.close(), 150));
@@ -67,7 +73,7 @@ export class Autocomplete {
 
   close(): void {
     this.list.hidden = true;
-    this.field.setAttribute("aria-expanded", "false");
+    this.setExpanded(false);
     this.field.removeAttribute("aria-activedescendant");
     this.active = -1;
   }
@@ -91,9 +97,13 @@ export class Autocomplete {
     });
     [...this.list.children].forEach((li, i) => (li.id = `${this.list.id}-${i}`));
     this.list.hidden = false;
-    this.field.setAttribute("aria-expanded", "true");
+    this.setExpanded(true);
     this.active = -1;
     this.move(1);
+  }
+
+  private setExpanded(open: boolean): void {
+    if (this.combobox) this.field.setAttribute("aria-expanded", String(open));
   }
 
   private option(item: NameSuggestion): HTMLElement {

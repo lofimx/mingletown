@@ -3,6 +3,7 @@ import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
 import { PreJoin } from "../framework/media/PreJoin";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
+import { Announcer } from "../framework/ui/Announcer";
 import { ChatAlerts } from "./chat/ChatAlerts";
 import { ChatPanel } from "./chat/ChatPanel";
 import { MapData } from "./core/MapData";
@@ -50,6 +51,9 @@ export class KenneyMiniGame {
   private readonly media = new LocalMedia(this.prefs);
   private readonly speaker = new SpeakerOutput();
   private readonly callLines = new CallLines();
+  private readonly announcer: Announcer;
+  private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private rosterLoaded = false;
   private view!: WorldView;
   private map!: MapData;
   private walk!: Walkability;
@@ -75,6 +79,7 @@ export class KenneyMiniGame {
     this.library = new ModelLibrary(config.assetsUrl);
     this.facing = config.player.facing;
     this.speaker.follow(this.media);
+    this.announcer = new Announcer(root);
   }
 
   async start(): Promise<void> {
@@ -82,6 +87,7 @@ export class KenneyMiniGame {
     this.map = MapData.parse((await (await fetch(this.config.mapUrl)).json()).map_data);
     this.walk = Walkability.fromMap(this.map);
     this.view = new WorldView(this.root);
+    this.describeCanvas();
     await this.view.addMap(this.map, this.library);
     this.view.add(this.callLines.root);
     this.addPortalLabels();
@@ -96,6 +102,8 @@ export class KenneyMiniGame {
     this.hideOverlay();
 
     await PreJoin.run(this.root, `Ready to join ${this.config.mapName}?`, this.media, this.speaker, this.prefs);
+    // Start keyboard users in the world (the pre-join dialog, if shown, had focus).
+    this.view.canvas.focus({ preventScroll: true });
 
     this.listenForPointer();
     this.connect();
@@ -129,9 +137,14 @@ export class KenneyMiniGame {
       this.chat.setCallThread(this.call.callThread());
     };
     this.root.querySelector("[data-menu-action=devices]")?.addEventListener("click", () => {
+      // Focus the menu button first: the dialog returns focus to whatever had it.
+      this.root.querySelector<HTMLElement>("[data-testid=menu-button]")?.focus();
       this.root.querySelector<HTMLElement>("#km-menu")?.hidePopover();
       this.call.openDevices();
     });
+    this.call.announce = (text) => this.announcer.say(text);
+    this.bindLetterKeysSwitch();
+    this.bindPlaces();
     this.rosterPanel.onAction = (username) => this.call.activate(username);
     this.cable.connect();
     // Leave the map as soon as the page goes away, so others see us go immediately.
@@ -167,10 +180,26 @@ export class KenneyMiniGame {
 
   private setRoster(next: Roster): void {
     const membershipChanged = next.size !== this.roster.size || next.players().some((p) => !this.roster.has(p.username));
+    if (membershipChanged) this.announceRoster(next);
     this.roster = next;
     this.renderRoster();
     this.syncAvatars();
     if (membershipChanged) this.call.rosterChanged(next);
+  }
+
+  /** Tells screen-reader users who's here on arrival, then who comes and goes. */
+  private announceRoster(next: Roster): void {
+    const others = (r: Roster) => r.players().map((p) => p.username).filter((u) => !this.isSelf(u));
+    const map = this.config.mapName;
+    if (!this.rosterLoaded) {
+      this.rosterLoaded = true;
+      const names = others(next);
+      this.announcer.say(names.length ? `You're in ${map} with ${listOf(names)}.` : `You're in ${map}. Nobody else is here yet.`);
+      return;
+    }
+    const { joined, left } = this.roster.changesTo(next);
+    for (const name of joined.filter((u) => !this.isSelf(u))) this.announcer.say(`${name} joined ${map}.`);
+    for (const name of left.filter((u) => !this.isSelf(u))) this.announcer.say(`${name} left ${map}.`);
   }
 
   private renderRoster(): void {
@@ -215,7 +244,7 @@ export class KenneyMiniGame {
     this.self.update(dt);
     this.call.tick(this.self.position, this.roster);
     this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
-    this.view.follow(this.self.position, dt);
+    this.view.follow(this.self.position, dt, this.reducedMotion.matches);
     this.view.render();
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -263,9 +292,52 @@ export class KenneyMiniGame {
     toggle.addEventListener("click", async () => sync(await alerts.setNotifications(toggle.getAttribute("aria-checked") !== "true")));
   }
 
+  /** The menu's switch for walking with W/A/S/D (arrow keys always work). */
+  private bindLetterKeysSwitch(): void {
+    const toggle = this.root.querySelector<HTMLButtonElement>("[data-menu-action=letter-keys]");
+    if (!toggle) return;
+    const note = toggle.querySelector<HTMLElement>(".km-menu__note");
+    const sync = () => {
+      toggle.setAttribute("aria-checked", String(this.keyboard.letters));
+      if (note) note.textContent = this.keyboard.letters ? "On" : "Off";
+    };
+    sync();
+    toggle.addEventListener("click", () => {
+      this.keyboard.setLetters(!this.keyboard.letters);
+      sync();
+      this.describeCanvas();
+    });
+  }
+
+  /** The menu's "Go to …" list: the same as walking into that portal. */
+  private bindPlaces(): void {
+    for (const button of this.root.querySelectorAll<HTMLButtonElement>("[data-portal-to]")) {
+      button.addEventListener("click", () => {
+        this.root.querySelector<HTMLElement>("#km-menu")?.hidePopover();
+        this.travel(button.dataset.portalTo!);
+      });
+    }
+  }
+
+  /**
+   * The canvas is one focusable "application" for screen readers (keys pass
+   * straight through to walking), named after the map with how to move.
+   */
+  private describeCanvas(): void {
+    const canvas = this.view.canvas;
+    canvas.tabIndex = 0;
+    canvas.setAttribute("role", "application");
+    canvas.setAttribute("aria-roledescription", "world");
+    const keys = this.keyboard.letters ? "arrow keys or W A S D" : "arrow keys";
+    canvas.setAttribute("aria-label", `${this.config.mapName}. Use the ${keys} to walk. The menu lists places to go.`);
+  }
+
   /** Walks through a portal: the server places us at the portal's arrival point. */
   private travel(slug: string): void {
+    if (this.leaving) return;
     this.leaving = true;
+    const label = this.map.portals.find((p) => p.to === slug)?.label;
+    if (label) this.announcer.say(`Going to ${label}…`);
     this.subscription.perform("move", { x: this.self.position.x, z: this.self.position.z, facing: this.facing });
     window.location.assign(`/kenneymini/maps/${encodeURIComponent(slug)}?from=${encodeURIComponent(this.config.mapSlug)}`);
   }
@@ -353,4 +425,9 @@ export class KenneyMiniGame {
   private hideOverlay(): void {
     this.overlay.hidden = true;
   }
+}
+
+/** "Bob", "Bob and Carol", "Bob, Carol and Dan". */
+function listOf(names: readonly string[]): string {
+  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }

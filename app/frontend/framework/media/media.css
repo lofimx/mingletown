@@ -4,7 +4,7 @@
   --mt-call-text: #1f2a30;
   --mt-call-muted: #5a6a72;
   --mt-call-border: rgba(31, 42, 48, 0.18);
-  --mt-call-accent: #2f80ed;
+  --mt-call-accent: #1f6fd1;
   --mt-call-danger: #d93025;
   --mt-call-tile: #1b2226;
 }
@@ -45,14 +45,18 @@
 .mt-devices__hint { margin: 0; font-size: 13px; color: var(--mt-call-muted); min-height: 1em; }
 .mt-meter { height: 6px; border-radius: 3px; background: var(--mt-call-border); overflow: hidden; }
 .mt-meter span { display: block; height: 100%; width: calc(var(--level, 0) * 100%); background: #3bb273; transition: width 80ms linear; }
+@media (prefers-reduced-motion: reduce) { .mt-meter span { transition: none; } }
 
 /* Pre-join check */
 .mt-prejoin {
-  position: absolute; inset: 0; z-index: 5; display: grid; align-content: center; gap: 1rem;
-  padding: 1.5rem max(16px, calc((100% - 760px) / 2)); overflow: auto;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  gap: 1rem; padding: 1.5rem max(16px, calc((100% - 760px) / 2)); overflow: auto;
   background: var(--mt-call-panel); color: var(--mt-call-text);
 }
+.mt-prejoin[open] { display: grid; align-content: safe center; } /* "safe": never push the top out of reach when it overflows */
+.mt-prejoin::backdrop { background: transparent; }
 .mt-prejoin h2 { margin: 0; }
+.mt-prejoin h2:focus { outline: none; } /* focused only to start reading here; not a control */
 .mt-prejoin__toggles, .mt-prejoin__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
 /* Device dialog */
@@ -106,7 +110,8 @@
   .mt-tile--enlarged { width: min(320px, calc(100vw - 16px)); }
   .mt-controls { bottom: max(8px, env(safe-area-inset-bottom)); gap: 0.25rem; max-width: calc(100vw - 16px); }
   .mt-controls .mt-toggle { padding: 0.5rem 0.7rem; font-size: 13px; }
-  .mt-prejoin { padding: 1rem 16px; align-content: start; }
+  .mt-prejoin { padding: 1rem 16px; }
+  .mt-prejoin[open] { align-content: start; }
 }
 
 .mt-toggle { white-space: nowrap; }

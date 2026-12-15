@@ -3,6 +3,7 @@
   "type": "module",
   "devDependencies": {
     "@types/three": "^0.187.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",

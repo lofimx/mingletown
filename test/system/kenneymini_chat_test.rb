@@ -156,24 +156,4 @@ class KenneyminiChatTest < ApplicationSystemTestCase
     click_on "Menu"
     assert_selector "[role=switch][aria-checked=false]", text: "DM notifications"
   end
-
-  private
-
-  def open_chat
-    find("[data-testid=chat-button]").click
-    assert_selector "#km-chat", visible: true
-  end
-
-  def open_room(title, section: nil, wait: Capybara.default_max_wait_time)
-    scope = section ? "[data-section=#{section}] " : ""
-    find("#{scope}.km-chat__room-item", text: title, match: :first, wait: wait).click
-    assert_selector ".km-chat__title", text: title
-  end
-
-  def composer = find(".km-chat__composer textarea")
-
-  def say(text)
-    composer.send_keys(text, :enter)
-    assert_selector ".km-chat__message", text: text, wait: 10
-  end
 end

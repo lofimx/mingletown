@@ -23,10 +23,12 @@ export class PreJoin {
       return remembered;
     }
 
-    const dialog = el("section", "mt-prejoin");
-    dialog.setAttribute("role", "dialog");
-    dialog.setAttribute("aria-modal", "true");
+    // A native modal <dialog>: it traps focus and makes the page behind it inert.
+    // Escape doesn't dismiss it: you must choose how to join.
+    const dialog = document.createElement("dialog");
+    dialog.className = "mt-prejoin";
     dialog.setAttribute("aria-labelledby", "mt-prejoin-title");
+    dialog.addEventListener("cancel", (e) => e.preventDefault());
     const heading = el("h2", undefined, title);
     heading.id = "mt-prejoin-title";
     const panel = new DevicePanel(media, speaker);
@@ -40,6 +42,7 @@ export class PreJoin {
     actions.append(join, without);
     dialog.append(heading, panel.element, toggles, actions);
     host.append(dialog);
+    dialog.showModal();
 
     const sync = () => {
       setPressed(micButton, media.micOn);
@@ -48,7 +51,10 @@ export class PreJoin {
     const unsubscribe = media.onChange(sync);
     sync();
     void media.start(true, true);
-    join.focus();
+    // Start at the heading, so screen readers hear what this is and the top
+    // isn't scrolled away on small screens; Tab reaches the controls.
+    heading.tabIndex = -1;
+    heading.focus();
 
     const choice = await new Promise<JoinChoice>((resolve) => {
       join.addEventListener("click", () => resolve({ mic: media.micOn, camera: media.cameraOn }));
@@ -60,6 +66,7 @@ export class PreJoin {
     });
     unsubscribe();
     panel.dispose();
+    dialog.close();
     dialog.remove();
     prefs.saveJoinChoice(choice);
     return choice;

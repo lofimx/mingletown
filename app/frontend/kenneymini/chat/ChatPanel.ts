@@ -28,6 +28,7 @@ const SECTION_TITLES = { rooms: "Rooms", dms: "Direct messages", calls: "Calls" 
 export class ChatPanel {
   readonly button: HTMLButtonElement;
   private readonly panel: HTMLElement;
+  private quietTimer = 0;
   private readonly client: ChatClient;
   private rooms: ChatRooms;
   private readonly threads = new Map<string, Thread>();
@@ -199,7 +200,10 @@ export class ChatPanel {
       },
       history: (room, messages, more) => {
         this.threads.set(room, (this.threads.get(room) ?? Thread.empty()).withPage(messages, more));
-        if (room === this.current) this.renderLog(true);
+        if (room === this.current) {
+          this.quietLog();
+          this.renderLog(true);
+        }
       },
       message: (message) => this.receive(message),
       error: (room, reason) => {
@@ -235,6 +239,7 @@ export class ChatPanel {
     this.status.textContent = "";
     if (!this.threads.get(key)?.loaded) this.client.history(key);
     this.show("room");
+    this.quietLog();
     this.renderLog(true);
     this.markCurrentRead();
     this.input.focus();
@@ -337,6 +342,17 @@ export class ChatPanel {
     badge.textContent = room.mention ? `@${room.unread || ""}` : String(room.unread);
     badge.classList.toggle("km-badge--mention", room.mention);
     b.setAttribute("aria-label", [title, room.unread ? `${room.unread} unread` : "", room.mention ? "mentions you" : ""].filter(Boolean).join(", "));
+  }
+
+  /**
+   * The log is a polite live region so new messages are read out. Switching
+   * rooms or loading history would read out the whole page, so silence it
+   * briefly while that settles.
+   */
+  private quietLog(): void {
+    this.log.setAttribute("aria-live", "off");
+    window.clearTimeout(this.quietTimer);
+    this.quietTimer = window.setTimeout(() => this.log.setAttribute("aria-live", "polite"), 1000);
   }
 
   /** Renders the current room's messages; keeps you at the bottom if you were there. */

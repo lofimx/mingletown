@@ -7,15 +7,43 @@ const KEYS: Record<string, keyof DirectionKeys> = {
   ArrowRight: "right", KeyD: "right",
 };
 
-/** Tracks held movement keys, ignoring keys typed into form fields. */
+const LETTERS_KEY = "km.letterKeys";
+
+/**
+ * Tracks held movement keys, ignoring keys typed into form fields.
+ *
+ * Arrow keys always walk. W/A/S/D are single-letter shortcuts, so they can be
+ * turned off (WCAG 2.1.4): speech-input users can otherwise walk by accident.
+ */
 export class KeyboardInput {
   private readonly held = new Set<keyof DirectionKeys>();
   onKeyDown: () => void = () => {};
+  letters = KeyboardInput.lettersPreferred();
+
+  /** The remembered W/A/S/D choice for this browser (on unless turned off). */
+  static lettersPreferred(storage: Pick<Storage, "getItem"> | null = safeStorage()): boolean {
+    try {
+      return storage?.getItem(LETTERS_KEY) !== "off";
+    } catch {
+      return true;
+    }
+  }
+
+  setLetters(on: boolean, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
+    this.letters = on;
+    if (!on) this.held.clear();
+    try {
+      storage?.setItem(LETTERS_KEY, on ? "on" : "off");
+    } catch {
+      // Private mode or blocked storage: the choice lasts for this page only.
+    }
+  }
 
   constructor(target: Window = window) {
     target.addEventListener("keydown", (e) => {
       const dir = KEYS[e.code];
       if (!dir || isTyping(e.target)) return;
+      if (!this.letters && e.code.startsWith("Key")) return;
       e.preventDefault();
       this.held.add(dir);
       this.onKeyDown();
@@ -42,4 +70,12 @@ function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return true;
   return target.closest("[data-captures-keys], dialog") !== null;
+}
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }

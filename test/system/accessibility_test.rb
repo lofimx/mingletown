@@ -1,0 +1,174 @@
+require "application_system_test_case"
+
+# WCAG 2.2 AA checks (see doc/bort/accessibility.md): axe-core on every page and
+# HUD state in both colour schemes and at desktop and phone widths, plus the
+# keyboard and screen-reader behaviour axe can't see.
+class AccessibilityTest < ApplicationSystemTestCase
+  include KenneyminiSystemHelpers
+  include AxeHelpers
+
+  PHONE = [ 390, 844 ].freeze
+  DESKTOP = [ 1280, 800 ].freeze
+
+  setup do
+    plaza
+    Kenneymini::Player.for(username("Carol")).update!(character: "character-worker") # known, offline: for @name suggestions
+  end
+  teardown { page.current_window.resize_to(*DESKTOP) }
+
+  # One light and one dark pass; between them every scheme and width is covered.
+  { "light, desktop" => [ "light", DESKTOP ], "dark, phone" => [ "dark", PHONE ] }.each do |label, (scheme, size)|
+    test "axe finds no WCAG A/AA violations on any page or HUD state (#{label})" do
+      page.current_window.resize_to(*size)
+      emulate_media(scheme)
+
+      visit root_path
+      assert_accessible
+      log_in_as "Alice"
+      assert_accessible
+      visit settings_path
+      assert_accessible
+
+      visit root_path
+      click_on "Enter Kenney Mini"
+      assert_accessible
+      choose "Knight", allow_label_click: true
+      click_on "Enter Kenney Mini"
+      assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
+      assert_selector ".mt-prejoin button[aria-pressed=true]", text: "Camera: on", wait: 10
+      assert_accessible
+      click_on "Join now"
+      assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+      assert_accessible
+
+      click_on "Menu"
+      assert_accessible
+      send_keys :escape
+
+      open_chat
+      assert_accessible
+      open_room "Everyone"
+      composer.send_keys("hi @Ca")
+      assert_selector ".km-autocomplete li", text: "@Carol"
+      assert_accessible
+      click_on "Back to rooms"
+      click_on "New message"
+      fill_in "Send a direct message to", with: "@ca"
+      assert_selector ".km-autocomplete li", text: "@Carol"
+      assert_accessible
+      click_on "Close chat"
+
+      click_on "Menu"
+      click_on "Audio & video settings"
+      assert_selector "dialog[open]", text: "Audio and video"
+      assert_accessible
+    end
+  end
+
+  test "the pre-join check is modal: it starts at its heading and keeps focus inside" do
+    log_in_as "Alice"
+    click_on "Enter Kenney Mini"
+    choose "Knight", allow_label_click: true
+    click_on "Enter Kenney Mini"
+    assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
+    assert_equal "Ready to join Plaza?", evaluate_script("document.activeElement.textContent")
+
+    12.times do
+      send_keys :tab
+      # Past the last control, Chrome moves focus to its own UI (the body, headless), never to the page behind.
+      assert evaluate_script("document.activeElement === document.body || document.activeElement.closest('dialog.mt-prejoin') !== null"),
+        "focus reached the page behind the pre-join dialog"
+    end
+    send_keys :escape
+    assert_selector "dialog[open]", text: "Ready to join" # Escape doesn't skip the choice
+  end
+
+  test "the world is a labelled, focusable application you can walk in with the arrow keys" do
+    enter_world_as "Alice", character: "Knight"
+    canvas = find("canvas.km-canvas")
+    assert_equal "application", canvas["role"]
+    assert_match(/\APlaza\. Use the arrow keys or W A S D to walk\./, canvas["aria-label"])
+
+    assert_equal "0", canvas["tabindex"]
+    assert_equal "km-canvas", evaluate_script("document.activeElement.className"), "joining starts keyboard users in the world"
+    start = self_cell
+    walk :arrow_right
+    refute_equal start, self_cell
+    assert_announced "You're in Plaza. Nobody else is here yet."
+  end
+
+  test "W A S D can be turned off from the menu, and the choice is remembered; arrows still walk" do
+    enter_world_as "Alice", character: "Knight"
+    click_on "Menu"
+    find("[role=switch]", text: "Walk with W A S D keys").click
+    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys"
+    send_keys :escape
+
+    start = self_cell
+    page.driver.browser.action.key_down("d").perform
+    sleep 1
+    page.driver.browser.action.key_up("d").perform
+    assert_equal start, self_cell, "D shouldn't walk once letter keys are off"
+    walk :arrow_right
+    assert_match(/Use the arrow keys to walk/, find("canvas.km-canvas")["aria-label"])
+
+    refresh
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys", visible: :all
+  end
+
+  test "the menu's Go to list takes a portal without finding it on the map" do
+    meeting_room
+    enter_world_as "Alice", character: "Knight"
+    click_on "Menu"
+    click_on "Go to Meeting Room"
+    assert_current_path(%r{/kenneymini/maps/meeting-room}, wait: 30)
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    assert_announced "You're in Meeting Room."
+    click_on "Menu"
+    assert_button "Go to Plaza"
+  end
+
+  test "screen readers hear who arrives and leaves" do
+    using_session(:alice) { enter_world_as "Alice", character: "Knight" }
+    using_session(:bob) do
+      enter_world_as "Bob", character: "Robot"
+      assert_announced "You're in Plaza with Alice."
+    end
+    using_session(:alice) { assert_announced "Bob joined Plaza." }
+    using_session(:bob) { visit root_path }
+    using_session(:alice) { assert_announced "Bob left Plaza." }
+  end
+
+  test "focus returns to the menu button after the audio & video settings dialog" do
+    enter_world_as "Alice", character: "Knight"
+    click_on "Menu"
+    click_on "Audio & video settings"
+    within("dialog[open]") { click_on "Done" }
+    assert_equal "Menu", evaluate_script("document.activeElement.getAttribute('aria-label')")
+  end
+
+  test "the character picker shows keyboard focus and a selected state that isn't colour alone" do
+    log_in_as "Alice"
+    click_on "Enter Kenney Mini"
+    choose "Knight", allow_label_click: true
+    knight = find("label.km-picker__option", text: "Knight")
+    assert_equal "800", evaluate_script("getComputedStyle(arguments[0].querySelector('span')).fontWeight", knight)
+    assert_equal "\"✓\" / \"\"", evaluate_script("getComputedStyle(arguments[0], '::after').content", knight)
+
+    find("input[value=character-knight]", visible: :all).send_keys(:arrow_right) # keyboard moves to the next card
+    focused_card = evaluate_script("document.activeElement.closest('label')")
+    refute_equal "none", evaluate_script("getComputedStyle(arguments[0]).outlineStyle", focused_card)
+  end
+
+  private
+
+  def emulate_media(scheme)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
+      { name: "prefers-color-scheme", value: scheme },
+      { name: "prefers-reduced-motion", value: "reduce" } # no mid-fade colours for axe to measure
+    ])
+  end
+
+  def send_keys(*keys) = page.driver.browser.action.send_keys(*keys).perform
+end

@@ -25,6 +25,8 @@ export class CallSession {
   private readonly controls: CallControls;
   readonly mode: CallMode;
   onChange: () => void = () => {};
+  /** Spoken to screen readers (see Announcer). */
+  announce: (text: string) => void = () => {};
 
   constructor(
     private readonly root: HTMLElement,
@@ -43,11 +45,13 @@ export class CallSession {
     this.peers = new PeerMesh(local, media, signal, {
       remoteStream: (u, stream) => this.strip.addRemote(u, stream),
       connected: (u) => {
+        this.announce(`You're on a call with ${u}.`);
         this.strip.setConnected(u);
         this.mode.peerConnected(u);
         this.refresh();
       },
       closed: (u) => {
+        this.announce(`Call with ${u} ended.`);
         this.strip.remove(u);
         this.mode.peerClosed(u);
         this.refresh();

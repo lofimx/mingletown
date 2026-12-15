@@ -3,7 +3,8 @@
   --mt-surface: #ffffff;
   --mt-text: #23201c;
   --mt-muted: #6b645a;
-  --mt-accent: #e8603c;
+  --mt-accent: #b93d14; /* fill behind white text: 5.6:1 */
+  --mt-link: #b93d14;
   --mt-accent-text: #ffffff;
   --mt-border: #ddd4c6;
   --mt-alert: #b3261e;
@@ -19,6 +20,7 @@
     --mt-border: #3b3630;
     --mt-alert: #ff8a80;
     --mt-notice: #81c784;
+    --mt-link: #ff8a65; /* 6.8:1 on the dark surface */
   }
 }
 
@@ -66,8 +68,9 @@ body.mt {
   padding: 0.55rem 1.1rem; border: 0; border-radius: 8px;
   background: var(--mt-accent); color: var(--mt-accent-text); text-decoration: none;
 }
-.mt-link-button { font: inherit; background: none; border: 0; padding: 0; color: var(--mt-accent); cursor: pointer; text-decoration: underline; }
-a { color: var(--mt-accent); }
+.mt-link-button { font: inherit; background: none; border: 0; padding: 0; color: var(--mt-link); cursor: pointer; text-decoration: underline; }
+a { color: var(--mt-link); }
+:is(a, button, input, .mt-button):focus-visible { outline: 3px solid var(--mt-link); outline-offset: 2px; }
 
 .mt-worlds { list-style: none; padding: 0; display: grid; gap: 1rem; }
 .mt-world { border: 1px solid var(--mt-border); border-radius: 10px; padding: 1rem; }
@@ -76,3 +79,14 @@ a { color: var(--mt-accent); }
 .mt-flash { padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid currentColor; }
 .mt-flash--alert { color: var(--mt-alert); }
 .mt-flash--notice { color: var(--mt-notice); }
+
+/* Screen-reader-only text (announcements, extra labels). */
+.mt-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-loading { transition: none; }
+  .mt-loading__bar span { animation: none; width: 100%; }
+}

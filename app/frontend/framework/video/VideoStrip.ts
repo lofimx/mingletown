@@ -26,6 +26,7 @@ export class VideoStrip {
     this.enlarged = loadEnlarged();
     this.others = el("div", "mt-strip mt-strip--others");
     this.self = el("div", "mt-strip mt-strip--self");
+    this.others.setAttribute("role", "group");
     this.others.setAttribute("aria-label", "Call participants");
     root.append(this.others, this.self);
 
