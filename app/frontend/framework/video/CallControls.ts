@@ -53,9 +53,6 @@ export class CallControls {
   }
 
   /** Opens the audio/video settings dialog (also reachable from a world's menu). */
-  openDevices(): void {
-    this.openDialog();
-  }
 
   setLeavable(leavable: boolean): void {
     this.leaveButton.hidden = !leavable;

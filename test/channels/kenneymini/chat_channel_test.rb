@@ -145,4 +145,11 @@ class Kenneymini::ChatChannelTest < ActionCable::Channel::TestCase
     subscribe map: "nowhere"
     assert subscription.rejected?
   end
+
+  test "a deleted map's room can't be joined, so it's a read-only archive" do
+    meeting_room.update_columns(deleted_at: Time.current)
+    stub_connection username: username("Alice"), presence_token: "t", browser_secret: "b"
+    subscribe map: "meeting-room"
+    assert subscription.rejected?
+  end
 end

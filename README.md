@@ -69,6 +69,15 @@ Admins are claimed names (with a password) flagged by a rake task:
 bin/rails mingletown:admin[name]
 ```
 
+## Moderators
+
+Kenney Mini moderators can create, edit, delete and restore maps in the map editor (`/kenneymini/editor`, or "Edit this map" in the world menu). Only claimed names (with a password) can be moderators, and they must be logged in with it. Admins aren't moderators unless granted.
+
+```bash
+bin/rails kenneymini:moderator[name]     # grant
+bin/rails kenneymini:unmoderator[name]   # revoke
+```
+
 ## License
 
 `AGPL-3.0`

@@ -14,8 +14,10 @@ module Kenneymini
     def character_chosen? = character.present?
 
     # Places the player on +map+: at +at+ (e.g. a portal's arrival point) if given,
-    # otherwise where they last were on that map, otherwise at its spawn.
+    # otherwise where they last were on that map, otherwise at its spawn. An
+    # arrival point outside the map (it was made smaller since) is ignored.
     def enter(map, at: nil)
+      at = nil if at && !map.in_bounds?(at["x"], at["z"])
       if at
         update!(map: map, x: at["x"], z: at["z"], facing: 0.0)
       elsif map_id != map.id || x.nil?

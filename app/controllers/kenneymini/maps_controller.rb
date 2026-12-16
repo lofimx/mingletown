@@ -6,9 +6,13 @@ module Kenneymini
   class MapsController < BaseController
     def show
       @map = Map.find_by!(slug: params[:slug])
+      if @map.deleted?
+        return redirect_to kenneymini_map_path(Map.default), alert: "#{@map.name} has been closed." if request.format.html?
+        return head :not_found
+      end
 
       respond_to do |format|
-        format.json { render json: { id: @map.id, slug: @map.slug, name: @map.name, video_mode: @map.video_mode, map_data: @map.map_data } }
+        format.json { render json: { id: @map.id, slug: @map.slug, name: @map.name, video_mode: @map.video_mode, map_data: @map.player_map_data } }
         format.html { enter_map }
       end
     end
@@ -20,7 +24,7 @@ module Kenneymini
 
       if @map.full_for?(current_username)
         fallback = Map.default
-        return redirect_to kenneymini_map_path(fallback == @map ? Map.where.not(id: @map.id).first! : fallback),
+        return redirect_to kenneymini_map_path(fallback == @map ? Map.live.where.not(id: @map.id).first! : fallback),
                            alert: "#{@map.name} is full (#{@map.capacity} people). Try again soon."
       end
 

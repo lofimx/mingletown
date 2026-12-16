@@ -9,11 +9,14 @@ module Kenneymini
       "meeting-room" => { name: "Meeting Room", video_mode: "room", capacity: 6 }
     }.freeze
 
-    # Creates or refreshes every seed map (idempotent).
+    # Creates any seed map that doesn't exist yet. Never touches existing maps:
+    # moderators edit them in the map editor, and seeds run on every deploy.
+    # (A soft-deleted seed map stays deleted.)
     def self.seed!
       MAPS.each do |slug, attrs|
-        map = Map.find_or_initialize_by(slug: slug)
-        map.update!(**attrs, map_data: public_send(slug.underscore))
+        Map.find_or_create_by!(slug: slug) do |map|
+          map.assign_attributes(**attrs, map_data: public_send(slug.underscore))
+        end
       end
     end
 

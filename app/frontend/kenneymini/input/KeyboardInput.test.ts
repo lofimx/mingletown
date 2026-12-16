@@ -19,7 +19,7 @@ describe("KeyboardInput", () => {
 
   it("ignores W/A/S/D when letter keys are off, but arrows still walk", () => {
     const input = new KeyboardInput(window);
-    input.setLetters(false, null);
+    input.letters = false;
     press(window, "KeyW");
     expect(input.keys.up).toBe(false);
     press(window, "ArrowUp");
@@ -44,7 +44,7 @@ describe("KeyboardInput", () => {
     const store = new Map<string, string>();
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
     expect(KeyboardInput.lettersPreferred(storage)).toBe(true);
-    new KeyboardInput(window).setLetters(false, storage);
+    KeyboardInput.saveLetters(false, storage);
     expect(KeyboardInput.lettersPreferred(storage)).toBe(false);
   });
 });

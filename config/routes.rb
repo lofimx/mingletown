@@ -17,5 +17,13 @@ Rails.application.routes.draw do
     resource :character, only: [ :new, :create ]
     resources :maps, only: [ :show ], param: :slug
     resources :names, only: [ :index ]
+
+    # Map editor (moderators only).
+    namespace :editor do
+      root "maps#index"
+      resources :maps, param: :slug, except: [ :show ] do
+        post :restore, on: :member
+      end
+    end
   end
 end

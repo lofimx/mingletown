@@ -12,7 +12,7 @@ module Kenneymini
     def self.user_stream(username) = "kenneymini:chat:user:#{username.key}"
 
     def subscribed
-      @map = Map.find_by(slug: params[:map])
+      @map = Map.live.find_by(slug: params[:map])
       return reject unless @map
 
       Player.for(username)

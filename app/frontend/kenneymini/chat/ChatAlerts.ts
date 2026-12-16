@@ -16,7 +16,8 @@ export class ChatAlerts {
     return typeof Notification !== "undefined";
   }
 
-  get notificationsOn(): boolean {
+  /** The user's choice for this browser (set on the Settings page), and permission granted. */
+  static get notificationsOn(): boolean {
     try {
       return ChatAlerts.supported && Notification.permission === "granted" && localStorage.getItem(NOTIFY_KEY) === "on";
     } catch {
@@ -24,12 +25,12 @@ export class ChatAlerts {
     }
   }
 
-  get permissionBlocked(): boolean {
+  static get permissionBlocked(): boolean {
     return ChatAlerts.supported && Notification.permission === "denied";
   }
 
-  /** Called from the user's toggle. Returns whether notifications are now on. */
-  async setNotifications(on: boolean): Promise<boolean> {
+  /** Called from the user's switch on the Settings page. Returns whether notifications are now on. */
+  static async setNotifications(on: boolean): Promise<boolean> {
     if (on && ChatAlerts.supported && Notification.permission === "default") await Notification.requestPermission();
     const enabled = on && ChatAlerts.supported && Notification.permission === "granted";
     try {
@@ -42,7 +43,7 @@ export class ChatAlerts {
 
   dmArrived(message: ChatMessage, onOpen: () => void): void {
     void this.speaker.playNotification();
-    if (document.visibilityState === "hidden" && this.notificationsOn) {
+    if (document.visibilityState === "hidden" && ChatAlerts.notificationsOn) {
       const n = new Notification(`${message.author} (Kenney Mini)`, { body: message.body.slice(0, 140), tag: message.room });
       n.onclick = () => {
         window.focus();

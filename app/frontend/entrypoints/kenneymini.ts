@@ -1,6 +1,8 @@
+import "../framework/ui/ui.css";
 import "../framework/media/media.css";
 import "../kenneymini/kenneymini.css";
 import { KenneyMiniGame } from "../kenneymini/KenneyMiniGame";
+import { MenuPages } from "../framework/ui/MenuPages";
 import { RosterPanel } from "../kenneymini/hud/RosterPanel";
 import { CharacterPicker } from "../kenneymini/picker/CharacterPicker";
 
@@ -13,11 +15,17 @@ if (root) {
   if (roster && window.matchMedia("(max-width: 640px)").matches) roster.open = false;
 
   // Opening the menu moves focus into it (and back to its button when it closes).
+  // "Go to ›" and "Moderator ›" drill into their own pages; it always reopens on the main page.
   const menu = root.querySelector<HTMLElement>("#km-menu");
-  menu?.addEventListener("toggle", (event) => {
-    if ((event as ToggleEvent).newState === "open") menu.querySelector<HTMLElement>(".km-menu__item")?.focus();
-    else if (menu.contains(document.activeElement)) root.querySelector<HTMLElement>("[data-testid=menu-button]")?.focus();
-  });
+  if (menu) {
+    const pages = new MenuPages(menu, ".km-menu__item");
+    menu.addEventListener("toggle", (event) => {
+      if ((event as ToggleEvent).newState === "open") return pages.focusFirst();
+      const hadFocus = menu.contains(document.activeElement);
+      pages.reset();
+      if (hadFocus) root.querySelector<HTMLElement>("[data-testid=menu-button]")?.focus();
+    });
+  }
 
   const data = root.dataset;
   const game = new KenneyMiniGame(

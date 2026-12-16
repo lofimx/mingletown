@@ -15,13 +15,16 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
       assert_text "Alice"
       assert_text "Knight · Plaza"
       assert_link "Change character"
-      assert_button "Audio & video settings"
       assert_link "Account settings"
+      assert_no_text "Audio & video settings" # moved to Settings (the call bar still has its own button)
+      assert_no_text "DM notifications"
+      assert_no_text "Walk with W A S D keys"
+      assert_no_button "Moderator" # moderators only
       assert_link "Leave Kenney Mini"
     end
 
     # Opening the menu focuses its first item; keys then go to the menu, not to walking.
-    assert_equal "Go to Meeting Room", evaluate_script("document.activeElement.textContent.trim()") # places come first
+    assert_equal "places", evaluate_script("document.activeElement.dataset.submenu") # "Go to ›" comes first
     start = self_cell
     page.driver.browser.action.send_keys(:arrow_right, :arrow_right).perform
     sleep 0.5
@@ -46,15 +49,62 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     using_session(:alice) { assert_no_selector "#km-roster li[data-username=Bob]", wait: 10 }
   end
 
-  test "audio & video settings open from the menu" do
+  test "Go to › drills into the destinations; Back returns with focus on Go to; it reopens on the main page" do
+    meeting_room
+    enter_world_as "Alice", character: "Knight"
+    click_on "Menu"
+    click_on "Go to"
+    within("#km-menu") do
+      assert_selector "h2", text: "Go to"
+      assert_no_link "Change character"
+      assert_equal "Go to Meeting Room", evaluate_script("document.activeElement.textContent.trim()")
+      click_on "Back"
+      assert_link "Change character"
+    end
+    assert_equal "places", evaluate_script("document.activeElement.dataset.submenu")
+
+    click_on "Go to"
+    page.driver.browser.action.send_keys(:escape).perform
+    assert_no_selector "#km-menu", visible: true
+    click_on "Menu"
+    within("#km-menu") { assert_link "Change character" }
+  end
+
+  test "moderators get a Moderator › submenu with the editor links" do
+    Kenneymini::Moderator.grant!(User.create!(username: "Mod", password: "hunter2hunter2"))
+    log_in_as "Mod", password: "hunter2hunter2"
+    assert_selector "h1", text: "Choose a world"
+    click_on "Enter Kenney Mini"
+    choose "Knight", allow_label_click: true
+    click_on "Enter Kenney Mini"
+    join :without_media
+    click_on "Menu"
+    click_on "Moderator"
+    within("#km-menu") do
+      assert_selector "h2", text: "Moderator"
+      assert_link "Edit this map", href: "/kenneymini/editor/maps/plaza/edit"
+      assert_link "Edit maps", href: "/kenneymini/editor"
+    end
+  end
+
+  test "Account settings has the moved preferences, and links back to the world" do
     enter_world_as "Alice", character: "Knight", media: :with_media
     click_on "Menu"
-    click_on "Audio & video settings"
-    within("dialog[open]") do
+    click_on "Account settings"
+    assert_selector "h1", text: "Settings"
+    assert_selector "[role=switch]", text: "Walk with W A S D keys"
+    assert_selector "[role=switch]", text: "DM notifications"
+    click_on "Test camera and microphone"
+    within("[data-device-settings]") do
       assert_select "Microphone"
       assert_select "Camera"
-      click_on "Done"
+      assert_no_button "Test camera and microphone"
+      click_on "Stop test"
+      assert_button "Test camera and microphone"
+      assert_no_select "Camera"
     end
+    click_on "Back to Kenney Mini"
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD # the join choice is remembered for this browser session
   end
 
   test "on a phone, the player list starts collapsed and the menu opens as a bottom sheet" do

@@ -9,13 +9,45 @@ module Kenneymini
     validates :video_mode, inclusion: { in: VIDEO_MODES }
     validates :capacity, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
-    def self.default = find_by(slug: "plaza") || order(:id).first
+    DEFAULT_SLUG = "plaza"
+
+    # Deleting is always soft: deleted maps vanish for players but keep their
+    # data, chat archive and slug, and moderators can restore them.
+    scope :live, -> { where(deleted_at: nil) }
+    scope :deleted, -> { where.not(deleted_at: nil) }
+
+    def self.default = live.find_by(slug: DEFAULT_SLUG) || live.order(:id).first
+
+    def deleted? = deleted_at.present?
+
+    def default? = slug == DEFAULT_SLUG
+
+    # Refuses the default map: players need somewhere to go.
+    def soft_delete!
+      raise ActiveRecord::RecordNotDestroyed.new("The default map can't be deleted.", self) if default?
+
+      update!(deleted_at: Time.current)
+    end
+
+    def restore! = update!(deleted_at: nil)
 
     def to_param = slug
 
     def spawn = map_data.fetch("spawn")
 
+    def in_bounds?(x, z) = x.to_i.between?(0, map_data["width"] - 1) && z.to_i.between?(0, map_data["height"] - 1)
+
     def portals = map_data.fetch("portals", [])
+
+    # Portals players can use: those leading to deleted maps are hidden (not
+    # removed, so restoring the destination brings them back).
+    def visible_portals
+      live_slugs = Map.live.where(slug: portals.map { it["to"] }).pluck(:slug)
+      portals.select { live_slugs.include?(it["to"]) }
+    end
+
+    # map_data as players see it.
+    def player_map_data = map_data.merge("portals" => visible_portals)
 
     # The portal on this map that leads to +target+, if any.
     def portal_to(target) = portals.find { |p| p["to"] == target.slug }

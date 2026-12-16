@@ -38,4 +38,10 @@ class Kenneymini::PlayerTest < ActiveSupport::TestCase
     player.enter(meeting_room, at: { "x" => 5, "z" => 6 })
     assert_equal [ meeting_room.id, 5.0, 6.0 ], [ player.map_id, player.x, player.z ]
   end
+
+  test "an arrival point outside the map (it was made smaller) means arriving at the spawn" do
+    player = Kenneymini::Player.for(username("Kim"))
+    player.enter(meeting_room, at: { "x" => 40, "z" => 6 })
+    assert_equal [ meeting_room.spawn["x"].to_f, meeting_room.spawn["z"].to_f ], [ player.x, player.z ]
+  end
 end

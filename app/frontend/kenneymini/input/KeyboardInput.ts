@@ -29,13 +29,12 @@ export class KeyboardInput {
     }
   }
 
-  setLetters(on: boolean, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
-    this.letters = on;
-    if (!on) this.held.clear();
+  /** Remembers the W/A/S/D choice for this browser (the switch on the Settings page). */
+  static saveLetters(on: boolean, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
     try {
       storage?.setItem(LETTERS_KEY, on ? "on" : "off");
     } catch {
-      // Private mode or blocked storage: the choice lasts for this page only.
+      // Private mode or blocked storage: the choice isn't remembered.
     }
   }
 

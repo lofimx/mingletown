@@ -46,6 +46,8 @@ class AccessibilityTest < ApplicationSystemTestCase
 
       click_on "Menu"
       assert_accessible
+      click_on "Go to"
+      assert_accessible # the drilled-in page
       send_keys :escape
 
       open_chat
@@ -61,10 +63,16 @@ class AccessibilityTest < ApplicationSystemTestCase
       assert_accessible
       click_on "Close chat"
 
-      click_on "Menu"
-      click_on "Audio & video settings"
+      click_on "Audio and video settings" # the call bar's button
       assert_selector "dialog[open]", text: "Audio and video"
       assert_accessible
+      within("dialog[open]") { click_on "Done" }
+
+      click_on "Menu"
+      click_on "Account settings"
+      click_on "Test camera and microphone"
+      assert_selector "[data-device-settings] select"
+      assert_accessible # Settings with the device panel and Kenney Mini's switches
     end
   end
 
@@ -100,12 +108,14 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_announced "You're in Plaza. Nobody else is here yet."
   end
 
-  test "W A S D can be turned off from the menu, and the choice is remembered; arrows still walk" do
+  test "W A S D can be turned off in Settings, and the choice is remembered; arrows still walk" do
     enter_world_as "Alice", character: "Knight"
     click_on "Menu"
+    click_on "Account settings"
     find("[role=switch]", text: "Walk with W A S D keys").click
     assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys"
-    send_keys :escape
+    click_on "Back to Kenney Mini"
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
 
     start = self_cell
     page.driver.browser.action.key_down("d").perform
@@ -115,20 +125,19 @@ class AccessibilityTest < ApplicationSystemTestCase
     walk :arrow_right
     assert_match(/Use the arrow keys to walk/, find("canvas.km-canvas")["aria-label"])
 
-    refresh
-    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
-    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys", visible: :all
+    visit settings_path
+    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys" # remembered
   end
 
   test "the menu's Go to list takes a portal without finding it on the map" do
     meeting_room
     enter_world_as "Alice", character: "Knight"
-    click_on "Menu"
-    click_on "Go to Meeting Room"
+    go_to "Meeting Room"
     assert_current_path(%r{/kenneymini/maps/meeting-room}, wait: 30)
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
     assert_announced "You're in Meeting Room."
     click_on "Menu"
+    click_on "Go to"
     assert_button "Go to Plaza"
   end
 
@@ -143,12 +152,11 @@ class AccessibilityTest < ApplicationSystemTestCase
     using_session(:alice) { assert_announced "Bob left Plaza." }
   end
 
-  test "focus returns to the menu button after the audio & video settings dialog" do
+  test "focus returns to the call bar's settings button after the audio & video dialog" do
     enter_world_as "Alice", character: "Knight"
-    click_on "Menu"
-    click_on "Audio & video settings"
+    click_on "Audio and video settings"
     within("dialog[open]") { click_on "Done" }
-    assert_equal "Menu", evaluate_script("document.activeElement.getAttribute('aria-label')")
+    assert_equal "Audio and video settings", evaluate_script("document.activeElement.getAttribute('aria-label')")
   end
 
   test "the character picker shows keyboard focus and a selected state that isn't colour alone" do
@@ -165,13 +173,6 @@ class AccessibilityTest < ApplicationSystemTestCase
   end
 
   private
-
-  def emulate_media(scheme)
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
-      { name: "prefers-color-scheme", value: scheme },
-      { name: "prefers-reduced-motion", value: "reduce" } # no mid-fade colours for axe to measure
-    ])
-  end
 
   def send_keys(*keys) = page.driver.browser.action.send_keys(*keys).perform
 end

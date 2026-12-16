@@ -109,4 +109,11 @@ class Kenneymini::MapChannelTest < ActionCable::Channel::TestCase
     subscribe map_id: 0
     assert subscription.rejected?
   end
+
+  test "deleted maps reject subscriptions" do
+    room = meeting_room
+    room.update_columns(deleted_at: Time.current)
+    subscribe map_id: room.id
+    assert subscription.rejected?
+  end
 end

@@ -1,0 +1,20 @@
+<%# Kenney Mini's part of the Mingle Town Settings page (World#settings_partial). %>
+<% content_for :head do %><%= vite_typescript_tag "kenneymini_settings" %><% end %>
+<section class="mt-settings-section" aria-labelledby="km-settings-title" data-kenneymini-settings>
+  <h2 id="km-settings-title">Kenney Mini</h2>
+  <p class="mt-hint">These apply to this browser.</p>
+  <ul class="mt-switches">
+    <li>
+      <button type="button" class="mt-switch" role="switch" aria-checked="true" aria-describedby="km-letter-keys-hint" data-setting="letter-keys">
+        <span>Walk with W A S D keys</span><span class="mt-switch__state">On</span>
+      </button>
+      <p class="mt-hint" id="km-letter-keys-hint">The arrow keys always walk. Turn this off if single-letter keys get in the way of your screen reader or speech input.</p>
+    </li>
+    <li data-notifications-setting>
+      <button type="button" class="mt-switch" role="switch" aria-checked="false" aria-describedby="km-dm-hint" data-setting="dm-notifications">
+        <span>DM notifications</span><span class="mt-switch__state">Off</span>
+      </button>
+      <p class="mt-hint" id="km-dm-hint">Show a browser notification when someone sends you a direct message while Kenney Mini is in a background tab.</p>
+    </li>
+  </ul>
+</section>

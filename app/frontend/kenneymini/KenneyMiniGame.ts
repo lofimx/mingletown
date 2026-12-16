@@ -1,3 +1,4 @@
+import type { Object3D } from "three";
 import { CableClient, type Subscription } from "../framework/cable/CableClient";
 import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
@@ -66,6 +67,7 @@ export class KenneyMiniGame {
   private roster = Roster.empty();
   private reporter = MoveReporter.start();
   private portals!: PortalWatch;
+  private portalLabels: Object3D[] = [];
   private path = PathFollower.idle;
   private hovered: string | null = null;
   private leaving = false;
@@ -74,7 +76,7 @@ export class KenneyMiniGame {
 
   constructor(
     private readonly root: HTMLElement,
-    private readonly config: GameConfig,
+    private config: GameConfig,
     private readonly rosterPanel: RosterPanel,
     private readonly overlay: HTMLElement,
   ) {
@@ -133,19 +135,11 @@ export class KenneyMiniGame {
     const alerts = new ChatAlerts(this.speaker);
     this.chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".km-hud--top-right")!,
       { username: this.config.username, mapSlug: this.config.mapSlug }, this.cable, alerts);
-    this.bindNotificationSwitch(alerts);
     this.call.onChange = () => {
       this.renderRoster();
       this.chat.setCallThread(this.call.callThread());
     };
-    this.root.querySelector("[data-menu-action=devices]")?.addEventListener("click", () => {
-      // Focus the menu button first: the dialog returns focus to whatever had it.
-      this.root.querySelector<HTMLElement>("[data-testid=menu-button]")?.focus();
-      this.root.querySelector<HTMLElement>("#km-menu")?.hidePopover();
-      this.call.openDevices();
-    });
     this.call.announce = (text) => this.announcer.say(text);
-    this.bindLetterKeysSwitch();
     this.bindPlaces();
     this.rosterPanel.onAction = (username) => this.call.activate(username);
     this.cable.connect();
@@ -175,6 +169,12 @@ export class KenneyMiniGame {
         break;
       case "evicted":
         this.evicted();
+        return;
+      case "map_updated":
+        void this.reloadMap();
+        return;
+      case "map_deleted":
+        this.mapClosed();
         return;
     }
     this.call.receive(msg);
@@ -284,45 +284,81 @@ export class KenneyMiniGame {
     if (portal) this.travel(portal.to);
   }
 
-  /** The menu's opt-in switch for DM browser notifications (the app never asks unprompted). */
-  private bindNotificationSwitch(alerts: ChatAlerts): void {
-    const toggle = this.root.querySelector<HTMLButtonElement>("[data-menu-action=dm-notifications]");
-    if (!toggle) return;
-    const note = toggle.querySelector<HTMLElement>(".km-menu__note");
-    const sync = (on: boolean) => {
-      toggle.setAttribute("aria-checked", String(on));
-      if (note) note.textContent = alerts.permissionBlocked ? "Blocked in browser settings" : on ? "On" : "Off";
-    };
-    toggle.closest("li")!.hidden = !ChatAlerts.supported;
-    sync(alerts.notificationsOn);
-    toggle.addEventListener("click", async () => sync(await alerts.setNotifications(toggle.getAttribute("aria-checked") !== "true")));
-  }
-
-  /** The menu's switch for walking with W/A/S/D (arrow keys always work). */
-  private bindLetterKeysSwitch(): void {
-    const toggle = this.root.querySelector<HTMLButtonElement>("[data-menu-action=letter-keys]");
-    if (!toggle) return;
-    const note = toggle.querySelector<HTMLElement>(".km-menu__note");
-    const sync = () => {
-      toggle.setAttribute("aria-checked", String(this.keyboard.letters));
-      if (note) note.textContent = this.keyboard.letters ? "On" : "Off";
-    };
-    sync();
-    toggle.addEventListener("click", () => {
-      this.keyboard.setLetters(!this.keyboard.letters);
-      sync();
-      this.describeCanvas();
+  /** The menu's "Go to …" list: the same as walking into that portal. */
+  private bindPlaces(): void {
+    this.root.querySelector("[data-places]")?.addEventListener("click", (e) => {
+      const button = (e.target as Element).closest<HTMLButtonElement>("[data-portal-to]");
+      if (!button) return;
+      this.root.querySelector<HTMLElement>("#km-menu")?.hidePopover();
+      this.travel(button.dataset.portalTo!);
     });
   }
 
-  /** The menu's "Go to …" list: the same as walking into that portal. */
-  private bindPlaces(): void {
-    for (const button of this.root.querySelectorAll<HTMLButtonElement>("[data-portal-to]")) {
-      button.addEventListener("click", () => {
-        this.root.querySelector<HTMLElement>("#km-menu")?.hidePopover();
-        this.travel(button.dataset.portalTo!);
-      });
+  /** Rebuilds the "Go to …" list from the map's (visible) portals. */
+  private renderPlaces(): void {
+    const list = this.root.querySelector<HTMLElement>("[data-places]");
+    if (!list) return;
+    list.replaceChildren(...this.map.portals.map((portal) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "km-menu__item";
+      button.dataset.portalTo = portal.to;
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("class", "km-icon");
+      icon.setAttribute("aria-hidden", "true");
+      icon.setAttribute("focusable", "false");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", "#km-icon-door");
+      icon.append(use);
+      const text = document.createElement("span");
+      text.textContent = `Go to ${portal.label}`;
+      button.append(icon, text);
+      const item = document.createElement("li");
+      item.append(button);
+      return item;
+    }));
+    const item = this.root.querySelector<HTMLElement>("[data-places-item]");
+    if (item) item.hidden = this.map.portals.length === 0;
+  }
+
+  /**
+   * A moderator saved this map: rebuild it in place (calls and chat carry on).
+   * If we're now standing somewhere blocked, we move to the spawn point.
+   * A changed video mode needs the page reloaded, since calls are set up for it.
+   */
+  private async reloadMap(): Promise<void> {
+    const response = await fetch(this.config.mapUrl, { headers: { Accept: "application/json" } });
+    if (response.status === 404) return this.mapClosed();
+    if (!response.ok) return;
+    const json = await response.json();
+    if (json.video_mode !== this.config.videoMode) {
+      window.location.reload();
+      return;
     }
+    this.map = MapData.parse(json.map_data);
+    this.walk = Walkability.fromMap(this.map);
+    await this.view.replaceMap(this.map, this.library);
+    this.addPortalLabels();
+    this.renderPlaces();
+    this.config = { ...this.config, mapName: json.name };
+    for (const el of this.root.querySelectorAll("[data-map-name]")) el.textContent = json.name;
+    this.describeCanvas();
+    this.path = PathFollower.idle;
+    if (!this.walk.canOccupy(this.self.position.x, this.self.position.z)) {
+      this.self.setState(this.map.spawn.x, this.map.spawn.z, this.facing);
+      this.portals = PortalWatch.at(this.map.spawn);
+      this.subscription.perform("move", { x: this.map.spawn.x, z: this.map.spawn.z, facing: this.facing });
+    }
+    this.root.dataset.mapVersion = String(Number(this.root.dataset.mapVersion ?? 0) + 1);
+    this.announcer.say(`${json.name} was just changed by a moderator.`);
+  }
+
+  /** A moderator deleted this map: everyone here goes back to the world's front door. */
+  private mapClosed(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.announcer.say(`${this.config.mapName} has been closed.`);
+    window.location.assign("/kenneymini");
   }
 
   /**
@@ -349,6 +385,8 @@ export class KenneyMiniGame {
   }
 
   private addPortalLabels(): void {
+    for (const label of this.portalLabels) this.view.remove(label);
+    this.portalLabels = [];
     for (const portal of this.map.portals) {
       const button = document.createElement("button");
       button.type = "button";
@@ -359,7 +397,7 @@ export class KenneyMiniGame {
       button.addEventListener("click", () => {
         this.walkTo({ x: portal.x, z: portal.z });
       });
-      this.view.addLabel(button, { x: portal.x, z: portal.z });
+      this.portalLabels.push(this.view.addLabel(button, { x: portal.x, z: portal.z }));
     }
   }
 

@@ -7,7 +7,7 @@
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon.png" type="image/png">
     <%= vite_client_tag %>
-    <%= vite_typescript_tag "kenneymini" %>
+    <%= vite_typescript_tag(content_for(:entrypoint).presence || "kenneymini") %>
   </head>
   <body class="km">
     <%= render "kenneymini/shared/icons" %>

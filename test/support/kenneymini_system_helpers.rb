@@ -36,6 +36,13 @@ module KenneyminiSystemHelpers
 
   def self_cell = find("#km-game")["data-self-cell"]
 
+  # Travels through the menu: Menu → Go to › → "Go to <place>".
+  def go_to(place)
+    click_on "Menu"
+    click_on "Go to"
+    click_on "Go to #{place}"
+  end
+
   # Holds a movement key until the player has moved to another cell.
   #
   # Press and release are separate actions with real waiting in between: inside
@@ -94,4 +101,11 @@ module KenneyminiSystemHelpers
   end
 
   def focused = evaluate_script("document.activeElement")
+
+  def emulate_media(scheme)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
+      { name: "prefers-color-scheme", value: scheme },
+      { name: "prefers-reduced-motion", value: "reduce" } # no mid-fade colours for axe to measure
+    ])
+  end
 end

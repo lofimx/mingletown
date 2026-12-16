@@ -44,27 +44,51 @@ export class WorldView {
   }
 
   async addMap(map: MapData, library: ModelLibrary): Promise<void> {
-    await library.preload(map.modelKeys());
-    const group = new Group();
-    group.name = "map";
-    const all: Placement[] = [...map.ground, ...map.objects];
-    for (const p of all) {
-      const { object } = await library.instance(`${p.pack}/${p.model}`);
-      placeAt(object, p);
-      group.add(object);
-    }
-    this.scene.add(group);
+    this.scene.add(await buildMap(map, library));
   }
 
-  /** A clickable label floating over a ground cell (e.g. a portal's destination). */
-  addLabel(element: HTMLElement, at: Vec2, height = 1.3): void {
+  /** Swaps in an edited map (loads the new one first, so there's no blank frame). */
+  async replaceMap(map: MapData, library: ModelLibrary): Promise<void> {
+    const next = await buildMap(map, library);
+    const old = this.scene.getObjectByName("map");
+    if (old) this.scene.remove(old);
+    this.scene.add(next);
+  }
+
+  /** A clickable label floating over a ground cell (e.g. a portal's destination). Remove it with `remove`. */
+  addLabel(element: HTMLElement, at: Vec2, height = 1.3): Object3D {
     const label = new CSS2DObject(element);
     label.position.set(at.x, height, at.z);
     this.scene.add(label);
+    return label;
   }
 
   add(object: Object3D): void {
     this.scene.add(object);
+  }
+
+  remove(object: Object3D): void {
+    this.scene.remove(object);
+    if (object instanceof CSS2DObject) object.element.remove();
+  }
+
+  /** Where the camera is centred on the ground. */
+  get focusPoint(): Vec2 {
+    return { x: this.focus.x, z: this.focus.z };
+  }
+
+  /** Moves the camera so the ground point under one screen position ends up under another (drag to pan). */
+  panScreen(fromX: number, fromY: number, toX: number, toY: number): void {
+    const a = this.groundAt(fromX, fromY);
+    const b = this.groundAt(toX, toY);
+    if (!a || !b) return;
+    this.follow({ x: this.focus.x + (a.x - b.x), z: this.focus.z + (a.z - b.z) }, 0, true);
+  }
+
+  /** Zooms by a continuous factor (pinch), within the same limits as the wheel. */
+  zoomByFactor(factor: number): void {
+    this.zoom = Math.min(3, Math.max(0.5, this.zoom * factor));
+    this.resize();
   }
 
   /** Smoothly keeps the camera centred on a ground position. */
@@ -122,7 +146,21 @@ export class WorldView {
   }
 }
 
-function placeAt(object: Object3D, p: Placement): void {
+async function buildMap(map: MapData, library: ModelLibrary): Promise<Group> {
+  await library.preload(map.modelKeys());
+  const group = new Group();
+  group.name = "map";
+  const all: Placement[] = [...map.ground, ...map.objects];
+  for (const p of all) {
+    const { object } = await library.instance(`${p.pack}/${p.model}`);
+    placeAt(object, p);
+    group.add(object);
+  }
+  return group;
+}
+
+/** Puts a model on a cell, turned by quarter turns. */
+export function placeAt(object: Object3D, p: { x: number; z: number; rot: number }): void {
   object.position.set(p.x, 0, p.z);
   object.rotation.y = (p.rot * Math.PI) / 2;
 }

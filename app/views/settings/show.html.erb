@@ -1,14 +1,22 @@
+<% content_for :head do %><%= vite_typescript_tag "settings" %><% end %>
+<% back_world = @back && World.all.find { @back.start_with?(it.path) } %>
 <section class="mt-card">
   <h1>Settings</h1>
+  <% if @back %>
+    <p><%= link_to "Back to #{back_world&.name || 'where you were'}", @back %></p>
+  <% end %>
+
+  <h2>Your name</h2>
   <% if current_user %>
     <p>Your name <strong><%= current_user.username %></strong> is claimed. Only someone with its password can use it.</p>
-    <h2>Change password</h2>
+    <h3>Change password</h3>
   <% else %>
     <p>Your name <strong><%= current_username %></strong> isn't claimed. Anyone can use it when you're offline.
        Set a password to keep it, and your direct messages, to yourself.</p>
-    <h2>Set a password</h2>
+    <h3>Set a password</h3>
   <% end %>
   <%= form_with url: password_settings_path, method: :patch, class: "mt-form" do |f| %>
+    <%= hidden_field_tag :back, @back if @back %>
     <% if current_user %>
       <%= f.label :current_password, "Current password" %>
       <%= f.password_field :current_password, autocomplete: "current-password", required: true %>
@@ -19,5 +27,22 @@
     <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %>
     <%= f.submit "Save password", class: "mt-button" %>
   <% end %>
+
+  <section class="mt-settings-section" aria-labelledby="mt-av-title" data-device-settings>
+    <h2 id="mt-av-title">Audio and video</h2>
+    <p class="mt-hint">Your microphone, speaker and camera for calls in every world. These apply to this browser.
+       During a call, the settings button in the call bar changes them too.</p>
+    <div data-device-panel></div>
+    <p class="mt-settings-actions">
+      <button type="button" class="mt-button" data-device-test>Test camera and microphone</button>
+      <button type="button" class="mt-button mt-button--secondary" data-device-stop hidden>Stop test</button>
+    </p>
+    <p class="mt-hint" data-device-error role="alert" hidden></p>
+  </section>
+
+  <% World.all.filter_map(&:settings_partial).each do |partial| %>
+    <%= render partial %>
+  <% end %>
+
   <p><%= link_to "Back to worlds", root_path %></p>
 </section>

@@ -26,3 +26,42 @@ class Kenneymini::MapTest < ActiveSupport::TestCase
     assert_not plaza.update(video_mode: "telepathy")
   end
 end
+
+class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
+  test "soft delete hides a map from players and portals, and restore brings both back" do
+    room = meeting_room
+    assert_equal [ "meeting-room" ], plaza.visible_portals.map { it["to"] }
+
+    room.soft_delete!
+    assert room.deleted?
+    assert_not_includes Kenneymini::Map.live, room
+    assert_includes Kenneymini::Map.deleted, room
+    assert_empty plaza.visible_portals
+    assert_equal [ "meeting-room" ], plaza.portals.map { it["to"] }, "the portal is kept for a restore"
+    assert_empty plaza.player_map_data["portals"]
+
+    room.restore!
+    assert_equal [ "meeting-room" ], plaza.reload.visible_portals.map { it["to"] }
+  end
+
+  test "the default map can't be deleted" do
+    assert_raises(ActiveRecord::RecordNotDestroyed) { plaza.soft_delete! }
+    assert_not plaza.reload.deleted?
+  end
+
+  test "the default map is a live one" do
+    meeting_room
+    assert_equal "plaza", Kenneymini::Map.default.slug
+  end
+
+  test "deleted slugs stay reserved" do
+    meeting_room.update_columns(deleted_at: Time.current)
+    assert_not Kenneymini::Map.new(name: "Again", slug: "meeting-room", video_mode: "room").valid?
+  end
+
+  test "seeding never overwrites an edited map" do
+    plaza.update!(name: "Town Square")
+    Kenneymini::SeedMap.seed!
+    assert_equal "Town Square", plaza.reload.name
+  end
+end

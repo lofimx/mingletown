@@ -76,15 +76,37 @@ a { color: var(--mt-link); }
 .mt-world { border: 1px solid var(--mt-border); border-radius: 10px; padding: 1rem; }
 .mt-world h2 { margin: 0 0 0.25rem; }
 
+/* Settings sections (Mingle Town's and each world's) */
+.mt-card h2 { margin-top: 1.75rem; }
+.mt-card h3 { margin: 1rem 0 0.5rem; font-size: 1rem; }
+.mt-settings-section { margin-top: 2rem; padding-top: 0.5rem; border-top: 1px solid var(--mt-border); }
+.mt-hint { color: var(--mt-muted); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
+.mt-settings-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.mt-settings-section [hidden] { display: none; }
+.mt-button--secondary { background: transparent; color: var(--mt-text); border: 1px solid var(--mt-border); }
+.mt-switches { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.mt-switches .mt-hint { margin: 0.25rem 0 0; }
+/* A switch: the On/Off text and the knob show state, not colour alone. */
+.mt-switch {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 460px; min-height: 48px; padding: 0.5rem 0.75rem;
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: var(--mt-text);
+  background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 10px;
+}
+.mt-switch__state { margin-left: auto; font-weight: 600; color: var(--mt-muted); display: inline-flex; align-items: center; gap: 0.5rem; }
+.mt-switch__state::after {
+  content: ""; width: 36px; height: 20px; border-radius: 999px; box-sizing: border-box;
+  border: 2px solid var(--mt-muted); background: radial-gradient(circle at 9px 50%, var(--mt-muted) 5px, transparent 6px);
+}
+.mt-switch[aria-checked="true"] .mt-switch__state { color: var(--mt-link); }
+.mt-switch[aria-checked="true"] .mt-switch__state::after {
+  border-color: var(--mt-accent); background: var(--mt-accent) radial-gradient(circle at 25px 50%, #fff 5px, transparent 6px);
+}
+.mt-switch:focus-visible, .mt-button:focus-visible { outline: 3px solid var(--mt-link); outline-offset: 2px; }
+.mt-settings-section .mt-devices { margin-bottom: 0.75rem; }
+
 .mt-flash { padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid currentColor; }
 .mt-flash--alert { color: var(--mt-alert); }
 .mt-flash--notice { color: var(--mt-notice); }
-
-/* Screen-reader-only text (announcements, extra labels). */
-.mt-sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .mt-loading { transition: none; }

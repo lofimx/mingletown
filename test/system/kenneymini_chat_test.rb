@@ -151,9 +151,10 @@ class KenneyminiChatTest < ApplicationSystemTestCase
     end
   end
 
-  test "DM notifications are an opt-in switch in the menu, off by default" do
+  test "DM notifications are an opt-in switch in Settings, off by default" do
     enter_world_as "Alice", character: "Knight"
     click_on "Menu"
+    click_on "Account settings"
     assert_selector "[role=switch][aria-checked=false]", text: "DM notifications"
   end
 end

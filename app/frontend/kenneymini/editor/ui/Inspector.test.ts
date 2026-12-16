@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from "vitest";
+import { EditableMap } from "../core/EditableMap";
+import { Palette } from "../core/Palette";
+import { Inspector, type InspectorActions } from "./Inspector";
+
+const palette = new Palette([{ pack: "shop", model: "floor-wood", label: "Floor wood", kind: "floor", blocks: false }]);
+const map = EditableMap.fromMapData({ width: 4, height: 4, spawn: { x: 0, z: 0 }, ground: [{ pack: "shop", model: "floor-wood", x: 1, z: 1, rot: 0 }] });
+const noop = new Proxy({}, { get: () => () => {} }) as InspectorActions;
+
+describe("Inspector", () => {
+  let store: Map<string, string>;
+  const storage = () => ({ getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
+  const root = () => document.querySelector<HTMLElement>("section")!;
+  const toggle = () => document.querySelector<HTMLButtonElement>("[data-inspector-toggle]")!;
+  const body = () => document.querySelector<HTMLElement>("[data-inspector-body]")!;
+
+  beforeEach(() => {
+    store = new Map();
+    document.body.innerHTML = `<section><h2><button data-inspector-toggle aria-expanded="true">Cell <span data-inspector-cell></span></button></h2>
+      <div data-inspector-body></div></section>`;
+  });
+
+  it("collapses to its heading and remembers that", () => {
+    const inspector = new Inspector(root(), palette, noop, (s) => s, storage());
+    inspector.render(map, { x: 1, z: 1 });
+    expect(body().textContent).toContain("Floor: Floor wood (Shop)");
+
+    toggle().click();
+    expect([body().hidden, toggle().getAttribute("aria-expanded"), root().hasAttribute("data-collapsed")]).toEqual([true, "false", true]);
+    expect(document.querySelector("[data-inspector-cell]")!.textContent).toBe("1, 1"); // the heading still says which cell
+
+    toggle().replaceWith(toggle().cloneNode(true)); // a fresh page: drop the first inspector's listener
+    new Inspector(root(), palette, noop, (s) => s, storage()); // e.g. the next visit
+    expect(body().hidden).toBe(true);
+    toggle().click();
+    expect([body().hidden, toggle().getAttribute("aria-expanded")]).toEqual([false, "true"]);
+  });
+});

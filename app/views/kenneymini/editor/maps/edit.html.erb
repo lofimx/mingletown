@@ -1,0 +1,127 @@
+<% content_for :title, "Editing #{@map.name} · Kenney Mini" %>
+<% content_for :entrypoint, "kenneymini_editor" %>
+<main id="km-editor" class="km-editor" data-testid="editor">
+  <script type="application/json" id="km-editor-data"><%= json_escape(@editor.to_json).html_safe %></script>
+  <h1 class="mt-sr-only">Map editor: <span data-editor-name><%= @map.name %></span></h1>
+
+  <header class="km-editor__bar">
+    <%= link_to kenneymini_editor_root_path, class: "km-editor__back", "aria-label": "All maps" do %><span aria-hidden="true">←</span><span class="km-editor__wide"> Maps</span><% end %>
+    <p class="km-editor__title"><span data-editor-name><%= @map.name %></span> <span class="km-editor__state" data-editor-state>Saved</span></p>
+    <div class="km-editor__actions">
+      <button type="button" class="km-editor__btn" data-editor-action="undo" aria-keyshortcuts="Control+Z" disabled>Undo</button>
+      <button type="button" class="km-editor__btn" data-editor-action="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Redo</button>
+      <button type="button" class="km-editor__btn" data-editor-action="settings">Settings</button>
+      <%= link_to "Visit", kenneymini_map_path(@map), class: "km-editor__btn" %>
+      <button type="button" class="km-button" data-editor-action="save" aria-keyshortcuts="Control+S">Save</button>
+    </div>
+  </header>
+
+  <div class="km-editor__errors" data-editor-errors role="alert" hidden></div>
+
+  <div class="km-editor__stage" data-editor-stage>
+    <div class="km-overlay" data-editor-overlay>Loading the editor…</div>
+  </div>
+
+  <div class="km-editor__tools" role="toolbar" aria-label="Tools" data-editor-tools>
+    <button type="button" data-tool="select" aria-pressed="true">Select</button>
+    <button type="button" data-tool="floor" aria-pressed="false">Floor</button>
+    <button type="button" data-tool="object" aria-pressed="false">Object</button>
+    <button type="button" data-tool="erase" aria-pressed="false">Erase</button>
+    <button type="button" data-tool="spawn" aria-pressed="false">Spawn</button>
+    <button type="button" data-tool="portal" aria-pressed="false">Portal</button>
+    <button type="button" data-tool="pan" aria-pressed="false">Pan</button>
+    <span class="km-editor__sheet-toggles">
+      <button type="button" data-sheet="palette" aria-expanded="false" aria-controls="km-palette">Models</button>
+      <button type="button" data-sheet="inspector" aria-expanded="false" aria-controls="km-inspector">Cell</button>
+    </span>
+  </div>
+
+  <section class="km-editor__panel km-editor__panel--palette" id="km-palette" aria-labelledby="km-palette-title" data-editor-palette>
+    <h2 id="km-palette-title">Models</h2>
+    <div class="km-editor__kinds" role="group" aria-label="Kind">
+      <button type="button" data-kind="floor" aria-pressed="false">Floors</button>
+      <button type="button" data-kind="object" aria-pressed="true">Objects</button>
+    </div>
+    <label class="mt-sr-only" for="km-palette-pack">Pack</label>
+    <select id="km-palette-pack" data-palette-pack><option value="">All packs</option></select>
+    <label class="mt-sr-only" for="km-palette-search">Search models</label>
+    <input type="search" id="km-palette-search" placeholder="Search models" data-palette-search>
+    <div class="km-editor__fill" data-floor-hint hidden>
+      <button type="button" class="km-editor__switch" role="switch" aria-checked="false" aria-describedby="km-floor-hint" data-fill-switch>
+        <span>Fill</span><span class="km-editor__switch-state" data-fill-state>Off</span>
+      </button>
+      <p class="km-editor__hint" id="km-floor-hint">
+        Tap a cell to fill its connected area of the same floor. Holding Shift turns Fill on.
+      </p>
+    </div>
+    <div class="km-editor__list" role="listbox" tabindex="0" aria-label="Models" data-palette-list></div>
+  </section>
+
+  <section class="km-editor__panel km-editor__panel--inspector" id="km-inspector" aria-labelledby="km-inspector-title" data-editor-inspector>
+    <h2 id="km-inspector-title">
+      <button type="button" class="km-editor__collapse" aria-expanded="true" aria-controls="km-inspector-body" data-inspector-toggle>
+        <span class="km-editor__chevron" aria-hidden="true"></span><span>Cell <span data-inspector-cell></span></span>
+      </button>
+    </h2>
+    <div id="km-inspector-body" data-inspector-body></div>
+  </section>
+
+  <dialog class="mt-dialog km-editor__dialog" data-editor-dialog="settings" aria-labelledby="km-settings-title">
+    <form method="dialog" class="km-form">
+      <h2 id="km-settings-title">Map settings</h2>
+      <label for="km-set-name">Name</label>
+      <input id="km-set-name" name="name" required maxlength="40">
+      <label for="km-set-video">Video</label>
+      <select id="km-set-video" name="video_mode">
+        <option value="explicit">Click a person to call</option>
+        <option value="room">Everyone on the map in one call</option>
+        <option value="proximity">People near each other</option>
+      </select>
+      <label for="km-set-capacity">Capacity (blank for no limit)</label>
+      <input id="km-set-capacity" name="capacity" type="number" min="1">
+      <div class="km-form__row">
+        <div><label for="km-set-width">Width</label><input id="km-set-width" name="width" type="number" min="4" max="64" required></div>
+        <div><label for="km-set-height">Height</label><input id="km-set-height" name="height" type="number" min="4" max="64" required></div>
+      </div>
+      <p class="km-hint">Shrinking removes everything outside the new size. New cells get the selected floor. Undo brings it back.</p>
+      <div class="km-editor__dialog-actions">
+        <button type="submit" class="km-button" value="ok">Apply</button>
+        <button type="submit" class="km-editor__btn" value="cancel" formnovalidate>Cancel</button>
+      </div>
+      <hr>
+      <p class="km-hint">Delete this map from the <%= link_to "map list", kenneymini_editor_root_path %>.</p>
+    </form>
+  </dialog>
+
+  <dialog class="mt-dialog km-editor__dialog" data-editor-dialog="portal" aria-labelledby="km-portal-title">
+    <form method="dialog" class="km-form">
+      <h2 id="km-portal-title">Portal at <span data-portal-cell></span></h2>
+      <label for="km-portal-to">Leads to</label>
+      <select id="km-portal-to" name="to" required></select>
+      <label for="km-portal-label">Label</label>
+      <input id="km-portal-label" name="label" required maxlength="40">
+      <fieldset class="km-form__row">
+        <legend>Arrive at</legend>
+        <div><label for="km-portal-ax">x</label><input id="km-portal-ax" name="arrive_x" type="number" min="0" required></div>
+        <div><label for="km-portal-az">z</label><input id="km-portal-az" name="arrive_z" type="number" min="0" required></div>
+      </fieldset>
+      <div class="km-editor__dialog-actions">
+        <button type="submit" class="km-button" value="ok">Save portal</button>
+        <button type="submit" class="km-editor__btn" value="remove" formnovalidate data-portal-remove>Remove portal</button>
+        <button type="submit" class="km-editor__btn" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="mt-dialog km-editor__dialog" data-editor-dialog="conflict" aria-labelledby="km-conflict-title">
+    <form method="dialog">
+      <h2 id="km-conflict-title">Someone else saved this map</h2>
+      <p>Someone else saved this map since you opened it. Reload to see their version (your changes will be lost), or overwrite it with yours.</p>
+      <div class="km-editor__dialog-actions">
+        <button type="submit" class="km-editor__btn" value="reload">Reload</button>
+        <button type="submit" class="km-button" value="overwrite">Overwrite</button>
+        <button type="submit" class="km-editor__btn" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</main>

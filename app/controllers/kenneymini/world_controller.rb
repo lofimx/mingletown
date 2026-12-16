@@ -4,7 +4,8 @@ module Kenneymini
     def show
       return redirect_to new_kenneymini_character_path unless player.character_chosen?
 
-      redirect_to kenneymini_map_path(player.map || Map.default)
+      last = player.map unless player.map&.deleted?
+      redirect_to kenneymini_map_path(last || Map.default)
     end
   end
 end

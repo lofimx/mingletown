@@ -17,7 +17,7 @@ module Kenneymini
     def self.signal_stream(username) = "kenneymini:signal:#{username.key}"
 
     def subscribed
-      @map = Map.find_by(id: params[:map_id])
+      @map = Map.live.find_by(id: params[:map_id])
       return reject unless @map
       return reject if @map.full_for?(username)
 

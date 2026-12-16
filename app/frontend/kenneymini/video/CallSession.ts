@@ -110,10 +110,6 @@ export class CallSession {
     return this.mode.thread();
   }
 
-  openDevices(): void {
-    this.controls.openDevices();
-  }
-
   lines(): ConnectionLineData[] {
     return this.mode.lines();
   }
