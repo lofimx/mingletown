@@ -1,0 +1,25 @@
+<%# Who can enter a space: visibility, and for private spaces how. locals: f, space %>
+<fieldset class="km-choices">
+  <legend>Who can find and enter it</legend>
+  <% [ [ "public", "Public", "Listed on the Spaces page. Anyone can enter." ],
+       [ "unlisted", "Unlisted", "Not listed. Anyone with the link can enter." ],
+       [ "private", "Private", "Not listed. Only the people below can enter." ] ].each do |value, label, hint| %>
+    <label class="km-choice">
+      <%= f.radio_button :visibility, value %>
+      <span><strong><%= label %></strong> <span class="km-hint"><%= hint %></span></span>
+    </label>
+  <% end %>
+</fieldset>
+<fieldset class="km-choices">
+  <legend>If private, who gets in</legend>
+  <label class="km-choice">
+    <%= f.radio_button :access, "members" %>
+    <span><strong>Members only</strong> <span class="km-hint">Moderators add people by name.</span></span>
+  </label>
+  <label class="km-choice">
+    <%= f.radio_button :access, "password" %>
+    <span><strong>Anyone with the password</strong> <span class="km-hint">Names with a password stay let in until it changes; others only for that browser session.</span></span>
+  </label>
+</fieldset>
+<%= f.label :password, space.password_digest.present? ? "New password (blank to keep it)" : "Password (for password-protected spaces)" %>
+<%= f.password_field :password, autocomplete: "new-password", minlength: 6, maxlength: 72 %>

@@ -1,0 +1,59 @@
+<% content_for :title, "#{space.name} settings · Kenney Mini" %>
+<% world_mods = Kenneymini::Moderator.order(:username).pluck(:username) %>
+<main class="km-page">
+  <h1><%= space.name %> settings</h1>
+  <p class="km-page__actions">
+    <%= km_role_badge(moderator_label) %>
+    <%= link_to "Enter #{space.name}", kenneymini_space_path(space) %>
+    <%= link_to "Edit maps", kenneymini_space_editor_root_path(space) %>
+    <%= link_to "Back to Kenney Mini", kenneymini_root_path %>
+  </p>
+
+  <section aria-labelledby="km-space-general">
+    <h2 id="km-space-general">General</h2>
+    <%= render "kenneymini/shared/errors", record: space, heading: "Couldn't save the settings:" %>
+    <%= form_with model: space, url: kenneymini_space_settings_path(space), method: :patch, scope: :space, class: "km-form" do |f| %>
+      <%= f.label :name %>
+      <%= f.text_field :name, required: true, maxlength: 40 %>
+      <% if space.town? %>
+        <p class="km-hint">The town is always public.</p>
+      <% else %>
+        <%= render "kenneymini/shared/space_access_fields", f: f, space: space %>
+      <% end %>
+      <%= f.submit "Save settings", class: "km-button" %>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="km-space-people-title" id="km-space-people">
+    <h2 id="km-space-people-title">People</h2>
+    <h3 id="km-space-mods">Space moderators</h3>
+    <p class="km-hint">They can edit maps, change these settings and add or remove people.</p>
+    <%= render "people", entries: space.moderators, labelled_by: "km-space-mods", what: "moderator" %>
+
+    <h3 id="km-space-members">Members</h3>
+    <p class="km-hint">
+      <% if space.members_only? %>Only members and moderators can enter.<% else %>Members only matter when the space is private and members-only.<% end %>
+      Names without a password stay members only while that browser session lasts.
+    </p>
+    <%= render "people", entries: space.members, labelled_by: "km-space-members", what: "member" %>
+
+    <%= form_with url: kenneymini_space_roles_path(space), class: "km-form km-form--inline" do |f| %>
+      <div><%= f.label :name, "Name" %><%= f.text_field :name, required: true, maxlength: 20, autocomplete: "off" %></div>
+      <div><%= f.label :role, "Role" %><%= f.select :role, [ [ "Member", "member" ], [ "Space moderator", "moderator" ] ] %></div>
+      <div><%= f.submit "Add", class: "km-button" %></div>
+    <% end %>
+
+    <h3>World moderators</h3>
+    <p class="km-hint">
+      <%= world_mods.any? ? "#{world_mods.to_sentence} can also moderate this space (and every other one)." : "Nobody is a World moderator yet." %>
+    </p>
+  </section>
+
+  <% unless space.town? %>
+    <section aria-labelledby="km-space-delete">
+      <h2 id="km-space-delete">Delete this space</h2>
+      <p>Everyone in it is sent back to the Spaces page. Its moderators can restore it from there.</p>
+      <%= button_to "Delete #{space.name}", kenneymini_space_path(space), method: :delete, class: "km-link-button km-link-button--danger" %>
+    </section>
+  <% end %>
+</main>

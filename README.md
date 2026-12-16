@@ -69,12 +69,14 @@ Admins are claimed names (with a password) flagged by a rake task:
 bin/rails mingletown:admin[name]
 ```
 
-## Moderators
+## Spaces and moderators
 
-Kenney Mini moderators can create, edit, delete and restore maps in the map editor (`/kenneymini/editor`, or "Edit this map" in the world menu). Only claimed names (with a password) can be moderators, and they must be logged in with it. Admins aren't moderators unless granted.
+Anyone with a claimed name (a password) can create up to 3 **spaces** in Kenney Mini (`/kenneymini`, "Create a space"): public, unlisted, or private (members only, or password). The creator is its **Space moderator**: they edit its maps, change its settings and add or remove moderators and members.
+
+**World moderators** moderate every space, including the town (Plaza and Meeting Room). Only claimed names can be moderators, and they must be logged in with their password. Admins aren't moderators unless granted, but they can see and take down any space at `/admin`.
 
 ```bash
-bin/rails kenneymini:moderator[name]     # grant
+bin/rails kenneymini:moderator[name]     # grant World moderator
 bin/rails kenneymini:unmoderator[name]   # revoke
 ```
 

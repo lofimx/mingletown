@@ -21,7 +21,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
     # Coming back later keeps the character and position.
     visit root_path
-    click_on "Enter Kenney Mini"
+    go_into_town
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD # no pre-join: remembered for the session
     assert_equal moved_to, self_cell
     assert_equal "character-knight", player("Alice").character
@@ -78,7 +78,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
       log_in_as "carol", password: "hunter2hunter2"
       assert_selector "[data-testid=current-name]", text: "Carol"
-      click_on "Enter Kenney Mini"
+      go_into_town
       choose "Worker", allow_label_click: true
       click_on "Enter Kenney Mini"
       join :without_media

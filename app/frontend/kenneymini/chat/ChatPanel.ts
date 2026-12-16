@@ -14,7 +14,7 @@ type View = "list" | "new" | "room";
 
 export interface ChatConfig {
   readonly username: string;
-  readonly mapSlug: string;
+  readonly mapId: number;
 }
 
 const SECTION_TITLES = { rooms: "Rooms", dms: "Direct messages", calls: "Calls" } as const;
@@ -188,7 +188,7 @@ export class ChatPanel {
     });
     document.addEventListener("visibilitychange", () => this.markCurrentRead());
 
-    this.client = new ChatClient(cable, config.mapSlug, {
+    this.client = new ChatClient(cable, config.mapId, {
       rooms: (rooms, dmLocked) => {
         this.rooms = ChatRooms.from(rooms, config.username);
         this.dmLocked = dmLocked;

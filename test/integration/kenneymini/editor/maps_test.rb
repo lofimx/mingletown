@@ -13,66 +13,66 @@ class Kenneymini::Editor::MapsTest < ActionDispatch::IntegrationTest
   def log_in_moderator = log_in("Mod", password: "hunter2hunter2")
 
   def save(map, data: map.map_data, lock_version: map.lock_version, **extra)
-    patch kenneymini_editor_map_path(map), params: { map_data: data, lock_version: lock_version, map: { name: map.name, video_mode: map.video_mode, capacity: map.capacity } }.merge(extra), as: :json
+    patch kenneymini_space_editor_map_path(town, map), params: { map_data: data, lock_version: lock_version, map: { name: map.name, video_mode: map.video_mode, capacity: map.capacity } }.merge(extra), as: :json
   end
 
   test "the editor is a 404 for anyone but a moderator logged in with their password" do
-    get kenneymini_editor_root_path
+    get kenneymini_space_editor_root_path(town)
     assert_redirected_to root_path # not logged in at all
 
     log_in "Pat" # unclaimed
-    get kenneymini_editor_root_path
+    get kenneymini_space_editor_root_path(town)
     assert_response :not_found
 
     delete session_path
     User.create!(username: "Admin", password: "hunter2hunter2", admin: true)
     log_in "Admin", password: "hunter2hunter2"
-    get kenneymini_editor_root_path
+    get kenneymini_space_editor_root_path(town)
     assert_response :not_found, "admins aren't moderators"
-    patch kenneymini_editor_map_path(plaza), params: { map_data: plaza.map_data }, as: :json
+    patch kenneymini_space_editor_map_path(town, plaza), params: { map_data: plaza.map_data }, as: :json
     assert_response :not_found
   end
 
   test "moderators see live and deleted maps, and get editor links in the world menu" do
     meeting_room.update_columns(deleted_at: 1.hour.ago)
     log_in_moderator
-    get kenneymini_editor_root_path
+    get kenneymini_space_editor_root_path(town)
     assert_response :success
     assert_select "[data-map=plaza]", text: /Plaza/
     assert_select "h2", text: "Deleted maps"
     assert_select "[data-map=meeting-room] button", text: "Restore"
-    assert_select "[data-map=plaza] button", { text: "Delete", count: 0 }, "the default map can't be deleted"
+    assert_select "[data-map=plaza] button", { text: "Delete", count: 0 }, "the home map can't be deleted"
 
     Kenneymini::Player.for(username("Mod")).update!(character: "character-knight")
-    get kenneymini_map_path(plaza)
-    assert_select "#km-menu a[href=?]", edit_kenneymini_editor_map_path(plaza), text: "Edit this map"
+    get kenneymini_space_map_path(town, plaza)
+    assert_select "#km-menu a[href=?]", edit_kenneymini_space_editor_map_path(town, plaza), text: "Edit this map"
   end
 
   test "players don't get editor links" do
     log_in "Pat"
     Kenneymini::Player.for(username("Pat")).update!(character: "character-knight")
-    get kenneymini_map_path(plaza)
+    get kenneymini_space_map_path(town, plaza)
     assert_select "#km-menu a", { text: "Edit this map", count: 0 }
   end
 
   test "creating a map starts with an empty floor and opens the editor" do
     log_in_moderator
-    post kenneymini_editor_maps_path, params: { map: { name: "Garden", slug: "Garden", video_mode: "proximity", capacity: "" }, width: 6, height: 5 }
+    post kenneymini_space_editor_maps_path(town), params: { map: { name: "Garden", slug: "Garden", video_mode: "proximity", capacity: "" }, width: 6, height: 5 }
     map = Kenneymini::Map.find_by!(slug: "garden")
-    assert_redirected_to edit_kenneymini_editor_map_path(map)
+    assert_redirected_to edit_kenneymini_space_editor_map_path(town, map)
     assert_equal [ 6, 5, 30 ], [ map.map_data["width"], map.map_data["height"], map.map_data["ground"].size ]
     assert_nil map.capacity
     assert Kenneymini::MapValidator.call(map.map_data, destinations: {}).ok?
 
-    get edit_kenneymini_editor_map_path(map)
+    get edit_kenneymini_space_editor_map_path(town, map)
     assert_select "#km-editor-data"
   end
 
   test "creating rejects bad sizes and taken slugs" do
     log_in_moderator
-    post kenneymini_editor_maps_path, params: { map: { name: "Huge", slug: "huge", video_mode: "explicit" }, width: 200, height: 5 }
+    post kenneymini_space_editor_maps_path(town), params: { map: { name: "Huge", slug: "huge", video_mode: "explicit" }, width: 200, height: 5 }
     assert_response :unprocessable_content
-    post kenneymini_editor_maps_path, params: { map: { name: "Plaza 2", slug: "plaza", video_mode: "explicit" }, width: 8, height: 8 }
+    post kenneymini_space_editor_maps_path(town), params: { map: { name: "Plaza 2", slug: "plaza", video_mode: "explicit" }, width: 8, height: 8 }
     assert_response :unprocessable_content
     assert_select ".km-errors", text: /Slug has already been taken/
   end
@@ -90,7 +90,7 @@ class Kenneymini::Editor::MapsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert response.parsed_body["errors"].any?
 
-    patch kenneymini_editor_map_path(plaza), params: { map_data: "lots", lock_version: plaza.lock_version }, as: :json
+    patch kenneymini_space_editor_map_path(town, plaza), params: { map_data: "lots", lock_version: plaza.lock_version }, as: :json
     assert_response :unprocessable_content
   end
 
@@ -112,7 +112,7 @@ class Kenneymini::Editor::MapsTest < ActionDispatch::IntegrationTest
 
   test "settings save with the map: name, video mode and capacity (but not the slug)" do
     log_in_moderator
-    patch kenneymini_editor_map_path(meeting_room), params: { map_data: meeting_room.map_data, lock_version: meeting_room.lock_version,
+    patch kenneymini_space_editor_map_path(town, meeting_room), params: { map_data: meeting_room.map_data, lock_version: meeting_room.lock_version,
                                                               map: { name: "Board Room", video_mode: "proximity", capacity: "", slug: "hacked" } }, as: :json
     assert_response :success
     meeting_room.reload
@@ -121,29 +121,29 @@ class Kenneymini::Editor::MapsTest < ActionDispatch::IntegrationTest
 
   test "deleting is soft: visitors are sent away, players can't enter, and restore brings it back" do
     log_in_moderator
-    assert_broadcast_on(meeting_room.stream, { type: "map_deleted", to: "plaza" }) { delete kenneymini_editor_map_path(meeting_room) }
-    assert_redirected_to kenneymini_editor_root_path
+    assert_broadcast_on(meeting_room.stream, { type: "map_deleted", to: "plaza" }) { delete kenneymini_space_editor_map_path(town, meeting_room) }
+    assert_redirected_to kenneymini_space_editor_root_path(town)
     assert meeting_room.reload.deleted?
 
     Kenneymini::Player.for(username("Mod")).update!(character: "character-knight", map: meeting_room)
-    get kenneymini_map_path(meeting_room)
-    assert_redirected_to kenneymini_map_path(plaza)
-    get kenneymini_root_path
-    assert_redirected_to kenneymini_map_path(plaza), "your last map is gone: go to the default"
-    get kenneymini_map_path(meeting_room, format: :json)
+    get kenneymini_space_map_path(town, meeting_room)
+    assert_redirected_to kenneymini_space_map_path(town, plaza)
+    get kenneymini_space_path(town)
+    assert_redirected_to kenneymini_space_map_path(town, plaza), "your last map is gone: go to the home map"
+    get kenneymini_space_map_path(town, meeting_room, format: :json)
     assert_response :not_found
-    get kenneymini_map_path(plaza, format: :json)
+    get kenneymini_space_map_path(town, plaza, format: :json)
     assert_empty response.parsed_body["map_data"]["portals"], "portals to deleted maps are hidden"
 
-    post restore_kenneymini_editor_map_path(meeting_room)
+    post restore_kenneymini_space_editor_map_path(town, meeting_room)
     assert_not meeting_room.reload.deleted?
   end
 
-  test "the default map can't be deleted" do
+  test "the home map can't be deleted" do
     log_in_moderator
-    delete kenneymini_editor_map_path(plaza)
-    assert_redirected_to kenneymini_editor_root_path
-    assert_equal "The default map can't be deleted.", flash[:alert]
+    delete kenneymini_space_editor_map_path(town, plaza)
+    assert_redirected_to kenneymini_space_editor_root_path(town)
+    assert_equal "Plaza is Kenney Mini Town's home map, so it can't be deleted.", flash[:alert]
     assert_not plaza.reload.deleted?
   end
 

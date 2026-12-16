@@ -10,7 +10,7 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
 
   test "the pre-join check previews devices, defaults to System default, and joins with camera and mic" do
     log_in_as "Alice"
-    click_on "Enter Kenney Mini"
+    go_into_town
     choose "Knight", allow_label_click: true
     click_on "Enter Kenney Mini"
 
@@ -95,7 +95,7 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
       enter_world_as "Carol", character: "Worker"
       find(".km-portal", text: "Meeting Room").click
       assert_selector "[role=alert]", text: "Meeting Room is full", wait: 30
-      assert_current_path %r{/kenneymini/maps/plaza}
+      assert_current_path %r{/kenneymini/spaces/town/maps/plaza}
     end
 
     using_session(:bob) do

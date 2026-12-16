@@ -9,6 +9,7 @@ module Kenneymini
   # Server -> client (to the subscriber only):
   #   roster         {players: [...]}
   #   evicted        {}                                 (your name was taken over)
+  #   space_closed   {}                                 (the space closed, or you may no longer be in it)
   #   signal         {from, signal_type, payload}       (WebRTC, via your signal stream)
   class MapChannel < ApplicationCable::Channel
     SIGNAL_TYPES = %w[ request_offer offer answer ice media_state call_group call_ended ].freeze
@@ -18,7 +19,7 @@ module Kenneymini
 
     def subscribed
       @map = Map.live.find_by(id: params[:map_id])
-      return reject unless @map
+      return reject unless @map && may_enter?
       return reject if @map.full_for?(username)
 
       @player = Player.for(username)
@@ -26,6 +27,7 @@ module Kenneymini
       Presence.locate(username, presence_token, world: WORLD, location: @map.location)
 
       stream_from @map.stream
+      stream_from @map.space.access_stream, ->(_) { recheck_access }
       stream_from self.class.signal_stream(username)
       transmit({ type: "roster", players: Roster.for(@map) })
       broadcast(type: "player_joined", player: @player.as_wire)
@@ -84,6 +86,15 @@ module Kenneymini
     end
 
     private
+
+    # The space closed, or its access changed: tell this player if they must leave.
+    def recheck_access
+      transmit({ type: "space_closed" }) unless may_enter?
+    end
+
+    def may_enter?
+      @map.space.reload.access_for(username, presence_token: presence_token, session_passes: session_value(:km_passes)).enter
+    end
 
     # False for a subscription that was rejected (full or unknown map) but whose
     # client still sends actions.

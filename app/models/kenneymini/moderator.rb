@@ -1,7 +1,7 @@
 module Kenneymini
-  # A claimed name allowed to edit Kenney Mini's maps (world-wide for now; see
-  # the Spaces bean). Moderation needs a password: unclaimed names can be used
-  # by anyone, so they can't hold a role.
+  # A World moderator: a claimed name that moderates every Kenney Mini space
+  # (Space moderators are SpaceRoles). Moderation needs a password: unclaimed
+  # names can be used by anyone, so they can't hold a role.
   class Moderator < ApplicationRecord
     validates :username, :username_key, presence: true
     validates :username_key, uniqueness: true

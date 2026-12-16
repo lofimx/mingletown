@@ -1,0 +1,9 @@
+<section class="mt-card">
+  <h1>Admin</h1>
+  <ul>
+    <% @worlds.each do |world| %>
+      <li><%= link_to "#{world.name}: all spaces", world.admin_path %></li>
+    <% end %>
+  </ul>
+  <p><%= link_to "Back to Mingle Town", root_path %></p>
+</section>

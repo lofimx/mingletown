@@ -30,7 +30,7 @@ class AccessibilityTest < ApplicationSystemTestCase
       assert_accessible
 
       visit root_path
-      click_on "Enter Kenney Mini"
+      go_into_town
       assert_accessible
       choose "Knight", allow_label_click: true
       click_on "Enter Kenney Mini"
@@ -78,7 +78,7 @@ class AccessibilityTest < ApplicationSystemTestCase
 
   test "the pre-join check is modal: it starts at its heading and keeps focus inside" do
     log_in_as "Alice"
-    click_on "Enter Kenney Mini"
+    go_into_town
     choose "Knight", allow_label_click: true
     click_on "Enter Kenney Mini"
     assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
@@ -133,7 +133,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     meeting_room
     enter_world_as "Alice", character: "Knight"
     go_to "Meeting Room"
-    assert_current_path(%r{/kenneymini/maps/meeting-room}, wait: 30)
+    assert_current_path(%r{/kenneymini/spaces/town/maps/meeting-room}, wait: 30)
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
     assert_announced "You're in Meeting Room."
     click_on "Menu"
@@ -161,7 +161,7 @@ class AccessibilityTest < ApplicationSystemTestCase
 
   test "the character picker shows keyboard focus and a selected state that isn't colour alone" do
     log_in_as "Alice"
-    click_on "Enter Kenney Mini"
+    go_into_town
     choose "Knight", allow_label_click: true
     knight = find("label.km-picker__option", text: "Knight")
     assert_equal "800", evaluate_script("getComputedStyle(arguments[0].querySelector('span')).fontWeight", knight)

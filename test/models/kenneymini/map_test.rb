@@ -44,19 +44,15 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
     assert_equal [ "meeting-room" ], plaza.reload.visible_portals.map { it["to"] }
   end
 
-  test "the default map can't be deleted" do
+  test "a space's home map can't be deleted" do
+    assert plaza.home?
     assert_raises(ActiveRecord::RecordNotDestroyed) { plaza.soft_delete! }
     assert_not plaza.reload.deleted?
   end
 
-  test "the default map is a live one" do
-    meeting_room
-    assert_equal "plaza", Kenneymini::Map.default.slug
-  end
-
   test "deleted slugs stay reserved" do
     meeting_room.update_columns(deleted_at: Time.current)
-    assert_not Kenneymini::Map.new(name: "Again", slug: "meeting-room", video_mode: "room").valid?
+    assert_not town.maps.new(name: "Again", slug: "meeting-room", video_mode: "room").valid?
   end
 
   test "seeding never overwrites an edited map" do

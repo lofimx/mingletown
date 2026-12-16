@@ -1,7 +1,7 @@
 module Kenneymini
   # Pure decision: may +reader+ read and post in +room+, and from when?
   #
-  #   world  everyone in Kenney Mini
+  #   space  everyone in the space you're in
   #   map    only the map you're on
   #   call   participants only; posting only while you're in that call (else a read-only archive)
   #   dm     the two participants. An unclaimed name's DMs belong to the browser
@@ -15,12 +15,12 @@ module Kenneymini
     end
 
     # dm_lock: the reader's DmLock (nil if none); claimed_user: their User if the name is claimed.
-    def self.decide(reader:, room:, map_slug:, call_token: nil, call_thread: nil, claimed_user: nil, dm_lock: nil, browser_secret: nil)
+    def self.decide(reader:, room:, space_id:, map_id:, call_token: nil, call_thread: nil, claimed_user: nil, dm_lock: nil, browser_secret: nil)
       return Decision.deny("unknown room") if room.nil?
 
       case room.kind
-      when "world" then Decision.allow
-      when "map" then room.id == map_slug ? Decision.allow : Decision.deny("not on this map")
+      when "space" then room.id == space_id.to_s ? Decision.allow : Decision.deny("not in this space")
+      when "map" then room.id == map_id.to_s ? Decision.allow : Decision.deny("not on this map")
       when "call"
         return Decision.deny("not in this call") unless call_thread&.participant?(reader)
 

@@ -1,0 +1,249 @@
+require "test_helper"
+
+class Kenneymini::SpacesTest < ActionDispatch::IntegrationTest
+  include ActionCable::TestHelper
+
+  PASSWORD = "hunter2hunter2".freeze
+
+  setup { town }
+
+  def log_in_claimed(name)
+    claimed(name) unless User.claimed(name)
+    log_in name, password: PASSWORD
+  end
+
+  def with_character(name) = Kenneymini::Player.for(username(name)).update!(character: "character-knight")
+
+  def create_space(slug, template: "chatroom", **attrs)
+    post kenneymini_spaces_path, params: { space: { name: slug.titleize, slug: slug, template: template, visibility: "public" }.merge(attrs) }
+  end
+
+  test "creating a space needs a claimed name; the creator becomes its Space moderator" do
+    log_in "Pat"
+    get new_kenneymini_space_path
+    assert_redirected_to kenneymini_root_path
+    assert_match "Set a password", flash[:alert]
+    delete session_path
+
+    log_in_claimed "Owner"
+    get new_kenneymini_space_path
+    assert_select "input[type=radio][name='space[template]']", 3
+    create_space "acme", template: "office"
+    space = Kenneymini::Space.find_by!(slug: "acme")
+    assert_redirected_to kenneymini_space_path(space)
+    assert_equal [ "Owner" ], space.moderators.pluck(:username)
+    assert_equal %w[ meeting-room plaza ], space.maps.pluck(:slug).sort
+
+    get kenneymini_root_path
+    assert_select "[data-space=acme]", text: /Space moderator/
+  end
+
+  test "each name may have #{Kenneymini::Space::MAX_PER_CREATOR} spaces" do
+    log_in_claimed "Owner"
+    3.times { create_space "space-#{it}" }
+    create_space "four"
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", /already have 3 spaces/
+  end
+
+  test "the Spaces page lists the town and public spaces, not unlisted or private ones" do
+    make_space("open")
+    make_space("hidden", visibility: "unlisted")
+    make_space("secret", visibility: "private")
+    log_in "Pat"
+    get kenneymini_root_path
+    assert_select "[data-space]", 2
+    assert_select "[data-space=town]"
+    assert_select "[data-space=open]"
+    assert_select "a", text: "Create a space", count: 0
+  end
+
+  test "unlisted spaces open from their link" do
+    space = make_space("hidden", visibility: "unlisted")
+    log_in "Pat"
+    with_character "Pat"
+    get kenneymini_space_path(space)
+    assert_redirected_to kenneymini_space_map_path(space, space.home_map)
+  end
+
+  test "members-only spaces: outsiders see a notice; members get in, unclaimed ones only in their own session" do
+    space = make_space("club", visibility: "private")
+    log_in "Pat"
+    with_character "Pat"
+    get kenneymini_space_path(space)
+    assert_response :forbidden
+    assert_select "p", /for its members only/
+    get kenneymini_space_map_path(space, space.home_map)
+    assert_redirected_to kenneymini_space_path(space)
+
+    assert_nil space.grant("Pat", "member") # Pat is online in this session
+    get kenneymini_space_path(space)
+    assert_redirected_to kenneymini_space_map_path(space, space.home_map)
+
+    delete session_path # logging out ends the session, and the membership with it
+    assert_empty space.members
+  end
+
+  test "password spaces: a claimed name keeps its pass until the password changes" do
+    space = make_space("club", visibility: "private", access: "password", password: "letmein")
+    log_in_claimed "Bea"
+    with_character "Bea"
+    get kenneymini_space_path(space)
+    assert_select "input[type=password][autocomplete=current-password]"
+
+    post pass_kenneymini_space_path(space), params: { password: "nope" }
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", /isn't right/
+    post pass_kenneymini_space_path(space), params: { password: "letmein" }
+    assert_redirected_to kenneymini_space_path(space)
+    follow_redirect!
+    assert_redirected_to kenneymini_space_map_path(space, space.home_map)
+
+    space.update!(password: "changed")
+    get kenneymini_space_path(space)
+    assert_response :forbidden
+  end
+
+  test "password spaces: an unclaimed name's pass lasts this browser session only" do
+    space = make_space("club", visibility: "private", access: "password", password: "letmein")
+    log_in "Zed"
+    with_character "Zed"
+    post pass_kenneymini_space_path(space), params: { password: "letmein" }
+    get kenneymini_space_path(space)
+    assert_redirected_to kenneymini_space_map_path(space, space.home_map)
+    assert_empty space.passes
+
+    delete session_path
+    log_in "Zed"
+    get kenneymini_space_path(space)
+    assert_response :forbidden
+  end
+
+  test "settings: Space moderators of this space and World moderators only, each labelled" do
+    space = make_space("club")
+    log_in "Pat"
+    get kenneymini_space_settings_path(space)
+    assert_response :not_found
+    delete session_path
+
+    log_in_claimed "Owner"
+    get kenneymini_space_settings_path(space)
+    assert_select ".km-badge", "Space moderator"
+    get kenneymini_space_settings_path(town)
+    assert_response :not_found, "a Space moderator doesn't moderate other spaces"
+    delete session_path
+
+    Kenneymini::Moderator.grant!(claimed("World"))
+    log_in "World", password: PASSWORD
+    get kenneymini_space_settings_path(space)
+    assert_select ".km-badge", "World moderator"
+  end
+
+  test "moderators change who can enter, which tells everyone inside to re-check" do
+    space = make_space("club")
+    log_in_claimed "Owner"
+    assert_broadcast_on(space.access_stream, type: "access_changed") do
+      patch kenneymini_space_settings_path(space), params: { space: { name: "Club", visibility: "private", access: "password", password: "letmein" } }
+    end
+    assert_redirected_to kenneymini_space_settings_path(space)
+    assert space.reload.password_protected?
+
+    patch kenneymini_space_settings_path(space), params: { space: { name: "", visibility: "public" } }
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", /Name can't be blank/
+  end
+
+  test "moderators add and remove people; the last moderator stays" do
+    space = make_space("club", visibility: "private")
+    claimed("Bea")
+    log_in_claimed "Owner"
+    post kenneymini_space_roles_path(space), params: { name: "bea", role: "moderator" }
+    assert_equal "Bea is now a Space moderator.", flash[:notice]
+    post kenneymini_space_roles_path(space), params: { name: "Ghost", role: "member" }
+    assert_match "isn't online", flash[:alert]
+
+    get kenneymini_space_settings_path(space)
+    assert_select "button[aria-label='Remove Bea as moderator']"
+
+    assert_broadcast_on(space.access_stream, type: "access_changed") { delete kenneymini_space_role_path(space, "bea") }
+    delete kenneymini_space_role_path(space, "owner")
+    assert_match "last moderator", flash[:alert]
+  end
+
+  test "deleting a space closes it; its moderators restore it from the Spaces page" do
+    space = make_space("club")
+    log_in_claimed "Owner"
+    assert_broadcast_on(space.access_stream, type: "access_changed") { delete kenneymini_space_path(space) }
+    assert space.reload.deleted?
+
+    get kenneymini_space_path(space)
+    assert_redirected_to kenneymini_root_path
+    assert_equal "Club has been closed.", flash[:alert]
+    get kenneymini_root_path
+    assert_select "[data-space=club] button", "Restore"
+    post restore_kenneymini_space_path(space)
+    assert_not space.reload.deleted?
+  end
+
+  test "a Space moderator edits their own space's maps only, within its limits" do
+    space = make_space("club", template: "empty")
+    log_in_claimed "Owner"
+    get kenneymini_space_editor_root_path(space)
+    assert_response :success
+    get kenneymini_space_editor_root_path(town)
+    assert_response :not_found
+
+    # Portals may only lead to maps in the same space.
+    data = space.home_map.map_data.merge("portals" => [ { "x" => 1, "z" => 1, "to" => "plaza", "label" => "Plaza", "arrive" => { "x" => 1, "z" => 1 } } ])
+    patch kenneymini_space_editor_map_path(space, space.home_map), params: { map_data: data, lock_version: space.home_map.lock_version,
+      map: { name: "Main", video_mode: "proximity" } }, as: :json
+    assert_response :unprocessable_content
+
+    9.times { space.maps.create!(slug: "m#{it}", name: "M#{it}", map_data: space.home_map.map_data) }
+    get kenneymini_space_editor_root_path(space)
+    assert_select ".km-hint", /the most a space can have/
+    get new_kenneymini_space_editor_map_path(space)
+    assert_redirected_to kenneymini_space_editor_root_path(space)
+  end
+
+  test "the world menu says which kind of moderator you are, and links to Spaces" do
+    space = make_space("club")
+    log_in_claimed "Owner"
+    with_character "Owner"
+    get kenneymini_space_map_path(space, space.home_map)
+    assert_select "#km-menu a", text: "Spaces"
+    assert_select "#km-menu-moderator-title", "Space moderator"
+    assert_select "#km-menu a[href=?]", kenneymini_space_settings_path(space), text: "Space settings"
+
+    get kenneymini_space_map_path(town, plaza)
+    assert_select "#km-menu-moderator-title", count: 0
+  end
+
+  test "admins and World moderators see every space and can take one down" do
+    space = make_space("club", visibility: "private")
+    log_in "Pat"
+    get kenneymini_admin_spaces_path
+    assert_response :not_found
+    delete session_path
+
+    User.create!(username: "Admin", password: PASSWORD, admin: true)
+    log_in "Admin", password: PASSWORD
+    get admin_path
+    assert_select "a[href='/kenneymini/admin/spaces']"
+    get kenneymini_admin_spaces_path
+    assert_select "[data-space]", 2
+    assert_select "[data-space=town] button", text: "Delete", count: 0
+    delete kenneymini_admin_space_path(space)
+    assert space.reload.deleted?
+    post restore_kenneymini_admin_space_path(space)
+    assert_not space.reload.deleted?
+  end
+
+  test "Mingle Town's Create a space goes to the only world's form" do
+    log_in "Pat"
+    get new_space_path
+    assert_redirected_to "/kenneymini/spaces/new"
+    get admin_path
+    assert_response :not_found
+  end
+end

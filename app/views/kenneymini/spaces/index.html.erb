@@ -1,0 +1,37 @@
+<% content_for :title, "Spaces · Kenney Mini" %>
+<% online = ->(space) { @online.sum { |map_id, n| @map_spaces[map_id] == space.id ? n : 0 } } %>
+<main class="km-page">
+  <h1>Kenney Mini</h1>
+  <p class="km-page__actions">
+    <% if current_user %>
+      <%= link_to "Create a space", new_kenneymini_space_path, class: "km-button" %>
+    <% else %>
+      <span class="km-hint">To create a space, <%= link_to "set a password for your name", settings_path(back: request.path) %> first.</span>
+    <% end %>
+    <% if world_moderator? %>
+      <%= km_role_badge("World moderator") %> <%= link_to "All spaces", kenneymini_admin_spaces_path %>
+    <% end %>
+    <%= link_to "Back to Mingle Town", root_path %>
+  </p>
+
+  <h2 id="km-town-title">The town</h2>
+  <ul class="km-map-list" aria-labelledby="km-town-title">
+    <%= render "space", space: @town, role: nil, online: online.(@town) %>
+  </ul>
+
+  <% if @yours.any? %>
+    <h2 id="km-yours-title">Your spaces</h2>
+    <ul class="km-map-list" aria-labelledby="km-yours-title">
+      <% @yours.each do |role| %><%= render "space", space: role.space, role: role, online: online.(role.space) %><% end %>
+    </ul>
+  <% end %>
+
+  <h2 id="km-listed-title">Public spaces</h2>
+  <% if @listed.any? %>
+    <ul class="km-map-list" aria-labelledby="km-listed-title">
+      <% @listed.each do |space| %><%= render "space", space: space, role: nil, online: online.(space) %><% end %>
+    </ul>
+  <% else %>
+    <p class="km-hint">No public spaces yet.</p>
+  <% end %>
+</main>

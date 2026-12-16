@@ -13,41 +13,44 @@ class Kenneymini::ChatChannelTest < ActionCable::Channel::TestCase
 
   def connect_as(name, secret: "#{name}-browser")
     stub_connection username: username(name), presence_token: "t", browser_secret: secret
-    subscribe map: "plaza"
+    subscribe map_id: plaza.id
   end
 
   def last(type) = transmissions.reverse.find { it["type"] == type }
 
-  test "subscribing lists the world and map rooms and streams them" do
+  def space_key = "space:#{town.id}"
+
+  test "subscribing lists the space and map rooms and streams them" do
     connect_as "Alice"
     assert subscription.confirmed?
-    assert_has_stream "kenneymini:chat:world"
-    assert_has_stream "kenneymini:chat:map:plaza"
-    assert_equal %w[ world map:plaza ], last("rooms")["rooms"].map { it["key"] }.first(2)
+    assert_has_stream "kenneymini:chat:#{space_key}"
+    assert_has_stream "kenneymini:chat:map:#{plaza.id}"
+    assert_equal [ space_key, "map:#{plaza.id}" ], last("rooms")["rooms"].map { it["key"] }.first(2)
+    assert_equal "Everyone", last("rooms")["rooms"].first["title"]
   end
 
-  test "posting to the world room broadcasts the message, with known @mentions only" do
+  test "posting to the space room broadcasts the message, with known @mentions only" do
     connect_as "Alice"
-    assert_broadcasts("kenneymini:chat:world", 1) { perform :post, room: "world", body: "hi @bob and @ghost" }
+    assert_broadcasts("kenneymini:chat:#{space_key}", 1) { perform :post, room: space_key, body: "hi @bob and @ghost" }
     message = Kenneymini::ChatMessage.last
     assert_equal [ "Alice", "hi @bob and @ghost", [ "bob" ] ], [ message.author, message.body, message.mentions ]
   end
 
   test "map rooms are only for your current map" do
     connect_as "Alice"
-    perform :post, room: "map:meeting-room", body: "hello"
+    perform :post, room: "map:#{meeting_room.id}", body: "hello"
     assert_equal "not on this map", last("error")["reason"]
     assert_equal 0, Kenneymini::ChatMessage.count
   end
 
   test "history returns the latest page, oldest first, and pages back" do
-    Kenneymini::ChatMessage::PAGE.+(3).times { |i| Kenneymini::ChatMessage.create!(room_key: "world", author: "Bob", author_key: "bob", body: "m#{i}") }
+    Kenneymini::ChatMessage::PAGE.+(3).times { |i| Kenneymini::ChatMessage.create!(room_key: space_key, author: "Bob", author_key: "bob", body: "m#{i}") }
     connect_as "Alice"
-    perform :history, room: "world"
+    perform :history, room: space_key
     page = last("history")
     assert page["more"]
     assert_equal "m3", page["messages"].first["body"]
-    perform :history, room: "world", before: page["messages"].first["id"]
+    perform :history, room: space_key, before: page["messages"].first["id"]
     assert_equal %w[ m0 m1 m2 ], last("history")["messages"].map { it["body"] }
   end
 
@@ -85,23 +88,23 @@ class Kenneymini::ChatChannelTest < ActionCable::Channel::TestCase
     Kenneymini::DmLock.acquire(username("Alice"), "first-browser")
     connect_as "Alice", secret: "second-browser"
     dm = Kenneymini::ChatMessage.create!(room_key: Room.dm("alice", "bob").key, author: "Bob", author_key: "bob", body: "hi")
-    world = Kenneymini::ChatMessage.create!(room_key: "world", author: "Bob", author_key: "bob", body: "all")
+    world = Kenneymini::ChatMessage.create!(room_key: space_key, author: "Bob", author_key: "bob", body: "all")
 
     before = transmissions.size
     subscription.send(:forward, { type: "message", message: dm.as_wire }.to_json)
     assert_equal before, transmissions.size, "DM blocked"
     subscription.send(:forward, { type: "message", message: world.as_wire }.to_json)
-    assert_equal "all", transmissions.last.dig("message", "body"), "world message forwarded"
+    assert_equal "all", transmissions.last.dig("message", "body"), "space message forwarded"
   end
 
   test "unread counts and mentions in the room list" do
-    Kenneymini::ChatMessage.create!(room_key: "world", author: "Bob", author_key: "bob", body: "one")
-    Kenneymini::ChatMessage.create!(room_key: "world", author: "Bob", author_key: "bob", body: "hey @alice", mentions: [ "alice" ])
+    Kenneymini::ChatMessage.create!(room_key: space_key, author: "Bob", author_key: "bob", body: "one")
+    Kenneymini::ChatMessage.create!(room_key: space_key, author: "Bob", author_key: "bob", body: "hey @alice", mentions: [ "alice" ])
     connect_as "Alice"
     world = last("rooms")["rooms"].first
     assert_equal [ 2, true ], [ world["unread"], world["mention"] ]
 
-    perform :read, room: "world", id: world["last_id"]
+    perform :read, room: space_key, id: world["last_id"]
     unsubscribe
     connect_as "Alice"
     assert_equal [ 0, false ], last("rooms")["rooms"].first.values_at("unread", "mention")
@@ -142,14 +145,29 @@ class Kenneymini::ChatChannelTest < ActionCable::Channel::TestCase
 
   test "an unknown map is rejected" do
     stub_connection username: username("Alice"), presence_token: "t", browser_secret: "s"
-    subscribe map: "nowhere"
+    subscribe map_id: 0
     assert subscription.rejected?
   end
 
   test "a deleted map's room can't be joined, so it's a read-only archive" do
     meeting_room.update_columns(deleted_at: Time.current)
     stub_connection username: username("Alice"), presence_token: "t", browser_secret: "b"
-    subscribe map: "meeting-room"
+    subscribe map_id: meeting_room.id
     assert subscription.rejected?
+  end
+
+  test "a private space's chat is only for those who may enter it, and each space has its own room" do
+    club = make_space("club", visibility: "private")
+    stub_connection username: username("Alice"), presence_token: "t", browser_secret: "b"
+    subscribe map_id: club.home_map.id
+    assert subscription.rejected?
+
+    club.grant("Owner", "moderator")
+    stub_connection username: username("Owner"), presence_token: "t", browser_secret: "b"
+    subscribe map_id: club.home_map.id
+    assert subscription.confirmed?
+    assert_has_stream "kenneymini:chat:space:#{club.id}"
+    perform :history, room: space_key
+    assert_equal "not in this space", last("error")["reason"]
   end
 end

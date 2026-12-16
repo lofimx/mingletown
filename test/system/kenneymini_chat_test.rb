@@ -143,7 +143,7 @@ class KenneyminiChatTest < ApplicationSystemTestCase
     end
     using_session(:second_browser) do
       log_in_as "Alice"
-      click_on "Enter Kenney Mini"
+      go_into_town
       join :without_media
       open_chat
       assert_text "Direct messages for this name belong to another browser"

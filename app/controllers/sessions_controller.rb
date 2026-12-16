@@ -21,6 +21,7 @@ class SessionsController < ApplicationController
 
   def destroy
     Presence.release(current_username, presence_token) if current_username
+    World.session_ended(presence_token)
     Rails.logger.info "[Session] #{session[:username]} logged out"
     reset_session
     redirect_to root_path

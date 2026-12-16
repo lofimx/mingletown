@@ -39,6 +39,7 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
 .km-hud--top-right { top: 12px; right: 12px; display: flex; gap: 0.9rem; align-items: center; }
 .km-hud a { color: var(--km-accent-text); }
 .km-hud__map { font-weight: 800; }
+.km-hud__space { font-size: 12px; font-weight: 600; color: var(--km-muted); }
 .km-hud__name { font-weight: 700; }
 
 .km-roster__count { color: var(--km-muted); font-size: 13px; }
@@ -289,3 +290,18 @@ body.km:has(.km-page) { background: #bfe3f1; }
 .km-form input[type=submit] { justify-self: start; margin-top: 0.75rem; }
 .km-hint { margin: 0; font-size: 13px; color: var(--km-muted); }
 .km-errors { padding: 0.75rem 1rem; border-radius: 10px; border: 2px solid #c5221f; background: var(--km-panel); margin-bottom: 1rem; }
+
+/* Spaces: role badges, radio choices, the inline "add a person" form */
+.km-badge {
+  display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 12px; font-weight: 700;
+  color: var(--km-text); background: var(--km-panel); border: 1px solid var(--km-text);
+}
+.km-choices { border: 1px solid var(--km-border); border-radius: 10px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; display: grid; gap: 0.25rem; }
+.km-choices legend { font-weight: 700; padding: 0 0.25rem; }
+.km-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.35rem 0; cursor: pointer; }
+.km-form .km-choice input { min-height: 0; width: 20px; height: 20px; margin: 0.1rem 0 0; flex: none; accent-color: var(--km-accent); }
+.km-choice .km-hint { display: block; }
+.km-form--inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; max-width: none; margin-top: 0.75rem; }
+.km-form--inline > div { display: grid; gap: 0.4rem; }
+.km-form--inline input[type=submit] { margin-top: 0; }
+.km-page section { margin-top: 1.5rem; }

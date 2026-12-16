@@ -18,6 +18,9 @@ module ApplicationCable
       end
     end
 
+    # A value from the browser session as it was when the socket connected.
+    def session_value(key) = request.session[key]
+
     def disconnect
       Presence.release(username, presence_token) if username
     end

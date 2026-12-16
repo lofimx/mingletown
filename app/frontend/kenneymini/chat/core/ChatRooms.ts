@@ -78,7 +78,7 @@ export class ChatRooms {
     const all = [...this.byKey.values()];
     const newest = (a: RoomSummary, b: RoomSummary) => (b.last_at ?? b.started_at ?? "").localeCompare(a.last_at ?? a.started_at ?? "");
     return {
-      rooms: all.filter((r) => r.kind === "world").concat(all.filter((r) => r.kind === "map")),
+      rooms: all.filter((r) => r.kind === "space").concat(all.filter((r) => r.kind === "map")),
       dms: all.filter((r) => r.kind === "dm").sort(newest),
       calls: all.filter((r) => r.kind === "call").sort((a, b) => Number(a.archived) - Number(b.archived) || newest(a, b)),
     };

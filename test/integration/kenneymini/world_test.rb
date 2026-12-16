@@ -12,30 +12,39 @@ class Kenneymini::WorldTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "first visit asks for a character, then enters Plaza" do
+  test "first visit: the Spaces page, then a character, then Plaza" do
     log_in "Pat"
     get kenneymini_root_path
-    assert_redirected_to new_kenneymini_character_path
+    assert_response :success
+    assert_select "[data-space=town] a", text: "Enter"
 
-    choose_character
-    assert_redirected_to kenneymini_root_path
+    get kenneymini_space_path(town)
+    assert_redirected_to new_kenneymini_character_path(back: kenneymini_space_path(town))
+    post kenneymini_character_path, params: { character: "character-knight", back: kenneymini_space_path(town) }
+    assert_redirected_to kenneymini_space_path(town)
     follow_redirect!
-    assert_redirected_to kenneymini_map_path(plaza)
+    assert_redirected_to kenneymini_space_map_path(town, plaza)
     follow_redirect!
-    assert_select "#km-game[data-map-id='#{plaza.id}'][data-username='Pat'][data-video-mode='explicit']"
+    assert_select "#km-game[data-map-id='#{plaza.id}'][data-username='Pat'][data-video-mode='explicit'][data-space-url='/kenneymini/spaces/town']"
   end
 
-  test "/kenneymini returns you to the map you were last on" do
+  test "entering a space returns you to the map you were last on there" do
     log_in "Pat"
     choose_character
     Kenneymini::Player.for(username("Pat")).enter(meeting_room)
-    get kenneymini_root_path
-    assert_redirected_to kenneymini_map_path(meeting_room)
+    get kenneymini_space_path(town)
+    assert_redirected_to kenneymini_space_map_path(town, meeting_room)
+  end
+
+  test "links from before Spaces lead into the town" do
+    log_in "Pat"
+    get "/kenneymini/maps/meeting-room?from=plaza"
+    assert_redirected_to kenneymini_space_map_path(town, "meeting-room", from: "plaza")
   end
 
   test "map JSON is served by slug" do
     log_in "Pat"
-    get kenneymini_map_path(meeting_room, format: :json)
+    get kenneymini_space_map_path(town, meeting_room, format: :json)
     body = response.parsed_body
     assert_equal [ "Meeting Room", "room" ], [ body["name"], body["video_mode"] ]
     assert_equal "plaza", body.dig("map_data", "portals", 0, "to")
@@ -44,7 +53,7 @@ class Kenneymini::WorldTest < ActionDispatch::IntegrationTest
   test "arriving through a portal places you at the portal's arrival point" do
     log_in "Pat"
     choose_character
-    get kenneymini_map_path(meeting_room, from: "plaza")
+    get kenneymini_space_map_path(town, meeting_room, from: "plaza")
     assert_response :success
     player = Kenneymini::Player.for(username("Pat"))
     assert_equal [ meeting_room.id, 5.0, 6.0 ], [ player.map_id, player.x, player.z ]
@@ -53,7 +62,7 @@ class Kenneymini::WorldTest < ActionDispatch::IntegrationTest
   test "an unknown ?from is ignored (you arrive at the spawn)" do
     log_in "Pat"
     choose_character
-    get kenneymini_map_path(meeting_room, from: "nowhere")
+    get kenneymini_space_map_path(town, meeting_room, from: "nowhere")
     assert_equal [ 5.0, 6.0 ], Kenneymini::Player.for(username("Pat")).then { [ it.x, it.z ] }
   end
 
@@ -64,8 +73,8 @@ class Kenneymini::WorldTest < ActionDispatch::IntegrationTest
 
     log_in "Pat"
     choose_character
-    get kenneymini_map_path(meeting_room, from: "plaza")
-    assert_redirected_to kenneymini_map_path(plaza)
+    get kenneymini_space_map_path(town, meeting_room, from: "plaza")
+    assert_redirected_to kenneymini_space_map_path(town, plaza)
     follow_redirect!
     assert_select "[role=alert]", /Meeting Room is full/
   end

@@ -1,5 +1,5 @@
 module Kenneymini
-  # Chat for one browser tab: world, current map, DMs and call threads.
+  # Chat for one browser tab: the space, the current map, DMs and call threads.
   #
   # Client -> server: history {room, before}, post {room, body}, read {room, id},
   #                   join_call {token}, leave_call
@@ -12,15 +12,15 @@ module Kenneymini
     def self.user_stream(username) = "kenneymini:chat:user:#{username.key}"
 
     def subscribed
-      @map = Map.live.find_by(slug: params[:map])
-      return reject unless @map
+      @map = Map.live.find_by(id: params[:map_id])
+      return reject unless @map && @map.space.access_for(username, presence_token: presence_token, session_passes: session_value(:km_passes)).enter
 
       Player.for(username)
       @dm_lock = DmLock.acquire(username, browser_secret) unless claimed_user
       @dm_lock ||= DmLock.for(username)
 
-      stream_from self.class.room_stream(ChatRoom.world), ->(payload) { forward(payload) }
-      stream_from self.class.room_stream(ChatRoom.map(@map.slug)), ->(payload) { forward(payload) }
+      stream_from self.class.room_stream(ChatRoom.space(@map.space_id)), ->(payload) { forward(payload) }
+      stream_from self.class.room_stream(ChatRoom.map(@map.id)), ->(payload) { forward(payload) }
       stream_from self.class.user_stream(username), ->(payload) { forward(payload) }
       transmit_rooms
     end
@@ -89,7 +89,7 @@ module Kenneymini
 
     def access(room, thread: nil)
       thread ||= CallThread.find_by(token: room.id) if room&.kind == "call"
-      ChatAccess.decide(reader: username, room: room, map_slug: @map.slug, call_token: @call_token,
+      ChatAccess.decide(reader: username, room: room, space_id: @map.space_id, map_id: @map.id, call_token: @call_token,
         call_thread: thread, claimed_user: claimed_user, dm_lock: @dm_lock, browser_secret: browser_secret)
     end
 
@@ -125,7 +125,7 @@ module Kenneymini
     end
 
     def transmit_rooms
-      rooms = [ summary(ChatRoom.world), summary(ChatRoom.map(@map.slug)) ]
+      rooms = [ summary(ChatRoom.space(@map.space_id)), summary(ChatRoom.map(@map.id)) ]
       dm_locked = !claimed_user && @dm_lock && !@dm_lock.held_by?(browser_secret)
       rooms += dm_rooms.map { summary(it) } unless dm_locked
       rooms += CallThread.for_participant(username).order(updated_at: :desc).limit(MAX_CALL_ROOMS).map { summary(it.room, thread: it) }
@@ -155,7 +155,7 @@ module Kenneymini
 
     def title(room, thread)
       case room.kind
-      when "world" then "Everyone"
+      when "space" then "Everyone"
       when "map" then @map.name
       when "dm" then Player.find_by(username_key: room.other_key(username.key))&.username || room.other_key(username.key)
       when "call" then thread ? thread.title(username) : "Call"

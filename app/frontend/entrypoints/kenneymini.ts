@@ -36,6 +36,8 @@ if (root) {
       mapSlug: data.mapSlug!,
       mapName: data.mapName!,
       mapUrl: data.mapUrl!,
+      spaceUrl: data.spaceUrl!,
+      spaceName: data.spaceName!,
       videoMode: data.videoMode as "explicit" | "room" | "proximity",
       assetsUrl: data.assetsUrl!,
       player: JSON.parse(data.player!),

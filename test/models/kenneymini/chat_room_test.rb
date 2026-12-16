@@ -5,7 +5,7 @@ class Kenneymini::ChatRoomTest < ActiveSupport::TestCase
   TOKEN = "0b6f8e2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b".freeze
 
   test "round-trips every kind through its key" do
-    [ Room.world, Room.map("plaza"), Room.dm("Bob", "alice"), Room.call(TOKEN) ].each do |room|
+    [ Room.space(7), Room.map(12), Room.dm("Bob", "alice"), Room.call(TOKEN) ].each do |room|
       assert_equal room, Room.parse(room.key)
     end
   end
@@ -22,7 +22,7 @@ class Kenneymini::ChatRoomTest < ActiveSupport::TestCase
   end
 
   test "rejects malformed keys" do
-    [ nil, "", "lobby", "world:x", "map:", "map:Plaza!", "dm:alice", "dm:alice|alice", "dm:a|bob", "call:nope" ].each do |key|
+    [ nil, "", "lobby", "world", "space:", "space:x", "map:", "map:plaza", "map:12x", "dm:alice", "dm:alice|alice", "dm:a|bob", "call:nope" ].each do |key|
       assert_nil Room.parse(key), key.inspect
     end
   end

@@ -11,7 +11,7 @@ class KenneyminiPathfindingTest < ApplicationSystemTestCase
     # (10, 12) runs into the shop's front wall; the door is at (5, 6).
     Kenneymini::Player.for(username("Alice")).update!(character: "character-knight", map: plaza, x: 6, z: 4, facing: 0)
     log_in_as "Alice"
-    click_on "Enter Kenney Mini"
+    go_into_town
     join :without_media
     assert_equal "6,4", self_cell
 

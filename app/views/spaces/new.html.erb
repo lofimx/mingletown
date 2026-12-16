@@ -1,0 +1,13 @@
+<section class="mt-card">
+  <h1>Create a space</h1>
+  <p>First, choose the world it's in.</p>
+  <ul class="mt-worlds">
+    <% @worlds.each do |world| %>
+      <li class="mt-world">
+        <h2><%= world.name %></h2>
+        <p><%= world.tagline %></p>
+        <%= link_to "Create a space in #{world.name}", world.new_space_path, class: "mt-button" %>
+      </li>
+    <% end %>
+  </ul>
+</section>

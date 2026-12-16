@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,8 +60,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000003) do
     t.integer "capacity"
     t.datetime "deleted_at"
     t.integer "lock_version", default: 0, null: false
+    t.bigint "space_id", null: false
     t.index ["deleted_at"], name: "index_km_maps_on_deleted_at"
-    t.index ["slug"], name: "index_km_maps_on_slug", unique: true
+    t.index ["space_id", "slug"], name: "index_km_maps_on_space_id_and_slug", unique: true
+    t.index ["space_id"], name: "index_km_maps_on_space_id"
   end
 
   create_table "km_moderators", force: :cascade do |t|
@@ -83,6 +85,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["username_key"], name: "index_km_players_on_username_key", unique: true
+  end
+
+  create_table "km_space_passes", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username_key", null: false
+    t.integer "password_version", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_km_space_passes_on_space_id_and_username_key", unique: true
+  end
+
+  create_table "km_space_roles", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "role", null: false
+    t.string "bound_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_km_space_roles_on_space_id_and_username_key", unique: true
+    t.index ["username_key"], name: "index_km_space_roles_on_username_key"
+  end
+
+  create_table "km_spaces", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "visibility", default: "public", null: false
+    t.string "access", default: "members", null: false
+    t.string "password_digest"
+    t.integer "password_version", default: 0, null: false
+    t.bigint "home_map_id"
+    t.string "created_by"
+    t.string "created_by_key"
+    t.boolean "town", default: false, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_key"], name: "index_km_spaces_on_created_by_key"
+    t.index ["slug"], name: "index_km_spaces_on_slug", unique: true
+    t.index ["town"], name: "index_km_spaces_on_town", unique: true, where: "town"
   end
 
   create_table "presences", force: :cascade do |t|
@@ -107,4 +150,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000003) do
     t.datetime "updated_at", null: false
     t.index ["username_key"], name: "index_users_on_username_key", unique: true
   end
+
+  add_foreign_key "km_maps", "km_spaces", column: "space_id"
+  add_foreign_key "km_space_passes", "km_spaces", column: "space_id"
+  add_foreign_key "km_space_roles", "km_spaces", column: "space_id"
 end

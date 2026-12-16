@@ -20,13 +20,4 @@ class SettingsController < ApplicationController
       redirect_to settings_path(back: safe_back_path(params[:back])), alert: user.errors.full_messages.to_sentence
     end
   end
-
-  private
-
-  # Where "Back to …" returns (e.g. the world you opened Settings from).
-  # Only same-site paths; anything else falls back to the worlds list.
-  def safe_back_path(value)
-    path = value.to_s
-    path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\") && path.length <= 200
-  end
 end

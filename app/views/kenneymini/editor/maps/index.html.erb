@@ -1,7 +1,15 @@
-<% content_for :title, "Map editor · Kenney Mini" %>
+<% content_for :title, "Map editor · #{space.name} · Kenney Mini" %>
 <main class="km-page">
-  <h1>Map editor</h1>
-  <p class="km-page__actions"><%= link_to "New map", new_kenneymini_editor_map_path, class: "km-button" %> <%= link_to "Back to Kenney Mini", kenneymini_root_path %></p>
+  <h1>Map editor: <%= space.name %></h1>
+  <p class="km-page__actions">
+    <% if space.maps_full? %>
+      <span class="km-hint"><%= space.name %> has <%= Kenneymini::Space::MAX_MAPS %> maps, the most a space can have. Delete one to make another.</span>
+    <% else %>
+      <%= link_to "New map", new_kenneymini_space_editor_map_path(space), class: "km-button" %>
+    <% end %>
+    <%= link_to "Space settings", kenneymini_space_settings_path(space) %>
+    <%= link_to "Back to #{space.name}", kenneymini_space_path(space) %>
+  </p>
 
   <h2 id="km-maps-title">Maps</h2>
   <ul class="km-map-list" aria-labelledby="km-maps-title">
@@ -12,10 +20,10 @@
           <span class="km-map-list__meta"><%= map.slug %> · <%= map.map_data["width"] %>×<%= map.map_data["height"] %> · <%= map.video_mode %><%= " · up to #{map.capacity}" if map.capacity %></span>
         </div>
         <div class="km-map-list__actions">
-          <%= link_to "Edit", edit_kenneymini_editor_map_path(map), class: "km-button", "aria-label": "Edit #{map.name}" %>
-          <%= link_to "Visit", kenneymini_map_path(map), "aria-label": "Visit #{map.name}" %>
-          <% unless map.default? %>
-            <%= button_to "Delete", kenneymini_editor_map_path(map), method: :delete, class: "km-link-button km-link-button--danger", "aria-label": "Delete #{map.name}" %>
+          <%= link_to "Edit", edit_kenneymini_space_editor_map_path(space, map), class: "km-button", "aria-label": "Edit #{map.name}" %>
+          <%= link_to "Visit", kenneymini_space_map_path(space, map), "aria-label": "Visit #{map.name}" %>
+          <% unless map.home? %>
+            <%= button_to "Delete", kenneymini_space_editor_map_path(space, map), method: :delete, class: "km-link-button km-link-button--danger", "aria-label": "Delete #{map.name}" %>
           <% end %>
         </div>
       </li>
@@ -31,7 +39,7 @@
             <strong><%= map.name %></strong>
             <span class="km-map-list__meta"><%= map.slug %> · deleted <%= time_ago_in_words(map.deleted_at) %> ago</span>
           </div>
-          <%= button_to "Restore", restore_kenneymini_editor_map_path(map), class: "km-button", "aria-label": "Restore #{map.name}" %>
+          <%= button_to "Restore", restore_kenneymini_space_editor_map_path(space, map), class: "km-button", "aria-label": "Restore #{map.name}" %>
         </li>
       <% end %>
     </ul>

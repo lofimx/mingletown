@@ -4,13 +4,16 @@
         map_id: @map.id,
         map_slug: @map.slug,
         map_name: @map.name,
-        map_url: kenneymini_map_path(@map, format: :json),
+        map_url: kenneymini_space_map_path(space, @map, format: :json),
+        space_url: kenneymini_space_path(space),
+        space_name: space.name,
         video_mode: @map.video_mode,
         player: player.as_wire.to_json,
         assets_url: "/kenneymini/assets",
         ready: "false"
       } do %>
   <div class="km-hud km-hud--top-left">
+    <div class="km-hud__space"><%= space.name %></div>
     <div class="km-hud__map" data-map-name><%= @map.name %></div>
     <details class="km-roster" open>
       <summary class="km-roster__count" data-testid="roster-count">Connecting…</summary>
@@ -49,11 +52,12 @@
         <% if moderator? %>
           <li>
             <button type="button" class="km-menu__item" data-submenu="moderator" aria-controls="km-menu-moderator">
-              <%= km_icon(:edit) %><span>Moderator</span><span class="km-menu__chevron" aria-hidden="true">›</span>
+              <%= km_icon(:edit) %><span><%= moderator_label %></span><span class="km-menu__chevron" aria-hidden="true">›</span>
             </button>
           </li>
         <% end %>
-        <li><%= link_to new_kenneymini_character_path, class: "km-menu__item" do %><%= km_icon(:character) %><span>Change character</span><% end %></li>
+        <li><%= link_to kenneymini_root_path, class: "km-menu__item" do %><%= km_icon(:door) %><span>Spaces</span><% end %></li>
+        <li><%= link_to new_kenneymini_character_path(back: request.path), class: "km-menu__item" do %><%= km_icon(:character) %><span>Change character</span><% end %></li>
         <li><%= link_to settings_path(back: request.path), class: "km-menu__item" do %><%= km_icon(:settings) %><span>Account settings</span><% end %></li>
         <li><%= link_to root_path, class: "km-menu__item km-menu__item--exit" do %><%= km_icon(:exit) %><span>Leave Kenney Mini</span><% end %></li>
       </ul>
@@ -80,11 +84,12 @@
       <div class="km-menu__page" id="km-menu-moderator" data-menu-page="moderator" hidden>
         <div class="km-menu__subhead">
           <button type="button" class="km-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
-          <h2 class="km-menu__title" id="km-menu-moderator-title">Moderator</h2>
+          <h2 class="km-menu__title" id="km-menu-moderator-title"><%= moderator_label %></h2>
         </div>
         <ul class="km-menu__items" aria-labelledby="km-menu-moderator-title">
-          <li><%= link_to edit_kenneymini_editor_map_path(@map), class: "km-menu__item" do %><%= km_icon(:edit) %><span>Edit this map</span><% end %></li>
-          <li><%= link_to kenneymini_editor_root_path, class: "km-menu__item" do %><%= km_icon(:edit) %><span>Edit maps</span><% end %></li>
+          <li><%= link_to edit_kenneymini_space_editor_map_path(space, @map), class: "km-menu__item" do %><%= km_icon(:edit) %><span>Edit this map</span><% end %></li>
+          <li><%= link_to kenneymini_space_editor_root_path(space), class: "km-menu__item" do %><%= km_icon(:edit) %><span>Edit maps</span><% end %></li>
+          <li><%= link_to kenneymini_space_settings_path(space), class: "km-menu__item" do %><%= km_icon(:settings) %><span>Space settings</span><% end %></li>
         </ul>
       </div>
     <% end %>

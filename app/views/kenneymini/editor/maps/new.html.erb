@@ -7,12 +7,12 @@
       <ul><% @map.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
     </div>
   <% end %>
-  <%= form_with model: @map, url: kenneymini_editor_maps_path, scope: :map, class: "km-form" do |f| %>
+  <%= form_with model: @map, url: kenneymini_space_editor_maps_path(space), scope: :map, class: "km-form" do |f| %>
     <%= f.label :name %>
     <%= f.text_field :name, required: true, maxlength: 40 %>
     <%= f.label :slug, "Address (letters, digits and dashes)" %>
     <%= f.text_field :slug, required: true, pattern: "[a-z0-9-]+", maxlength: 40, "aria-describedby": "km-slug-hint" %>
-    <p id="km-slug-hint" class="km-hint">The map's URL: /kenneymini/maps/<em>address</em>. It can't be changed later.</p>
+    <p id="km-slug-hint" class="km-hint">The map's link: /kenneymini/spaces/<%= space.slug %>/maps/<em>address</em>. It can't be changed later.</p>
     <div class="km-form__row">
       <div><%= label_tag :width, "Width" %><%= number_field_tag :width, @width, min: Kenneymini::MapValidator::SIZE.first, max: Kenneymini::MapValidator::SIZE.last, required: true %></div>
       <div><%= label_tag :height, "Height" %><%= number_field_tag :height, @height, min: Kenneymini::MapValidator::SIZE.first, max: Kenneymini::MapValidator::SIZE.last, required: true %></div>
@@ -21,6 +21,6 @@
     <%= f.select :video_mode, [ [ "Click a person to call", "explicit" ], [ "Everyone on the map in one call", "room" ], [ "People near each other", "proximity" ] ] %>
     <%= f.label :capacity, "Capacity (blank for no limit)" %>
     <%= f.number_field :capacity, min: 1 %>
-    <div><%= f.submit "Create map", class: "km-button" %> <%= link_to "Cancel", kenneymini_editor_root_path %></div>
+    <div><%= f.submit "Create map", class: "km-button" %> <%= link_to "Cancel", kenneymini_space_editor_root_path(space) %></div>
   <% end %>
 </main>

@@ -5,13 +5,13 @@
   <h1 class="mt-sr-only">Map editor: <span data-editor-name><%= @map.name %></span></h1>
 
   <header class="km-editor__bar">
-    <%= link_to kenneymini_editor_root_path, class: "km-editor__back", "aria-label": "All maps" do %><span aria-hidden="true">←</span><span class="km-editor__wide"> Maps</span><% end %>
+    <%= link_to kenneymini_space_editor_root_path(space), class: "km-editor__back", "aria-label": "All maps" do %><span aria-hidden="true">←</span><span class="km-editor__wide"> Maps</span><% end %>
     <p class="km-editor__title"><span data-editor-name><%= @map.name %></span> <span class="km-editor__state" data-editor-state>Saved</span></p>
     <div class="km-editor__actions">
       <button type="button" class="km-editor__btn" data-editor-action="undo" aria-keyshortcuts="Control+Z" disabled>Undo</button>
       <button type="button" class="km-editor__btn" data-editor-action="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Redo</button>
       <button type="button" class="km-editor__btn" data-editor-action="settings">Settings</button>
-      <%= link_to "Visit", kenneymini_map_path(@map), class: "km-editor__btn" %>
+      <%= link_to "Visit", kenneymini_space_map_path(space, @map), class: "km-editor__btn" %>
       <button type="button" class="km-button" data-editor-action="save" aria-keyshortcuts="Control+S">Save</button>
     </div>
   </header>
@@ -89,7 +89,7 @@
         <button type="submit" class="km-editor__btn" value="cancel" formnovalidate>Cancel</button>
       </div>
       <hr>
-      <p class="km-hint">Delete this map from the <%= link_to "map list", kenneymini_editor_root_path %>.</p>
+      <p class="km-hint">Delete this map from the <%= link_to "map list", kenneymini_space_editor_root_path(space) %>.</p>
     </form>
   </dialog>
 

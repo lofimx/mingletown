@@ -32,6 +32,9 @@ export interface GameConfig {
   readonly mapSlug: string;
   readonly mapName: string;
   readonly mapUrl: string;
+  /** The space's front door: /kenneymini/spaces/<slug>. Its maps live under it. */
+  readonly spaceUrl: string;
+  readonly spaceName: string;
   readonly videoMode: VideoMode;
   readonly assetsUrl: string;
   readonly player: PlayerState;
@@ -134,7 +137,7 @@ export class KenneyMiniGame {
     );
     const alerts = new ChatAlerts(this.speaker);
     this.chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".km-hud--top-right")!,
-      { username: this.config.username, mapSlug: this.config.mapSlug }, this.cable, alerts);
+      { username: this.config.username, mapId: this.config.mapId }, this.cable, alerts);
     this.call.onChange = () => {
       this.renderRoster();
       this.chat.setCallThread(this.call.callThread());
@@ -175,6 +178,9 @@ export class KenneyMiniGame {
         return;
       case "map_deleted":
         this.mapClosed();
+        return;
+      case "space_closed":
+        this.leaveSpace();
         return;
     }
     this.call.receive(msg);
@@ -353,12 +359,24 @@ export class KenneyMiniGame {
     this.announcer.say(`${json.name} was just changed by a moderator.`);
   }
 
-  /** A moderator deleted this map: everyone here goes back to the world's front door. */
+  /** A moderator deleted this map: everyone here goes to the space's home map. */
   private mapClosed(): void {
     if (this.leaving) return;
     this.leaving = true;
     this.announcer.say(`${this.config.mapName} has been closed.`);
-    window.location.assign("/kenneymini");
+    window.location.assign(this.config.spaceUrl);
+  }
+
+  /**
+   * The space closed, or we may no longer be in it (made private, password
+   * changed, removed as a member): its front door says which, and lets us back
+   * in where possible.
+   */
+  private leaveSpace(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.announcer.say(`You can't stay in ${this.config.spaceName} any more.`);
+    window.location.assign(this.config.spaceUrl);
   }
 
   /**
@@ -381,7 +399,7 @@ export class KenneyMiniGame {
     const label = this.map.portals.find((p) => p.to === slug)?.label;
     if (label) this.announcer.say(`Going to ${label}…`);
     this.subscription.perform("move", { x: this.self.position.x, z: this.self.position.z, facing: this.facing });
-    window.location.assign(`/kenneymini/maps/${encodeURIComponent(slug)}?from=${encodeURIComponent(this.config.mapSlug)}`);
+    window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}?from=${encodeURIComponent(this.config.mapSlug)}`);
   }
 
   private addPortalLabels(): void {

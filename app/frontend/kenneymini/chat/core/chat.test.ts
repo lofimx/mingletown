@@ -21,24 +21,24 @@ describe("dmKey", () => {
 });
 
 describe("ChatRooms", () => {
-  const base = ChatRooms.from([room("world", "world"), room("map:plaza", "map")], "Alice");
+  const base = ChatRooms.from([room("space:1", "space"), room("map:plaza", "map")], "Alice");
 
   it("counts unread messages from others in rooms you aren't viewing", () => {
-    const r = base.receive(msg("world", "Bob"), null).receive(msg("world", "Bob"), null);
-    expect(r.get("world")?.unread).toBe(2);
+    const r = base.receive(msg("space:1", "Bob"), null).receive(msg("space:1", "Bob"), null);
+    expect(r.get("space:1")?.unread).toBe(2);
     expect(r.totalUnread).toBe(2);
   });
 
   it("doesn't count your own messages or the room you're viewing", () => {
-    const r = base.receive(msg("world", "alice"), null).receive(msg("world", "Bob"), "world");
-    expect(r.get("world")?.unread).toBe(0);
+    const r = base.receive(msg("space:1", "alice"), null).receive(msg("space:1", "Bob"), "space:1");
+    expect(r.get("space:1")?.unread).toBe(0);
   });
 
   it("flags unseen mentions of you", () => {
-    const r = base.receive(msg("world", "Bob", "hey @alice", ["alice"]), null);
-    expect(r.get("world")?.mention).toBe(true);
+    const r = base.receive(msg("space:1", "Bob", "hey @alice", ["alice"]), null);
+    expect(r.get("space:1")?.mention).toBe(true);
     expect(r.anyMention).toBe(true);
-    expect(r.markRead("world").anyMention).toBe(false);
+    expect(r.markRead("space:1").anyMention).toBe(false);
   });
 
   it("adds a DM room when someone new messages you, titled after them", () => {
@@ -58,7 +58,7 @@ describe("ChatRooms", () => {
       .upsert(room("call:old", "call", { archived: true, started_at: "2026-12-15T09:00:00Z" }))
       .upsert(room("call:new", "call", { started_at: "2026-12-15T08:00:00Z" }));
     const s = r.sections();
-    expect(s.rooms.map((x) => x.key)).toEqual(["world", "map:plaza"]);
+    expect(s.rooms.map((x) => x.key)).toEqual(["space:1", "map:plaza"]);
     expect(s.dms.map((x) => x.key)).toEqual(["dm:alice|bob", "dm:alice|carol"]);
     expect(s.calls.map((x) => x.key)).toEqual(["call:new", "call:old"]);
   });
@@ -66,7 +66,7 @@ describe("ChatRooms", () => {
 
 describe("Thread", () => {
   it("merges pages and live messages in id order without duplicates", () => {
-    const [a, b, c] = [msg("world", "Bob"), msg("world", "Bob"), msg("world", "Bob")];
+    const [a, b, c] = [msg("space:1", "Bob"), msg("space:1", "Bob"), msg("space:1", "Bob")];
     const t = Thread.empty().withPage([b, c], true).withMessage(c).withPage([a, b], false);
     expect(t.messages.map((m) => m.id)).toEqual([a.id, b.id, c.id]);
     expect(t.more).toBe(false);

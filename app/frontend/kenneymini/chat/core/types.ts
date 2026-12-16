@@ -11,7 +11,7 @@ export interface ChatMessage {
 /** A room-list entry as sent by Kenneymini::ChatChannel#summary. */
 export interface RoomSummary {
   readonly key: string;
-  readonly kind: "world" | "map" | "dm" | "call";
+  readonly kind: "space" | "map" | "dm" | "call";
   readonly title: string;
   readonly unread: number;
   readonly mention: boolean;

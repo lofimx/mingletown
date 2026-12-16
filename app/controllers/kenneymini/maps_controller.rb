@@ -1,13 +1,15 @@
 module Kenneymini
-  # A map: the world view (HTML) or its data (JSON).
+  # A map in a space: the world view (HTML) or its data (JSON).
   #
   # Arriving through a portal passes ?from=<source slug>; the arrival point
-  # comes from that source map's portal, never from the client.
+  # comes from that source map's portal (in the same space), never from the client.
   class MapsController < BaseController
+    before_action :require_space_entry
+
     def show
-      @map = Map.find_by!(slug: params[:slug])
+      @map = space.maps.find_by!(slug: params[:slug])
       if @map.deleted?
-        return redirect_to kenneymini_map_path(Map.default), alert: "#{@map.name} has been closed." if request.format.html?
+        return redirect_to kenneymini_space_map_path(space, space.home_map), alert: "#{@map.name} has been closed." if request.format.html?
         return head :not_found
       end
 
@@ -20,15 +22,16 @@ module Kenneymini
     private
 
     def enter_map
-      return redirect_to new_kenneymini_character_path unless player.character_chosen?
+      return if require_character
 
       if @map.full_for?(current_username)
-        fallback = Map.default
-        return redirect_to kenneymini_map_path(fallback == @map ? Map.live.where.not(id: @map.id).first! : fallback),
-                           alert: "#{@map.name} is full (#{@map.capacity} people). Try again soon."
+        fallback = space.home_map unless @map.home?
+        fallback ||= space.maps.live.where.not(id: @map.id).order(:id).first
+        message = "#{@map.name} is full (#{@map.capacity} people). Try again soon."
+        return redirect_to(fallback ? kenneymini_space_map_path(space, fallback) : kenneymini_root_path, alert: message)
       end
 
-      source = Map.find_by(slug: params[:from])
+      source = space.maps.find_by(slug: params[:from])
       player.enter(@map, at: source&.portal_to(@map)&.dig("arrive"))
       render "kenneymini/world/show"
     end

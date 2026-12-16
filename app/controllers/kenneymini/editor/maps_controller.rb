@@ -1,6 +1,6 @@
 module Kenneymini
   module Editor
-    # Create, edit, soft-delete and restore Kenney Mini maps.
+    # Create, edit, soft-delete and restore a space's maps.
     #
     # Saving (JSON PATCH from the editor) validates map_data, uses optimistic
     # locking (409 when someone else saved first, unless overwrite: true), and
@@ -11,18 +11,22 @@ module Kenneymini
       before_action :find_map, only: [ :edit, :update, :destroy ]
 
       def index
-        @maps = Map.live.order(:name)
-        @deleted = Map.deleted.order(deleted_at: :desc)
+        @maps = space.maps.live.order(:name)
+        @deleted = space.maps.deleted.order(deleted_at: :desc)
       end
 
       def new
-        @map = Map.new(video_mode: "explicit")
+        return maps_full if space.maps_full?
+
+        @map = space.maps.new(video_mode: "explicit")
         @width, @height = 16, 12
       end
 
       def create
+        return maps_full if space.maps_full?
+
         @width, @height = params[:width].to_i, params[:height].to_i
-        @map = Map.new(map_params.merge(slug: params.dig(:map, :slug).to_s.strip.downcase))
+        @map = space.maps.new(map_params.merge(slug: params.dig(:map, :slug).to_s.strip.downcase))
         unless MapValidator::SIZE.cover?(@width) && MapValidator::SIZE.cover?(@height)
           @map.errors.add(:base, "Width and height must be between #{MapValidator::SIZE.first} and #{MapValidator::SIZE.last}.")
           return render :new, status: :unprocessable_content
@@ -30,7 +34,7 @@ module Kenneymini
 
         @map.map_data = empty_map(@width, @height)
         if @map.save
-          redirect_to edit_kenneymini_editor_map_path(@map), notice: "#{@map.name} created."
+          redirect_to edit_kenneymini_space_editor_map_path(space, @map), notice: "#{@map.name} created."
         else
           render :new, status: :unprocessable_content
         end
@@ -62,21 +66,27 @@ module Kenneymini
 
       def destroy
         @map.soft_delete!
-        ActionCable.server.broadcast(@map.stream, { type: "map_deleted", to: Map.default.slug })
-        redirect_to kenneymini_editor_root_path, notice: "#{@map.name} deleted. You can restore it from Deleted maps."
+        ActionCable.server.broadcast(@map.stream, { type: "map_deleted", to: space.home_map.slug })
+        redirect_to kenneymini_space_editor_root_path(space), notice: "#{@map.name} deleted. You can restore it from Deleted maps."
       rescue ActiveRecord::RecordNotDestroyed => e
-        redirect_to kenneymini_editor_root_path, alert: e.message
+        redirect_to kenneymini_space_editor_root_path(space), alert: e.message
       end
 
       def restore
-        map = Map.deleted.find_by!(slug: params[:slug])
+        return maps_full if space.maps_full?
+
+        map = space.maps.deleted.find_by!(slug: params[:slug])
         map.restore!
-        redirect_to kenneymini_editor_root_path, notice: "#{map.name} restored."
+        redirect_to kenneymini_space_editor_root_path(space), notice: "#{map.name} restored."
       end
 
       private
 
-      def find_map = @map = Map.live.find_by!(slug: params[:slug])
+      def find_map = @map = space.maps.live.find_by!(slug: params[:slug])
+
+      def maps_full
+        redirect_to kenneymini_space_editor_root_path(space), alert: "#{space.name} already has #{Space::MAX_MAPS} maps. Delete one to make another."
+      end
 
       def map_params
         p = params.fetch(:map, {}).permit(:name, :video_mode, :capacity)
@@ -84,9 +94,9 @@ module Kenneymini
         p
       end
 
-      # Live maps a portal may lead to (not this one), with their sizes.
+      # Live maps in this space a portal may lead to (not this one), with their sizes.
       def destinations
-        Map.live.where.not(id: @map.id).to_h { [ it.slug, it.map_data.slice("width", "height") ] }
+        space.maps.live.where.not(id: @map.id).to_h { [ it.slug, it.map_data.slice("width", "height") ] }
       end
 
       def empty_map(width, height)
@@ -99,10 +109,10 @@ module Kenneymini
         @editor = {
           map: { slug: @map.slug, name: @map.name, video_mode: @map.video_mode, capacity: @map.capacity, map_data: @map.map_data },
           lock_version: @map.lock_version,
-          destinations: Map.live.where.not(id: @map.id).order(:name).map { { slug: it.slug, name: it.name, width: it.map_data["width"], height: it.map_data["height"] } },
+          destinations: space.maps.live.where.not(id: @map.id).order(:name).map { { slug: it.slug, name: it.name, width: it.map_data["width"], height: it.map_data["height"] } },
           catalogue: Catalogue.as_json,
           video_modes: Map::VIDEO_MODES,
-          urls: { save: kenneymini_editor_map_path(@map), world: kenneymini_map_path(@map), maps: kenneymini_editor_root_path, assets: "/kenneymini/assets" }
+          urls: { save: kenneymini_space_editor_map_path(space, @map), world: kenneymini_space_map_path(space, @map), maps: kenneymini_space_editor_root_path(space), assets: "/kenneymini/assets" }
         }
       end
     end

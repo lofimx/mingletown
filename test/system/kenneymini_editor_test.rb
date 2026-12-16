@@ -18,7 +18,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
 
   test "a moderator creates a map, paints, stacks objects, adds a portal, saves, and walks through it" do
     log_in_moderator
-    visit kenneymini_editor_root_path
+    visit kenneymini_space_editor_root_path(town)
     click_on "New map"
     fill_in "Name", with: "Garden"
     fill_in "Address (letters, digits and dashes)", with: "garden"
@@ -65,14 +65,14 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
     assert garden.map_data["ground"].count { it["model"] == "floor-wood" } >= 2
     assert_equal "meeting-room", garden.map_data["portals"].sole["to"]
 
-    visit kenneymini_map_path(garden)
+    visit kenneymini_space_map_path(town, garden)
     join :without_media
     take_portal "Meetings", to: "meeting-room"
   end
 
   test "Shift+click flood fills a floor area; the Cell panel collapses to give Models more room" do
     log_in_moderator
-    visit edit_kenneymini_editor_map_path(meeting_room)
+    visit edit_kenneymini_space_editor_map_path(town, meeting_room)
     wait_for_editor
     assert_no_selector "[role=switch]", text: "Fill" # only with floors
     choose_model "Floor", "wood", "shop/floor-wood"
@@ -111,7 +111,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
   test "on a touch screen, the Fill switch makes a tap fill" do
     page.current_window.resize_to(*PHONE)
     log_in_moderator
-    visit edit_kenneymini_editor_map_path(meeting_room)
+    visit edit_kenneymini_space_editor_map_path(town, meeting_room)
     wait_for_editor
     click_on "Floor"
     click_on "Models"
@@ -132,7 +132,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
     using_session(:bob) { enter_world_as "Bob", character: "Knight" }
     using_session(:mod) do
       log_in_moderator
-      visit edit_kenneymini_editor_map_path(plaza)
+      visit edit_kenneymini_space_editor_map_path(town, plaza)
       wait_for_editor
       choose_model "Object", "barrel", "dungeon/barrel"
       click_canvas
@@ -150,21 +150,21 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
     using_session(:bob) do
       enter_world_as "Bob", character: "Knight"
       go_to "Meeting Room"
-      assert_current_path %r{/kenneymini/maps/meeting-room}, wait: 30
+      assert_current_path %r{/kenneymini/spaces/town/maps/meeting-room}, wait: 30
       assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
     end
     using_session(:mod) do
       log_in_moderator
-      visit kenneymini_editor_root_path
+      visit kenneymini_space_editor_root_path(town)
       click_on "Delete Meeting Room"
       assert_text "Meeting Room deleted."
       assert_selector "h2", text: "Deleted maps"
     end
     using_session(:bob) do
-      assert_current_path %r{/kenneymini/maps/plaza}, wait: 30
+      assert_current_path %r{/kenneymini/spaces/town/maps/plaza}, wait: 30
       assert_text "Meeting Room has been closed." # the redirect's alert, when they arrive on the deleted map's address
     rescue Minitest::Assertion
-      assert_current_path %r{/kenneymini/maps/plaza}
+      assert_current_path %r{/kenneymini/spaces/town/maps/plaza}
     end
     using_session(:mod) do
       click_on "Restore Meeting Room"
@@ -176,12 +176,12 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
   test "a stale save is refused, and the moderator can overwrite" do
     using_session(:first) do
       log_in_moderator
-      visit edit_kenneymini_editor_map_path(meeting_room)
+      visit edit_kenneymini_space_editor_map_path(town, meeting_room)
       wait_for_editor
     end
     using_session(:second) do
       log_in_moderator
-      visit edit_kenneymini_editor_map_path(meeting_room)
+      visit edit_kenneymini_space_editor_map_path(town, meeting_room)
       wait_for_editor
       choose_model "Object", "barrel", "dungeon/barrel"
       click_canvas
@@ -204,7 +204,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
 
   test "everything works from the keyboard, with announcements" do
     log_in_moderator
-    visit edit_kenneymini_editor_map_path(meeting_room)
+    visit edit_kenneymini_space_editor_map_path(town, meeting_room)
     wait_for_editor
     objects = meeting_room.map_data["objects"].size
 
@@ -243,7 +243,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
   test "on a phone: bottom sheets, tap to place, drag to paint" do
     page.current_window.resize_to(*PHONE)
     log_in_moderator
-    visit edit_kenneymini_editor_map_path(meeting_room)
+    visit edit_kenneymini_space_editor_map_path(town, meeting_room)
     wait_for_editor
 
     click_on "Models"
@@ -268,7 +268,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
   test "non-moderators can't see the editor" do
     log_in_as "Pat"
     assert_selector "h1", text: "Choose a world"
-    visit kenneymini_editor_root_path
+    visit kenneymini_space_editor_root_path(town)
     assert_no_selector "h1", text: "Map editor"
   end
 
@@ -277,11 +277,11 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
       page.current_window.resize_to(*size)
       emulate_media(scheme)
       log_in_moderator
-      visit kenneymini_editor_root_path
+      visit kenneymini_space_editor_root_path(town)
       assert_accessible
       click_on "New map"
       assert_accessible
-      visit edit_kenneymini_editor_map_path(meeting_room)
+      visit edit_kenneymini_space_editor_map_path(town, meeting_room)
       wait_for_editor
       assert_accessible
       click_on "Models" if size == PHONE
@@ -293,7 +293,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
       within("dialog[open]") { click_on "Cancel" }
       click_on "Save" # nothing to save: still a valid state
       meeting_room.update_columns(deleted_at: Time.current)
-      visit kenneymini_editor_root_path
+      visit kenneymini_space_editor_root_path(town)
       assert_accessible # with the deleted maps list
     end
   end

@@ -10,11 +10,18 @@ module KenneyminiSystemHelpers
     click_on "Enter"
   end
 
+  # From Mingle Town's world list, through Kenney Mini's Spaces page, into the town.
+  def go_into_town
+    click_on "Enter Kenney Mini"
+    assert_selector "h1", text: "Kenney Mini"
+    click_on "Enter Kenney Mini Town"
+  end
+
   # media: :without_media or :with_media (fake camera + mic)
   def enter_world_as(name, character:, media: :without_media)
     log_in_as name
     assert_selector "h1", text: "Choose a world"
-    click_on "Enter Kenney Mini"
+    go_into_town
     assert_selector "h1", text: "Choose your character"
     choose character, allow_label_click: true
     click_on "Enter Kenney Mini"
@@ -61,7 +68,7 @@ module KenneyminiSystemHelpers
   # Clicks a portal's floating label (which walks you there) and waits to arrive on the other map.
   def take_portal(label, to:)
     find(".km-portal", text: label).click
-    assert_current_path(%r{/kenneymini/maps/#{to}}, wait: 30)
+    assert_current_path(%r{/kenneymini/spaces/town/maps/#{to}}, wait: 30)
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
   end
 

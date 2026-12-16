@@ -16,14 +16,24 @@ module ActiveSupport
 
     def username(name) = Username.new(name)
 
-    def plaza
-      Kenneymini::SeedMap.seed! unless Kenneymini::Map.exists?(slug: "plaza")
-      Kenneymini::Map.find_by!(slug: "plaza")
+    def town
+      Kenneymini::SeedMap.seed! unless Kenneymini::Space.exists?(town: true)
+      Kenneymini::Space.town
     end
 
-    def meeting_room
-      plaza
-      Kenneymini::Map.find_by!(slug: "meeting-room")
+    def plaza = town.maps.find_by!(slug: "plaza")
+
+    def meeting_room = town.maps.find_by!(slug: "meeting-room")
+
+    def claimed(name, password: "hunter2hunter2") = User.create!(username: name, password: password)
+
+    # A new space created by +creator+ (a claimed name, made if needed).
+    def make_space(slug, creator: "Owner", template: "chatroom", visibility: "public", access: "members", password: nil)
+      user = User.claimed(creator) || claimed(creator)
+      space = Kenneymini::SpaceBuilder.create(creator: user, template: template, name: slug.titleize, slug: slug,
+        visibility: visibility, access: access, password: password)
+      assert space.persisted?, space.errors.full_messages.inspect
+      space
     end
   end
 end

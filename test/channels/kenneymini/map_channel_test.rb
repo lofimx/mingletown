@@ -116,4 +116,22 @@ class Kenneymini::MapChannelTest < ActionCable::Channel::TestCase
     subscribe map_id: room.id
     assert subscription.rejected?
   end
+
+  test "private spaces turn away outsiders, and tell people when they may no longer be there" do
+    club = make_space("club", visibility: "private")
+    subscribe map_id: club.home_map.id
+    assert subscription.rejected?
+
+    club.update!(visibility: "public")
+    subscribe map_id: club.home_map.id
+    assert subscription.confirmed?
+    assert_has_stream club.access_stream
+
+    # The channel harness doesn't deliver broadcasts, so run the stream callback's work directly.
+    subscription.send(:recheck_access)
+    assert_not_equal "space_closed", transmissions.last["type"], "still allowed"
+    club.update!(visibility: "private")
+    subscription.send(:recheck_access)
+    assert_equal "space_closed", transmissions.last["type"]
+  end
 end

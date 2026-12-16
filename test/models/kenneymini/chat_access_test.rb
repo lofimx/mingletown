@@ -5,16 +5,17 @@ class Kenneymini::ChatAccessTest < ActiveSupport::TestCase
   TOKEN = "0b6f8e2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b".freeze
 
   def decide(room, reader: "alice", **context)
-    Kenneymini::ChatAccess.decide(reader: username(reader), room: room, map_slug: "plaza", **context)
+    Kenneymini::ChatAccess.decide(reader: username(reader), room: room, space_id: 7, map_id: 12, **context)
   end
 
-  test "everyone can use the world room" do
-    assert decide(Room.world).write
+  test "everyone in a space can use its room, but not another space's" do
+    assert decide(Room.space(7)).write
+    assert_not decide(Room.space(8)).read
   end
 
   test "map rooms are for the map you're on" do
-    assert decide(Room.map("plaza")).write
-    assert_not decide(Room.map("meeting-room")).read
+    assert decide(Room.map(12)).write
+    assert_not decide(Room.map(13)).read
   end
 
   test "call threads: participants post while in the call, then read the archive; others see nothing" do

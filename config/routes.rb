@@ -10,19 +10,39 @@ Rails.application.routes.draw do
   namespace :api do
     resource :ice_servers, only: :show
   end
+  resources :spaces, only: [ :new ] # "Create a space": choose a world first
+  get "admin" => "admin#show", as: :admin
 
   # Kenney Mini world: everything lives under /kenneymini
   scope "/kenneymini", module: :kenneymini, as: :kenneymini do
-    root "world#show"
+    root "spaces#index"
     resource :character, only: [ :new, :create ]
-    resources :maps, only: [ :show ], param: :slug
     resources :names, only: [ :index ]
+    get "maps/:slug" => "spaces#legacy_map", as: :legacy_map # links from before Spaces: the town's maps
 
-    # Map editor (moderators only).
-    namespace :editor do
-      root "maps#index"
-      resources :maps, param: :slug, except: [ :show ] do
+    # Every space, for admins and world moderators.
+    namespace :admin do
+      resources :spaces, only: [ :index, :destroy ], param: :slug do
         post :restore, on: :member
+      end
+    end
+
+    resources :spaces, only: [ :new, :create, :show, :destroy ], param: :slug do
+      member do
+        post :pass
+        post :restore
+      end
+      resource :settings, only: [ :show, :update ], controller: "space_settings"
+      resources :roles, only: [ :create, :destroy ], controller: "space_roles", param: :key
+
+      resources :maps, only: [ :show ], param: :slug
+
+      # Map editor (this space's moderators and world moderators).
+      namespace :editor do
+        root "maps#index"
+        resources :maps, param: :slug, except: [ :show ] do
+          post :restore, on: :member
+        end
       end
     end
   end

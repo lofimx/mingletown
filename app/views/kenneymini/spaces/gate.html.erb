@@ -1,0 +1,15 @@
+<% content_for :title, "#{space.name} · Kenney Mini" %>
+<main class="km-page">
+  <h1><%= space.name %></h1>
+  <% if space.password_protected? %>
+    <p>This space is private. Enter its password to come in.</p>
+    <%= form_with url: pass_kenneymini_space_path(space), class: "km-form" do |f| %>
+      <%= f.label :password %>
+      <%= f.password_field :password, required: true, autocomplete: "current-password", autofocus: true %>
+      <%= f.submit "Enter", class: "km-button" %>
+    <% end %>
+  <% else %>
+    <p>This space is for its members only. Ask one of its moderators to add your name.</p>
+  <% end %>
+  <p><%= link_to "Back to Kenney Mini", kenneymini_root_path %></p>
+</main>

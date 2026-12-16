@@ -1,5 +1,5 @@
 module Kenneymini
-  # The hand-authored starter maps, until the map editor exists.
+  # The world's own space (Kenney Mini Town) and its hand-authored maps.
   module SeedMap
     PLAZA_PORTAL = [ 10, 12 ].freeze
     MEETING_ROOM_PORTAL = [ 5, 8 ].freeze
@@ -13,11 +13,13 @@ module Kenneymini
     # moderators edit them in the map editor, and seeds run on every deploy.
     # (A soft-deleted seed map stays deleted.)
     def self.seed!
+      town = Space.find_or_create_by!(town: true) { it.assign_attributes(name: "Kenney Mini Town", slug: "town", visibility: "public") }
       MAPS.each do |slug, attrs|
-        Map.find_or_create_by!(slug: slug) do |map|
+        town.maps.find_or_create_by!(slug: slug) do |map|
           map.assign_attributes(**attrs, map_data: public_send(slug.underscore))
         end
       end
+      town.update!(home_map: town.maps.find_by(slug: "plaza")) unless town.home_map
     end
 
     def self.plaza

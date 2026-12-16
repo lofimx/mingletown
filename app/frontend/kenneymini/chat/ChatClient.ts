@@ -13,8 +13,8 @@ export interface ChatEvents {
 export class ChatClient {
   private readonly sub: Subscription;
 
-  constructor(cable: CableClient, mapSlug: string, events: ChatEvents) {
-    this.sub = cable.subscribe({ channel: "Kenneymini::ChatChannel", map: mapSlug }, {
+  constructor(cable: CableClient, mapId: number, events: ChatEvents) {
+    this.sub = cable.subscribe({ channel: "Kenneymini::ChatChannel", map_id: mapId }, {
       received: (m) => {
         switch (m.type) {
           case "rooms": return events.rooms(m.rooms as RoomSummary[], Boolean(m.dm_locked));

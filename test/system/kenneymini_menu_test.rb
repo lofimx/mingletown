@@ -19,7 +19,7 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
       assert_no_text "Audio & video settings" # moved to Settings (the call bar still has its own button)
       assert_no_text "DM notifications"
       assert_no_text "Walk with W A S D keys"
-      assert_no_button "Moderator" # moderators only
+      assert_no_button "World moderator" # moderators only
       assert_link "Leave Kenney Mini"
     end
 
@@ -70,20 +70,21 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     within("#km-menu") { assert_link "Change character" }
   end
 
-  test "moderators get a Moderator › submenu with the editor links" do
+  test "World moderators get a World moderator › submenu with the editor links" do
     Kenneymini::Moderator.grant!(User.create!(username: "Mod", password: "hunter2hunter2"))
     log_in_as "Mod", password: "hunter2hunter2"
     assert_selector "h1", text: "Choose a world"
-    click_on "Enter Kenney Mini"
+    go_into_town
     choose "Knight", allow_label_click: true
     click_on "Enter Kenney Mini"
     join :without_media
     click_on "Menu"
-    click_on "Moderator"
+    click_on "World moderator"
     within("#km-menu") do
-      assert_selector "h2", text: "Moderator"
-      assert_link "Edit this map", href: "/kenneymini/editor/maps/plaza/edit"
-      assert_link "Edit maps", href: "/kenneymini/editor"
+      assert_selector "h2", text: "World moderator"
+      assert_link "Edit this map", href: "/kenneymini/spaces/town/editor/maps/plaza/edit"
+      assert_link "Edit maps", href: "/kenneymini/spaces/town/editor"
+      assert_link "Space settings", href: "/kenneymini/spaces/town/settings"
     end
   end
 

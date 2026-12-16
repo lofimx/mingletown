@@ -75,6 +75,7 @@ a { color: var(--mt-link); }
 .mt-worlds { list-style: none; padding: 0; display: grid; gap: 1rem; }
 .mt-world { border: 1px solid var(--mt-border); border-radius: 10px; padding: 1rem; }
 .mt-world h2 { margin: 0 0 0.25rem; }
+.mt-world__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 0; }
 
 /* Settings sections (Mingle Town's and each world's) */
 .mt-card h2 { margin-top: 1.75rem; }

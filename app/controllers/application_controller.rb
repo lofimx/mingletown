@@ -32,6 +32,13 @@ class ApplicationController < ActionController::Base
     session[:presence_token] ||= SecureRandom.hex(16)
   end
 
+  # Where "Back to …" returns (e.g. the world you opened Settings from): a
+  # same-site path, or nil (never another site).
+  def safe_back_path(value)
+    path = value.to_s
+    path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\") && path.length <= 200
+  end
+
   def require_login
     redirect_to root_path, alert: "Pick a name first." unless current_username
   end

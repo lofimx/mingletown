@@ -9,7 +9,7 @@ class KenneyminiCharacterPickerTest < ApplicationSystemTestCase
 
   test "first-time players start with nothing selected, can't submit empty, and join by picking a card twice" do
     log_in_as "Alice"
-    click_on "Enter Kenney Mini"
+    go_into_town
     assert_selector "h1", text: "Choose your character"
     assert_no_selector "input[name=character]:checked", visible: :all
 
@@ -41,7 +41,7 @@ class KenneyminiCharacterPickerTest < ApplicationSystemTestCase
     Kenneymini::Player.for(username("Alice")).update!(character: "character-robot")
     log_in_as "Alice"
     assert_selector "h1", text: "Choose a world" # logged in before visiting directly
-    visit new_kenneymini_character_path # returning players skip the picker unless they ask for it
+    visit new_kenneymini_character_path(back: "/kenneymini/spaces/town") # returning players skip the picker unless they ask for it (the menu passes back)
     find("input[value=character-robot]", visible: :all).send_keys(:space)
     join :without_media
   end

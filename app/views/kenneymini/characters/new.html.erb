@@ -2,6 +2,7 @@
   <h1 id="km-picker-title">Choose your character</h1>
   <p id="km-picker-hint">Pick a character, then pick it again (or press Enter) to join. You can change this later.</p>
   <%= form_with url: kenneymini_character_path, method: :post, class: "km-picker__form", data: { character_picker: true } do |f| %>
+    <%= hidden_field_tag :back, @back if @back %>
     <div class="km-picker__grid" role="radiogroup" aria-labelledby="km-picker-title" aria-describedby="km-picker-hint">
       <% @characters.each do |id| %>
         <label class="km-picker__option">
