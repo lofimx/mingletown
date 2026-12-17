@@ -8,8 +8,9 @@ Capybara.enable_aria_label = true
 
 # Playwright bounds each action by this too (click, then wait for the navigation
 # it starts; wait for an element to be stable). Pages that render WebGL on the CPU
-# take longer than Capybara's default 2 s. Passing assertions don't wait for it.
-Capybara.default_max_wait_time = 5
+# take longer than Capybara's default 2 s, and CI's cores are slower than a dev
+# machine's (5 s still timed out there). Passing assertions don't wait for it.
+Capybara.default_max_wait_time = 10
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include BrowserInput
@@ -22,12 +23,13 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   # Each worker runs headless Chromium rendering WebGL on the CPU (SwiftShader),
-  # and multi-player tests open several pages. One worker per core (18 locally)
-  # starves them: saves stall at "Saving…", scripts time out. 8 was no faster
-  # than 4 and still flaky; CI's runner has 4 cores anyway. PARALLEL_WORKERS
-  # still overrides. This replaces the per-core default for the whole run, so
-  # `bin/rails test:all` uses it too.
-  parallelize(workers: Concurrent.processor_count.clamp(1, 4))
+  # and multi-player tests open several browsers. One worker per core starves
+  # them: saves stall at "Saving…", clicks time out waiting for the page. So one
+  # worker per two cores, at most 4: CI's 4-core runner gets 2 (4 failed there,
+  # under Selenium too), a dev machine 4 (8 was no faster, and flaky).
+  # PARALLEL_WORKERS still overrides. This replaces the per-core default for the
+  # whole run, so `bin/rails test:all` uses it too.
+  parallelize(workers: (Concurrent.processor_count / 2).clamp(1, 4))
 
   # Playwright's pinned Chromium (npm "playwright", installed with
   # `npx playwright install chromium`). Every test, and every using_session,
