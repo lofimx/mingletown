@@ -83,4 +83,7 @@ Rails.application.configure do
 
   # WebSockets (Action Cable) only from the site itself.
   config.action_cable.allowed_request_origins = [ "https://mingle.town" ]
+
+  # Cloudflare TURN for WebRTC (CloudflareTurn); without it, calls use STUN only.
+  config.x.cloudflare_turn = Rails.application.credentials.cloudflare
 end

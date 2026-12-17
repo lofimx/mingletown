@@ -8,11 +8,11 @@ The first world is **Kenney Mini**: a small 3D town built from Kenney's CC0 [Min
 
 - **Backend:** Rails 8.1, PostgreSQL, Action Cable, Solid Cache/Queue/Cable, Kamal
 - **Frontend:** object-oriented TypeScript, Vite (vite_rails), Three.js (Kenney Mini only)
-- **Tests:** Minitest (models, integration, channels), Vitest (frontend core), Capybara + headless Chrome (acceptance)
+- **Tests:** Minitest (models, integration, channels), Vitest (frontend core), Capybara + Playwright's headless Chromium (acceptance)
 
 ## Running Locally
 
-Requires Ruby (see `.ruby-version`), Node 24, PostgreSQL (your user must be able to create databases) and, for acceptance tests, Google Chrome.
+Requires Ruby (see `.ruby-version`), Node 24, PostgreSQL (your user must be able to create databases) and, for acceptance tests, Playwright's Chromium (`npx playwright install chromium` after `npm install`).
 
 ```bash
 bundle install
@@ -43,7 +43,7 @@ script/kenneymini/import_assets.sh ~/Downloads
 
 ```bash
 bin/rails test            # models, integration, channels
-bin/rails test:system     # acceptance: headless Chrome drives Mingle Town -> Kenney Mini (incl. axe-core accessibility checks)
+bin/rails test:system     # acceptance: Playwright's headless Chromium drives Mingle Town -> Kenney Mini (incl. axe-core accessibility checks)
 npx vitest run            # frontend functional core
 npx tsc -p .              # typecheck
 bin/rubocop -a            # lint

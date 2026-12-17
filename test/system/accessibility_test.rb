@@ -48,7 +48,7 @@ class AccessibilityTest < ApplicationSystemTestCase
       assert_accessible
       click_on "Go to"
       assert_accessible # the drilled-in page
-      send_keys :escape
+      press :escape
 
       open_chat
       assert_accessible
@@ -106,12 +106,12 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_equal "Ready to join Plaza?", evaluate_script("document.activeElement.textContent")
 
     12.times do
-      send_keys :tab
+      press :tab
       # Past the last control, Chrome moves focus to its own UI (the body, headless), never to the page behind.
       assert evaluate_script("document.activeElement === document.body || document.activeElement.closest('dialog.mt-prejoin') !== null"),
         "focus reached the page behind the pre-join dialog"
     end
-    send_keys :escape
+    press :escape
     assert_selector "dialog[open]", text: "Ready to join" # Escape doesn't skip the choice
   end
 
@@ -139,9 +139,9 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
 
     start = self_cell
-    page.driver.browser.action.key_down("d").perform
+    key_down "d"
     sleep 1
-    page.driver.browser.action.key_up("d").perform
+    key_up "d"
     assert_equal start, self_cell, "D shouldn't walk once letter keys are off"
     walk :arrow_right
     assert_match(/Use the arrow keys to walk/, find("canvas.km-canvas")["aria-label"])
@@ -188,12 +188,8 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_equal "800", evaluate_script("getComputedStyle(arguments[0].querySelector('span')).fontWeight", knight)
     assert_equal "\"✓\" / \"\"", evaluate_script("getComputedStyle(arguments[0], '::after').content", knight)
 
-    find("input[value=character-knight]", visible: :all).send_keys(:arrow_right) # keyboard moves to the next card
+    find("input[value=character-knight]", visible: :all).send_keys(:right) # keyboard moves to the next card
     focused_card = evaluate_script("document.activeElement.closest('label')")
     refute_equal "none", evaluate_script("getComputedStyle(arguments[0]).outlineStyle", focused_card)
   end
-
-  private
-
-  def send_keys(*keys) = page.driver.browser.action.send_keys(*keys).perform
 end

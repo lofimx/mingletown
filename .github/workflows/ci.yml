@@ -163,6 +163,23 @@ jobs:
       - name: Install JS dependencies
         run: npm ci
 
+      # System tests run in Playwright's own Chromium (pinned by the npm
+      # "playwright" version), not the runner's preinstalled Chrome.
+      - name: Cache Playwright's Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright's Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright's system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
       - name: Run System Tests
         env:
           RAILS_ENV: test

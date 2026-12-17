@@ -77,4 +77,7 @@ Rails.application.configure do
     %r{\Ahttps?://localhost(:\d+)?\z},
     "https://biramous-debilitative-joaquina.ngrok-free.dev"
   ]
+
+  # Cloudflare TURN for WebRTC (CloudflareTurn); without it, calls use STUN only.
+  config.x.cloudflare_turn = Rails.application.credentials.cloudflare
 end

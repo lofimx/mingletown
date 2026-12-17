@@ -52,16 +52,14 @@ module KenneyminiSystemHelpers
 
   # Holds a movement key until the player has moved to another cell.
   #
-  # Press and release are separate actions with real waiting in between: inside
-  # a single Selenium action chain, headless Chrome doesn't run animation frames
-  # during a pause. Waiting for the cell to change (instead of a fixed duration)
+  # Waiting for the cell to change (instead of holding for a fixed duration)
   # keeps this reliable on slow CI renderers.
   def walk(key)
     start = self_cell
-    page.driver.browser.action.key_down(key).perform
+    key_down(key)
     assert_no_selector "#km-game[data-self-cell='#{start}']", wait: 15
   ensure
-    page.driver.browser.action.key_up(key).perform
+    key_up(key)
     sleep 0.5 # let the final "came to rest" position report land (MoveReporter throttles to 100 ms)
   end
 
@@ -108,11 +106,4 @@ module KenneyminiSystemHelpers
   end
 
   def focused = evaluate_script("document.activeElement")
-
-  def emulate_media(scheme)
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
-      { name: "prefers-color-scheme", value: scheme },
-      { name: "prefers-reduced-motion", value: "reduce" } # no mid-fade colours for axe to measure
-    ])
-  end
 end

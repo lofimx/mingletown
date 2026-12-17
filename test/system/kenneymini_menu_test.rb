@@ -26,10 +26,10 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     # Opening the menu focuses its first item; keys then go to the menu, not to walking.
     assert_equal "places", evaluate_script("document.activeElement.dataset.submenu") # "Go to ›" comes first
     start = self_cell
-    page.driver.browser.action.send_keys(:arrow_right, :arrow_right).perform
+    press :arrow_right, :arrow_right
     sleep 0.5
     assert_equal start, self_cell
-    page.driver.browser.action.send_keys(:escape).perform
+    press :escape
     assert_no_selector "#km-menu", visible: true
     assert_equal "Menu", evaluate_script("document.activeElement.getAttribute('aria-label')")
 
@@ -64,7 +64,7 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     assert_equal "places", evaluate_script("document.activeElement.dataset.submenu")
 
     click_on "Go to"
-    page.driver.browser.action.send_keys(:escape).perform
+    press :escape
     assert_no_selector "#km-menu", visible: true
     click_on "Menu"
     within("#km-menu") { assert_link "Change character" }

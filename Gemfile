@@ -51,7 +51,10 @@ end
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
-  gem "selenium-webdriver"
+  # Playwright under Capybara: a fresh browser context per test (nothing leaks
+  # between tests) and its own pinned Chromium. Keep playwright-ruby-client's
+  # COMPATIBLE_PLAYWRIGHT_VERSION equal to the npm "playwright" version.
+  gem "capybara-playwright-driver"
 end
 
 gem "vite_rails", "~> 3.11"

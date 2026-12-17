@@ -1,21 +1,58 @@
 require "test_helper"
-require_relative "support/capybara_chrome_reset"
-require_relative "support/capybara_chrome_detached_node"
+require_relative "support/browser_input"
 require_relative "support/kenneymini_system_helpers"
 require_relative "support/axe_helpers"
 
 # Find controls by their accessible name too (e.g. "Call Bob" buttons labelled via aria-label).
 Capybara.enable_aria_label = true
 
+# Playwright bounds each action by this too (click, then wait for the navigation
+# it starts; wait for an element to be stable). Pages that render WebGL on the CPU
+# take longer than Capybara's default 2 s. Passing assertions don't wait for it.
+Capybara.default_max_wait_time = 5
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  # Headless Chrome with SwiftShader so Three.js gets WebGL without a GPU, and
-  # fake media devices (two fake cameras) with permission prompts auto-accepted.
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 800 ] do |options|
-    options.add_argument("--enable-unsafe-swiftshader")
-    options.add_argument("--use-angle=swiftshader")
-    options.add_argument("--ignore-gpu-blocklist")
-    options.add_argument("--use-fake-device-for-media-stream=device-count=2")
-    options.add_argument("--use-fake-ui-for-media-stream")
-    options.add_argument("--autoplay-policy=no-user-gesture-required")
+  include BrowserInput
+
+  # The status of a GET made with this browser's cookies. For bare error
+  # responses (head :not_found), which Chromium won't navigate to.
+  def http_status(path)
+    url = "#{Capybara.current_session.server.base_url}#{path}"
+    page.driver.with_playwright_page { it.request.get(url).status }
   end
+
+  # Each worker runs headless Chromium rendering WebGL on the CPU (SwiftShader),
+  # and multi-player tests open several pages. One worker per core (18 locally)
+  # starves them: saves stall at "Saving…", scripts time out. 8 was no faster
+  # than 4 and still flaky; CI's runner has 4 cores anyway. PARALLEL_WORKERS
+  # still overrides. This replaces the per-core default for the whole run, so
+  # `bin/rails test:all` uses it too.
+  parallelize(workers: Concurrent.processor_count.clamp(1, 4))
+
+  # Playwright's pinned Chromium (npm "playwright", installed with
+  # `npx playwright install chromium`). Every test, and every using_session,
+  # gets a fresh browser context, which is thrown away on reset: no cookie or
+  # storage can carry over to the next test, however late a response lands.
+  #
+  # channel "chromium" is the full browser in new headless mode. Playwright's
+  # default, chrome-headless-shell, rendered the editor at a third of the frame
+  # rate, too slow for Playwright's "element is stable" check.
+  #
+  # SwiftShader gives Three.js WebGL without a GPU; Chromium's fake devices give
+  # two fake cameras and a microphone, with the permission prompt auto-accepted.
+  driven_by :playwright, screen_size: [ 1280, 800 ], options: {
+    browser_type: :chromium,
+    channel: "chromium",
+    playwright_cli_executable_path: Rails.root.join("node_modules/.bin/playwright").to_s, # not `npx playwright`, per session
+    headless: true,
+    permissions: %w[camera microphone],
+    args: %w[
+      --enable-unsafe-swiftshader
+      --use-angle=swiftshader
+      --ignore-gpu-blocklist
+      --use-fake-device-for-media-stream=device-count=2
+      --use-fake-ui-for-media-stream
+      --autoplay-policy=no-user-gesture-required
+    ]
+  }
 end

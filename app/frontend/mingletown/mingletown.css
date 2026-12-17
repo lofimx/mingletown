@@ -38,7 +38,7 @@ body.mt {
   background: var(--mt-bg);
   transition: opacity 400ms ease, visibility 400ms;
 }
-.mt-loading--done { opacity: 0; visibility: hidden; }
+.mt-loading--done { opacity: 0; visibility: hidden; pointer-events: none; }
 .mt-loading__logo { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; }
 .mt-loading__bar { height: 6px; width: 220px; background: var(--mt-border); border-radius: 3px; overflow: hidden; }
 .mt-loading__bar span { display: block; height: 100%; width: 40%; background: var(--mt-accent); animation: mt-slide 1s ease-in-out infinite alternate; }
