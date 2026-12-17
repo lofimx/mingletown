@@ -56,9 +56,11 @@ body.mt {
 .mt-card { background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 12px; padding: 1.5rem; }
 .mt-card h1 { margin-top: 0; }
 
-.mt-form { display: grid; gap: 0.4rem; max-width: 360px; }
-.mt-form input[type=text], .mt-form input[type=password] {
-  font: inherit; padding: 0.55rem 0.7rem; border-radius: 8px;
+/* minmax(0, 1fr) and min-width: 0 stop a field's intrinsic width (Rails sets
+   size= from maxlength) from widening the column past the card. */
+.mt-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; max-width: 360px; }
+.mt-form input:not([type=submit], [type=checkbox], [type=radio], [type=hidden]) {
+  font: inherit; padding: 0.55rem 0.7rem; border-radius: 8px; min-width: 0; box-sizing: border-box;
   border: 1px solid var(--mt-border); background: var(--mt-bg); color: var(--mt-text);
 }
 .mt-form input[type=submit] { margin-top: 0.6rem; justify-self: start; }

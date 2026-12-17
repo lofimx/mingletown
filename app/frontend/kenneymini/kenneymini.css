@@ -279,10 +279,12 @@ body.km:has(.km-page) { background: #bfe3f1; }
 .km-link-button--danger { color: #c5221f; }
 @media (prefers-color-scheme: dark) { .km-link-button--danger { color: #ff8a80; } }
 :is(.km-link-button, .km-page a):focus-visible { outline: 3px solid var(--km-text); outline-offset: 2px; }
-.km-form { display: grid; gap: 0.4rem; max-width: 420px; }
+/* minmax(0, 1fr) and min-width: 0 stop a field's intrinsic width (Rails sets
+   size= from maxlength) from pushing the form off a narrow screen. */
+.km-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; max-width: 420px; }
 .km-form input, .km-form select {
   font: inherit; padding: 0.5rem 0.6rem; border-radius: 8px; border: 1px solid var(--km-border);
-  background: var(--km-panel); color: var(--km-text); min-height: 44px; box-sizing: border-box;
+  background: var(--km-panel); color: var(--km-text); min-height: 44px; box-sizing: border-box; min-width: 0;
 }
 .km-form input:focus-visible, .km-form select:focus-visible { outline: 3px solid var(--km-accent); outline-offset: 1px; }
 .km-form__row { display: flex; gap: 1rem; }
