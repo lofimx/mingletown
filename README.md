@@ -63,6 +63,8 @@ npm audit --omit=dev
 
 ## Admins
 
+Claimed names can add an optional email address in Settings, used only for "Forgot your password?" links. Production sends mail through Resend's SMTP from `no-reply@mail.mingle.town` (credentials `resend_api_key`); in development, mail is written to `tmp/mails/`.
+
 Admins are claimed names (with a password) flagged by a rake task:
 
 ```bash

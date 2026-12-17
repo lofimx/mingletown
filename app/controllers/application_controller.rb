@@ -39,6 +39,14 @@ class ApplicationController < ActionController::Base
     path if path.start_with?("/") && !path.start_with?("//") && !path.include?("\\") && path.length <= 200
   end
 
+  # Shared response for `rate_limit ... with: :too_many_attempts`.
+  def too_many_attempts
+    respond_to do |format|
+      format.html { redirect_back_or_to root_path, alert: RateLimits::MESSAGE, status: :see_other }
+      format.any { head :too_many_requests }
+    end
+  end
+
   def require_login
     redirect_to root_path, alert: "Pick a name first." unless current_username
   end

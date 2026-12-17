@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # www.mingle.town -> mingle.town, keeping the path (kamal-proxy serves both hosts).
+  constraints(host: "www.mingle.town") do
+    match "(*path)", to: redirect { |_params, request| "https://mingle.town#{request.fullpath}" }, via: :all
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Mingle Town
@@ -6,7 +11,11 @@ Rails.application.routes.draw do
   resource :session, only: [ :create, :destroy ]
   resource :settings, only: [ :show ] do
     patch :password, action: :update_password
+    patch :email, action: :update_email
+    post :email_verification, action: :resend_verification
   end
+  get "email/verify/:token" => "email_verifications#show", as: :verify_email
+  resources :password_resets, only: [ :new, :create, :edit, :update ], param: :token
   namespace :api do
     resource :ice_servers, only: :show
   end

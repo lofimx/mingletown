@@ -1,0 +1,11 @@
+<section class="mt-card mt-login">
+  <h1>Forgot your password?</h1>
+  <p>If your name has a confirmed email address (set in Settings), we'll send it a link to choose a new password.</p>
+  <%= form_with url: password_resets_path, class: "mt-form" do |f| %>
+    <%= f.label :username, "Name" %>
+    <%= f.text_field :username, required: true, autofocus: true, autocomplete: "username", maxlength: 20 %>
+    <%= f.submit "Send reset link", class: "mt-button" %>
+  <% end %>
+  <p class="mt-hint">No confirmed email on your name? Then only an admin can help.</p>
+  <p><%= link_to "Back to log in", root_path %></p>
+</section>

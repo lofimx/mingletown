@@ -1,4 +1,10 @@
 class SessionsController < ApplicationController
+  # Password guessing: per address, and per name (from any address).
+  rate_limit to: RateLimits::LOGIN_PER_IP, within: RateLimits::WINDOW, only: :create,
+             store: RateLimits, with: :too_many_attempts
+  rate_limit to: RateLimits::LOGIN_PER_NAME, within: RateLimits::NAME_WINDOW, only: :create, name: "name",
+             by: -> { Username.key_for(params[:username]) }, store: RateLimits, with: :too_many_attempts
+
   def create
     username = Username.new(params[:username])
     claimed_user = User.claimed(username)

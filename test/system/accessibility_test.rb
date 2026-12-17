@@ -76,6 +76,27 @@ class AccessibilityTest < ApplicationSystemTestCase
     end
   end
 
+  test "account recovery pages pass axe: Forgot password, the email section and the reset form" do
+    bea = User.create!(username: "Bea", password: "hunter2hunter2", email: "bea@example.com")
+    { "light" => DESKTOP, "dark" => PHONE }.each do |scheme, size|
+      page.current_window.resize_to(*size)
+      emulate_media(scheme)
+      visit root_path
+      click_on "Forgot your password?"
+      assert_selector "h1", text: "Forgot your password?"
+      assert_accessible
+      visit edit_password_reset_path(bea.password_reset_token)
+      assert_selector "h1", text: "New password for Bea"
+      assert_accessible
+    end
+
+    log_in_as "Bea", password: "hunter2hunter2"
+    assert_selector "h1", text: "Choose a world"
+    visit settings_path
+    assert_selector "[data-email-status]", text: "not confirmed yet"
+    assert_accessible
+  end
+
   test "the pre-join check is modal: it starts at its heading and keeps focus inside" do
     log_in_as "Alice"
     go_into_town

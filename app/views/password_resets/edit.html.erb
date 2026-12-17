@@ -1,0 +1,16 @@
+<section class="mt-card mt-login">
+  <h1>New password for <%= @user.username %></h1>
+  <% if @errors.present? %>
+    <div class="mt-flash mt-flash--alert" role="alert">
+      <ul><% @errors.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+  <%= form_with url: password_reset_path(params[:token]), method: :patch, class: "mt-form" do |f| %>
+    <input type="text" name="username" value="<%= @user.username %>" autocomplete="username" hidden>
+    <%= f.label :password, "New password (8+ characters)" %>
+    <%= f.password_field :password, autocomplete: "new-password", required: true, minlength: 8, autofocus: true %>
+    <%= f.label :password_confirmation, "Confirm password" %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %>
+    <%= f.submit "Save password", class: "mt-button" %>
+  <% end %>
+</section>

@@ -87,9 +87,10 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    host: <%= ENV["DB_HOST"] %>
+    username: <%= ENV.fetch("POSTGRES_USER", "mingletown") %>
+    password: <%= ENV["POSTGRES_PASSWORD"] %>
     database: mingletown_production
-    username: mingletown
-    password: <%= ENV["MINGLETOWN_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: mingletown_production_cache

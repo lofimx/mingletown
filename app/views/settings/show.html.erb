@@ -28,6 +28,36 @@
     <%= f.submit "Save password", class: "mt-button" %>
   <% end %>
 
+  <section class="mt-settings-section" aria-labelledby="mt-email-title">
+    <h2 id="mt-email-title">Email for password resets</h2>
+    <% if current_user %>
+      <p class="mt-hint" id="mt-email-hint">Optional. It's only used to send you a link if you forget your password, and it's never shown to anyone.</p>
+      <% if current_user.email %>
+        <p data-email-status>
+          <strong><%= current_user.email %></strong>:
+          <% if current_user.email_verified? %>
+            confirmed.
+          <% else %>
+            not confirmed yet. Open the link we sent to confirm it.
+          <% end %>
+        </p>
+        <% unless current_user.email_verified? %>
+          <%= button_to "Send the link again", email_verification_settings_path, params: { back: @back }.compact, class: "mt-button mt-button--secondary" %>
+        <% end %>
+      <% end %>
+      <%= form_with url: email_settings_path, method: :patch, class: "mt-form" do |f| %>
+        <%= hidden_field_tag :back, @back if @back %>
+        <%= f.label :email, current_user.email ? "New email (blank to remove it)" : "Email" %>
+        <%= f.email_field :email, autocomplete: "email", maxlength: 254, "aria-describedby": "mt-email-hint" %>
+        <%= f.label :current_password, "Current password", for: "email_current_password" %>
+        <%= f.password_field :current_password, id: "email_current_password", autocomplete: "current-password", required: true %>
+        <%= f.submit current_user.email ? "Save email" : "Add email", class: "mt-button" %>
+      <% end %>
+    <% else %>
+      <p class="mt-hint">Set a password first. Then you can add an email address to reset it if you ever forget it.</p>
+    <% end %>
+  </section>
+
   <section class="mt-settings-section" aria-labelledby="mt-av-title" data-device-settings>
     <h2 id="mt-av-title">Audio and video</h2>
     <p class="mt-hint">Your microphone, speaker and camera for calls in every world. These apply to this browser.

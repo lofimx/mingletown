@@ -1,2 +1,6 @@
 [tools]
 ruby = "3.4.13"
+
+# Deploy secrets for Kamal (gitignored; see .env.example).
+[env]
+_.file = ".env"

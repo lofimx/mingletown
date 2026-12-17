@@ -5,6 +5,8 @@ module Kenneymini
   class SpacesController < BaseController
     before_action :require_claimed, only: [ :new, :create ]
     before_action :require_space_moderator, only: [ :destroy, :restore ]
+    rate_limit to: RateLimits::PASSWORD_PER_IP, within: RateLimits::WINDOW, only: :pass,
+               store: RateLimits, with: :too_many_attempts
 
     def index
       SpaceRole.expire_stale!
