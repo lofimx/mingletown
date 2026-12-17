@@ -50,8 +50,9 @@ accessories:
   db:
     image: postgres:17
     host: 46.225.121.36
-    # Diablo Town's database is on 5433.
-    port: "127.0.0.1:5434:5432"
+    # The server's other databases: kaya_server-db 5432, helltown-db (Diablo Town)
+    # 5433, munu_scraper-db 5434. Only for SSH tunnels; the app uses the kamal network.
+    port: "127.0.0.1:5435:5432"
     env:
       clear:
         POSTGRES_USER: mingletown
