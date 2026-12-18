@@ -6,4 +6,9 @@ namespace :mingletown do
     user.update!(admin: true)
     puts "#{user.username} is now an admin."
   end
+
+  desc "Create each world's own space and maps if missing (idempotent; run on every deploy): bin/rails mingletown:seed"
+  task seed: :environment do
+    World.seed_all
+  end
 end

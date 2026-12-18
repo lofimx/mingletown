@@ -1,8 +1,10 @@
 # The worlds Mingle Town offers. Mingle Town only knows their metadata, entry
 # path and (optionally) a partial for their section of the Settings page, the
-# page for creating a space there, an admin page, and what to do when a browser
-# session ends (logging out); each world owns its own routes, tables and frontend.
-World = Data.define(:slug, :name, :tagline, :path, :settings_partial, :new_space_path, :admin_path, :session_end) do
+# page for creating a space there, an admin page, what to do when a browser
+# session ends (logging out), and how to seed the world's own space and maps
+# (idempotent; run on every deploy by bin/rails mingletown:seed). Each world
+# owns its own routes, tables and frontend.
+World = Data.define(:slug, :name, :tagline, :path, :settings_partial, :new_space_path, :admin_path, :session_end, :seed) do
   def self.all
     [
       new(slug: "kenneymini", name: "Kenney Mini",
@@ -10,11 +12,21 @@ World = Data.define(:slug, :name, :tagline, :path, :settings_partial, :new_space
           path: "/kenneymini", settings_partial: "kenneymini/settings/section",
           new_space_path: "/kenneymini/spaces/new", admin_path: "/kenneymini/admin/spaces",
           # Unclaimed names' memberships last only as long as the browser session.
-          session_end: ->(presence_token) { Kenneymini::SpaceRole.expire_session!(presence_token) })
+          session_end: ->(presence_token) { Kenneymini::SpaceRole.expire_session!(presence_token) },
+          seed: -> { Kenneymini::SeedMap.seed! }),
+      new(slug: "kenneytiny", name: "Kenney Tiny",
+          tagline: "A pixel-art town (and its dungeon) built from Kenney's Tiny packs. Walk around and say hi.",
+          path: "/kenneytiny", settings_partial: "kenneytiny/settings/section",
+          new_space_path: "/kenneytiny/spaces/new", admin_path: "/kenneytiny/admin/spaces",
+          session_end: ->(presence_token) { Kenneytiny::SpaceRole.expire_session!(presence_token) },
+          seed: -> { Kenneytiny::SeedMap.seed! })
     ]
   end
 
   def self.find(slug) = all.find { |w| w.slug == slug }
 
   def self.session_ended(presence_token) = all.each { it.session_end&.call(presence_token) }
+
+  # Creates every world's own space and maps if missing; never touches existing ones.
+  def self.seed_all = all.each { it.seed&.call }
 end

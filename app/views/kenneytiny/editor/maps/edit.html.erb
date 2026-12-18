@@ -1,0 +1,125 @@
+<% content_for :title, "Editing #{@map.name} · Kenney Tiny" %>
+<% content_for :entrypoint, "kenneytiny_editor" %>
+<main id="kt-editor" class="kt-editor" data-testid="editor">
+  <script type="application/json" id="kt-editor-data"><%= json_escape(@editor.to_json).html_safe %></script>
+  <h1 class="mt-sr-only">Map editor: <span data-editor-name><%= @map.name %></span></h1>
+
+  <header class="kt-editor__bar">
+    <%= link_to kenneytiny_space_editor_root_path(space), class: "kt-editor__back", "aria-label": "All maps" do %><span aria-hidden="true">←</span><span class="kt-editor__wide"> Maps</span><% end %>
+    <p class="kt-editor__title"><span data-editor-name><%= @map.name %></span> <span class="kt-editor__state" data-editor-state>Saved</span></p>
+    <div class="kt-editor__actions">
+      <button type="button" class="kt-editor__btn" data-editor-action="undo" aria-keyshortcuts="Control+Z" disabled>Undo</button>
+      <button type="button" class="kt-editor__btn" data-editor-action="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Redo</button>
+      <button type="button" class="kt-editor__btn" data-editor-action="settings">Settings</button>
+      <%= link_to "Visit", kenneytiny_space_map_path(space, @map), class: "kt-editor__btn" %>
+      <button type="button" class="kt-button" data-editor-action="save" aria-keyshortcuts="Control+S">Save</button>
+    </div>
+  </header>
+
+  <div class="kt-editor__errors" data-editor-errors role="alert" hidden></div>
+
+  <div class="kt-editor__stage" data-editor-stage>
+    <div class="kt-overlay" data-editor-overlay>Loading the editor…</div>
+  </div>
+
+  <div class="kt-editor__tools" role="toolbar" aria-label="Tools" data-editor-tools>
+    <button type="button" data-tool="select" aria-pressed="false">Select</button>
+    <button type="button" data-tool="paint" aria-pressed="true">Paint</button>
+    <button type="button" data-tool="erase" aria-pressed="false">Erase</button>
+    <button type="button" data-tool="spawn" aria-pressed="false">Spawn</button>
+    <button type="button" data-tool="portal" aria-pressed="false">Portal</button>
+    <button type="button" data-tool="pan" aria-pressed="false">Pan</button>
+    <span class="kt-editor__zoom">
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    </span>
+    <span class="kt-editor__sheet-toggles">
+      <button type="button" data-sheet="palette" aria-expanded="false" aria-controls="kt-palette">Tiles</button>
+      <button type="button" data-sheet="inspector" aria-expanded="false" aria-controls="kt-inspector">Cell</button>
+    </span>
+  </div>
+
+  <section class="kt-editor__panel kt-editor__panel--palette" id="kt-palette" aria-labelledby="kt-palette-title" data-editor-palette>
+    <h2 id="kt-palette-title">Tiles</h2>
+    <p class="kt-editor__current" data-palette-current aria-live="polite"></p>
+    <label class="mt-sr-only" for="kt-palette-pack">Pack</label>
+    <select id="kt-palette-pack" data-palette-pack></select>
+    <div class="kt-editor__kinds" role="group" aria-label="Show">
+      <button type="button" data-palette-view="named" aria-pressed="true">Named</button>
+      <button type="button" data-palette-view="sheet" aria-pressed="false">Whole sheet</button>
+    </div>
+    <label class="mt-sr-only" for="kt-palette-search">Search tiles and stamps</label>
+    <input type="search" id="kt-palette-search" placeholder="Search tiles and stamps" data-palette-search>
+    <div class="kt-editor__fill">
+      <button type="button" class="kt-editor__switch" role="switch" aria-checked="false" aria-describedby="kt-fill-hint" data-fill-switch>
+        <span>Fill</span><span class="kt-editor__switch-state" data-fill-state>Off</span>
+      </button>
+      <p class="kt-editor__hint" id="kt-fill-hint">With a ground tile, a tap fills the connected area. Holding Shift turns Fill on.</p>
+    </div>
+    <div class="kt-editor__list" data-palette-list></div>
+  </section>
+
+  <section class="kt-editor__panel kt-editor__panel--inspector" id="kt-inspector" aria-labelledby="kt-inspector-title" data-editor-inspector>
+    <h2 id="kt-inspector-title">Cell <span data-inspector-cell></span></h2>
+    <div id="kt-inspector-body" data-inspector-body></div>
+  </section>
+
+  <dialog class="mt-dialog kt-editor__dialog" data-editor-dialog="settings" aria-labelledby="kt-settings-title">
+    <form method="dialog" class="kt-form">
+      <h2 id="kt-settings-title">Map settings</h2>
+      <label for="kt-set-name">Name</label>
+      <input id="kt-set-name" name="name" required maxlength="40">
+      <label for="kt-set-video">Video</label>
+      <select id="kt-set-video" name="video_mode">
+        <option value="explicit">Click a person to call</option>
+        <option value="room">Everyone on the map in one call</option>
+        <option value="proximity">People near each other</option>
+      </select>
+      <label for="kt-set-capacity">Capacity (blank for no limit)</label>
+      <input id="kt-set-capacity" name="capacity" type="number" min="1">
+      <div class="kt-form__row">
+        <div><label for="kt-set-width">Width</label><input id="kt-set-width" name="width" type="number" min="4" max="64" required></div>
+        <div><label for="kt-set-height">Height</label><input id="kt-set-height" name="height" type="number" min="4" max="64" required></div>
+      </div>
+      <p class="kt-hint">Shrinking removes everything outside the new size. New cells get the selected ground tile. Undo brings it back.</p>
+      <div class="kt-editor__dialog-actions">
+        <button type="submit" class="kt-button" value="ok">Apply</button>
+        <button type="submit" class="kt-editor__btn" value="cancel" formnovalidate>Cancel</button>
+      </div>
+      <hr>
+      <p class="kt-hint">Delete this map from the <%= link_to "map list", kenneytiny_space_editor_root_path(space) %>.</p>
+    </form>
+  </dialog>
+
+  <dialog class="mt-dialog kt-editor__dialog" data-editor-dialog="portal" aria-labelledby="kt-portal-title">
+    <form method="dialog" class="kt-form">
+      <h2 id="kt-portal-title">Portal at <span data-portal-cell></span></h2>
+      <label for="kt-portal-to">Leads to</label>
+      <select id="kt-portal-to" name="to" required></select>
+      <label for="kt-portal-label">Label</label>
+      <input id="kt-portal-label" name="label" required maxlength="40">
+      <fieldset class="kt-form__row">
+        <legend>Arrive at</legend>
+        <div><label for="kt-portal-ax">x</label><input id="kt-portal-ax" name="arrive_x" type="number" min="0" required></div>
+        <div><label for="kt-portal-az">z</label><input id="kt-portal-az" name="arrive_z" type="number" min="0" required></div>
+      </fieldset>
+      <div class="kt-editor__dialog-actions">
+        <button type="submit" class="kt-button" value="ok">Save portal</button>
+        <button type="submit" class="kt-editor__btn" value="remove" formnovalidate data-portal-remove>Remove portal</button>
+        <button type="submit" class="kt-editor__btn" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="mt-dialog kt-editor__dialog" data-editor-dialog="conflict" aria-labelledby="kt-conflict-title">
+    <form method="dialog">
+      <h2 id="kt-conflict-title">Someone else saved this map</h2>
+      <p>Someone else saved this map since you opened it. Reload to see their version (your changes will be lost), or overwrite it with yours.</p>
+      <div class="kt-editor__dialog-actions">
+        <button type="submit" class="kt-editor__btn" value="reload">Reload</button>
+        <button type="submit" class="kt-button" value="overwrite">Overwrite</button>
+        <button type="submit" class="kt-editor__btn" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</main>

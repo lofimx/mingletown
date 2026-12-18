@@ -238,12 +238,4 @@ class Kenneymini::SpacesTest < ActionDispatch::IntegrationTest
     post restore_kenneymini_admin_space_path(space)
     assert_not space.reload.deleted?
   end
-
-  test "Mingle Town's Create a space goes to the only world's form" do
-    log_in "Pat"
-    get new_space_path
-    assert_redirected_to "/kenneymini/spaces/new"
-    get admin_path
-    assert_response :not_found
-  end
 end

@@ -5,26 +5,27 @@ import { LocalMedia } from "../framework/media/LocalMedia";
 import { PreJoin } from "../framework/media/PreJoin";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { Announcer } from "../framework/ui/Announcer";
-import { ChatAlerts } from "./chat/ChatAlerts";
-import { ChatPanel } from "./chat/ChatPanel";
+import { listOf } from "../framework/ui/lists";
+import { ChatAlerts } from "../framework/chat/ChatAlerts";
+import { ChatPanel } from "../framework/chat/ChatPanel";
 import { MapData } from "./core/MapData";
-import { MoveReporter } from "./core/MoveReporter";
-import { nearest } from "./core/Picking";
-import { MAX_FRAME, WALK_SPEED, advance, facingFor } from "./core/Movement";
-import { findPath } from "./core/Pathfinder";
-import { PathFollower } from "./core/PathFollower";
-import { PortalWatch } from "./core/PortalWatch";
-import { Roster } from "./core/Roster";
+import { MoveReporter } from "../framework/grid/MoveReporter";
+import { nearest } from "../framework/grid/Picking";
+import { MAX_FRAME, WALK_SPEED, advance, facingFor } from "../framework/grid/Movement";
+import { findPath } from "../framework/grid/Pathfinder";
+import { PathFollower } from "../framework/grid/PathFollower";
+import { PortalWatch } from "../framework/grid/PortalWatch";
+import { Roster } from "../framework/grid/Roster";
 import { keysToWorldDirection } from "./core/ScreenDirection";
-import { cellOf, type PlayerState, type Vec2 } from "./core/types";
-import { Walkability } from "./core/Walkability";
-import { RosterPanel } from "./hud/RosterPanel";
-import { KeyboardInput } from "./input/KeyboardInput";
+import { cellOf, type PlayerState, type Vec2 } from "../framework/grid/types";
+import { Walkability } from "../framework/grid/Walkability";
+import type { RosterPanel } from "../framework/ui/RosterPanel";
+import { KeyboardInput } from "../framework/input/KeyboardInput";
 import { Avatar } from "./render/Avatar";
 import { CallLines } from "./render/CallLines";
 import { ModelLibrary } from "./render/ModelLibrary";
 import { WorldView } from "./render/WorldView";
-import { CallSession, type VideoMode } from "./video/CallSession";
+import { CallSession, type VideoMode } from "../framework/video/CallSession";
 
 export interface GameConfig {
   readonly username: string;
@@ -135,9 +136,10 @@ export class KenneyMiniGame {
         return character ? `${this.config.assetsUrl}/characters/previews/${character}.png` : null;
       },
     );
-    const alerts = new ChatAlerts(this.speaker);
+    const alerts = new ChatAlerts(this.speaker, "Kenney Mini");
     this.chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".km-hud--top-right")!,
-      { username: this.config.username, mapId: this.config.mapId }, this.cable, alerts);
+      { username: this.config.username, mapId: this.config.mapId, channel: "Kenneymini::ChatChannel", namesUrl: "/kenneymini/names" },
+      this.cable, alerts);
     this.call.onChange = () => {
       this.renderRoster();
       this.chat.setCallThread(this.call.callThread());
@@ -492,9 +494,4 @@ export class KenneyMiniGame {
   private hideOverlay(): void {
     this.overlay.hidden = true;
   }
-}
-
-/** "Bob", "Bob and Carol", "Bob, Carol and Dan". */
-function listOf(names: readonly string[]): string {
-  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }

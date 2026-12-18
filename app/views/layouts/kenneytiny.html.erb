@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Kenney Tiny · Mingle Town" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= vite_client_tag %>
+    <%= vite_typescript_tag(content_for(:entrypoint).presence || "kenneytiny") %>
+  </head>
+  <body class="kt">
+    <%= render "kenneytiny/shared/icons" %>
+    <%= render "shared/flash" %>
+    <%= yield %>
+  </body>
+</html>

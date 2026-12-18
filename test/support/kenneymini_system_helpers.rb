@@ -1,14 +1,8 @@
-# Shared acceptance-test steps for the Kenney Mini world.
+# Shared acceptance-test steps for the Kenney Mini world (on top of MingletownSystemHelpers).
 module KenneyminiSystemHelpers
-  WORLD_LOAD = 60 # seconds; SwiftShader + ~60 GLB downloads on a cold Vite build
-  CONNECT = 30 # seconds; WebRTC between two headless browsers
+  include MingletownSystemHelpers
 
-  def log_in_as(name, password: nil)
-    visit root_path
-    fill_in "Name", with: name
-    fill_in "Password (only for claimed names)", with: password if password
-    click_on "Enter"
-  end
+  WORLD_LOAD = 60 # seconds; SwiftShader + ~60 GLB downloads on a cold Vite build
 
   # From Mingle Town's world list, through Kenney Mini's Spaces page, into the town.
   def go_into_town
@@ -70,40 +64,5 @@ module KenneyminiSystemHelpers
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
   end
 
-  def tile(name, connected: true) = "[data-tile=#{name}][data-connected=#{connected}]"
-
   def player(name) = Kenneymini::Player.find_by!(username_key: name.downcase)
-
-  def wait_until(timeout: 5)
-    deadline = Time.current + timeout
-    until yield
-      raise "condition not met within #{timeout}s" if Time.current > deadline
-      sleep 0.1
-    end
-  end
-
-  def open_chat
-    find("[data-testid=chat-button]").click
-    assert_selector "#km-chat", visible: true
-  end
-
-  def open_room(title, section: nil, wait: Capybara.default_max_wait_time)
-    scope = section ? "[data-section=#{section}] " : ""
-    find("#{scope}.km-chat__room-item", text: title, match: :first, wait: wait).click
-    assert_selector ".km-chat__title", text: title
-  end
-
-  def composer = find(".km-chat__composer textarea")
-
-  def say(text)
-    composer.send_keys(text, :enter)
-    assert_selector ".km-chat__message", text: text, wait: 10
-  end
-
-  # What the screen-reader live region last said (see Announcer).
-  def assert_announced(text, wait: 10)
-    assert_selector "[data-testid=announcer]", text: text, visible: :all, wait: wait
-  end
-
-  def focused = evaluate_script("document.activeElement")
 end

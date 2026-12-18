@@ -1,0 +1,220 @@
+import type { Vec2 } from "../../framework/grid/types";
+import { Camera, defaultZoom } from "../core/Camera";
+import { drawOrder } from "../core/DepthOrder";
+import { TILE_PX, sourceOf, type TileMap, type TileRef } from "../core/TileMap";
+
+/** A character to draw: where, which tile, mirrored or not, and the name above it. */
+export interface Figure {
+  readonly z: number;
+  readonly x: number;
+  readonly tile: TileRef;
+  readonly flip: boolean;
+  readonly name: string;
+  readonly self: boolean;
+  /** Tile pixels to lift the sprite by (the walking hop). */
+  readonly hop: number;
+  /** Outlined: clicking would call them (or join their call). */
+  readonly highlighted?: boolean;
+}
+
+/** A line between two players on a call together (visible to everyone). */
+export interface CallLine {
+  readonly from: Vec2;
+  readonly to: Vec2;
+}
+
+interface Sprite {
+  readonly x: number;
+  readonly z: number;
+  readonly draw: () => void;
+}
+
+const OUTSIDE = "#20232a"; // around the map, when it's smaller than the screen
+const ACCENT = "#1f6fd1";
+const CALL_LINE = "#ffd23f";
+
+/** Loads each pack's sprite sheet once. */
+export async function loadSheets(assetsUrl: string, packs: readonly string[]): Promise<Map<string, HTMLImageElement>> {
+  const entries = await Promise.all(packs.map(async (pack) => {
+    const image = new Image();
+    image.src = `${assetsUrl}/${pack}/tilemap.png`;
+    await image.decode();
+    return [pack, image] as const;
+  }));
+  return new Map(entries);
+}
+
+/**
+ * Draws a Kenney Tiny map with Canvas 2D: ground and flat objects, then
+ * standing objects and characters back to front, then overhead objects, then
+ * names (drawOrder). Every tile pixel is a whole number of device
+ * pixels (no smoothing), so the art stays crisp at any zoom.
+ */
+export class TileView {
+  readonly canvas: HTMLCanvasElement;
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly labels: HTMLElement;
+  private readonly portalButtons: { el: HTMLElement; at: Vec2 }[] = [];
+  private camera: Camera | null = null;
+  zoom: number;
+
+  constructor(root: HTMLElement, private sheets: ReadonlyMap<string, HTMLImageElement>) {
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "kt-canvas";
+    this.labels = document.createElement("div");
+    this.labels.className = "kt-labels";
+    root.prepend(this.canvas, this.labels);
+    this.ctx = this.canvas.getContext("2d")!;
+    this.zoom = defaultZoom(window.innerWidth);
+  }
+
+  /**
+   * Matches the canvas's pixels to its size on screen. Checked every frame, so
+   * window resizes, browser zoom (device pixel ratio) and late CSS all apply.
+   */
+  private fit(): void {
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
+    const height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+    if (this.canvas.width !== width) this.canvas.width = width;
+    if (this.canvas.height !== height) this.canvas.height = height;
+  }
+
+  /** Device pixels per tile pixel: the zoom, rounded so tiles stay whole-pixel squares. */
+  private get scale(): number {
+    return Math.max(1, Math.round(this.zoom * (window.devicePixelRatio || 1)));
+  }
+
+  /** Sheets for packs the map didn't use before (it was edited). */
+  setSheets(sheets: ReadonlyMap<string, HTMLImageElement>): void {
+    this.sheets = sheets;
+  }
+
+  /** A floating button over a map cell (portals). */
+  addButton(el: HTMLElement, at: Vec2): void {
+    this.labels.append(el);
+    this.portalButtons.push({ el, at });
+  }
+
+  /** Removes every floating button (the map changed). */
+  clearButtons(): void {
+    for (const { el } of this.portalButtons) el.remove();
+    this.portalButtons.length = 0;
+  }
+
+  /** The grid position under a pointer, if the map has been drawn. */
+  gridAt(clientX: number, clientY: number): Vec2 | null {
+    if (!this.camera) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    return this.camera.toGrid((clientX - rect.left) * dpr, (clientY - rect.top) * dpr);
+  }
+
+  draw(map: TileMap, focus: Vec2, figures: readonly Figure[], lines: readonly CallLine[] = [], time = 0): void {
+    this.fit();
+    const ctx = this.ctx;
+    const camera = Camera.of(this.canvas, map, this.scale, focus);
+    this.camera = camera;
+    const T = camera.tilePx;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = OUTSIDE;
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    for (const g of map.ground) this.tile(g.tile, camera.originX + g.x * T, camera.originY + g.z * T, T);
+
+    const objects = map.objects.map((o) => ({
+      x: o.x, z: o.z, layer: o.layer, draw: () => this.tile(o.tile, camera.originX + o.x * T, camera.originY + o.z * T, T),
+    }));
+    const people: Sprite[] = figures.map((f) => ({ x: f.x, z: f.z, draw: () => this.figure(f, camera) }));
+    for (const sprite of drawOrder(objects, people)) sprite.draw();
+    this.callLines(lines, camera, time);
+    for (const f of figures) this.nameTag(f, camera);
+
+    const dpr = window.devicePixelRatio || 1;
+    for (const { el, at } of this.portalButtons) {
+      const p = camera.toScreen(at);
+      el.style.transform = `translate(${p.x / dpr}px, ${(p.y - T / 2) / dpr}px) translate(-50%, -100%)`;
+    }
+  }
+
+  /** Pulsing dashed lines between players on a call together (still, with reduced motion: time stays 0). */
+  private callLines(lines: readonly CallLine[], camera: Camera, time: number): void {
+    if (!lines.length) return;
+    const ctx = this.ctx;
+    const dash = Math.max(4, camera.scale * 3);
+    ctx.save();
+    ctx.strokeStyle = CALL_LINE;
+    ctx.lineWidth = Math.max(2, camera.scale * 1.5);
+    ctx.lineCap = "round";
+    ctx.setLineDash([dash, dash]);
+    ctx.lineDashOffset = -time / 40;
+    for (const line of lines) {
+      const a = camera.toScreen(line.from);
+      const b = camera.toScreen(line.to);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private tile(tile: TileRef, dx: number, dy: number, size: number): void {
+    const sheet = this.sheets.get(tile.pack);
+    if (!sheet) return;
+    if (dx + size < 0 || dy + size < 0 || dx > this.canvas.width || dy > this.canvas.height) return;
+    const { sx, sy } = sourceOf(tile);
+    this.ctx.drawImage(sheet, sx, sy, TILE_PX, TILE_PX, dx, dy, size, size);
+  }
+
+  private figure(f: Figure, camera: Camera): void {
+    const ctx = this.ctx;
+    const T = camera.tilePx;
+    const centre = camera.toScreen(f);
+    const left = Math.round(centre.x - T / 2);
+    const top = Math.round(centre.y - T / 2 - f.hop * camera.scale);
+    if (f.highlighted) {
+      // Someone you can call: a square around them, with the pointer cursor.
+      ctx.strokeStyle = CALL_LINE;
+      ctx.lineWidth = Math.max(2, camera.scale);
+      ctx.strokeRect(left - camera.scale, top - camera.scale, T + 2 * camera.scale, T + 2 * camera.scale);
+    }
+    if (f.self) {
+      // A ring at your feet: which one is you, without relying on colour alone.
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = Math.max(2, camera.scale);
+      ctx.beginPath();
+      ctx.ellipse(centre.x, centre.y + T * 0.38, T * 0.4, T * 0.14, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (!f.flip) {
+      this.tile(f.tile, left, top, T);
+      return;
+    }
+    ctx.save();
+    ctx.translate(left + T, top);
+    ctx.scale(-1, 1);
+    this.tile(f.tile, 0, 0, T);
+    ctx.restore();
+  }
+
+  private nameTag(f: Figure, camera: Camera): void {
+    const ctx = this.ctx;
+    const dpr = window.devicePixelRatio || 1;
+    const centre = camera.toScreen(f);
+    const font = Math.round(12 * dpr);
+    ctx.font = `600 ${font}px system-ui, sans-serif`;
+    const width = ctx.measureText(f.name).width + 10 * dpr;
+    const height = font + 6 * dpr;
+    const x = Math.round(centre.x - width / 2);
+    const y = Math.round(centre.y - camera.tilePx / 2 - f.hop * camera.scale - height - 2 * dpr);
+    ctx.fillStyle = f.self ? ACCENT : "rgba(0, 0, 0, 0.65)";
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 5 * dpr);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(f.name, centre.x, y + height / 2);
+  }
+}

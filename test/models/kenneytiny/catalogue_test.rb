@@ -1,0 +1,83 @@
+require "test_helper"
+
+class Kenneytiny::CatalogueTest < ActiveSupport::TestCase
+  Catalogue = Kenneytiny::Catalogue
+
+  test "covers every Tiny pack" do
+    assert_equal Kenneytiny::Tile::PACKS.keys.sort, Catalogue.packs.map(&:key).sort
+  end
+
+  test "every named, ground, walkable and stamp tile is on its pack's sheet" do
+    Catalogue.packs.each do |pack|
+      size = pack.columns * Kenneytiny::Tile::ROWS
+      (pack.names.keys + pack.ground.to_a + pack.walkable.to_a + pack.flat.to_a + pack.overhead.to_a).each { assert it.between?(0, size - 1), "#{pack.key}:#{it}" }
+    end
+    Catalogue.stamps.each { |stamp| stamp.refs.each { assert Kenneytiny::Tile.valid?(it), "#{stamp.name}: #{it}" } }
+  end
+
+  test "names tiles" do
+    assert_equal "Grass", Catalogue.name("town:0")
+    assert_equal "Piste", Catalogue.name("ski:2")
+  end
+
+  test "ground tiles go on the floor layer; other tiles are objects that block unless walkable" do
+    assert Catalogue.ground?("town:0")
+    assert_not Catalogue.ground?("town:16")
+    assert Catalogue.blocks?("town:16")
+    assert_not Catalogue.blocks?("town:29") # mushrooms
+  end
+
+  test "stamps are rows of tiles with gaps, each with a unique id" do
+    yard = Catalogue.stamps.find { it.name == "Fenced yard" }
+    assert_equal [ "town:44", "town:45", "town:46" ], yard.rows.first
+    assert_nil yard.rows[1][1]
+    ids = Catalogue.stamps.map(&:id)
+    assert_equal ids.uniq, ids
+  end
+
+  test "as_json is what the editor's palette needs" do
+    town = Catalogue.as_json[:packs].find { it[:key] == "town" }
+    assert_equal({ key: "town", name: "Town", columns: 12, rows: 11 }, town.slice(:key, :name, :columns, :rows))
+    assert_includes town[:ground], 0
+    assert_includes town[:flat], 17
+    assert_includes town[:overhead], 113
+    assert_equal "Grass", town[:names][0]
+    assert Catalogue.as_json[:stamps].any? { it[:name] == "Red cottage" && it[:layer] == "objects" }
+  end
+
+  test "each tile is on at most one of ground, flat and overhead, and walkable is only about objects" do
+    Catalogue.packs.each do |pack|
+      assert_empty pack.ground & pack.flat, "#{pack.key}: ground tiles are flat already"
+      assert_empty pack.ground & pack.overhead, pack.key
+      assert_empty pack.flat & pack.overhead, pack.key
+      assert_empty pack.ground & pack.walkable, "#{pack.key}: ground is always walkable"
+    end
+  end
+
+  test "people can walk under every overhead object (or it would never be over anyone)" do
+    Catalogue.packs.each { |pack| assert_empty pack.overhead - pack.walkable, pack.key }
+  end
+
+  test "every tile on every sheet has a name, for search and tooltips" do
+    Catalogue.packs.each do |pack|
+      assert_empty (0...pack.columns * Kenneytiny::Tile::ROWS).to_a - pack.names.keys, "#{pack.key}: unnamed"
+    end
+  end
+
+  test "ground stamps are all ground tiles; object stamps use no ground tiles" do
+    Catalogue.stamps.each do |stamp|
+      grounds = stamp.refs.map { Catalogue.ground?(it) }
+      assert grounds.all?, stamp.name if stamp.layer == "ground"
+      assert grounds.none?, stamp.name if stamp.layer == "objects"
+    end
+  end
+
+  test "objects are drawn flat, standing or overhead; ground tiles used as objects lie flat" do
+    assert_equal "flat", Catalogue.layer("town:2") # flowers (ground)
+    assert_equal "flat", Catalogue.layer("town:17") # sprouts
+    assert_equal "standing", Catalogue.layer("town:16") # a tree
+    assert_equal "overhead", Catalogue.layer("town:113") # the top of an archway
+    assert_equal "flat", Catalogue.layer("battle:37") # a lake blocks walking, but lies flat
+    assert Catalogue.blocks?("battle:37")
+  end
+end

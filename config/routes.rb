@@ -22,6 +22,39 @@ Rails.application.routes.draw do
   resources :spaces, only: [ :new ] # "Create a space": choose a world first
   get "admin" => "admin#show", as: :admin
 
+  # Kenney Tiny world (2D): everything lives under /kenneytiny
+  scope "/kenneytiny", module: :kenneytiny, as: :kenneytiny do
+    root "spaces#index"
+    resource :character, only: [ :new, :create ]
+    resources :names, only: [ :index ]
+
+    # Every space, for admins and world moderators.
+    namespace :admin do
+      resources :spaces, only: [ :index, :destroy ], param: :slug do
+        post :restore, on: :member
+      end
+    end
+
+    resources :spaces, only: [ :new, :create, :show, :destroy ], param: :slug do
+      member do
+        post :pass
+        post :restore
+      end
+      resource :settings, only: [ :show, :update ], controller: "space_settings"
+      resources :roles, only: [ :create, :destroy ], controller: "space_roles", param: :key
+
+      resources :maps, only: [ :show ], param: :slug
+
+      # Map editor (this space's moderators and world moderators).
+      namespace :editor do
+        root "maps#index"
+        resources :maps, param: :slug, except: [ :show ] do
+          post :restore, on: :member
+        end
+      end
+    end
+  end
+
   # Kenney Mini world: everything lives under /kenneymini
   scope "/kenneymini", module: :kenneymini, as: :kenneymini do
     root "spaces#index"

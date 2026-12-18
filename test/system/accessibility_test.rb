@@ -54,12 +54,12 @@ class AccessibilityTest < ApplicationSystemTestCase
       assert_accessible
       open_room "Everyone"
       composer.send_keys("hi @Ca")
-      assert_selector ".km-autocomplete li", text: "@Carol"
+      assert_selector ".mt-autocomplete li", text: "@Carol"
       assert_accessible
       click_on "Back to rooms"
       click_on "New message"
       fill_in "Send a direct message to", with: "@ca"
-      assert_selector ".km-autocomplete li", text: "@Carol"
+      assert_selector ".mt-autocomplete li", text: "@Carol"
       assert_accessible
       click_on "Close chat"
 
@@ -133,8 +133,9 @@ class AccessibilityTest < ApplicationSystemTestCase
     enter_world_as "Alice", character: "Knight"
     click_on "Menu"
     click_on "Account settings"
-    find("[role=switch]", text: "Walk with W A S D keys").click
-    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys"
+    within("[data-world-settings=kenneymini]") { find("[role=switch]", text: "Walk with W A S D keys").click }
+    # It's a per-browser setting every world reads, so every world's copy of the switch follows.
+    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys", count: World.all.size
     click_on "Back to Kenney Mini"
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
 
@@ -147,7 +148,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_match(/Use the arrow keys to walk/, find("canvas.km-canvas")["aria-label"])
 
     visit settings_path
-    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys" # remembered
+    assert_selector "[data-world-settings=kenneymini] [role=switch][aria-checked=false]", text: "Walk with W A S D keys" # remembered
   end
 
   test "the menu's Go to list takes a portal without finding it on the map" do

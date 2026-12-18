@@ -1,4 +1,4 @@
 // Kenney Mini's section of the Mingle Town Settings page.
-import { KenneyMiniSettings } from "../kenneymini/settings/KenneyMiniSettings";
+import { WorldSettings } from "../framework/ui/WorldSettings";
 
-KenneyMiniSettings.mount();
+WorldSettings.mount();

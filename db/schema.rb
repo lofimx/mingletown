@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,6 +128,119 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000001) do
     t.index ["town"], name: "index_km_spaces_on_town", unique: true, where: "town"
   end
 
+  create_table "kt_call_threads", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "map_slug", null: false
+    t.jsonb "participants", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_kt_call_threads_on_token", unique: true
+  end
+
+  create_table "kt_chat_messages", force: :cascade do |t|
+    t.string "room_key", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.text "body", null: false
+    t.jsonb "mentions", default: [], null: false
+    t.datetime "created_at", null: false
+    t.index ["room_key", "id"], name: "index_kt_chat_messages_on_room_key_and_id"
+  end
+
+  create_table "kt_chat_reads", force: :cascade do |t|
+    t.string "reader_key", null: false
+    t.string "room_key", null: false
+    t.bigint "last_read_id", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reader_key", "room_key"], name: "index_kt_chat_reads_on_reader_key_and_room_key", unique: true
+  end
+
+  create_table "kt_dm_locks", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.string "lock_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_kt_dm_locks_on_username_key", unique: true
+  end
+
+  create_table "kt_maps", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.string "video_mode", default: "proximity", null: false
+    t.integer "capacity"
+    t.jsonb "map_data", default: {}, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "slug"], name: "index_kt_maps_on_space_id_and_slug", unique: true
+  end
+
+  create_table "kt_moderators", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_kt_moderators_on_username_key", unique: true
+  end
+
+  create_table "kt_players", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "character"
+    t.bigint "map_id"
+    t.float "x"
+    t.float "z"
+    t.float "facing", default: 0.0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_kt_players_on_map_id"
+    t.index ["username_key"], name: "index_kt_players_on_username_key", unique: true
+  end
+
+  create_table "kt_space_passes", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username_key", null: false
+    t.integer "password_version", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_kt_space_passes_on_space_id_and_username_key", unique: true
+  end
+
+  create_table "kt_space_roles", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "role", null: false
+    t.string "bound_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_kt_space_roles_on_space_id_and_username_key", unique: true
+    t.index ["username_key"], name: "index_kt_space_roles_on_username_key"
+  end
+
+  create_table "kt_spaces", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "visibility", default: "public", null: false
+    t.string "access", default: "members", null: false
+    t.string "password_digest"
+    t.integer "password_version", default: 0, null: false
+    t.bigint "home_map_id"
+    t.string "created_by"
+    t.string "created_by_key"
+    t.boolean "town", default: false, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_key"], name: "index_kt_spaces_on_created_by_key"
+    t.index ["slug"], name: "index_kt_spaces_on_slug", unique: true
+    t.index ["town"], name: "index_kt_spaces_on_town", unique: true, where: "town"
+  end
+
   create_table "presences", force: :cascade do |t|
     t.string "username", null: false
     t.string "username_key", null: false
@@ -156,4 +269,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000001) do
   add_foreign_key "km_maps", "km_spaces", column: "space_id"
   add_foreign_key "km_space_passes", "km_spaces", column: "space_id"
   add_foreign_key "km_space_roles", "km_spaces", column: "space_id"
+  add_foreign_key "kt_maps", "kt_spaces", column: "space_id"
+  add_foreign_key "kt_players", "kt_maps", column: "map_id", on_delete: :nullify
+  add_foreign_key "kt_space_passes", "kt_spaces", column: "space_id"
+  add_foreign_key "kt_space_roles", "kt_spaces", column: "space_id"
 end

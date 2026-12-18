@@ -25,12 +25,22 @@ module ActiveSupport
 
     def meeting_room = town.maps.find_by!(slug: "meeting-room")
 
+    # Kenney Tiny's own space and its seed maps.
+    def tiny_town
+      Kenneytiny::SeedMap.seed! unless Kenneytiny::Space.exists?(town: true)
+      Kenneytiny::Space.town
+    end
+
+    def town_square = tiny_town.maps.find_by!(slug: "town-square")
+
+    def dungeon = tiny_town.maps.find_by!(slug: "dungeon")
+
     def claimed(name, password: "hunter2hunter2") = User.create!(username: name, password: password)
 
-    # A new space created by +creator+ (a claimed name, made if needed).
-    def make_space(slug, creator: "Owner", template: "chatroom", visibility: "public", access: "members", password: nil)
+    # A new space created by +creator+ (a claimed name, made if needed), in +world+.
+    def make_space(slug, creator: "Owner", template: "chatroom", visibility: "public", access: "members", password: nil, world: Kenneymini)
       user = User.claimed(creator) || claimed(creator)
-      space = Kenneymini::SpaceBuilder.create(creator: user, template: template, name: slug.titleize, slug: slug,
+      space = world::SpaceBuilder.create(creator: user, template: template, name: slug.titleize, slug: slug,
         visibility: visibility, access: access, password: password)
       assert space.persisted?, space.errors.full_messages.inspect
       space

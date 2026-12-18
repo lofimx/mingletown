@@ -2,7 +2,7 @@
 
 [mingle.town](https://mingle.town) hosts Gather-Town-style shared worlds. You pick a name, choose a world, and hang out with whoever else is there.
 
-The first world is **Kenney Mini**: a small 3D town built from Kenney's CC0 [Mini packs](https://kenney.nl/assets/series:Mini). It lives at `/kenneymini`.
+The first world is **Kenney Mini**: a small 3D town built from Kenney's CC0 [Mini packs](https://kenney.nl/assets/series:Mini). It lives at `/kenneymini`. The second, **Kenney Tiny**, is a 2D pixel-art world built from all seven of Kenney's CC0 [Tiny packs](https://kenney.nl/assets/series:Tiny) (Town, Dungeon, Battle, Ski, Farm, Factory, City), at `/kenneytiny`. Both worlds have spaces, a map editor, chat and video calls; each keeps its own tables, so either could be lifted out on its own.
 
 ## Tech Stack
 
@@ -17,9 +17,11 @@ Requires Ruby (see `.ruby-version`), Node 24, PostgreSQL (your user must be able
 ```bash
 bundle install
 npm install
-bin/rails db:prepare db:seed   # creates databases and the Kenney Mini "Plaza" map
+bin/rails db:prepare mingletown:seed   # creates databases, then each world's town (Plaza, Town Square, ...)
 bin/dev                        # http://localhost:3000
 ```
+
+Each world's town is seeded by `bin/rails mingletown:seed` (also `db:seed`), which deploys run after `db:prepare` (`bin/docker-entrypoint`). It only adds what's missing, so it's safe to run every time; nothing is seeded by visiting a page.
 
 `bin/dev` builds the frontend on demand. For hot reloading, also run `bin/vite dev` in a second terminal.
 
@@ -39,11 +41,21 @@ The runtime models are committed under `public/kenneymini/assets/` (~12 MB). To 
 script/kenneymini/import_assets.sh ~/Downloads
 ```
 
+### Kenney Tiny assets
+
+Each Tiny pack's sprite sheet is committed under `public/kenneytiny/assets/<pack>/` (~116 KB for all seven). To re-import them, download the zips from kenney.nl by hand, or let the script fetch them:
+
+```bash
+script/kenneytiny/import_assets.sh --fetch ~/Downloads   # or without --fetch, for zips you downloaded
+```
+
+The map editor's palette (names, ground tiles, walkable objects and multi-tile stamps) is hand-written in `app/models/kenneytiny/catalogue.yml`. Any tile on any sheet can still be placed from the editor's "Whole sheet" view.
+
 ## Tests and Checks
 
 ```bash
 bin/rails test            # models, integration, channels
-bin/rails test:system     # acceptance: Playwright's headless Chromium drives Mingle Town -> Kenney Mini (incl. axe-core accessibility checks)
+bin/rails test:system     # acceptance: Playwright's headless Chromium drives Mingle Town and both worlds (incl. axe-core accessibility checks)
 npx vitest run            # frontend functional core
 npx tsc -p .              # typecheck
 bin/rubocop -a            # lint
@@ -56,10 +68,12 @@ npm audit --omit=dev
 | What | Where |
 |------|-------|
 | Mingle Town shell (login, world picker, settings) | `app/controllers/{home,sessions,settings}_controller.rb`, `app/frontend/mingletown/` |
-| Shared frontend framework | `app/frontend/framework/` |
+| Shared frontend framework | `app/frontend/framework/` (`chat/`, `video/`, `editor/`, `grid/`, `media/`, `ui/`, ...) |
+| Shared backend framework | `app/models/framework/`, `app/channels/framework/` (concerns each world's classes include) |
 | Kenney Mini backend (`km_*` tables) | `app/{models,controllers,channels}/kenneymini/` |
 | Kenney Mini frontend | `app/frontend/kenneymini/` (`core/` is pure and unit-tested) |
 | Kenney Mini assets | `public/kenneymini/assets/` |
+| Kenney Tiny (2D, `kt_*` tables) | `app/{models,controllers,channels}/kenneytiny/`, `app/frontend/kenneytiny/` (`core/` and `editor/core/` are pure), `public/kenneytiny/assets/` |
 
 ## Admins
 
@@ -73,13 +87,15 @@ bin/rails mingletown:admin[name]
 
 ## Spaces and moderators
 
-Anyone with a claimed name (a password) can create up to 3 **spaces** in Kenney Mini (`/kenneymini`, "Create a space"): public, unlisted, or private (members only, or password). The creator is its **Space moderator**: they edit its maps, change its settings and add or remove moderators and members.
+Anyone with a claimed name (a password) can create up to 3 **spaces** in each world (`/kenneymini` or `/kenneytiny`, "Create a space"): public, unlisted, or private (members only, or password). The creator is its **Space moderator**: they edit its maps, change its settings and add or remove moderators and members.
 
-**World moderators** moderate every space, including the town (Plaza and Meeting Room). Only claimed names can be moderators, and they must be logged in with their password. Admins aren't moderators unless granted, but they can see and take down any space at `/admin`.
+**World moderators** moderate every space in their world, including its town (Kenney Mini's Plaza and Meeting Room; Kenney Tiny's Town Square and Dungeon). Each world has its own World moderators. Only claimed names can be moderators, and they must be logged in with their password. Admins aren't moderators unless granted, but they can see and take down any space at `/admin`.
 
 ```bash
-bin/rails kenneymini:moderator[name]     # grant World moderator
+bin/rails kenneymini:moderator[name]     # grant World moderator in Kenney Mini
 bin/rails kenneymini:unmoderator[name]   # revoke
+bin/rails kenneytiny:moderator[name]     # the same for Kenney Tiny
+bin/rails kenneytiny:unmoderator[name]
 ```
 
 ## License

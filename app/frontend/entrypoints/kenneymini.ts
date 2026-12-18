@@ -1,10 +1,11 @@
 import "../framework/ui/ui.css";
 import "../framework/media/media.css";
+import "../framework/chat/chat.css";
 import "../kenneymini/kenneymini.css";
 import { KenneyMiniGame } from "../kenneymini/KenneyMiniGame";
 import { MenuPages } from "../framework/ui/MenuPages";
-import { RosterPanel } from "../kenneymini/hud/RosterPanel";
-import { CharacterPicker } from "../kenneymini/picker/CharacterPicker";
+import { RosterPanel } from "../framework/ui/RosterPanel";
+import { CharacterPicker } from "../framework/ui/CharacterPicker";
 
 CharacterPicker.start();
 
@@ -42,7 +43,7 @@ if (root) {
       assetsUrl: data.assetsUrl!,
       player: JSON.parse(data.player!),
     },
-    new RosterPanel(root.querySelector("[data-testid=roster-count]")!, root.querySelector("#km-roster")!),
+    new RosterPanel(root.querySelector("[data-testid=roster-count]")!, root.querySelector("#km-roster")!, "km"),
     root.querySelector("#km-overlay")!,
   );
   game.start().catch((error: unknown) => {

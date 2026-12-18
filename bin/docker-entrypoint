@@ -2,7 +2,9 @@
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
+  # ...then create every world's own space and maps if missing (db:prepare only
+  # seeds a brand-new database; mingletown:seed is idempotent).
+  ./bin/rails db:prepare mingletown:seed
 fi
 
 exec "${@}"

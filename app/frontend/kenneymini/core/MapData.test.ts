@@ -35,3 +35,21 @@ describe("MapData.parse", () => {
     expect(() => MapData.parse(json)).toThrow(message);
   });
 });
+
+describe("MapData portals", () => {
+  const map = MapData.parse({
+    width: 4, height: 1, spawn: { x: 0, z: 0 },
+    ground: [0, 1, 2, 3].map((x) => ({ pack: "p", model: "floor", x, z: 0 })),
+    portals: [{ x: 2, z: 0, to: "meeting-room", label: "Meeting Room" }],
+  });
+
+  it("parses portals and finds them by cell", () => {
+    expect(map.portals).toEqual([{ x: 2, z: 0, to: "meeting-room", label: "Meeting Room" }]);
+    expect(map.portalAt(2, 0)?.to).toBe("meeting-room");
+    expect(map.portalAt(1, 0)).toBeUndefined();
+  });
+
+  it("treats portals as optional", () => {
+    expect(MapData.parse({ width: 1, height: 1, spawn: { x: 0, z: 0 }, ground: [] }).portals).toEqual([]);
+  });
+});

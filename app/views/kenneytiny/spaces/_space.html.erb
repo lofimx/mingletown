@@ -1,0 +1,20 @@
+<%# One space on the Spaces page. locals: space, role (SpaceRole or nil), online (count) %>
+<li class="kt-map-list__item" data-space="<%= space.slug %>">
+  <div>
+    <strong><%= space.name %></strong>
+    <% if role %><%= kt_role_badge(role.moderator? ? "Space moderator" : "Member") %><% end %>
+    <span class="kt-map-list__meta">
+      <%= kt_space_visibility(space) %> · <%= kt_people_online(online) %><%= " · deleted #{time_ago_in_words(space.deleted_at)} ago" if space.deleted? %>
+    </span>
+  </div>
+  <div class="kt-map-list__actions">
+    <% if space.deleted? %>
+      <%= button_to "Restore", restore_kenneytiny_space_path(space), class: "kt-button", "aria-label": "Restore #{space.name}" %>
+    <% else %>
+      <%= link_to "Enter", kenneytiny_space_path(space), class: "kt-button", "aria-label": "Enter #{space.name}" %>
+      <% if role&.moderator? %>
+        <%= link_to "Settings", kenneytiny_space_settings_path(space), "aria-label": "#{space.name} settings" %>
+      <% end %>
+    <% end %>
+  </div>
+</li>
