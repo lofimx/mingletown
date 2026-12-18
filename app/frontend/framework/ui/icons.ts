@@ -1,6 +1,6 @@
 /**
- * Decorative line icons for the shared call UI, drawn inline so the framework
- * doesn't depend on any world's sprite. Same style as Kenney Mini's sprite:
+ * Decorative line icons for the shared call and chat UI, drawn inline so the framework
+ * doesn't depend on any world's sprite. Same style as the worlds' sprites:
  * 24×24, 2 px currentColor strokes, round caps. Always label the control, not
  * the icon (icons are aria-hidden).
  */
@@ -11,6 +11,11 @@ const PATHS = {
   "camera-off": '<path d="M10 6h3a2 2 0 0 1 2 2v3l6-4v10M15 15.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1M3 3l18 18"/>',
   settings: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   "hang-up": '<path d="M2 14.2c5.5-5.2 14.5-5.2 20 0l-2.6 3.1-4.2-1.6v-3.1a10.5 10.5 0 0 0-6.4 0v3.1l-4.2 1.6z"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  send: '<path d="M4 12l16-8-6 16-2-7-8-1z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
 } as const;
 
 export type IconName = keyof typeof PATHS;

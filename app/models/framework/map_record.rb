@@ -1,0 +1,81 @@
+module Framework
+  # A map in a space. Included by each world's Map model, whose module_parent
+  # (the world) defines WORLD and Space; map_data's format is the world's own.
+  module MapRecord
+    extend ActiveSupport::Concern
+
+    # explicit: click a player to call; room: everyone on the map is in one call;
+    # proximity: players near each other are connected automatically.
+    VIDEO_MODES = %w[ explicit room proximity ].freeze
+
+    included do
+      belongs_to :space, class_name: "#{module_parent}::Space"
+
+      validates :name, :slug, presence: true
+      validates :slug, uniqueness: { scope: :space_id }, format: { with: /\A[a-z0-9-]+\z/ }
+      validates :video_mode, inclusion: { in: VIDEO_MODES }
+      validates :capacity, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+
+      # Deleting is always soft: deleted maps vanish for players but keep their
+      # data, chat archive and slug, and moderators can restore them.
+      scope :live, -> { where(deleted_at: nil) }
+      scope :deleted, -> { where.not(deleted_at: nil) }
+    end
+
+    def deleted? = deleted_at.present?
+
+    # The space's home map: where people arrive. It can't be deleted.
+    def home? = space.home_map_id == id
+
+    # Refuses the home map: players need somewhere to go.
+    def soft_delete!
+      raise ActiveRecord::RecordNotDestroyed.new("#{name} is #{space.name}'s home map, so it can't be deleted.", self) if home?
+
+      update!(deleted_at: Time.current)
+    end
+
+    def restore! = update!(deleted_at: nil)
+
+    def to_param = slug
+
+    def spawn = map_data.fetch("spawn")
+
+    def portals = map_data.fetch("portals", [])
+
+    # Portals players can use: those leading to deleted maps are hidden (not
+    # removed, so restoring the destination brings them back).
+    def visible_portals
+      live_slugs = space.maps.live.where(slug: portals.map { it["to"] }).pluck(:slug)
+      portals.select { live_slugs.include?(it["to"]) }
+    end
+
+    # map_data as players see it.
+    def player_map_data = map_data.merge("portals" => visible_portals)
+
+    # The portal on this map that leads to +target+, if any.
+    def portal_to(target) = portals.find { |p| p["to"] == target.slug }
+
+    def stream = "#{world::WORLD}:map:#{id}"
+
+    def location = "map:#{id}"
+
+    def occupant_keys = Presence.online_keys(world: world::WORLD, location: location)
+
+    def occupant?(username) = occupant_keys.include?(username.key)
+
+    # Whether +username+ would be turned away (people already here don't count against themselves).
+    def full_for?(username)
+      return false if capacity.nil?
+
+      (occupant_keys - [ username.key ]).size >= capacity
+    end
+
+    def in_bounds?(x, z)
+      x.between?(-0.5, map_data["width"] - 0.5) && z.between?(-0.5, map_data["height"] - 0.5)
+    end
+
+    private
+
+    def world = self.class.module_parent
+  end
+end

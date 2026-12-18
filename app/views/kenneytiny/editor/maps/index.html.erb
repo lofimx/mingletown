@@ -1,0 +1,47 @@
+<% content_for :title, "Map editor · #{space.name} · Kenney Tiny" %>
+<main class="kt-page">
+  <h1>Map editor: <%= space.name %></h1>
+  <p class="kt-page__actions">
+    <% if space.maps_full? %>
+      <span class="kt-hint"><%= space.name %> has <%= Kenneytiny::Space::MAX_MAPS %> maps, the most a space can have. Delete one to make another.</span>
+    <% else %>
+      <%= link_to "New map", new_kenneytiny_space_editor_map_path(space), class: "kt-button" %>
+    <% end %>
+    <%= link_to "Space settings", kenneytiny_space_settings_path(space) %>
+    <%= link_to "Back to #{space.name}", kenneytiny_space_path(space) %>
+  </p>
+
+  <h2 id="kt-maps-title">Maps</h2>
+  <ul class="kt-map-list" aria-labelledby="kt-maps-title">
+    <% @maps.each do |map| %>
+      <li class="kt-map-list__item" data-map="<%= map.slug %>">
+        <div>
+          <strong><%= map.name %></strong>
+          <span class="kt-map-list__meta"><%= map.slug %> · <%= map.map_data["width"] %>×<%= map.map_data["height"] %> · <%= map.video_mode %><%= " · up to #{map.capacity}" if map.capacity %></span>
+        </div>
+        <div class="kt-map-list__actions">
+          <%= link_to "Edit", edit_kenneytiny_space_editor_map_path(space, map), class: "kt-button", "aria-label": "Edit #{map.name}" %>
+          <%= link_to "Visit", kenneytiny_space_map_path(space, map), "aria-label": "Visit #{map.name}" %>
+          <% unless map.home? %>
+            <%= button_to "Delete", kenneytiny_space_editor_map_path(space, map), method: :delete, class: "kt-link-button kt-link-button--danger", "aria-label": "Delete #{map.name}" %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @deleted.any? %>
+    <h2 id="kt-deleted-title">Deleted maps</h2>
+    <ul class="kt-map-list" aria-labelledby="kt-deleted-title">
+      <% @deleted.each do |map| %>
+        <li class="kt-map-list__item" data-map="<%= map.slug %>">
+          <div>
+            <strong><%= map.name %></strong>
+            <span class="kt-map-list__meta"><%= map.slug %> · deleted <%= time_ago_in_words(map.deleted_at) %> ago</span>
+          </div>
+          <%= button_to "Restore", restore_kenneytiny_space_editor_map_path(space, map), class: "kt-button", "aria-label": "Restore #{map.name}" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</main>

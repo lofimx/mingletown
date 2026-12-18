@@ -1,0 +1,146 @@
+/* Map editor. Desktop: top bar, tools on the left, tiles and cell panels on
+   the right. Phones: tools along the bottom; tiles and cell are bottom sheets. */
+.kt-editor { position: fixed; inset: 0; }
+.kt-editor__stage { position: absolute; inset: 0; }
+.kt-editor__stage .kt-overlay[hidden] { display: none; }
+.kt-editor .kt-editor__canvas { cursor: crosshair; }
+.kt-editor .kt-editor__canvas[data-tool=pan], .kt-editor .kt-editor__canvas[data-tool=select] { cursor: grab; }
+
+.kt-editor__bar, .kt-editor__tools, .kt-editor__panel, .kt-editor__errors {
+  position: absolute; z-index: 2; background: var(--kt-panel); border: 1px solid var(--kt-border);
+  backdrop-filter: blur(8px); border-radius: 12px; color: var(--kt-text);
+}
+.kt-editor__bar { top: 10px; left: 10px; right: 10px; display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0.5rem; }
+.kt-editor__back { color: var(--kt-accent-text); font-weight: 700; text-decoration: none; padding: 0.5rem; min-height: 44px; display: inline-flex; align-items: center; }
+.kt-editor__title { margin: 0; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-editor__state { font-weight: 400; font-size: 13px; color: var(--kt-muted); margin-left: 0.5rem; }
+.kt-editor__actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.kt-editor__actions .kt-button { min-height: 44px; }
+
+.kt-editor__btn {
+  font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; padding: 0.4rem 0.8rem; border-radius: 8px;
+  border: 1px solid var(--kt-border); background: transparent; color: var(--kt-text); text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.kt-editor__btn:hover:not(:disabled) { background: var(--kt-border); }
+.kt-editor__btn:disabled { opacity: 0.55; cursor: default; }
+.kt-editor__btn--small { min-height: 32px; padding: 0.2rem 0.6rem; font-size: 13px; }
+/* WCAG 2.5.8: small buttons still get a 24px target with spacing around them. */
+.kt-editor :is(button, a, select, input, [role=listbox]):focus-visible { outline: 3px solid var(--kt-accent); outline-offset: 2px; }
+
+.kt-editor__tools {
+  top: 76px; left: 10px; display: flex; flex-direction: column; gap: 0.3rem; padding: 0.4rem;
+}
+.kt-editor__tools button {
+  font: inherit; font-weight: 600; min-height: 44px; min-width: 84px; padding: 0.3rem 0.7rem; cursor: pointer;
+  border-radius: 8px; border: 2px solid transparent; background: transparent; color: var(--kt-text); text-align: left;
+}
+.kt-editor__tools button:hover { background: var(--kt-border); }
+/* Pressed: accent fill, white text and a check (not colour alone). */
+.kt-editor__tools button[aria-pressed=true] { background: var(--kt-accent); color: #fff; }
+.kt-editor__tools button[aria-pressed=true]::before { content: "✓ " / ""; }
+.kt-editor__sheet-toggles { display: none; }
+
+.kt-editor__panel { right: 10px; width: 300px; padding: 0.6rem; overflow: auto; }
+.kt-editor__panel h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+.kt-editor__panel--palette { top: 76px; bottom: calc(34% + 10px); display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; }
+.kt-editor__panel--palette > :not(.kt-editor__list) { flex: none; }
+.kt-editor__panel--inspector { bottom: 10px; height: calc(34% - 10px); }
+.kt-editor__kinds { display: flex; gap: 0.3rem; }
+.kt-editor__kinds button {
+  flex: 1; font: inherit; font-weight: 600; min-height: 36px; cursor: pointer; border-radius: 8px;
+  border: 1px solid var(--kt-border); background: transparent; color: var(--kt-text);
+}
+.kt-editor__kinds [aria-pressed=true] { background: var(--kt-accent); color: #fff; border-color: var(--kt-accent); }
+.kt-editor__panel select, .kt-editor__panel input[type=search] {
+  font: inherit; min-height: 36px; padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--kt-border);
+  background: var(--kt-panel); color: var(--kt-text);
+}
+.kt-editor__canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
+.kt-editor__list {
+  flex: 1 0 132px; min-height: 132px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 0.25rem; align-content: start; padding: 2px; border-radius: 8px;
+}
+/* Whole sheet: the sheet's own grid, one small square per tile. */
+.kt-editor__list[data-view=sheet] { grid-template-columns: repeat(var(--kt-palette-cols, 12), 1fr); gap: 1px; overflow-x: hidden; }
+.kt-editor__brush {
+  display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem; border-radius: 8px; cursor: pointer; min-height: 40px;
+  border: 2px solid transparent; background: transparent; color: var(--kt-text); font: inherit; font-size: 12px; line-height: 1.2; text-align: left;
+}
+.kt-editor__list[data-view=sheet] .kt-editor__brush { padding: 0; min-height: 0; border-width: 2px; border-radius: 3px; aspect-ratio: 1; justify-content: center; }
+.kt-editor__brush:hover { background: var(--kt-border); }
+/* Selected: an accent border and a check, not colour alone. */
+.kt-editor__brush[aria-pressed=true] { border-color: var(--kt-accent); background: color-mix(in srgb, var(--kt-accent) 14%, transparent); font-weight: 700; }
+.kt-editor__brush[aria-pressed=true] > span:last-child:not(.kt-editor__thumb)::after { content: " ✓" / ""; }
+.kt-editor__thumb { flex: none; width: 32px; height: 32px; background-repeat: no-repeat; image-rendering: pixelated; }
+.kt-editor__list[data-view=sheet] .kt-editor__thumb { width: 100%; height: 100%; }
+.kt-editor__thumb--stamp { width: auto; max-width: 64px; height: 32px; object-fit: contain; }
+.kt-editor__current { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 13px; font-weight: 600; min-height: 36px; }
+.kt-editor__zoom { display: flex; gap: 0.3rem; }
+.kt-editor__zoom button { min-width: 0; flex: 1; text-align: center; }
+.kt-editor__hint { margin: 0; font-size: 12px; line-height: 1.35; color: var(--kt-muted); }
+.kt-editor__fill { flex: none; display: grid; gap: 0.3rem; }
+/* The Fill switch: On/Off text and the knob show state, not colour alone. */
+.kt-editor__switch {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0.3rem 0.6rem; cursor: pointer;
+  font: inherit; font-weight: 700; text-align: left; color: var(--kt-text);
+  background: transparent; border: 1px solid var(--kt-border); border-radius: 8px;
+}
+.kt-editor__switch:hover { background: var(--kt-border); }
+.kt-editor__switch-state { margin-left: auto; font-weight: 600; color: var(--kt-muted); display: inline-flex; align-items: center; gap: 0.4rem; }
+.kt-editor__switch-state::after {
+  content: ""; width: 34px; height: 20px; border-radius: 999px; box-sizing: border-box;
+  border: 2px solid var(--kt-muted); background: radial-gradient(circle at 8px 50%, var(--kt-muted) 5px, transparent 6px);
+}
+.kt-editor__switch[aria-checked=true] { border-color: var(--kt-accent); }
+.kt-editor__switch[aria-checked=true] .kt-editor__switch-state { color: var(--kt-accent-text); }
+.kt-editor__switch[aria-checked=true] .kt-editor__switch-state::after {
+  border-color: var(--kt-accent); background: var(--kt-accent) radial-gradient(circle at 23px 50%, #fff 5px, transparent 6px);
+}
+
+
+.kt-editor__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.3rem 0; }
+.kt-editor__row > span { flex: 1 1 100%; }
+.kt-editor__row:empty { display: none; }
+.kt-editor__stack { margin: 0.3rem 0; padding-left: 1.3rem; }
+.kt-editor__stack li { margin-bottom: 0.4rem; }
+.kt-editor__stack li > span { display: block; font-weight: 600; }
+.kt-editor__stack li > button { margin: 0.15rem 0.3rem 0 0; }
+.kt-editor__stack li > .kt-editor__layer {
+  margin: 0.15rem 0.3rem 0 0; min-height: 32px; font: inherit; font-size: 13px; padding: 0.1rem 0.4rem;
+  border-radius: 8px; border: 1px solid var(--kt-border); background: var(--kt-panel); color: var(--kt-text);
+}
+.kt-editor__stack [role=switch][aria-checked=true] { background: var(--kt-accent); color: #fff; border-color: var(--kt-accent); }
+.kt-editor__stack [role=switch][aria-checked=true]::before { content: "✓ " / ""; }
+
+.kt-editor__errors { top: 76px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 20px)); padding: 0.6rem 0.9rem; border: 2px solid #c5221f; z-index: 3; }
+.kt-editor__errors[hidden] { display: none; }
+.kt-editor__errors p, .kt-editor__errors ul { margin: 0 0 0.4rem; }
+
+.kt-editor__dialog { width: min(440px, calc(100vw - 24px)); }
+.kt-editor__dialog .kt-form { max-width: none; }
+.kt-editor__dialog fieldset { border: 0; padding: 0; margin: 0; }
+.kt-editor__dialog legend { padding: 0; margin-bottom: 0.3rem; }
+.kt-editor__dialog-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.kt-editor__dialog-actions [hidden] { display: none; }
+.kt-portal--tag { pointer-events: none; cursor: default; }
+
+@media (max-width: 700px) {
+  .kt-editor__wide { display: none; }
+  .kt-editor__bar { gap: 0.25rem; padding: 0.25rem; }
+  .kt-editor__title { font-size: 14px; }
+  .kt-editor__state { display: block; margin: 0; }
+  .kt-editor__actions .kt-editor__btn { padding: 0.3rem 0.45rem; }
+  .kt-editor__actions a.kt-editor__btn { display: none; } /* "Visit" lives in the map list on phones */
+  .kt-editor__tools {
+    top: auto; bottom: 10px; left: 10px; right: 10px; flex-direction: row; flex-wrap: wrap; padding: 0.3rem; gap: 0.2rem;
+  }
+  .kt-editor__tools button { min-width: auto; text-align: center; flex: 1 0 auto; padding: 0.3rem 0.5rem; }
+  .kt-editor__sheet-toggles { display: contents; }
+  .kt-editor__sheet-toggles button { border: 1px solid var(--kt-border); }
+  .kt-editor__sheet-toggles button[aria-expanded=true] { background: var(--kt-text); color: var(--kt-panel); }
+  .kt-editor__panel { display: none; left: 10px; right: 10px; width: auto; top: auto; bottom: 118px; height: 46vh; z-index: 3; }
+  .kt-editor__panel[data-open] { display: flex; flex-direction: column; }
+  .kt-editor__panel--palette { bottom: 118px; }
+  .kt-editor__panel--inspector[data-open] { display: block; }
+}

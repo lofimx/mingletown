@@ -1,8 +1,8 @@
 import { AnimationAction, AnimationMixer, DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { ModelLibrary } from "./ModelLibrary";
-import { angleDelta } from "../core/Movement";
-import type { PlayerState, Vec2 } from "../core/types";
+import { angleDelta } from "../../framework/grid/Movement";
+import type { PlayerState, Vec2 } from "../../framework/grid/types";
 
 const TURN_RATE = 12; // radians/sec toward target facing
 const REMOTE_FOLLOW = 10; // remote players close 1/10 s of their gap per frame-second

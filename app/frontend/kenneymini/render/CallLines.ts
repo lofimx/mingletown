@@ -1,6 +1,6 @@
 import { CylinderGeometry, Mesh, MeshBasicMaterial, Object3D, Quaternion, Vector3 } from "three";
 import type { ConnectionLineData } from "../../framework/video/VideoMesh";
-import type { Vec2 } from "../core/types";
+import type { Vec2 } from "../../framework/grid/types";
 
 const HEIGHT = 0.45;
 const UP = new Vector3(0, 1, 0);

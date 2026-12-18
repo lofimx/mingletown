@@ -5,7 +5,7 @@ import {
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import type { MapData, Placement } from "../core/MapData";
 import type { ModelLibrary } from "./ModelLibrary";
-import type { Vec2 } from "../core/types";
+import type { Vec2 } from "../../framework/grid/types";
 
 const VIEW_HEIGHT = 9; // world units visible vertically at zoom 1
 const CAMERA_OFFSET = new Vector3(10, 10, 10); // isometric: camera at (+d,+d,+d)

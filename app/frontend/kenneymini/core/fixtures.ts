@@ -26,20 +26,3 @@ export function smallMap(): MapData {
   });
 }
 
-/**
- * A map drawn as rows (z = row index, x = column): "." ground, "#" blocking
- * object on ground, "_" no ground.
- */
-export function gridMap(rows: readonly string[], spawn = { x: 0, z: 0 }): MapData {
-  const ground = [];
-  const objects = [];
-  for (let z = 0; z < rows.length; z++) {
-    for (let x = 0; x < rows[z].length; x++) {
-      const c = rows[z][x];
-      if (c === "_") continue;
-      ground.push({ pack: "skate", model: "floor-concrete", x, z, rot: 0 });
-      if (c === "#") objects.push({ pack: "shop", model: "wall", x, z, rot: 0, blocks: true });
-    }
-  }
-  return MapData.parse({ version: 1, width: rows[0].length, height: rows.length, spawn, ground, objects });
-}

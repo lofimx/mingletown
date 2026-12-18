@@ -4,7 +4,7 @@ class SpacesController < ApplicationController
 
   def new
     @worlds = World.all.select(&:new_space_path)
-    world = World.find(params[:world]) || (@worlds.one? && @worlds.first)
+    world = World.find(params[:world]) || (@worlds.first if @worlds.one?)
     redirect_to world.new_space_path if world&.new_space_path
   end
 end

@@ -2,18 +2,18 @@ import type { Object3D } from "three";
 import { Announcer } from "../../framework/ui/Announcer";
 import { ModelLibrary } from "../render/ModelLibrary";
 import { WorldView } from "../render/WorldView";
-import { cellsBetween } from "./core/Brush";
+import { cellsBetween } from "../../framework/editor/Brush";
 import { describeCell } from "./core/CellDescription";
-import { Draft, type Settings, type VideoMode } from "./core/Draft";
+import { Draft, type Settings, type VideoMode } from "../../framework/editor/Draft";
 import { EditableMap, type Cell } from "./core/EditableMap";
-import { editorAction, type EditorAction } from "./core/EditorKeys";
-import { History } from "./core/History";
+import { editorAction, type EditorAction } from "../../framework/editor/EditorKeys";
+import { History } from "../../framework/editor/History";
 import { Palette, type CatalogueEntry } from "./core/Palette";
-import { PointerGestures } from "./input/PointerGestures";
+import { PointerGestures } from "../../framework/editor/PointerGestures";
 import { CellLayer } from "./render/CellLayer";
 import { Markers } from "./render/Markers";
 import { Thumbnails } from "./render/Thumbnails";
-import { FillSwitch } from "./ui/FillSwitch";
+import { FillSwitch } from "../../framework/editor/FillSwitch";
 import { Inspector } from "./ui/Inspector";
 import { PalettePanel } from "./ui/PalettePanel";
 
@@ -56,9 +56,9 @@ export class MapEditor {
   private panel!: PalettePanel;
   private fill!: FillSwitch;
   private inspector!: Inspector;
-  private history: History<Draft>;
-  private shown: Draft;
-  private strokeBase: Draft | null = null;
+  private history: History<Draft<EditableMap>>;
+  private shown: Draft<EditableMap>;
+  private strokeBase: Draft<EditableMap> | null = null;
   private strokeLast: Cell | null = null;
   private tool: Tool = "select";
   private cursor: Cell;
@@ -133,7 +133,7 @@ export class MapEditor {
 
   // --- Changes, undo/redo ---------------------------------------------------
 
-  private get draft(): Draft {
+  private get draft(): Draft<EditableMap> {
     return this.history.current;
   }
 
@@ -144,7 +144,7 @@ export class MapEditor {
     this.commit(next, message);
   }
 
-  private commit(next: Draft, message: string | null): void {
+  private commit(next: Draft<EditableMap>, message: string | null): void {
     this.history = this.history.push(next);
     void this.show(next);
     if (message) this.announcer.say(message);
@@ -164,7 +164,7 @@ export class MapEditor {
     this.announcer.say("Redone.");
   }
 
-  private async show(next: Draft): Promise<void> {
+  private async show(next: Draft<EditableMap>): Promise<void> {
     const previous = this.shown;
     this.shown = next;
     if (!next.map.inBounds(this.cursor.x, this.cursor.z)) {
@@ -174,7 +174,7 @@ export class MapEditor {
     await this.redraw(previous, next);
   }
 
-  private async redraw(previous: Draft | null, next: Draft): Promise<void> {
+  private async redraw(previous: Draft<EditableMap> | null, next: Draft<EditableMap>): Promise<void> {
     if (!previous || previous.map.width !== next.map.width || previous.map.height !== next.map.height) {
       this.markers.setSize(next.map.width, next.map.height);
     }

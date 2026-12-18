@@ -1,0 +1,1149 @@
+# The Kenney Tiny map editor's palette (see Kenneytiny::Catalogue).
+#
+# Every tile on every sheet can be placed. For each pack:
+#   name:     the pack's name in the palette
+#   ground:   tiles placed as ground (the floor layer: walkable, one per cell);
+#             every other tile is placed as an object, over the ground
+#   walkable: objects that don't block walking by default (moderators can
+#             change it per object in the editor)
+#   flat:     objects drawn with the ground, under people (rugs, crops,
+#             puddles, water); ground tiles placed as objects are flat too
+#   overhead: objects drawn over people (archway and doorway tops, roofs you
+#             walk under, the tops of trees and lamps, cables). Every other
+#             object stands on its row and is drawn in depth order with people.
+#             Moderators can change an object's layer in the editor.
+#   names:    tile index => name, for search and tooltips; unnamed tiles are
+#             "<Pack> tile <index>"
+#   stamps:   multi-tile pieces placed in one go: rows of tile indices, top to
+#             bottom, ~ for a gap. Placed with the top-left tile at the cursor.
+#             layer: ground for floor stamps (default: objects).
+# Ranges are "a-b", inclusive.
+
+town:
+  name: Town
+  ground: 0-2 12-14 24-26 36-43 96-98 108-110 120-122
+  walkable: 3 4 17 29 74 78 92 93 105 113 114 115-119 123 124 127-129
+  flat: 17 29 93 105 115-119 127-129
+  overhead: 3 4 92 113 114
+  names:
+    0: Grass
+    1: Grass with tufts
+    2: Grass with flowers
+    3: Orange tree top
+    4: Green tree top
+    5: Bush
+    6: Green forest, top left
+    7: Green forest, top
+    8: Green forest, top right
+    9: Orange forest, top left
+    10: Orange forest, top
+    11: Orange forest, top right
+    12: Dirt patch, top left
+    13: Dirt patch, top
+    14: Dirt patch, top right
+    15: Orange tree
+    16: Green tree
+    17: Sprouts
+    18: Green forest, left
+    19: Green forest
+    20: Green forest, right
+    21: Orange forest, left
+    22: Orange forest
+    23: Orange forest, right
+    24: Dirt patch, left
+    25: Dirt
+    26: Dirt patch, right
+    27: Small orange tree
+    28: Small green tree
+    29: Mushrooms
+    30: Green forest, bottom left
+    31: Green forest, bottom
+    32: Green forest, bottom right
+    33: Orange forest, bottom left
+    34: Orange forest, bottom
+    35: Orange forest, bottom right
+    36: Dirt patch, bottom left
+    37: Dirt patch, bottom
+    38: Dirt patch, bottom right
+    39: Dirt path
+    40: Dirt path with grass
+    41: Dirt path with pebbles
+    42: Dirt path, plain
+    43: Cobbles on grass
+    44: Fence corner, top left
+    45: Fence, top with post
+    46: Fence corner, top right
+    47: Fence post, top
+    48: Grey roof, left
+    49: Grey roof
+    50: Grey roof, right
+    51: Grey roof window
+    52: Red roof, left
+    53: Red roof
+    54: Red roof, right
+    55: Red roof window
+    56: Fence, left side
+    57: Wheelbarrow
+    58: Fence, right side
+    59: Fence, side
+    60: Grey roof eaves, left
+    61: Grey roof eaves
+    62: Grey roof eaves, right
+    63: Grey gable
+    64: Red roof eaves, left
+    65: Red roof eaves
+    66: Red roof eaves, right
+    67: Red gable
+    68: Fence corner, bottom left
+    69: Fence gate
+    70: Fence corner, bottom right
+    71: Fence post, bottom
+    72: Wooden wall, left
+    73: Wooden wall
+    74: Wooden doorway
+    75: Wooden wall, right
+    76: Stone wall, left
+    77: Stone wall
+    78: Stone archway
+    79: Stone wall, right
+    80: Fence, left end
+    81: Fence
+    82: Fence, right end
+    83: Signpost
+    84: Wooden window
+    85: Wooden door
+    86: Wooden wall with door
+    87: Wooden double door
+    88: Stone window
+    89: Stone door
+    90: Stone wall with door
+    91: Stone double door
+    92: Well roof
+    93: Gold coin
+    94: Beehive
+    95: Target
+    96: Castle floor, top left
+    97: Castle floor, top
+    98: Castle floor, top right
+    99: Castle wall, left
+    100: Castle wall
+    101: Castle wall, right
+    102: Castle window
+    103: Castle door
+    104: Well
+    105: Bomb
+    106: Log
+    107: Sack
+    108: Castle floor, left
+    109: Castle floor
+    110: Castle floor, right
+    111: Portcullis, left
+    112: Portcullis, right
+    113: Castle archway, left
+    114: Castle archway, right
+    115: Hammer
+    116: Pitchfork
+    117: Key
+    118: Bow
+    119: Arrow
+    120: Castle floor, bottom left
+    121: Castle floor, bottom
+    122: Castle floor, bottom right
+    123: Castle gateway, left
+    124: Castle gateway, right
+    125: Castle wall window
+    126: Castle bricks
+    127: Axe
+    128: Mace
+    129: Pickaxe
+    130: Barrel
+    131: Bucket of water
+  stamps:
+    - { name: Tall green tree, rows: [[4], [16]] }
+    - { name: Tall orange tree, rows: [[3], [15]] }
+    - { name: Green forest, rows: [[6, 7, 8], [18, 19, 20], [30, 31, 32]] }
+    - { name: Orange forest, rows: [[9, 10, 11], [21, 22, 23], [33, 34, 35]] }
+    - { name: Dirt patch, layer: ground, rows: [[12, 13, 14], [24, 25, 26], [36, 37, 38]] }
+    - { name: Red cottage, rows: [[52, 53, 54], [64, 65, 66], [84, 85, 84]] }
+    - { name: Red house with gable, rows: [[52, 67, 54], [64, 65, 66], [72, 87, 75]] }
+    - { name: Grey cottage, rows: [[48, 49, 50], [60, 61, 62], [88, 89, 88]] }
+    - { name: Grey house with gable, rows: [[48, 63, 50], [60, 61, 62], [76, 91, 79]] }
+    - { name: Fence, rows: [[80, 81, 81, 82]] }
+    - { name: Fenced yard, rows: [[44, 45, 46], [56, ~, 58], [68, 69, 70]] }
+    - { name: Well with roof, rows: [[92], [104]] }
+    - { name: Castle gate, rows: [[99, 100, 101], [111, 112, ~], [123, 124, ~]] }
+    - { name: Castle archway, rows: [[113, 114], [123, 124]] }
+    - { name: Castle floor, layer: ground, rows: [[96, 97, 98], [108, 109, 110], [120, 121, 122]] }
+
+dungeon:
+  name: Dungeon
+  ground: 0 12 24 42 48-53
+  walkable: 6 9-11 18 22 34 45-47 60-62 66 73 101-107 113-119 125-131
+  flat: 60-62 66 101-107 113-119 125-131
+  overhead: 6 9-11 18
+  names:
+    0: Dark floor
+    1: Stone wall, top left
+    2: Stone wall, top
+    3: Stone wall, top right
+    4: Brick room, top left
+    5: Brick room, top right
+    6: Pillar top
+    7: Statue top
+    8: Fountain top
+    9: Doorway, top left
+    10: Doorway, top
+    11: Doorway, top right
+    12: Dark rubble
+    13: Stone wall, left
+    14: Stone wall
+    15: Stone wall, right
+    16: Brick room, bottom left
+    17: Brick room, bottom right
+    18: Pillar
+    19: Gargoyle
+    20: Fountain spout
+    21: Doorway, left
+    22: Doorway
+    23: Doorway, right
+    24: Dark rubble with stones
+    25: Stone wall, bottom left
+    26: Stone wall, bottom
+    27: Stone wall, bottom right
+    28: Brick wall
+    29: Banner
+    30: Pillar base
+    31: Basin
+    32: Fountain basin
+    33: Door, left
+    34: Door
+    35: Door, right
+    36: Stone steps, left
+    37: Stone steps
+    38: Stone steps, wide
+    39: Stone steps, right
+    40: Brick wall, plain
+    41: Gargoyle statue
+    42: Sand floor with stones
+    43: Basin base
+    44: Fountain base
+    45: Wooden door
+    46: Double door, left
+    47: Double door, right
+    48: Sand floor, plain
+    49: Sand floor, speckled
+    50: Sand floor, smooth
+    51: Sand floor, dotted
+    52: Sand floor, edge
+    53: Sand floor, light
+    54: Stone altar
+    55: Pedestal
+    56: Boulder
+    57: Stone column, left
+    58: Stone column
+    59: Stone column, right
+    60: Corner markers
+    61: Hatched square
+    62: Diagonal stripes
+    63: Bookshelf
+    64: Mushroom table
+    65: Gravestone
+    66: Rug
+    67: Barrel, left
+    68: Barrel, right
+    69: Cage, top left
+    70: Cage, top
+    71: Cage, top right
+    72: Table
+    73: Stool
+    74: Anvil
+    75: Shelves
+    76: Iron fence, left
+    77: Iron fence
+    78: Iron fence, right
+    79: Bench, left
+    80: Bench, right
+    81: Cage, left
+    82: Cage with barrel
+    83: Cage, right
+    84: Wizard
+    85: Villager
+    86: Blacksmith
+    87: Viking
+    88: Barbarian
+    89: Chest
+    90: Chest, open
+    91: Gold chest
+    92: Mimic
+    93: Cage, bottom left
+    94: Cage, bottom
+    95: Cage, bottom right
+    96: Knight
+    97: Guard
+    98: Squire
+    99: Princess
+    100: Elder
+    101: Round shield
+    102: Shield
+    103: Dagger
+    104: Sword
+    105: Broadsword
+    106: Long sword
+    107: Club
+    108: Slime
+    109: Cyclops
+    110: Crab demon
+    111: Monk
+    112: Ranger
+    113: Empty flask
+    114: Green potion
+    115: Red potion
+    116: Blue potion
+    117: Hammer
+    118: Battle axe
+    119: Axe
+    120: Bat
+    121: Ghost
+    122: Spider
+    123: Rat
+    124: Snake
+    125: Vial
+    126: Green vial
+    127: Red vial
+    128: Blue vial
+    129: Wand
+    130: Staff
+    131: Spear
+  stamps:
+    - { name: Stone wall block, rows: [[1, 2, 3], [13, 14, 15], [25, 26, 27]] }
+    - { name: Brick room, rows: [[4, 5], [16, 17]] }
+    - { name: Pillar, rows: [[6], [18], [30]] }
+    - { name: Gargoyle fountain, rows: [[8], [20], [32], [44]] }
+    - { name: Statue, rows: [[7], [19], [31], [43]] }
+    - { name: Arched doorway, rows: [[9, 10, 11], [21, 22, 23], [33, 34, 35]] }
+    - { name: Double door, rows: [[46, 47]] }
+    - { name: Iron fence, rows: [[76, 77, 78]] }
+    - { name: Bench, rows: [[79, 80]] }
+    - { name: Cage, rows: [[69, 70, 71], [81, 82, 83], [93, 94, 95]] }
+    - { name: Barrels, rows: [[67, 68]] }
+
+battle:
+  name: Battle
+  ground: 0-2 108-111 126-130 144-147 162-166
+  walkable: 40-43 58-61 76-79 180-197
+  flat: 3 4 18-22 36-43 54-61 72-79 90-93 148 180-197
+  overhead:
+  names:
+    0: Grass
+    1: Grass with tufts
+    2: Grass with flowers
+    3: Pond, top left
+    4: Pond, top right
+    5: Hill
+    6: Grey car
+    7: Periscope
+    8: Grey offices
+    9: Grey tower block
+    10: Grey apartments
+    11: Grey factory
+    12: Grey radar
+    13: Grey pylon
+    14: Grey rocket
+    15: Grey headquarters
+    16: Grey flag
+    17: Grey flag, waving
+    18: Lake, top left
+    19: Lake, top
+    20: Lake, top right
+    21: Pond, bottom left
+    22: Pond, bottom right
+    23: Tank trap
+    24: Grey jeep
+    25: Camouflage net
+    26: Green offices
+    27: Green tower block
+    28: Green apartments
+    29: Green factory
+    30: Green radar
+    31: Green pylon
+    32: Green rocket
+    33: Green headquarters
+    34: Green flag
+    35: Green flag, waving
+    36: Lake, left
+    37: Lake
+    38: Lake, right
+    39: River
+    40: Arrow, up
+    41: Arrow, left
+    42: Arrow, left and right
+    43: Arrow, right
+    44: Blue offices
+    45: Blue tower block
+    46: Blue apartments
+    47: Blue factory
+    48: Blue radar
+    49: Blue pylon
+    50: Blue rocket
+    51: Blue headquarters
+    52: Blue flag
+    53: Blue flag, waving
+    54: Lake, bottom left
+    55: Lake, bottom
+    56: Lake, bottom right
+    57: River bend
+    58: Arrow, up and down
+    59: Ring, top
+    60: Ring
+    61: Selection corners
+    62: Red offices
+    63: Red tower block
+    64: Red apartments
+    65: Red factory
+    66: Red radar
+    67: Red pylon
+    68: Red rocket
+    69: Red headquarters
+    70: Red flag
+    71: Red flag, waving
+    72: Waterfall, left
+    73: Waterfall
+    74: Waterfall, right
+    75: River, falls
+    76: Arrow, down
+    77: Ring, bottom
+    78: Ring, bottom right
+    79: Hazard stripes
+    80: Orange offices
+    81: Orange tower block
+    82: Orange apartments
+    83: Orange factory
+    84: Orange radar
+    85: Orange pylon
+    86: Orange rocket
+    87: Orange headquarters
+    88: Orange flag
+    89: Orange flag, waving
+    90: Water, left
+    91: Water
+    92: Water, right
+    93: Water, edge
+    94: Tree
+    95: Grey truck
+    96: Grey cargo truck
+    97: Grey tank
+    98: Grey heavy tank
+    99: Grey artillery
+    100: Grey jet
+    101: Grey helicopter
+    102: Grey gunship
+    103: Grey boat
+    104: Grey warship
+    105: Grey ship
+    106: Grey soldier
+    107: Grey soldier, aiming
+    108: Road, single
+    109: Road, left end
+    110: Road, dashed
+    111: Road, right end
+    112: Trees
+    113: Green truck
+    114: Green cargo truck
+    115: Green tank
+    116: Green heavy tank
+    117: Green artillery
+    118: Green jet
+    119: Green helicopter
+    120: Green gunship
+    121: Green boat
+    122: Green warship
+    123: Green ship
+    124: Green soldier
+    125: Green soldier, aiming
+    126: Road, top end
+    127: Airfield, top left
+    128: Airfield, top
+    129: Airfield, top right
+    130: Bridge
+    131: Blue truck
+    132: Blue cargo truck
+    133: Blue tank
+    134: Blue heavy tank
+    135: Blue artillery
+    136: Blue jet
+    137: Blue helicopter
+    138: Blue gunship
+    139: Blue boat
+    140: Blue warship
+    141: Blue ship
+    142: Blue soldier
+    143: Blue soldier, aiming
+    144: Road, vertical dashed
+    145: Airfield, left
+    146: Airfield
+    147: Airfield, right
+    148: Water, deep
+    149: Red truck
+    150: Red cargo truck
+    151: Red tank
+    152: Red heavy tank
+    153: Red artillery
+    154: Red jet
+    155: Red helicopter
+    156: Red gunship
+    157: Red boat
+    158: Red warship
+    159: Red ship
+    160: Red soldier
+    161: Red soldier, aiming
+    162: Road, bottom corner
+    163: Airfield, bottom left
+    164: Airfield, bottom
+    165: Airfield, bottom right
+    166: Road, south end
+    167: Orange truck
+    168: Orange cargo truck
+    169: Orange tank
+    170: Orange heavy tank
+    171: Orange artillery
+    172: Orange jet
+    173: Orange helicopter
+    174: Orange gunship
+    175: Orange boat
+    176: Orange warship
+    177: Orange ship
+    178: Orange soldier
+    179: Orange soldier, aiming
+    180: Number 0
+    181: Number 1
+    182: Number 2
+    183: Number 3
+    184: Number 4
+    185: Number 5
+    186: Number 6
+    187: Number 7
+    188: Number 8
+    189: Number 9
+    190: Question mark
+    191: Ammunition
+    192: Fuel can
+    193: Padlock
+    194: White flag
+    195: Heart
+    196: Thumbs up
+    197: Net
+  stamps:
+    - { name: Pond, rows: [[3, 4], [21, 22]] }
+    - { name: Lake, rows: [[18, 19, 20], [36, 37, 38], [54, 55, 56]] }
+    - { name: Airfield, layer: ground, rows: [[127, 128, 129], [145, 146, 147], [163, 164, 165]] }
+
+ski:
+  name: Ski
+  ground: 0-5 12-17 24-29 37-40 49-52 60 61 64 65 72 73 76 77
+  walkable: 6-9 20 21 32 33 36 41-46 48 53 57-59 62 63 74 75 84-131
+  flat: 36 41 48 53 57-59 62 63 74 75 84-131
+  overhead: 6 7 42-46
+  names:
+    0: Snow
+    1: Piste edge, snow left
+    2: Piste
+    3: Piste, speckled
+    4: Piste edge, snow right
+    5: Snow, speckled
+    6: Snowy pine top
+    7: Bare tree top
+    8: Red flag
+    9: Blue flag
+    10: Red net
+    11: Blue net
+    12: Piste edge, snow left
+    13: Snow
+    14: Piste corner, snow top left
+    15: Piste corner, snow top right
+    16: Snow
+    17: Piste edge, snow right
+    18: Snowy pine
+    19: Bare tree
+    20: Red slalom flag
+    21: Blue slalom flag
+    22: Blue gate, left
+    23: Blue gate, right
+    24: Piste edge, snow left
+    25: Piste corner, snow top left
+    26: Piste
+    27: Piste
+    28: Piste corner, snow top right
+    29: Piste edge, snow right
+    30: Small snowy pine
+    31: Logs
+    32: Sign, left
+    33: Sign, right
+    34: Red gate, left
+    35: Red gate, right
+    36: Snow ramp
+    37: Piste corner, snow bottom left
+    38: Piste
+    39: Piste
+    40: Piste corner, snow bottom right
+    41: Snow drift
+    42: Lift pylon top
+    43: Lift cable
+    44: Lift cable, joined
+    45: Lift cable, hanger
+    46: Lift cable, end
+    47: Stump
+    48: Snow edge
+    49: Snow
+    50: Piste corner, snow bottom left
+    51: Piste corner, snow bottom right
+    52: Snow
+    53: Snow strip
+    54: Lift pylon
+    55: Gondola, top left
+    56: Gondola, top right
+    57: Skis
+    58: Ski tracks
+    59: Snow spray
+    60: Snow, piste bottom right
+    61: Piste corner, snow top left
+    62: Half-pipe, left
+    63: Half-pipe, right
+    64: Piste corner, snow top right
+    65: Snow, piste bottom left
+    66: Lift pylon base
+    67: Gondola, bottom left
+    68: Gondola, bottom right
+    69: Snowman
+    70: Skier
+    71: Skier, green
+    72: Snow, piste top right
+    73: Piste corner, snow bottom left
+    74: Snow edge, left
+    75: Snow edge, right
+    76: Piste corner, snow bottom right
+    77: Snow, piste top left
+    78: Yeti
+    79: Yeti, shouting
+    80: Yeti, angry
+    81: Rock
+    82: Snowboarder
+    83: Snowboarder, pink
+    84: Number 0
+    85: Number 1
+    86: Number 2
+    87: Number 3
+    88: Number 4
+    89: Number 5
+    90: Number 6
+    91: Number 7
+    92: Number 8
+    93: Number 9
+    94: Colon
+    95: Ice patch
+    96: Letter A
+    97: Letter B
+    98: Letter C
+    99: Letter D
+    100: Letter E
+    101: Letter F
+    102: Letter G
+    103: Letter H
+    104: Letter I
+    105: Letter J
+    106: Letter K
+    107: Letter L
+    108: Letter M
+    109: Letter N
+    110: Letter O
+    111: Letter P
+    112: Letter Q
+    113: Letter R
+    114: Letter S
+    115: Letter T
+    116: Letter U
+    117: Letter V
+    118: Letter W
+    119: Letter X
+    120: Letter Y
+    121: Letter Z
+    122: Exclamation mark
+    123: Hash
+    124: Dollar
+    125: Percent
+    126: Plus
+    127: Minus
+    128: Times
+    129: Divide
+    130: Equals
+    131: Full stop
+  stamps:
+    - { name: Tall snowy pine, rows: [[6], [18]] }
+    - { name: Tall bare tree, rows: [[7], [19]] }
+    - { name: Blue gate, rows: [[22, 23]] }
+    - { name: Red gate, rows: [[34, 35]] }
+    - { name: Ski lift pylon, rows: [[42], [54], [66]] }
+    - { name: Gondola, rows: [[55, 56], [67, 68]] }
+
+farm:
+  name: Farm
+  ground: 0 1 12 13 24 25 36 37 48-51 60-63
+  walkable: 2 3 4-8 16-20 26 28-32 40-44 52-56 64-68 77 79-81 83 84 86-88 123-125 130
+  flat: 4-8 16-20 28-32 40-44 52-56 64-68 77 79-81 83 84 86-88 125
+  overhead: 2 3 26
+  names:
+    0: Furrow, top
+    1: Watered furrow, top
+    2: Bare tree top
+    3: Pine top
+    4: Seedling
+    5: Turnip sprout
+    6: Carrot sprout
+    7: Potato sprout
+    8: Carrot
+    9: Seed sack
+    10: Seed packet
+    11: Crate of carrots
+    12: Furrow
+    13: Watered furrow
+    14: Bare tree
+    15: Pine
+    16: Seedlings
+    17: Turnip leaves
+    18: Turnip
+    19: Onion
+    20: Beetroot
+    21: Beetroot sack
+    22: Beetroot packet
+    23: Crate of beetroot
+    24: Furrow, lower
+    25: Watered furrow, lower
+    26: Thin bare tree top
+    27: Small pine
+    28: Leafy sprout
+    29: Broccoli plant
+    30: Corn plant
+    31: Wheat sprout
+    32: Corn
+    33: Corn sack
+    34: Corn packet
+    35: Crate of corn
+    36: Furrow, bottom
+    37: Watered furrow, bottom
+    38: Thin bare tree
+    39: Bush
+    40: Little sprout
+    41: Tomato plant
+    42: Tomato vine
+    43: Hops
+    44: Tomato
+    45: Tomato sack
+    46: Tomato packet
+    47: Crate of tomatoes
+    48: Furrow, left end
+    49: Furrow, across
+    50: Furrow, across
+    51: Furrow, short
+    52: Leaves
+    53: Lettuce sprout
+    54: Lettuce
+    55: Potato
+    56: Cabbage
+    57: Cabbage sack
+    58: Cabbage packet
+    59: Crate of cabbages
+    60: Watered furrow, left end
+    61: Watered furrow, across
+    62: Watered furrow, across
+    63: Watered furrow, short
+    64: Grass sprouts
+    65: Leek
+    66: Wheat
+    67: Wheat, ripe
+    68: Wheat sheaf
+    69: Wheat sack
+    70: Wheat packet
+    71: Crate of wheat
+    72: Water butt
+    73: Water barrel
+    74: Basket
+    75: Barrel
+    76: Wooden crate
+    77: Stones
+    78: Berry bush
+    79: Sapling
+    80: Weeds
+    81: Potted plant
+    82: Tent peak
+    83: Sunflower
+    84: Watering can
+    85: Barrel, standing
+    86: Shovel
+    87: Hoe
+    88: Scythe
+    89: Rocks
+    90: Barn doors, left
+    91: Barn doors
+    92: Barn doors, right
+    93: Green tent, top left
+    94: Green tent, top
+    95: Green tent, top right
+    96: Hay bale
+    97: Hay bale, tied
+    98: Feeding trough, left
+    99: Feeding trough, right
+    100: Metal trough, left
+    101: Metal trough, right
+    102: Barn wall, left
+    103: Barn wall
+    104: Barn wall, right
+    105: Green tent, left
+    106: Green tent
+    107: Green tent, right
+    108: Farmer
+    109: Farmhand
+    110: Water trough, left
+    111: Water trough, right
+    112: Hay trough, left
+    113: Hay trough, right
+    114: Barn wall, lower left
+    115: Barn wall, lower
+    116: Barn wall, lower right
+    117: Green tent, lower left
+    118: Green tent, ridge
+    119: Green tent, lower right
+    120: Sheep
+    121: Cow
+    122: Chicken
+    123: Milk churn
+    124: Bucket
+    125: Egg
+    126: Barn door
+    127: Barn door, crossed
+    128: Barn window
+    129: Green tent, eaves left
+    130: Green tent, doorway
+    131: Green tent, eaves right
+  stamps:
+    - { name: Furrows, layer: ground, rows: [[0, 1], [12, 13], [24, 25], [36, 37]] }
+    - { name: Furrow row, layer: ground, rows: [[48, 49, 50, 51]] }
+    - { name: Tall pine, rows: [[3], [15]] }
+    - { name: Bare tree, rows: [[2], [14]] }
+    - { name: Thin bare tree, rows: [[26], [38]] }
+    - { name: Red barn, rows: [[90, 91, 92], [102, 103, 104], [114, 115, 116], [126, 127, 128]] }
+    - { name: Green tent, rows: [[~, 82, ~], [93, 94, 95], [105, 106, 107], [117, 118, 119], [129, 130, 131]] }
+    - { name: Feeding trough, rows: [[98, 99]] }
+    - { name: Metal trough, rows: [[100, 101]] }
+    - { name: Water trough, rows: [[110, 111]] }
+    - { name: Hay trough, rows: [[112, 113]] }
+
+factory:
+  name: Factory
+  ground: 0-5 7-17 19-29 32-41 48-53 60-65
+  walkable: 103-107 115 116 121 122 127
+  flat: 121 122
+  overhead: 103-107 115 116 127
+  names:
+    0: Floor
+    1: Floor, worn
+    2: Floor, scuffed
+    3: Dark floor
+    4: Conveyor up
+    5: Conveyor up, edge
+    6: Metal table
+    7: Metal plate, top left
+    8: Metal plate, top right
+    9: Hatch frame, top left
+    10: Hatch frame, top
+    11: Hatch frame, top right
+    12: Conveyor end
+    13: Conveyor end, plain
+    14: Conveyor end, striped
+    15: Conveyor end, striped right
+    16: Conveyor up, middle
+    17: Conveyor up, middle edge
+    18: Piston
+    19: Metal plate, bottom left
+    20: Metal plate, bottom right
+    21: Hatch frame, left
+    22: Hatch
+    23: Hatch frame, right
+    24: Conveyor right, start
+    25: Conveyor right
+    26: Conveyor right, middle
+    27: Conveyor right, end
+    28: Conveyor up, bottom
+    29: Conveyor up, bottom edge
+    30: Machine frame, top left
+    31: Machine frame, top right
+    32: Dark floor, rubble
+    33: Hatch frame, bottom left
+    34: Hatch frame, bottom
+    35: Hatch frame, bottom right
+    36: Striped conveyor right, start
+    37: Striped conveyor right
+    38: Striped conveyor right, middle
+    39: Striped conveyor right, end
+    40: Yellow conveyor up
+    41: Yellow conveyor up, edge
+    42: Machine frame, bottom left
+    43: Machine frame, bottom right
+    44: Machine, left
+    45: Machine
+    46: Machine, wide
+    47: Machine, right
+    48: Yellow conveyor right, start
+    49: Yellow conveyor right
+    50: Yellow conveyor right, middle
+    51: Yellow conveyor right, end
+    52: Yellow conveyor up, middle
+    53: Yellow conveyor up, middle edge
+    54: Workbench, left
+    55: Workbench
+    56: Workbench, right
+    57: Press
+    58: Press, wide
+    59: Press, right
+    60: Yellow conveyor end
+    61: Yellow conveyor
+    62: Yellow conveyor, middle
+    63: Yellow conveyor, end
+    64: Yellow conveyor up, bottom
+    65: Yellow conveyor up, bottom edge
+    66: Low bench, left
+    67: Low bench, right
+    68: Pipe chimney
+    69: Furnace, left
+    70: Furnace
+    71: Furnace, right
+    72: Lockers
+    73: Cardboard box
+    74: Metal crate
+    75: Red control panel
+    76: Red machine
+    77: Red machine, lit
+    78: Pipe, left
+    79: Valve, orange
+    80: Pipe junction
+    81: Pipe bend
+    82: Pipe
+    83: Pipe, right
+    84: Locker
+    85: Stacked boxes
+    86: Glass tank
+    87: Yellow control panel
+    88: Yellow machine
+    89: Yellow machine, lit
+    90: Red valve wheel
+    91: Valve
+    92: Dark machine
+    93: Pipe, vertical
+    94: Red valve
+    95: Pipe arch
+    96: Metal box
+    97: Copper barrel
+    98: Cart
+    99: Green control panel
+    100: Green machine
+    101: Green machine, lit
+    102: Tank
+    103: Crane trolley
+    104: Crane top
+    105: Crane jib
+    106: Crane jib
+    107: Crane jib, end
+    108: Robot press
+    109: Copper press
+    110: Robot arm
+    111: Blue control panel
+    112: Blue machine
+    113: Blue machine, lit
+    114: Gear
+    115: Crane chain
+    116: Crane mast
+    117: Hazard barrier, left
+    118: Hazard barrier
+    119: Hazard barrier, right
+    120: Worker
+    121: Wrench
+    122: Hammer
+    123: Toolbox
+    124: Shipping crate
+    125: Hand sign
+    126: Red tank
+    127: Crane hook
+    128: Crane base
+    129: Siren
+    130: Cable spool
+    131: Hazard sign
+  stamps:
+    - { name: Metal floor plate, layer: ground, rows: [[7, 8], [19, 20]] }
+    - { name: Conveyor up, layer: ground, rows: [[4], [16], [28]] }
+    - { name: Conveyor right, layer: ground, rows: [[24, 25, 26, 27]] }
+    - { name: Yellow conveyor up, layer: ground, rows: [[40], [52], [64]] }
+    - { name: Yellow conveyor right, layer: ground, rows: [[48, 49, 50, 51]] }
+    - { name: Machine frame, rows: [[30, 31], [42, 43]] }
+    - { name: Workbench, rows: [[54, 55, 56]] }
+    - { name: Furnace, rows: [[69, 70, 71]] }
+    - { name: Hazard barrier, rows: [[117, 118, 119]] }
+    - { name: Pipe run, rows: [[78, 82, 82, 83]] }
+    - { name: Floor hatch, layer: ground, rows: [[9, 10, 11], [21, 22, 23], [33, 34, 35]] }
+    - { name: Crane, rows: [[104, 105, 106, 107], [116, ~, ~, ~], [128, ~, ~, ~]] }
+    - { name: Crane hook, rows: [[103], [115], [127]] }
+
+city:
+  name: City
+  ground: 61-65 73-77 88 89 100
+  walkable: 67 68 85-87 90-92 101 103 104
+  flat: 101
+  overhead: 67 68 85-87 90-92
+  names:
+    0: Brown roof, top left
+    1: Brown roof, top
+    2: Brown roof, top right
+    3: Brown roof, narrow top
+    4: Brown ledge, left
+    5: Brown ledge, right
+    6: Grey roof, top left
+    7: Grey roof, top
+    8: Grey roof, top right
+    9: Grey roof, narrow top
+    10: Grey ledge, left
+    11: Grey ledge, right
+    12: Brown roof, left
+    13: Brown roof
+    14: Brown roof, right
+    15: Brown roof, narrow
+    16: Brown ledge, long
+    17: Brown roof, small
+    18: Grey roof, left
+    19: Grey roof
+    20: Grey roof, right
+    21: Grey roof, narrow
+    22: Grey ledge, long
+    23: Grey roof, small
+    24: Brown roof, bottom left
+    25: Brown roof, bottom
+    26: Brown roof, bottom right
+    27: Brown roof, narrow bottom
+    28: Brown roof, skylight
+    29: Brown roof, plain
+    30: Grey roof, bottom left
+    31: Grey roof, bottom
+    32: Grey roof, bottom right
+    33: Grey roof, narrow bottom
+    34: Grey roof, skylight
+    35: Grey roof, plain
+    36: Red brick wall, left
+    37: Red brick wall
+    38: Red brick wall, plain
+    39: Red brick wall, right
+    40: Air vent
+    41: Red brick wall, edge
+    42: Brown wall, left
+    43: Brown wall
+    44: Brown wall, plain
+    45: Brown wall, right
+    46: Air vent, grey
+    47: Brown wall, edge
+    48: Red brick wall, lower left
+    49: Red brick wall, lower
+    50: Glass doors, left
+    51: Glass doors, right
+    52: Door
+    53: Red brick wall, lower right
+    54: Brown wall, lower left
+    55: Brown wall, lower
+    56: Shop window, left
+    57: Shop window, right
+    58: Shop door
+    59: Brown wall, lower right
+    60: Red pillar
+    61: Road, top left
+    62: Road, top
+    63: Road, crossing
+    64: Road, lane
+    65: Road, top right
+    66: Brown pillar
+    67: Tall orange tree top
+    68: Tall green tree top
+    69: Planter box
+    70: Small orange tree
+    71: Small green tree
+    72: Red pillar, bottom
+    73: Road, left
+    74: Road, parking
+    75: Road
+    76: Road, middle
+    77: Road, right
+    78: Brown pillar, bottom
+    79: Tall orange tree
+    80: Tall green tree
+    81: Hedge, left
+    82: Hedge
+    83: Hedge, right
+    84: No entry sign
+    85: Street lamp top
+    86: Lantern top
+    87: Telegraph pole top
+    88: Pavement
+    89: Road, corner
+    90: Wire
+    91: Bus shelter, left
+    92: Bus shelter, right
+    93: Bench, left
+    94: Bench
+    95: Bench, right
+    96: Parking sign
+    97: Street lamp
+    98: Lantern post
+    99: Telegraph pole
+    100: Pavement, plain
+    101: Shadow
+    102: Bollard
+    103: Shelter leg, left
+    104: Shelter leg, right
+    105: Wooden fence, left
+    106: Wooden fence gap
+    107: Wooden fence, right
+    108: Townswoman
+    109: Bin
+    110: Van, top left
+    111: Van, top right
+    112: Car, top left
+    113: Car, top right
+    114: Railing post
+    115: Railing, double
+    116: Railing post, right
+    117: Railing
+    118: Rubbish bin
+    119: Railing end
+    120: Townsman
+    121: Officer
+    122: Van, bottom left
+    123: Van, bottom right
+    124: Car, bottom left
+    125: Car, bottom right
+    126: Barrier, left
+    127: Barrier
+    128: Barrier, right
+    129: Wooden fence, long left
+    130: Wooden fence, long
+    131: Wooden fence, long right
+  stamps:
+    - { name: Brown roof, rows: [[0, 1, 2], [12, 13, 14], [24, 25, 26]] }
+    - { name: Grey roof, rows: [[6, 7, 8], [18, 19, 20], [30, 31, 32]] }
+    - { name: Red brick shop, rows: [[36, 37, 39], [48, 52, 53]] }
+    - { name: Glass-fronted building, rows: [[36, 37, 38, 39], [48, 50, 51, 53]] }
+    - { name: Brown shop, rows: [[42, 43, 44, 45], [54, 56, 57, 58]] }
+    - { name: Tall orange tree, rows: [[67], [79]] }
+    - { name: Tall green tree, rows: [[68], [80]] }
+    - { name: Hedge, rows: [[81, 82, 83]] }
+    - { name: Street lamp, rows: [[85], [97]] }
+    - { name: Lantern, rows: [[86], [98]] }
+    - { name: Telegraph pole, rows: [[87], [99]] }
+    - { name: Bus shelter, rows: [[91, 92], [103, 104]] }
+    - { name: Bench, rows: [[93, 94, 95]] }
+    - { name: Van, rows: [[110, 111], [122, 123]] }
+    - { name: Car, rows: [[112, 113], [124, 125]] }
+    - { name: Barrier, rows: [[126, 127, 128]] }
+    - { name: Wooden fence, rows: [[129, 130, 131]] }

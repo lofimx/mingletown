@@ -5,7 +5,7 @@ require "application_system_test_case"
 # a Set-Cookie that arrives after the page is gone, so a slow response used to
 # log the next test in (doc/bort/plans/2026-12-17-fix-flaky-system-tests.md).
 class TestIsolationTest < ApplicationSystemTestCase
-  include KenneyminiSystemHelpers
+  include MingletownSystemHelpers
 
   test "a response that lands after the reset doesn't log the next test in" do
     log_in_as "Ada"

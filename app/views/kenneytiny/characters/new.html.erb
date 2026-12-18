@@ -1,0 +1,18 @@
+<main class="kt-picker">
+  <h1 id="kt-picker-title">Choose your character</h1>
+  <p id="kt-picker-hint">Pick a character, then pick it again (or press Enter) to join. You can change this later.</p>
+  <%= form_with url: kenneytiny_character_path, method: :post, class: "kt-picker__form", data: { character_picker: true } do |f| %>
+    <%= hidden_field_tag :back, @back if @back %>
+    <div class="kt-picker__grid" role="radiogroup" aria-labelledby="kt-picker-title" aria-describedby="kt-picker-hint">
+      <% @characters.each do |id| %>
+        <label class="kt-picker__option">
+          <%= radio_button_tag :character, id, id == @selected, required: true, data: { testid: "character-#{id}" } %>
+          <%= kt_character(id) %>
+          <span><%= Kenneytiny::Character.label(id) %></span>
+        </label>
+      <% end %>
+    </div>
+    <%= f.submit "Enter Kenney Tiny", class: "kt-button" %>
+  <% end %>
+  <p><%= link_to "Back to Mingle Town", root_path %></p>
+</main>

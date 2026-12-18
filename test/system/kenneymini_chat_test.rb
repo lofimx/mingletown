@@ -20,13 +20,13 @@ class KenneyminiChatTest < ApplicationSystemTestCase
     end
 
     using_session(:alice) do
-      assert_selector "[data-testid=chat-button] .km-badge", text: "1", wait: 10
+      assert_selector "[data-testid=chat-button] .mt-chat-badge", text: "1", wait: 10
       open_chat
-      assert_selector ".km-chat__room-item[aria-label='Everyone, 1 unread']"
-      assert_selector ".km-chat__room-item", text: "Plaza" # the map room
+      assert_selector ".mt-chat__room-item[aria-label='Everyone, 1 unread']"
+      assert_selector ".mt-chat__room-item", text: "Plaza" # the map room
       open_room "Everyone"
-      assert_selector ".km-chat__message", text: "hello everyone"
-      assert_no_selector "[data-testid=chat-button] .km-badge", visible: true
+      assert_selector ".mt-chat__message", text: "hello everyone"
+      assert_no_selector "[data-testid=chat-button] .mt-chat-badge", visible: true
     end
   end
 
@@ -37,24 +37,24 @@ class KenneyminiChatTest < ApplicationSystemTestCase
       open_chat
       click_on "New message"
       fill_in "Send a direct message to", with: "@ca"
-      within(".km-autocomplete") { assert_selector "li", text: "@Carol" ; assert_text "offline" }
-      find(".km-autocomplete li", text: "@Carol").click
-      assert_selector ".km-chat__title", text: "Carol"
+      within(".mt-autocomplete") { assert_selector "li", text: "@Carol" ; assert_text "offline" }
+      find(".mt-autocomplete li", text: "@Carol").click
+      assert_selector ".mt-chat__title", text: "Carol"
       say "see you later"
-      assert_selector ".km-chat__message", text: "see you later"
+      assert_selector ".mt-chat__message", text: "see you later"
 
       click_on "Back to rooms"
       click_on "New message"
       fill_in "Send a direct message to", with: "@al"
-      find(".km-autocomplete li", text: "@Alice").click
+      find(".mt-autocomplete li", text: "@Alice").click
       say "psst, Alice"
     end
 
     using_session(:alice) do
-      assert_selector "[data-testid=chat-button] .km-badge", text: "1", wait: 10
+      assert_selector "[data-testid=chat-button] .mt-chat-badge", text: "1", wait: 10
       open_chat
       open_room "Bob", section: "dms"
-      assert_selector ".km-chat__message", text: "psst, Alice"
+      assert_selector ".mt-chat__message", text: "psst, Alice"
     end
     assert_equal 1, Kenneymini::ChatMessage.where(room_key: "dm:bob|carol").count
   end
@@ -66,17 +66,17 @@ class KenneyminiChatTest < ApplicationSystemTestCase
       open_chat
       open_room "Everyone"
       composer.send_keys("hey @Al")
-      find(".km-autocomplete li", text: "@Alice").click
+      find(".mt-autocomplete li", text: "@Alice").click
       assert_equal "hey @Alice ", composer.value
       composer.send_keys("look!", :enter)
-      assert_selector ".km-chat__message .km-mention", text: "@Alice"
+      assert_selector ".mt-chat__message .mt-chat__mention", text: "@Alice"
     end
     using_session(:alice) do
-      assert_selector "[data-testid=chat-button] .km-badge--mention", wait: 10
+      assert_selector "[data-testid=chat-button] .mt-chat-badge--mention", wait: 10
       open_chat
-      assert_selector ".km-chat__room-item[aria-label='Everyone, 1 unread, mentions you']"
+      assert_selector ".mt-chat__room-item[aria-label='Everyone, 1 unread, mentions you']"
       open_room "Everyone"
-      assert_selector ".km-chat__message--mentions-me", text: "look!"
+      assert_selector ".mt-chat__message--mentions-me", text: "look!"
     end
   end
 
@@ -93,16 +93,16 @@ class KenneyminiChatTest < ApplicationSystemTestCase
     using_session(:bob) do
       open_chat
       open_room "Call with Alice", section: "calls", wait: 10
-      assert_selector ".km-chat__message", text: "call notes", wait: 10
+      assert_selector ".mt-chat__message", text: "call notes", wait: 10
     end
 
     using_session(:alice) do
       within(".mt-controls") { click_on "Leave call" }
-      assert_selector ".km-chat__title", text: "Call with Bob"
+      assert_selector ".mt-chat__title", text: "Call with Bob"
       assert_text "This call has ended", wait: 10
-      assert_no_selector ".km-chat__composer", visible: true
+      assert_no_selector ".mt-chat__composer", visible: true
       click_on "Back to rooms"
-      assert_selector ".km-chat__room-item", text: "Call with Bob (ended)"
+      assert_selector ".mt-chat__room-item", text: "Call with Bob (ended)"
     end
     assert Kenneymini::CallThread.last.participants.sort == %w[ Alice Bob ]
   end
@@ -111,18 +111,18 @@ class KenneyminiChatTest < ApplicationSystemTestCase
     page.current_window.resize_to(390, 844)
     enter_world_as "Alice", character: "Knight"
     open_chat
-    rect = evaluate_script("JSON.stringify(document.getElementById('km-chat').getBoundingClientRect())").then { JSON.parse(it) }
+    rect = evaluate_script("JSON.stringify(document.getElementById('mt-chat').getBoundingClientRect())").then { JSON.parse(it) }
     viewport = evaluate_script("[window.innerWidth, window.innerHeight]")
     assert_in_delta viewport[0], rect["width"], 1
     assert_in_delta viewport[1], rect["height"], 2
 
     open_room "Everyone"
     say "from my phone"
-    assert_selector ".km-chat__message", text: "from my phone"
+    assert_selector ".mt-chat__message", text: "from my phone"
     click_on "Back to rooms"
-    assert_selector ".km-chat__room-item", text: "Everyone"
+    assert_selector ".mt-chat__room-item", text: "Everyone"
     click_on "Close chat"
-    assert_no_selector "#km-chat", visible: true
+    assert_no_selector "#mt-chat", visible: true
   ensure
     page.current_window.resize_to(1280, 800)
   end
@@ -134,7 +134,7 @@ class KenneyminiChatTest < ApplicationSystemTestCase
       open_chat
       click_on "New message"
       fill_in "Send a direct message to", with: "@bo"
-      find(".km-autocomplete li", text: "@Bob").click
+      find(".mt-autocomplete li", text: "@Bob").click
       say "private"
       click_on "Close chat"
       click_on "Menu"
@@ -147,7 +147,7 @@ class KenneyminiChatTest < ApplicationSystemTestCase
       join :without_media
       open_chat
       assert_text "Direct messages for this name belong to another browser"
-      assert_no_selector ".km-chat__room-item", text: "Bob"
+      assert_no_selector ".mt-chat__room-item", text: "Bob"
     end
   end
 

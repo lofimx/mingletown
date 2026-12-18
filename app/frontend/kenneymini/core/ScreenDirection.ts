@@ -1,11 +1,7 @@
-import type { Vec2 } from "./types";
+import type { DirectionKeys } from "../../framework/input/KeyboardInput";
+import type { Vec2 } from "../../framework/grid/types";
 
-export interface DirectionKeys {
-  readonly up: boolean;
-  readonly down: boolean;
-  readonly left: boolean;
-  readonly right: boolean;
-}
+export type { DirectionKeys };
 
 /**
  * The camera sits at (+d, +d, +d) relative to its target, so on the ground

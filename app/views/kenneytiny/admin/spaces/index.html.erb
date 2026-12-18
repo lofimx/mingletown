@@ -1,0 +1,31 @@
+<% content_for :title, "All spaces · Kenney Tiny" %>
+<main class="kt-page">
+  <h1>All spaces</h1>
+  <p class="kt-page__actions">
+    <%= kt_role_badge(current_user.admin? ? "Admin" : "World moderator") %>
+    <%= link_to "Back to Kenney Tiny", kenneytiny_root_path %>
+  </p>
+  <ul class="kt-map-list" aria-label="Spaces">
+    <% @spaces.each do |space| %>
+      <li class="kt-map-list__item" data-space="<%= space.slug %>">
+        <div>
+          <strong><%= space.name %></strong>
+          <span class="kt-map-list__meta">
+            /<%= space.slug %> · <%= kt_space_visibility(space) %> · <%= pluralize(@map_counts.fetch(space.id, 0), "map") %>
+            · <%= space.town? ? "the world's own space" : "made by #{space.created_by}" %>
+            · moderators: <%= space.roles.select(&:moderator?).map(&:username).to_sentence.presence || "none" %>
+            <%= "· deleted #{time_ago_in_words(space.deleted_at)} ago" if space.deleted? %>
+          </span>
+        </div>
+        <div class="kt-map-list__actions">
+          <% if space.deleted? %>
+            <%= button_to "Restore", restore_kenneytiny_admin_space_path(space), class: "kt-button", "aria-label": "Restore #{space.name}" %>
+          <% else %>
+            <%= link_to "Settings", kenneytiny_space_settings_path(space), "aria-label": "#{space.name} settings" if world_moderator? %>
+            <%= button_to "Delete", kenneytiny_admin_space_path(space), method: :delete, class: "kt-link-button kt-link-button--danger", "aria-label": "Delete #{space.name}" unless space.town? %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</main>

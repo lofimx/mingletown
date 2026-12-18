@@ -1,20 +1,6 @@
 module Kenneymini
-  # Locks an unclaimed name's DMs to the first browser that uses them. Stores a
-  # digest of that browser's secret (from its permanent km_dm_lock cookie).
+  # Locks an unclaimed name's Kenney Mini DMs to one browser (see Framework::DmLockRecord).
   class DmLock < ApplicationRecord
-    def self.digest(secret) = Digest::SHA256.hexdigest(secret.to_s)
-
-    def self.for(username) = find_by(username_key: username.key)
-
-    # Takes the lock for +secret+ if nobody holds it. Returns the lock (whoever holds it).
-    def self.acquire(username, secret)
-      return self.for(username) if secret.blank?
-
-      create_with(lock_digest: digest(secret)).find_or_create_by!(username_key: username.key)
-    rescue ActiveRecord::RecordNotUnique
-      self.for(username)
-    end
-
-    def held_by?(secret) = secret.present? && ActiveSupport::SecurityUtils.secure_compare(lock_digest, self.class.digest(secret))
+    include Framework::DmLockRecord
   end
 end

@@ -1,4 +1,4 @@
-import type { Vec2 } from "./types";
+import type { Vec2 } from "../../framework/grid/types";
 
 /** A model placed in one cell. rot is in quarter turns (0-3). */
 export interface Placement {

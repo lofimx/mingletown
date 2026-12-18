@@ -1,0 +1,26 @@
+<% content_for :title, "New map · Kenney Tiny" %>
+<main class="kt-page">
+  <h1>New map</h1>
+  <% if @map.errors.any? %>
+    <div class="kt-errors" role="alert">
+      <p>Couldn't create the map:</p>
+      <ul><% @map.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+  <%= form_with model: @map, url: kenneytiny_space_editor_maps_path(space), scope: :map, class: "kt-form" do |f| %>
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true, maxlength: 40 %>
+    <%= f.label :slug, "Address (letters, digits and dashes)" %>
+    <%= f.text_field :slug, required: true, pattern: "[a-z0-9-]+", maxlength: 40, "aria-describedby": "kt-slug-hint" %>
+    <p id="kt-slug-hint" class="kt-hint">The map's link: /kenneytiny/spaces/<%= space.slug %>/maps/<em>address</em>. It can't be changed later.</p>
+    <div class="kt-form__row">
+      <div><%= label_tag :width, "Width" %><%= number_field_tag :width, @width, min: Kenneytiny::MapValidator::SIZE.first, max: Kenneytiny::MapValidator::SIZE.last, required: true %></div>
+      <div><%= label_tag :height, "Height" %><%= number_field_tag :height, @height, min: Kenneytiny::MapValidator::SIZE.first, max: Kenneytiny::MapValidator::SIZE.last, required: true %></div>
+    </div>
+    <%= f.label :video_mode, "Video" %>
+    <%= f.select :video_mode, [ [ "Click a person to call", "explicit" ], [ "Everyone on the map in one call", "room" ], [ "People near each other", "proximity" ] ] %>
+    <%= f.label :capacity, "Capacity (blank for no limit)" %>
+    <%= f.number_field :capacity, min: 1 %>
+    <div><%= f.submit "Create map", class: "kt-button" %> <%= link_to "Cancel", kenneytiny_space_editor_root_path(space) %></div>
+  <% end %>
+</main>

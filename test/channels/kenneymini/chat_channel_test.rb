@@ -3,7 +3,7 @@ require "test_helper"
 class Kenneymini::ChatChannelTest < ActionCable::Channel::TestCase
   tests Kenneymini::ChatChannel
 
-  Room = Kenneymini::ChatRoom
+  Room = Framework::ChatRoom
   TOKEN = "0b6f8e2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b".freeze
 
   setup do

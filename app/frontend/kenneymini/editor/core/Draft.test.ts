@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Draft } from "./Draft";
+import { Draft } from "../../../framework/editor/Draft";
 import { EditableMap } from "./EditableMap";
 import { Palette } from "./Palette";
 import { describeCell } from "./CellDescription";

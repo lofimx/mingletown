@@ -1,0 +1,104 @@
+<%= tag.main id: "kt-game", class: "kt-game",
+      data: {
+        username: current_username.display,
+        map_id: @map.id,
+        map_slug: @map.slug,
+        map_name: @map.name,
+        map_url: kenneytiny_space_map_path(space, @map, format: :json),
+        space_url: kenneytiny_space_path(space),
+        space_name: space.name,
+        video_mode: @map.video_mode,
+        player: player.as_wire.to_json,
+        characters: Kenneytiny::Character::TILES.to_json,
+        assets_url: Kenneytiny::SpritesHelper::ASSETS_URL,
+        ready: "false"
+      } do %>
+  <h1 class="mt-sr-only">Kenney Tiny: <span data-map-name><%= @map.name %></span></h1>
+  <div class="kt-hud kt-hud--top-left">
+    <div class="kt-hud__space"><%= space.name %></div>
+    <div class="kt-hud__map" data-map-name><%= @map.name %></div>
+    <details class="kt-roster" open>
+      <summary class="kt-roster__count" data-testid="roster-count">Connecting…</summary>
+      <ul class="kt-roster__list" id="kt-roster" aria-label="Players on this map"></ul>
+    </details>
+  </div>
+
+  <div class="kt-hud kt-hud--top-right">
+    <button type="button" class="kt-menu-button" popovertarget="kt-menu" aria-label="Menu" title="Menu" data-testid="menu-button">
+      <%= kt_character(player.character, size: 32) %>
+      <span class="kt-menu-button__name"><%= current_username %></span>
+      <%= kt_icon(:menu) %>
+    </button>
+  </div>
+
+  <nav id="kt-menu" class="kt-menu" popover aria-label="Kenney Tiny menu" data-captures-keys>
+    <%# Drill-in pages (framework/ui/MenuPages): the main page, then one per submenu. %>
+    <div class="kt-menu__page" data-menu-page="main">
+      <div class="kt-menu__header">
+        <%= kt_character(player.character, size: 48) %>
+        <div>
+          <div class="kt-menu__name"><%= current_username %></div>
+          <div class="kt-menu__sub"><%= Kenneytiny::Character.label(player.character) %> · <span data-map-name><%= @map.name %></span></div>
+        </div>
+        <button type="button" class="kt-icon-button" popovertarget="kt-menu" popovertargetaction="hide" aria-label="Close menu">
+          <%= kt_icon(:close) %>
+        </button>
+      </div>
+      <ul class="kt-menu__items">
+        <li data-places-item <%= "hidden" if @map.visible_portals.empty? %>>
+          <button type="button" class="kt-menu__item" data-submenu="places" aria-controls="kt-menu-places">
+            <%= kt_icon(:door) %><span>Go to</span><span class="kt-menu__chevron" aria-hidden="true">›</span>
+          </button>
+        </li>
+        <% if moderator? %>
+          <li>
+            <button type="button" class="kt-menu__item" data-submenu="moderator" aria-controls="kt-menu-moderator">
+              <%= kt_icon(:edit) %><span><%= moderator_label %></span><span class="kt-menu__chevron" aria-hidden="true">›</span>
+            </button>
+          </li>
+        <% end %>
+        <li><%= link_to kenneytiny_root_path, class: "kt-menu__item" do %><%= kt_icon(:door) %><span>Spaces</span><% end %></li>
+        <li><%= link_to new_kenneytiny_character_path(back: request.path), class: "kt-menu__item" do %><%= kt_icon(:character) %><span>Change character</span><% end %></li>
+        <li><%= link_to settings_path(back: request.path), class: "kt-menu__item" do %><%= kt_icon(:settings) %><span>Account settings</span><% end %></li>
+        <li><%= link_to root_path, class: "kt-menu__item kt-menu__item--exit" do %><%= kt_icon(:exit) %><span>Leave Kenney Tiny</span><% end %></li>
+      </ul>
+    </div>
+
+    <div class="kt-menu__page" id="kt-menu-places" data-menu-page="places" hidden>
+      <div class="kt-menu__subhead">
+        <button type="button" class="kt-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+        <h2 class="kt-menu__title" id="kt-menu-places-title">Go to</h2>
+      </div>
+      <%# Rebuilt by the game when the map is edited (see KenneyTinyGame#renderPlaces). %>
+      <ul class="kt-menu__items" aria-labelledby="kt-menu-places-title" data-places>
+        <% @map.visible_portals.each do |portal| %>
+          <li>
+            <button type="button" class="kt-menu__item" data-portal-to="<%= portal["to"] %>">
+              <%= kt_icon(:door) %><span>Go to <%= portal["label"] %></span>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <% if moderator? %>
+      <div class="kt-menu__page" id="kt-menu-moderator" data-menu-page="moderator" hidden>
+        <div class="kt-menu__subhead">
+          <button type="button" class="kt-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+          <h2 class="kt-menu__title" id="kt-menu-moderator-title"><%= moderator_label %></h2>
+        </div>
+        <ul class="kt-menu__items" aria-labelledby="kt-menu-moderator-title">
+          <li><%= link_to edit_kenneytiny_space_editor_map_path(space, @map), class: "kt-menu__item" do %><%= kt_icon(:edit) %><span>Edit this map</span><% end %></li>
+          <li><%= link_to kenneytiny_space_editor_root_path(space), class: "kt-menu__item" do %><%= kt_icon(:edit) %><span>Edit maps</span><% end %></li>
+          <li><%= link_to kenneytiny_space_settings_path(space), class: "kt-menu__item" do %><%= kt_icon(:settings) %><span>Space settings</span><% end %></li>
+        </ul>
+      </div>
+    <% end %>
+  </nav>
+
+  <div class="kt-zoom kt-hud" role="group" aria-label="Zoom">
+    <button type="button" class="kt-icon-button" data-zoom="in" aria-label="Zoom in" title="Zoom in"><%= kt_icon(:"zoom-in") %></button>
+    <button type="button" class="kt-icon-button" data-zoom="out" aria-label="Zoom out" title="Zoom out"><%= kt_icon(:"zoom-out") %></button>
+  </div>
+  <div class="kt-overlay" id="kt-overlay" hidden></div>
+<% end %>
