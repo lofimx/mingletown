@@ -6,6 +6,10 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
   include AxeHelpers
 
   PASSWORD = "hunter2hunter2".freeze
+  # Where a message starts in the announcer: at the start, or after an earlier
+  # message said in the same tick (Announcer joins those, e.g. "Floor wood (Shop)
+  # selected. Filled 95 cells with Floor wood (Shop)." on a slow machine).
+  SAID = /(?:\A|\. )/
   PHONE = [ 390, 844 ].freeze
   DESKTOP = [ 1280, 800 ].freeze
 
@@ -87,8 +91,8 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
     key_down :shift
     click_canvas
     key_up :shift
-    assert_announced(/\AFilled \d+ cells with Floor wood \(Shop\)\.\z/)
-    filled = find("[data-testid=announcer]", visible: :all).text[/\d+/].to_i
+    assert_announced(/#{SAID}Filled \d+ cells with Floor wood \(Shop\)\.\z/)
+    filled = find("[data-testid=announcer]", visible: :all).text[/Filled (\d+) cells/, 1].to_i
     assert_operator filled, :>, 40, "the whole connected dungeon floor"
     click_on "Save"
     assert_selector "[data-editor-state]", text: "Saved"
@@ -124,7 +128,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
     assert_announced "Fill on: tap or press Enter on a cell to fill its floor area."
     click_on "Models" # close the sheet
     touch_tap
-    assert_announced(/\AFilled \d+ cells with Floor wood \(Shop\)\.\z/)
+    assert_announced(/#{SAID}Filled \d+ cells with Floor wood \(Shop\)\.\z/)
     click_on "Save"
     assert_selector "[data-editor-state]", text: "Saved"
     assert_operator meeting_room.reload.map_data["ground"].count { it["model"] == "floor-wood" }, :>, 40
@@ -212,12 +216,12 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
 
     tab_to_canvas
     press :arrow_up
-    assert_announced(/\A5, 5: Floor \(Dungeon\)/)
+    assert_announced(/#{SAID}5, 5: Floor \(Dungeon\)/)
     press "]" # next object in the palette (and the Object tool)
     assert_selector "[data-tool=object][aria-pressed=true]"
     assert_announced(/selected\./)
     press :enter
-    assert_announced(/\APlaced .+ at 5, 5\.\z/)
+    assert_announced(/#{SAID}Placed .+ at 5, 5\.\z/)
     press "r"
     assert_announced "Rotated the top object at 5, 5."
     chord :control, "z"
@@ -236,7 +240,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
 
     chord :shift, :enter
     assert_selector "[data-tool=floor][aria-pressed=true]"
-    assert_announced(/\AFilled \d+ cells with .+\.\z/)
+    assert_announced(/#{SAID}Filled \d+ cells with .+\.\z/)
     chord :control, "z"
     assert_announced "Undone."
     assert_selector "[data-editor-state]", text: "Saved"
@@ -255,7 +259,7 @@ class KenneyminiEditorTest < ApplicationSystemTestCase
     click_on "Models" # close the sheet
     assert_selector "[data-tool=object][aria-pressed=true]"
     touch_tap
-    assert_announced(/\APlaced Barrel \(Dungeon\) at \d+, \d+\.\z/)
+    assert_announced(/#{SAID}Placed Barrel \(Dungeon\) at \d+, \d+\.\z/)
 
     click_on "Floor"
     touch_drag(dx: -80)
