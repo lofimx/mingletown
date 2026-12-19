@@ -30,7 +30,10 @@ module Kenneytiny
     # Sends anyone who can't enter the space to its front door (password form,
     # members-only notice, or "closed").
     def require_space_entry
-      redirect_to kenneytiny_space_path(space) unless space_access.enter
+      return if space_access.enter
+
+      remember_destination # back here once the password's given
+      redirect_to kenneytiny_space_path(space)
     end
 
     # Hidden from everyone else, so moderation pages aren't advertised.

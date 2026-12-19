@@ -50,7 +50,7 @@ module Kenneytiny
 
       if space.admit_with_password(current_username, params[:password])
         (session[:kt_passes] ||= {})[space.id.to_s] = space.password_version unless current_user
-        redirect_to kenneytiny_space_path(space)
+        redirect_to take_destination(kenneytiny_space_path(space), within: "#{kenneytiny_space_path(space)}/")
       else
         @space_access = nil
         flash.now[:alert] = "That password isn't right."

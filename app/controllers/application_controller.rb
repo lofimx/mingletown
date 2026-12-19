@@ -48,6 +48,22 @@ class ApplicationController < ActionController::Base
   end
 
   def require_login
-    redirect_to root_path, alert: "Pick a name first." unless current_username
+    return if current_username
+
+    remember_destination
+    redirect_to root_path, alert: "Pick a name first."
+  end
+
+  # Where someone was going when they were sent to log in or to a space's
+  # password form: a page visit (GET, HTML) only, kept until it's used.
+  def remember_destination
+    session[:destination] = request.fullpath if request.get? && request.format.html?
+  end
+
+  # The remembered destination, used up, if it's a local path under +within+;
+  # otherwise +fallback+.
+  def take_destination(fallback, within: "/")
+    path = session.delete(:destination).to_s
+    LocalPath.under?(path, within) ? path : fallback
   end
 end

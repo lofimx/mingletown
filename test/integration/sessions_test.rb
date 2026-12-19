@@ -27,6 +27,27 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=current-name]", "Mo"
   end
 
+  test "a page that needed a name is where you go after logging in, even after a wrong password" do
+    User.create!(username: "Mo", password: "password1")
+    get "/kenneytiny/spaces/town?from=link"
+    assert_redirected_to root_path
+    log_in "mo", password: "wrong"
+    assert_redirected_to root_path
+    log_in "mo", password: "password1"
+    assert_redirected_to "/kenneytiny/spaces/town?from=link"
+
+    delete session_path
+    log_in "mo", password: "password1"
+    assert_redirected_to root_path, "used once"
+  end
+
+  test "only page visits are remembered, not form posts or data requests" do
+    post "/kenneytiny/spaces/town/pass", params: { password: "x" }
+    get "/kenneytiny/spaces.json"
+    log_in "Lena"
+    assert_redirected_to root_path
+  end
+
   test "logging out frees the name" do
     log_in "Nia"
     delete session_path

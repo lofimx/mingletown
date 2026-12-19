@@ -18,7 +18,7 @@ class SessionsController < ApplicationController
     if outcome == :ok && Presence.claim(username, token: presence_token, force: claimed_user.present?)
       session[:username] = (claimed_user&.username || username.display)
       Rails.logger.info "[Session] #{session[:username]} logged in"
-      redirect_to root_path
+      redirect_to take_destination(root_path)
     else
       outcome = :name_in_use if outcome == :ok
       redirect_to root_path, alert: NameClaim.message(outcome)

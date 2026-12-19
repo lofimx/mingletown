@@ -106,6 +106,36 @@ class Kenneytiny::SpacesTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "a link followed before logging in, then the space's password: you end up where the link pointed" do
+    space = make_space_tiny("club", visibility: "private", access: "password", password: "letmein")
+    cellar = space.home_map.dup.tap { it.update!(slug: "cellar", name: "Cellar") }
+    with_character "Zed"
+
+    get kenneytiny_space_map_path(space, cellar) # someone shared a link to the Cellar
+    assert_redirected_to root_path
+    log_in "Zed"
+    assert_redirected_to kenneytiny_space_map_path(space, cellar)
+    follow_redirect!
+    assert_redirected_to kenneytiny_space_path(space) # its password gate
+
+    post pass_kenneytiny_space_path(space), params: { password: "letmein" }
+    assert_redirected_to kenneytiny_space_map_path(space, cellar)
+    follow_redirect!
+    assert_response :success
+  end
+
+  test "the remembered destination is used once, and only within the space whose password was given" do
+    space = make_space_tiny("club", visibility: "private", access: "password", password: "letmein")
+    other = make_space_tiny("other", visibility: "private", access: "password", password: "letmein")
+    log_in "Zed"
+    with_character "Zed"
+    get kenneytiny_space_map_path(other, other.home_map) # bounced to Other's gate; Other's map is remembered
+    post pass_kenneytiny_space_path(space), params: { password: "letmein" }
+    assert_redirected_to kenneytiny_space_path(space), "not Other's map"
+    post pass_kenneytiny_space_path(other), params: { password: "letmein" }
+    assert_redirected_to kenneytiny_space_path(other), "already used up"
+  end
+
   test "password spaces: an unclaimed name's pass lasts this browser session only" do
     space = make_space_tiny("club", visibility: "private", access: "password", password: "letmein")
     log_in "Zed"
