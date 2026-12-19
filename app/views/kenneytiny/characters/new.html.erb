@@ -14,5 +14,10 @@
     </div>
     <%= f.submit "Enter Kenney Tiny", class: "kt-button" %>
   <% end %>
+  <%# Money only shows here, never on the main screen: this is an office, not a game. %>
+  <p class="kt-picker__coins" data-testid="coins">
+    Coins: <strong><%= number_with_delimiter(@coins) %></strong>
+    <% unless current_user %><span class="kt-hint">Claim your name in Account settings to keep coins you find.</span><% end %>
+  </p>
   <p><%= link_to "Back to Mingle Town", root_path %></p>
 </main>

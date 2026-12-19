@@ -104,6 +104,18 @@ module Framework
       { "x" => x, "z" => z, "to" => to, "label" => label, "arrive" => { "x" => ax, "z" => az } }
     end
 
+    # A sign object keeps its text and whether visitors can write on it
+    # ("sign" => {text, dynamic}); anything else loses a "sign". The world
+    # says what's a sign (world::Usables).
+    def with_sign(placed, p)
+      return placed unless p["sign"].is_a?(Hash) && self.class.module_parent::Usables.describe(placed)&.fetch("kind") == "sign"
+
+      text = SignText.clean(p["sign"]["text"])
+      return error("The sign at #{placed['x']}, #{placed['z']} is too long: #{SignText::LIMITS}.") if text.nil?
+
+      placed.merge("sign" => { "text" => text, "dynamic" => p["sign"]["dynamic"] == true })
+    end
+
     def check_unique_floors(ground)
       dupes = ground.group_by { cell(it) }.select { |_, v| v.size > 1 }.keys
       dupes.each { |x, z| @errors << "The cell at #{x}, #{z} has more than one floor tile." }

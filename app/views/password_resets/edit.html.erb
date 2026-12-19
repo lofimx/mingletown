@@ -8,9 +8,9 @@
   <%= form_with url: password_reset_path(params[:token]), method: :patch, class: "mt-form" do |f| %>
     <input type="text" name="username" value="<%= @user.username %>" autocomplete="username" hidden>
     <%= f.label :password, "New password (8+ characters)" %>
-    <%= f.password_field :password, autocomplete: "new-password", required: true, minlength: 8, autofocus: true %>
+    <%= f.password_field :password, data: { password_toggle: true }, autocomplete: "new-password", required: true, minlength: 8, autofocus: true %>
     <%= f.label :password_confirmation, "Confirm password" %>
-    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %>
+    <%= f.password_field :password_confirmation, data: { password_toggle: true }, autocomplete: "new-password", required: true %>
     <%= f.submit "Save password", class: "mt-button" %>
   <% end %>
 </section>

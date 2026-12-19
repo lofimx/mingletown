@@ -34,7 +34,7 @@ class KenneytinyTest < ApplicationSystemTestCase
   test "the world has keyboard focus and says where you are" do
     enter_tiny_as "Alice", character: "Knight"
     canvas = tiny_canvas
-    assert_equal "Town Square. Use the arrow keys or W A S D to walk, and plus or minus to zoom. The menu lists places to go.", canvas["aria-label"]
+    assert_equal "Town Square. Use the arrow keys or W A S D to walk, F to open things and read signs, and plus or minus to zoom. The menu lists places to go.", canvas["aria-label"]
     assert evaluate_script("document.activeElement === document.querySelector('#kt-game canvas')"), "the world should have focus on arrival"
     assert_announced "You're in Town Square. Nobody else is here yet."
 
@@ -43,6 +43,107 @@ class KenneytinyTest < ApplicationSystemTestCase
     assert_selector "#kt-game[data-zoom='#{zoom + 1}']"
     click_on "Zoom out"
     assert_selector "#kt-game[data-zoom='#{zoom}']"
+  end
+
+  test "the action button opens a chest next to you, and a claimed name keeps the coins" do
+    data = town_square.map_data.deep_dup
+    data["objects"] << { "tile" => "dungeon:90", "x" => 10, "z" => 8, "blocks" => true, "layer" => "standing" } # just below the spawn
+    town_square.update!(map_data: data)
+    Framework::Dice.rng = Struct.new(:value) { def rand = value }.new(0.0) # the likeliest find: 20 coins
+    claimed("Alice")
+
+    enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Open the chest/
+    assert_accessible within: "[data-testid=action-prompt]"
+    press "f"
+    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins in the chest!"
+    assert_announced "You found 20 coins in the chest!"
+    wait_until { tiny_player("Alice").coins == 20 }
+
+    visit new_kenneytiny_character_path
+    assert_selector "[data-testid=coins]", text: "Coins: 20"
+  ensure
+    Framework::Dice.reset!
+  end
+
+  test "reading a dynamic sign and pinning a note: a themed, accessible dialog" do
+    data = town_square.map_data.deep_dup
+    data["objects"] << { "tile" => "town:83", "x" => 10, "z" => 8, "blocks" => true, "layer" => "standing",
+                         "sign" => { "text" => "Notice board\nLeave a note for the team", "dynamic" => true } }
+    town_square.update!(map_data: data)
+    claimed("Alice")
+
+    enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Read the signpost/
+    press "f"
+    within "dialog[data-testid=sign][open]" do
+      assert_selector "h2", text: "Signpost"
+      assert_text "Leave a note for the team"
+      assert_text "No note yet."
+      fill_in "Your note (replaces this one)", with: "Standup moved to 10:30"
+      click_on "Pin note"
+      assert_selector ".mt-sign__note", text: "Standup moved to 10:30"
+      assert_selector ".mt-sign__byline", text: /\AAlice, /
+    end
+    assert_accessible within: "dialog[data-testid=sign]"
+    emulate_media "dark"
+    assert_accessible within: "dialog[data-testid=sign]"
+    emulate_media "light"
+
+    press :escape
+    assert_no_selector "dialog[data-testid=sign][open]"
+    assert evaluate_script("document.activeElement === document.querySelector('#kt-game canvas')"), "focus goes back to the world"
+    assert_equal "Standup moved to 10:30", Kenneytiny::SignNote.last.text
+  end
+
+  test "two people up for a fight in an arena: a hit costs a heart, and both hear about it" do
+    arena = make_space("arena", template: "empty", world: Kenneytiny)
+    arena.update!(combat_allowed: true)
+    arena.home_map.update!(video_mode: "explicit") # no proximity call, whose announcement would talk over the fight's
+    Framework::Dice.rng = Struct.new(:value) { def rand = value }.new(0.0) # every swing in reach lands
+    { "Rae" => [ 5, 5, Math::PI / 2 ], "Bo" => [ 6, 5, 0.0 ] }.each do |name, (x, z, facing)|
+      claimed(name)
+      player = Kenneytiny::Player.for(username(name))
+      player.update!(character: "wizard", map: arena.home_map, x: x, z: z, facing: facing) # Rae faces Bo, next to her
+      player.switch_combat(true)
+    end
+
+    using_session(:bo) do
+      log_in_as "Bo", password: "hunter2hunter2"
+      visit kenneytiny_space_path(arena)
+      tiny_join
+    end
+    using_session(:rae) do
+      log_in_as "Rae", password: "hunter2hunter2"
+      visit kenneytiny_space_path(arena)
+      tiny_join
+      assert_selector "#kt-roster li[data-username=Bo] .mt-roster__fighter svg[data-icon=sword]", visible: :all
+      assert_match "Space or right-click to attack.", tiny_canvas["aria-label"]
+      press :space
+      assert_announced "You hit Bo. Bo has 4 of 5 hearts."
+    end
+    using_session(:bo) do
+      assert_announced "Rae hit you. You have 4 of 5 hearts."
+      assert_selector "[data-testid=hearts][aria-label='You have 4 of 5 hearts']"
+      assert_accessible within: "[data-testid=hearts]"
+      assert_accessible within: "[data-testid=attack]"
+    end
+    assert_equal 4, tiny_player("Bo").hearts
+  ensure
+    Framework::Dice.reset!
+  end
+
+  test "a mouse user clicks a chest across the square to walk up and open it" do
+    data = town_square.map_data.deep_dup
+    data["objects"] << { "tile" => "dungeon:90", "x" => 13, "z" => 7, "blocks" => true, "layer" => "standing" }
+    town_square.update!(map_data: data)
+
+    enter_tiny_as "Zed", character: "Knight"
+    # The whole 20 x 14 square fits the screen, so it's centred: its middle,
+    # (9.5, 6.5), is the canvas's. CSS pixels per cell = zoom x 16.
+    tile = find("#kt-game")["data-zoom"].to_i * 16
+    click_at tiny_canvas, dx: 3.5 * tile, dy: 0.5 * tile
+    assert_selector "[data-testid=action-prompt]", text: "Claim your name to keep coins you find.", wait: 15
   end
 
   test "clicking the ground walks you there" do

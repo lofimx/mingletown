@@ -6,7 +6,7 @@ import { TilePalette, type Catalogue } from "./TilePalette";
 const catalogue: Catalogue = {
   packs: [
     { key: "town", name: "Town", columns: 12, rows: 11, ground: [0, 1, 25], walkable: [4, 17], flat: [17], overhead: [4],
-      names: { 0: "Grass", 25: "Dirt", 4: "Tree top", 16: "Green tree", 17: "Sprouts" } },
+      uses: { 83: "sign", 107: "small" }, names: { 0: "Grass", 25: "Dirt", 4: "Tree top", 16: "Green tree", 17: "Sprouts", 83: "Signpost" } },
     { key: "dungeon", name: "Dungeon", columns: 12, rows: 11, ground: [48], walkable: [], flat: [], overhead: [], names: { 48: "Stone floor" } },
   ],
   stamps: [{ id: "town/big-tree", pack: "town", name: "Big green tree", layer: "objects", rows: [["town:4"], ["town:16"]] }],
@@ -94,6 +94,23 @@ describe("EditableTiles", () => {
       "The portal at 1, 0 must be on ground with nothing blocking it.",
       "The portal at 1, 0 needs a label.",
     ]);
+  });
+});
+
+describe("signs", () => {
+  it("the palette knows which tiles are signs", () => {
+    expect(palette.isSign("town:83")).toBe(true);
+    expect(palette.isSign("town:107")).toBe(false);
+    expect(palette.isSign("dungeon:48")).toBe(false);
+  });
+
+  it("a sign's text and switch survive the round trip, and unchanged text is no change", () => {
+    const signed = map.addObject(1, 1, "town:83", true, "standing").setSign(1, 1, 0, { text: "Hi", dynamic: true });
+    expect(signed.objectsAt(1, 1)[0].sign).toEqual({ text: "Hi", dynamic: true });
+    expect(signed.setSign(1, 1, 0, { text: "Hi", dynamic: true })).toBe(signed);
+    const again = EditableTiles.fromMapData(signed.toMapData());
+    expect(again.objectsAt(1, 1)[0].sign).toEqual({ text: "Hi", dynamic: true });
+    expect(EditableTiles.fromMapData(map.addObject(1, 1, "town:16", true, "standing").toMapData()).objectsAt(1, 1)[0]).not.toHaveProperty("sign");
   });
 });
 

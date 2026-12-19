@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -74,6 +74,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.index ["username_key"], name: "index_km_moderators_on_username_key", unique: true
   end
 
+  create_table "km_opened_containers", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "opened_at", null: false
+    t.index ["map_id", "x", "z"], name: "index_km_opened_containers_on_map_id_and_x_and_z", unique: true
+  end
+
   create_table "km_players", force: :cascade do |t|
     t.string "username", null: false
     t.string "username_key", null: false
@@ -84,7 +92,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.float "facing", default: 0.0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "coins", default: 0, null: false
+    t.jsonb "treasure_turns", default: {}, null: false
+    t.datetime "combat_on_at"
+    t.integer "hearts", default: 5, null: false
+    t.datetime "last_hit_at"
+    t.datetime "last_attack_at"
     t.index ["username_key"], name: "index_km_players_on_username_key", unique: true
+  end
+
+  create_table "km_sign_notes", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.text "text", default: "", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["map_id", "x", "z", "id"], name: "index_km_sign_notes_on_map_id_and_x_and_z_and_id"
   end
 
   create_table "km_space_passes", force: :cascade do |t|
@@ -123,9 +148,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "combat_allowed", default: false, null: false
     t.index ["created_by_key"], name: "index_km_spaces_on_created_by_key"
     t.index ["slug"], name: "index_km_spaces_on_slug", unique: true
     t.index ["town"], name: "index_km_spaces_on_town", unique: true, where: "town"
+  end
+
+  create_table "km_treasure_rolls", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "rolled_at", null: false
+    t.index ["username_key", "map_id", "x", "z"], name: "index_km_treasure_rolls_on_username_key_and_map_id_and_x_and_z", unique: true
   end
 
   create_table "kt_call_threads", force: :cascade do |t|
@@ -186,6 +221,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.index ["username_key"], name: "index_kt_moderators_on_username_key", unique: true
   end
 
+  create_table "kt_opened_containers", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "opened_at", null: false
+    t.index ["map_id", "x", "z"], name: "index_kt_opened_containers_on_map_id_and_x_and_z", unique: true
+  end
+
   create_table "kt_players", force: :cascade do |t|
     t.string "username", null: false
     t.string "username_key", null: false
@@ -196,8 +239,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.float "facing", default: 0.0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "coins", default: 0, null: false
+    t.jsonb "treasure_turns", default: {}, null: false
+    t.datetime "combat_on_at"
+    t.integer "hearts", default: 5, null: false
+    t.datetime "last_hit_at"
+    t.datetime "last_attack_at"
     t.index ["map_id"], name: "index_kt_players_on_map_id"
     t.index ["username_key"], name: "index_kt_players_on_username_key", unique: true
+  end
+
+  create_table "kt_sign_notes", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.text "text", default: "", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["map_id", "x", "z", "id"], name: "index_kt_sign_notes_on_map_id_and_x_and_z_and_id"
   end
 
   create_table "kt_space_passes", force: :cascade do |t|
@@ -236,9 +296,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "combat_allowed", default: false, null: false
     t.index ["created_by_key"], name: "index_kt_spaces_on_created_by_key"
     t.index ["slug"], name: "index_kt_spaces_on_slug", unique: true
     t.index ["town"], name: "index_kt_spaces_on_town", unique: true, where: "town"
+  end
+
+  create_table "kt_treasure_rolls", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "rolled_at", null: false
+    t.index ["username_key", "map_id", "x", "z"], name: "index_kt_treasure_rolls_on_username_key_and_map_id_and_x_and_z", unique: true
   end
 
   create_table "presences", force: :cascade do |t|
@@ -267,10 +337,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
   end
 
   add_foreign_key "km_maps", "km_spaces", column: "space_id"
+  add_foreign_key "km_opened_containers", "km_maps", column: "map_id"
+  add_foreign_key "km_sign_notes", "km_maps", column: "map_id"
   add_foreign_key "km_space_passes", "km_spaces", column: "space_id"
   add_foreign_key "km_space_roles", "km_spaces", column: "space_id"
+  add_foreign_key "km_treasure_rolls", "km_maps", column: "map_id"
   add_foreign_key "kt_maps", "kt_spaces", column: "space_id"
+  add_foreign_key "kt_opened_containers", "kt_maps", column: "map_id"
   add_foreign_key "kt_players", "kt_maps", column: "map_id", on_delete: :nullify
+  add_foreign_key "kt_sign_notes", "kt_maps", column: "map_id"
   add_foreign_key "kt_space_passes", "kt_spaces", column: "space_id"
   add_foreign_key "kt_space_roles", "kt_spaces", column: "space_id"
+  add_foreign_key "kt_treasure_rolls", "kt_maps", column: "map_id"
 end

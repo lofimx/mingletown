@@ -61,4 +61,17 @@ class Kenneytiny::MapValidatorTest < ActiveSupport::TestCase
     assert_not validate({ "width" => "big" }).ok?
     assert_not validate(small("ground" => "lots")).ok?
   end
+
+  test "signs keep their text and whether visitors can write on them; other objects can't have one" do
+    result = validate(small("objects" => [
+      { "tile" => "town:83", "x" => 1, "z" => 1, "sign" => { "text" => " Hello\r\nthere ", "dynamic" => true, "extra" => 1 } },
+      { "tile" => "town:16", "x" => 2, "z" => 1, "sign" => { "text" => "tree" } }
+    ]))
+    assert result.ok?, result.errors.inspect
+    assert_equal({ "text" => "Hello\nthere", "dynamic" => true }, result.map_data["objects"].first["sign"])
+    assert_not result.map_data["objects"].last.key?("sign")
+
+    long = validate(small("objects" => [ { "tile" => "town:83", "x" => 1, "z" => 1, "sign" => { "text" => "a" * 501 } } ]))
+    assert_includes long.errors, "The sign at 1, 1 is too long: at most 500 characters and 12 lines."
+  end
 end

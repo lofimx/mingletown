@@ -64,6 +64,10 @@ module Framework
 
     def maps_full? = !town? && maps.live.count >= MAX_MAPS
 
+    # Whether people up for a fight can attack each other here: a moderator's
+    # choice, off by default (the world's own town included).
+    def combat? = combat_allowed
+
     def soft_delete!
       raise ActiveRecord::RecordNotDestroyed.new("#{name} is the world's own space, so it can't be deleted.", self) if town?
 

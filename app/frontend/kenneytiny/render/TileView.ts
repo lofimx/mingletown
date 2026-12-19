@@ -1,7 +1,7 @@
 import type { Vec2 } from "../../framework/grid/types";
 import { Camera, defaultZoom } from "../core/Camera";
 import { drawOrder } from "../core/DepthOrder";
-import { TILE_PX, sourceOf, type TileMap, type TileRef } from "../core/TileMap";
+import { TILE_PX, sourceOf, type TileMap, type TileObject, type TileRef } from "../core/TileMap";
 
 /** A character to draw: where, which tile, mirrored or not, and the name above it. */
 export interface Figure {
@@ -15,6 +15,8 @@ export interface Figure {
   readonly hop: number;
   /** Outlined: clicking would call them (or join their call). */
   readonly highlighted?: boolean;
+  /** Hearts to show over them (in a fight, while hurt), out of MAX_HEARTS. */
+  readonly hearts?: number | null;
 }
 
 /** A line between two players on a call together (visible to everyone). */
@@ -22,6 +24,19 @@ export interface CallLine {
   readonly from: Vec2;
   readonly to: Vec2;
 }
+
+/** What the action button changes on the map: open containers, and coins rising from them. */
+export interface Scene {
+  /** Objects drawn as another tile for now (a chest, open). */
+  readonly swaps: ReadonlyMap<TileObject, TileRef>;
+  /** Coins to draw over cells, lifted by +rise+ tiles. */
+  readonly coins: readonly { readonly x: number; readonly z: number; readonly rise: number; readonly alpha: number }[];
+}
+
+const NO_SCENE: Scene = { swaps: new Map(), coins: [] };
+const COIN: TileRef = { pack: "town", index: 93 };
+const HEART: TileRef = { pack: "battle", index: 195 };
+const MAX_HEARTS = 5;
 
 interface Sprite {
   readonly x: number;
@@ -110,7 +125,7 @@ export class TileView {
     return this.camera.toGrid((clientX - rect.left) * dpr, (clientY - rect.top) * dpr);
   }
 
-  draw(map: TileMap, focus: Vec2, figures: readonly Figure[], lines: readonly CallLine[] = [], time = 0): void {
+  draw(map: TileMap, focus: Vec2, figures: readonly Figure[], lines: readonly CallLine[] = [], time = 0, scene: Scene = NO_SCENE): void {
     this.fit();
     const ctx = this.ctx;
     const camera = Camera.of(this.canvas, map, this.scale, focus);
@@ -123,12 +138,19 @@ export class TileView {
     for (const g of map.ground) this.tile(g.tile, camera.originX + g.x * T, camera.originY + g.z * T, T);
 
     const objects = map.objects.map((o) => ({
-      x: o.x, z: o.z, layer: o.layer, draw: () => this.tile(o.tile, camera.originX + o.x * T, camera.originY + o.z * T, T),
+      x: o.x, z: o.z, layer: o.layer, draw: () => this.tile(scene.swaps.get(o) ?? o.tile, camera.originX + o.x * T, camera.originY + o.z * T, T),
     }));
     const people: Sprite[] = figures.map((f) => ({ x: f.x, z: f.z, draw: () => this.figure(f, camera) }));
     for (const sprite of drawOrder(objects, people)) sprite.draw();
     this.callLines(lines, camera, time);
+    for (const coin of scene.coins) {
+      ctx.save();
+      ctx.globalAlpha = coin.alpha;
+      this.tile(COIN, camera.originX + coin.x * T, camera.originY + (coin.z - coin.rise) * T, T);
+      ctx.restore();
+    }
     for (const f of figures) this.nameTag(f, camera);
+    for (const f of figures) if (f.hearts != null) this.hearts(f, f.hearts, camera);
 
     const dpr = window.devicePixelRatio || 1;
     for (const { el, at } of this.portalButtons) {
@@ -196,6 +218,21 @@ export class TileView {
     ctx.scale(-1, 1);
     this.tile(f.tile, 0, 0, T);
     ctx.restore();
+  }
+
+  /** A row of hearts over the name tag: full ones, then faded empty ones. */
+  private hearts(f: Figure, hearts: number, camera: Camera): void {
+    const dpr = window.devicePixelRatio || 1;
+    const size = Math.max(8, Math.round(camera.tilePx * 0.4));
+    const centre = camera.toScreen(f);
+    const top = Math.round(centre.y - camera.tilePx / 2 - f.hop * camera.scale - 22 * dpr - size);
+    const left = Math.round(centre.x - (size * MAX_HEARTS) / 2);
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      this.ctx.save();
+      this.ctx.globalAlpha = i < hearts ? 1 : 0.3;
+      this.tile(HEART, left + i * size, top, size);
+      this.ctx.restore();
+    }
   }
 
   private nameTag(f: Figure, camera: Camera): void {

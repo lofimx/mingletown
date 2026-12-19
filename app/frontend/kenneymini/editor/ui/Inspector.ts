@@ -1,3 +1,4 @@
+import { signFields, type SignSpec } from "../../../framework/editor/SignFields";
 import type { Cell, EditableMap } from "../core/EditableMap";
 import type { Palette } from "../core/Palette";
 
@@ -6,6 +7,7 @@ export interface InspectorActions {
   removeFloor(cell: Cell): void;
   rotateObject(cell: Cell, index: number): void;
   setBlocks(cell: Cell, index: number, blocks: boolean): void;
+  setSign(cell: Cell, index: number, sign: SignSpec): void;
   removeObject(cell: Cell, index: number): void;
   editPortal(cell: Cell): void;
   removePortal(cell: Cell): void;
@@ -84,6 +86,10 @@ export class Inspector {
           blocks,
           button("Remove", `Remove ${label}`, `remove-${i}`, () => this.actions.removeObject(cell, i)),
         );
+        if (this.palette.isSign(o)) {
+          item.append(signFields("km", this.palette.entry(o)?.label ?? "sign", o.sign ?? { text: "", dynamic: false }, `sign-${i}`,
+            (sign) => this.actions.setSign(cell, i, sign)));
+        }
         list.append(item);
       });
       parts.push(list);

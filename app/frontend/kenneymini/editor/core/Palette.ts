@@ -4,6 +4,8 @@ export interface CatalogueEntry extends ModelRef {
   readonly label: string;
   readonly kind: "floor" | "object";
   readonly blocks: boolean;
+  /** What the action button does with it ("chest", "sign"), from Kenneymini::Usables. */
+  readonly use?: string;
 }
 
 export const PACK_LABELS: Readonly<Record<string, string>> = {
@@ -20,6 +22,11 @@ export class Palette {
 
   entry(ref: ModelRef): CatalogueEntry | undefined {
     return this.byKey.get(key(ref));
+  }
+
+  /** A sign (Kenney Mini's banners): the editor sets what it says. */
+  isSign(ref: ModelRef): boolean {
+    return this.entry(ref)?.use === "sign";
   }
 
   /** "Wall (Shop)": unique enough to announce and list. */

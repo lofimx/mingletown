@@ -14,6 +14,8 @@ export interface CataloguePack {
   readonly flat: readonly number[];
   /** Object tile indices drawn over people by default. */
   readonly overhead: readonly number[];
+  /** Tile index (as a string key, from JSON) => what the action button does with it ("chest", "sign"). */
+  readonly uses?: Readonly<Record<string, string>>;
   /** Tile index (as a string key, from JSON) => name. */
   readonly names: Readonly<Record<string, string>>;
 }
@@ -66,6 +68,12 @@ export class TilePalette {
     const pack = this.packs.get(key);
     if (!pack) return tile;
     return pack.names[String(index)] ?? `${pack.name} tile ${index}`;
+  }
+
+  /** A sign: the editor sets what it says (Kenneytiny::Catalogue's uses). */
+  isSign(tile: string): boolean {
+    const [key, index] = split(tile);
+    return this.packs.get(key)?.uses?.[String(index)] === "sign";
   }
 
   /** Placed as ground (the floor layer) rather than as an object. */

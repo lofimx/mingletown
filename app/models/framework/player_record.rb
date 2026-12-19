@@ -37,8 +37,27 @@ module Framework
       update_columns(x: x, z: z, facing: facing, updated_at: Time.current)
     end
 
-    def as_wire
-      { username: username, character: character, x: x, z: z, facing: facing }
+    # For other players: where they are, and for fights, whether they're up
+    # for one and their hearts (with when they're full again, in ms, if hurt).
+    def as_wire(now: Time.current)
+      hearts_now = Health.now(hearts: hearts, last_hit_at: last_hit_at, now: now)
+      wire = { username: username, character: character, x: x, z: z, facing: facing, fighting: up_for_a_fight?, hearts: hearts_now }
+      hearts_now < Health::MAX ? wire.merge(refill_at: ((last_hit_at + Health::REFILL_AFTER).to_f * 1000).round) : wire
     end
+
+    # Up for a fight (CombatSwitch): switching on keeps the first time it was
+    # switched on, so it can't be used to extend or reset the lock. Returns
+    # nil, or why it can't be switched off yet.
+    def switch_combat(on, now: Time.current)
+      if on
+        update!(combat_on_at: now) unless combat_on_at
+      elsif CombatSwitch.may_turn_off?(on_at: combat_on_at, now: now)
+        update!(combat_on_at: nil)
+      else
+        "It stays on until #{CombatSwitch.locked_until(combat_on_at).to_fs(:long)} (24 hours after you switched it on)."
+      end
+    end
+
+    def up_for_a_fight? = combat_on_at.present?
   end
 end

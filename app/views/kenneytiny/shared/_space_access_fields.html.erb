@@ -1,4 +1,7 @@
-<%# Who can enter a space: visibility, and for private spaces how. locals: f, space %>
+<%# Who can enter a space: visibility, and for private spaces how. locals: f, space
+    "Who gets in" shows only for Private, and the password only for Private +
+    "Anyone with the password" (framework/ui/RevealWhen; everything shows
+    without JavaScript). A password error keeps the field showing. %>
 <fieldset class="kt-choices">
   <legend>Who can find and enter it</legend>
   <% [ [ "public", "Public", "Listed on the Spaces page. Anyone can enter." ],
@@ -10,7 +13,7 @@
     </label>
   <% end %>
 </fieldset>
-<fieldset class="kt-choices">
+<fieldset class="kt-choices" data-reveal-when="visibility=private"<%= " data-reveal-keep" if space.errors[:access].any? %>>
   <legend>If private, who gets in</legend>
   <label class="kt-choice">
     <%= f.radio_button :access, "members" %>
@@ -21,5 +24,7 @@
     <span><strong>Anyone with the password</strong> <span class="kt-hint">Names with a password stay let in until it changes; others only for that browser session.</span></span>
   </label>
 </fieldset>
-<%= f.label :password, space.password_digest.present? ? "New password (blank to keep it)" : "Password (for password-protected spaces)" %>
-<%= f.password_field :password, autocomplete: "new-password", minlength: 6, maxlength: 72 %>
+<div class="kt-form__reveal" data-reveal-when="visibility=private access=password"<%= " data-reveal-keep" if space.errors[:password].any? %>>
+  <%= f.label :password, space.password_digest.present? ? "New password (blank to keep it)" : "Password" %>
+  <%= f.password_field :password, data: { password_toggle: true }, autocomplete: "new-password", minlength: 6, maxlength: 72 %>
+</div>

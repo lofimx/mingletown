@@ -19,12 +19,12 @@
     <%= hidden_field_tag :back, @back if @back %>
     <% if current_user %>
       <%= f.label :current_password, "Current password" %>
-      <%= f.password_field :current_password, autocomplete: "current-password", required: true %>
+      <%= f.password_field :current_password, data: { password_toggle: true }, autocomplete: "current-password", required: true %>
     <% end %>
     <%= f.label :password, "New password (8+ characters)" %>
-    <%= f.password_field :password, autocomplete: "new-password", required: true, minlength: 8 %>
+    <%= f.password_field :password, data: { password_toggle: true }, autocomplete: "new-password", required: true, minlength: 8 %>
     <%= f.label :password_confirmation, "Confirm password" %>
-    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %>
+    <%= f.password_field :password_confirmation, data: { password_toggle: true }, autocomplete: "new-password", required: true %>
     <%= f.submit "Save password", class: "mt-button" %>
   <% end %>
 
@@ -50,7 +50,7 @@
         <%= f.label :email, current_user.email ? "New email (blank to remove it)" : "Email" %>
         <%= f.email_field :email, autocomplete: "email", maxlength: 254, "aria-describedby": "mt-email-hint" %>
         <%= f.label :current_password, "Current password", for: "email_current_password" %>
-        <%= f.password_field :current_password, id: "email_current_password", autocomplete: "current-password", required: true %>
+        <%= f.password_field :current_password, data: { password_toggle: true }, id: "email_current_password", autocomplete: "current-password", required: true %>
         <%= f.submit current_user.email ? "Save email" : "Add email", class: "mt-button" %>
       <% end %>
     <% else %>

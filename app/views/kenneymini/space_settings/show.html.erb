@@ -20,6 +20,13 @@
       <% else %>
         <%= render "kenneymini/shared/space_access_fields", f: f, space: space %>
       <% end %>
+      <fieldset class="km-choices">
+        <legend>Fights</legend>
+        <label class="km-choice">
+          <%= f.check_box :combat_allowed %>
+          <span><strong>Combat allowed</strong> <span class="km-hint">People who have switched on “Up for a fight” in their settings can attack each other here. Off by default.</span></span>
+        </label>
+      </fieldset>
       <%= f.submit "Save settings", class: "km-button" %>
     <% end %>
   </section>

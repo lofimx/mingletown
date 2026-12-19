@@ -6,6 +6,8 @@ import { CharacterPicker } from "../framework/ui/CharacterPicker";
 import { MenuPages } from "../framework/ui/MenuPages";
 import { KenneyTinyGame } from "../kenneytiny/KenneyTinyGame";
 import { RosterPanel } from "../framework/ui/RosterPanel";
+import { PasswordToggle } from "../framework/ui/PasswordToggle";
+import { RevealWhen } from "../framework/ui/RevealWhen";
 
 CharacterPicker.start();
 
@@ -41,6 +43,7 @@ if (root) {
       spaceUrl: data.spaceUrl!,
       spaceName: data.spaceName!,
       videoMode: data.videoMode as "explicit" | "room" | "proximity",
+      combat: data.combat === "true",
       assetsUrl: data.assetsUrl!,
       player: JSON.parse(data.player!),
       characters: JSON.parse(data.characters!),
@@ -54,3 +57,7 @@ if (root) {
     overlay.hidden = false;
   });
 }
+
+// Plain forms: show only the fields that apply, and a show/hide toggle in password fields.
+RevealWhen.mount(document);
+PasswordToggle.mount(document);

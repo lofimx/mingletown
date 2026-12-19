@@ -1,10 +1,18 @@
 import type { Object3D } from "three";
 import { CableClient, type Subscription } from "../framework/cable/CableClient";
+import { ActionButton } from "../framework/grid/ActionButton";
+import { inReach } from "../framework/grid/ActionTarget";
+import { coinRise } from "../framework/grid/CoinRise";
+import { FightControls } from "../framework/grid/FightControls";
+import { MAX_HEARTS, heartsShown } from "../framework/grid/Fights";
+import { parseUsables, type MapUsable } from "../framework/grid/Usables";
+import { keyLabel } from "../framework/input/ActionKeys";
 import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
 import { PreJoin } from "../framework/media/PreJoin";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { Announcer } from "../framework/ui/Announcer";
+import { SignDialog } from "../framework/ui/SignDialog";
 import { listOf } from "../framework/ui/lists";
 import { ChatAlerts } from "../framework/chat/ChatAlerts";
 import { ChatPanel } from "../framework/chat/ChatPanel";
@@ -37,6 +45,8 @@ export interface GameConfig {
   readonly spaceUrl: string;
   readonly spaceName: string;
   readonly videoMode: VideoMode;
+  /** The space allows combat (Space#combat?). */
+  readonly combat: boolean;
   readonly assetsUrl: string;
   readonly player: PlayerState;
 }
@@ -68,6 +78,13 @@ export class KenneyMiniGame {
   private subscription!: Subscription;
   private call!: CallSession;
   private chat!: ChatPanel;
+  private actions!: ActionButton;
+  private signs!: SignDialog;
+  private fights!: FightControls;
+  /** Clicked a container or sign: use it on arrival. */
+  private pendingUse: MapUsable | null = null;
+  /** Coins you found, rising from their containers. */
+  private coins: { object: Object3D; x: number; z: number; at: number }[] = [];
   private roster = Roster.empty();
   private reporter = MoveReporter.start();
   private portals!: PortalWatch;
@@ -92,9 +109,27 @@ export class KenneyMiniGame {
 
   async start(): Promise<void> {
     this.showOverlay(`Loading ${this.config.mapName}…`);
-    this.map = MapData.parse((await (await fetch(this.config.mapUrl)).json()).map_data);
+    const mapData = (await (await fetch(this.config.mapUrl)).json()).map_data;
+    this.map = MapData.parse(mapData);
     this.walk = Walkability.fromMap(this.map);
     this.view = new WorldView(this.root);
+    this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
+    this.actions.setUsables(parseUsables(mapData.usables));
+    this.actions.onCoins = (usable) => void this.addCoin(usable);
+    this.signs = new SignDialog(this.root, "km", (action, data) => this.performAction(action, data), this.announcer);
+    this.fights = new FightControls(this.root, this.announcer, (action, data) => this.performAction(action, data),
+      this.config.username, this.config.combat, this.config.player.fighting === true);
+    this.rosterPanel.showFighters = this.config.combat;
+    this.fights.onSwing = (username) => this.avatarOf(username)?.swing();
+    this.fights.onStruck = (username, hearts, refillAt) => {
+      const p = this.roster.get(username);
+      if (p) this.setRoster(this.roster.with({ ...p, hearts, refill_at: refillAt }));
+    };
+    this.fights.onKnockedOut = (username, x, z) => this.knockedOut(username, { x, z });
+    this.keyboard.onAction = (action) => {
+      if (action === "use") this.actions.use();
+      else this.fights.attack();
+    };
     this.describeCanvas();
     await this.view.addMap(this.map, this.library);
     this.view.add(this.callLines.root);
@@ -114,6 +149,7 @@ export class KenneyMiniGame {
     this.view.canvas.focus({ preventScroll: true });
 
     this.listenForPointer();
+    this.fights.listenForRightClick(this.view.canvas);
     this.connect();
     this.root.dataset.ready = "true";
     requestAnimationFrame((t) => this.frame(t));
@@ -157,6 +193,7 @@ export class KenneyMiniGame {
   }
 
   private receive(msg: Record<string, unknown>): void {
+    if (this.actions.receive(msg) || this.signs.receive(msg) || this.fights.receive(msg)) return;
     switch (msg.type) {
       case "roster":
         this.setRoster(Roster.of(msg.players as PlayerState[]));
@@ -252,6 +289,8 @@ export class KenneyMiniGame {
     if (!this.leaving) this.moveSelf(dt, now);
     for (const avatar of this.avatars.values()) avatar.update(dt);
     this.self.update(dt);
+    this.updateContainers(dt, now);
+    this.updateHearts();
     this.call.tick(this.self.position, this.roster);
     this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
     this.view.follow(this.self.position, dt, this.reducedMotion.matches);
@@ -263,8 +302,10 @@ export class KenneyMiniGame {
     const from = this.self.position;
     let dir = keysToWorldDirection(this.keyboard.keys);
     let walkFor = dt;
-    if (dir.x !== 0 || dir.z !== 0) this.path = PathFollower.idle; // keys cancel click-to-move
-    else if (!this.path.done) {
+    if (dir.x !== 0 || dir.z !== 0) { // keys cancel click-to-move
+      this.path = PathFollower.idle;
+      this.pendingUse = null;
+    } else if (!this.path.done) {
       const [rest, next] = this.path.steer(from);
       this.path = rest;
       dir = next ?? { x: 0, z: 0 };
@@ -274,8 +315,9 @@ export class KenneyMiniGame {
 
     const to = advance(from, dir, walkFor, this.walk);
     const moved = to.x !== from.x || to.z !== from.z;
-    if (moved) this.facing = facingFor(dir);
-    else if (!this.path.done && dt > 0) this.path = PathFollower.idle; // blocked (e.g. by a corner slide): give up
+    // The action button uses what you face. Pushing against something (a chest) turns you to face it.
+    if (dir.x !== 0 || dir.z !== 0) this.facing = facingFor(dir);
+    if (!moved && !this.path.done && dt > 0) this.path = PathFollower.idle; // blocked (e.g. by a corner slide): give up
     this.self.setState(to.x, to.z, this.facing);
     this.self.setMoving(moved);
 
@@ -287,9 +329,94 @@ export class KenneyMiniGame {
       this.setRoster(this.roster.moved(this.config.username, report.x, report.z, report.facing));
     }
 
+    this.actions.update(to, this.facing);
+    const pending = this.pendingUse;
+    if (pending && this.path.done) {
+      this.pendingUse = null;
+      if (inReach(to, pending)) {
+        this.faceTowards(pending);
+        this.actions.useAt(pending);
+      }
+    }
+
     const [watch, portal] = this.portals.observe(to, this.map);
     this.portals = watch;
     if (portal) this.travel(portal.to);
+  }
+
+  /** Hearts on labels and in your HUD, in a fight while hurt. */
+  private updateHearts(): void {
+    const me = this.roster.get(this.config.username);
+    this.fights.update(me);
+    if (!this.config.combat) return;
+    const at = Date.now();
+    for (const p of this.roster.players()) this.avatarOf(p.username)?.setHearts(heartsShown(p, at), MAX_HEARTS);
+  }
+
+  private avatarOf(username: string): Avatar | undefined {
+    return this.isSelf(username) ? this.self : this.avatars.get(username.toLowerCase());
+  }
+
+  /** Knocked out: back to the spawn (the server has moved them already). */
+  private knockedOut(username: string, at: Vec2): void {
+    if (this.isSelf(username)) {
+      this.self.snapTo(at.x, at.z);
+      this.path = PathFollower.idle;
+      this.pendingUse = null;
+      this.portals = PortalWatch.at(at);
+      this.root.dataset.selfCell = cellOf(at);
+      return;
+    }
+    const p = this.roster.get(username);
+    if (p) this.setRoster(this.roster.moved(username, at.x, at.z, p.facing));
+    this.avatars.get(username.toLowerCase())?.snapTo(at.x, at.z);
+  }
+
+  /** Opens and closes containers as the server says, and raises found coins. */
+  private updateContainers(dt: number, now: number): void {
+    const still = this.reducedMotion.matches;
+    for (const u of this.actions.all()) {
+      if (u.kind !== "sign") this.view.setOpen(u.x, u.z, this.actions.isOpen(u.x, u.z), still);
+    }
+    this.view.update(dt);
+    this.coins = this.coins.filter((coin) => {
+      const shown = coinRise(now - coin.at, still);
+      if (!shown) {
+        this.view.remove(coin.object);
+        return false;
+      }
+      coin.object.position.set(coin.x, 0.6 + shown.rise, coin.z);
+      coin.object.scale.setScalar(shown.alpha);
+      if (!still) coin.object.rotation.y += dt * 4;
+      return true;
+    });
+  }
+
+  private async addCoin(usable: MapUsable): Promise<void> {
+    const { object } = await this.library.instance("dungeon/coin");
+    object.position.set(usable.x, 0.6, usable.z);
+    this.view.add(object);
+    this.coins.push({ object, x: usable.x, z: usable.z, at: performance.now() });
+  }
+
+  /**
+   * Sends an action, after where we are right now: moves are only reported
+   * every 100 ms, and the server checks reach against the last one.
+   */
+  private performAction(action: string, data: Record<string, unknown>): void {
+    if (!this.subscription || this.leaving) return;
+    const at = this.self.position;
+    this.subscription.perform("move", { x: at.x, z: at.z, facing: this.facing });
+    this.subscription.perform(action, data);
+  }
+
+  /** Turns to face a neighbouring cell (to use what's on it). */
+  private faceTowards(target: Vec2): void {
+    const dx = target.x - Math.round(this.self.position.x);
+    const dz = target.z - Math.round(this.self.position.z);
+    if (dx === 0 && dz === 0) return;
+    this.facing = facingFor({ x: dx, z: dz });
+    this.self.setState(this.self.position.x, this.self.position.z, this.facing);
   }
 
   /** The menu's "Go to …" list: the same as walking into that portal. */
@@ -344,6 +471,7 @@ export class KenneyMiniGame {
       return;
     }
     this.map = MapData.parse(json.map_data);
+    this.actions.setUsables(parseUsables(json.map_data.usables));
     this.walk = Walkability.fromMap(this.map);
     await this.view.replaceMap(this.map, this.library);
     this.addPortalLabels();
@@ -390,8 +518,12 @@ export class KenneyMiniGame {
     canvas.tabIndex = 0;
     canvas.setAttribute("role", "application");
     canvas.setAttribute("aria-roledescription", "world");
+    canvas.dataset.actionKeys = "";
     const keys = this.keyboard.letters ? "arrow keys or W A S D" : "arrow keys";
-    canvas.setAttribute("aria-label", `${this.config.mapName}. Use the ${keys} to walk. The menu lists places to go.`);
+    const use = keyLabel("use", this.keyboard.letters);
+    const attack = this.config.combat && this.config.player.fighting ? ` ${keyLabel("attack", this.keyboard.letters)} or right-click to attack.` : "";
+    canvas.setAttribute("aria-label",
+      `${this.config.mapName}. Use the ${keys} to walk, and ${use} to open things and read signs.${attack} The menu lists places to go.`);
   }
 
   /** Walks through a portal: the server places us at the portal's arrival point. */
@@ -431,7 +563,16 @@ export class KenneyMiniGame {
         return;
       }
       const at = this.view.groundAt(e.clientX, e.clientY);
-      if (at) this.walkTo(at);
+      if (!at) return;
+      const usable = this.actions.at(Math.round(at.x), Math.round(at.z));
+      if (usable && inReach(this.self.position, usable)) {
+        this.path = PathFollower.idle;
+        this.faceTowards(usable);
+        this.actions.useAt(usable);
+        return;
+      }
+      this.walkTo(at);
+      this.pendingUse = usable ?? null;
     });
     this.view.canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -441,6 +582,7 @@ export class KenneyMiniGame {
 
   /** Click-to-move: a path around walls and through doors (or as close as you can get). */
   private walkTo(target: Vec2): void {
+    this.pendingUse = null;
     this.path = PathFollower.along(findPath(this.walk, this.self.position, target));
   }
 

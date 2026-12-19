@@ -1,0 +1,21 @@
+module Kenneymini
+  # What the action button does with a Kenney Mini map object (see
+  # Framework::MapRecord#usables). Hand-written here, because catalogue.yml is
+  # generated. Banners are Kenney Mini's signs (Steven, 2026-12-19). The chest
+  # model has its own open and close animations.
+  module Usables
+    KINDS = {
+      "dungeon/chest" => "chest",
+      "dungeon/barrel" => "barrel",
+      "dungeon/pot" => "small",
+      "shop/shopping-basket" => "small",
+      "dungeon/banner" => "sign",
+      "arena/banner" => "sign"
+    }.freeze
+
+    def self.describe(object)
+      kind = KINDS["#{object['pack']}/#{object['model']}"] or return nil
+      { "kind" => kind, "name" => Catalogue.entry(object["pack"], object["model"]).label }
+    end
+  end
+end

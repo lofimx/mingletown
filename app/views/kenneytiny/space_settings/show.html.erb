@@ -20,6 +20,13 @@
       <% else %>
         <%= render "kenneytiny/shared/space_access_fields", f: f, space: space %>
       <% end %>
+      <fieldset class="kt-choices">
+        <legend>Fights</legend>
+        <label class="kt-choice">
+          <%= f.check_box :combat_allowed %>
+          <span><strong>Combat allowed</strong> <span class="kt-hint">People who have switched on “Up for a fight” in their settings can attack each other here. Off by default.</span></span>
+        </label>
+      </fieldset>
       <%= f.submit "Save settings", class: "kt-button" %>
     <% end %>
   </section>

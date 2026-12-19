@@ -61,4 +61,11 @@ class Kenneymini::MapValidatorTest < ActiveSupport::TestCase
     assert_not validate(small("ground" => "lots")).ok?
     assert_not validate(small("objects" => [ 1, nil ])).ok?
   end
+
+  test "banners are Kenney Mini's signs" do
+    banner = { "pack" => "dungeon", "model" => "banner", "x" => 1, "z" => 1, "rot" => 0, "sign" => { "text" => "Hi" } }
+    result = validate(small("objects" => [ banner ]))
+    assert result.ok?, result.errors.inspect
+    assert_equal({ "text" => "Hi", "dynamic" => false }, result.map_data["objects"].first["sign"])
+  end
 end

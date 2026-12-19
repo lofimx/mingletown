@@ -185,6 +185,25 @@ class Kenneytiny::SpacesTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", /Name can't be blank/
   end
 
+  test "moderators allow combat in their space, the town included" do
+    space = make_space_tiny("arena")
+    log_in_claimed "Owner"
+    get kenneytiny_space_settings_path(space)
+    assert_select "input[type=checkbox][name='space[combat_allowed]']:not([checked])"
+    patch kenneytiny_space_settings_path(space), params: { space: { name: "Arena", combat_allowed: "1" } }
+    assert space.reload.combat?
+    delete session_path
+
+    Kenneytiny::Moderator.grant!(claimed("World"))
+    log_in "World", password: PASSWORD
+    get kenneytiny_space_settings_path(tiny_town)
+    assert_select "input[type=checkbox][name='space[combat_allowed]']:not([checked])"
+    assert_select "input[name='space[visibility]']", 0, "the town is still always public"
+    patch kenneytiny_space_settings_path(tiny_town), params: { space: { name: tiny_town.name, combat_allowed: "1" } }
+    assert tiny_town.reload.combat?
+    assert_not tiny_town.private?
+  end
+
   test "moderators add and remove people; the last moderator stays" do
     space = make_space_tiny("club", visibility: "private")
     claimed("Bea")

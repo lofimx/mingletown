@@ -1,3 +1,4 @@
+import { signFields, type SignSpec } from "../../../framework/editor/SignFields";
 import type { Cell, EditableTiles, Layer } from "../core/EditableTiles";
 import type { TilePalette } from "../core/TilePalette";
 
@@ -5,6 +6,7 @@ export interface InspectorActions {
   removeGround(cell: Cell): void;
   setBlocks(cell: Cell, index: number, blocks: boolean): void;
   setLayer(cell: Cell, index: number, layer: Layer): void;
+  setSign(cell: Cell, index: number, sign: SignSpec): void;
   removeObject(cell: Cell, index: number): void;
   pick(tile: string): void;
   editPortal(cell: Cell): void;
@@ -62,6 +64,9 @@ export class Inspector {
           layerSelect(name, o.layer, `layer-${i}`, (layer) => this.actions.setLayer(cell, i, layer)),
           button("Remove", `Remove ${name}`, `remove-${i}`, () => this.actions.removeObject(cell, i)),
         );
+        if (this.palette.isSign(o.tile)) {
+          item.append(signFields("kt", name, o.sign ?? { text: "", dynamic: false }, `sign-${i}`, (sign) => this.actions.setSign(cell, i, sign)));
+        }
         list.append(item);
       });
       parts.push(list);

@@ -110,6 +110,8 @@ export class MapEditor {
       removeFloor: (c) => this.change((m) => m.eraseFloor(c.x, c.z), "Removed the floor."),
       rotateObject: (c, i) => this.change((m) => m.rotateObject(c.x, c.z, i), "Rotated."),
       setBlocks: (c, i, blocks) => this.change((m) => m.setBlocks(c.x, c.z, i, blocks), blocks ? "Blocks walking." : "Doesn't block walking."),
+      setSign: (c, i, sign) => this.change((m) => m.setSign(c.x, c.z, i, sign),
+        sign.dynamic ? "Sign saved: visitors can write on it." : "Sign saved."),
       removeObject: (c, i) => this.change((m) => m.removeObject(c.x, c.z, i), "Removed."),
       editPortal: (c) => this.openPortal(c),
       removePortal: (c) => this.change((m) => m.removePortal(c.x, c.z), "Removed the portal."),

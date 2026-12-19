@@ -119,7 +119,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     enter_world_as "Alice", character: "Knight"
     canvas = find("canvas.km-canvas")
     assert_equal "application", canvas["role"]
-    assert_match(/\APlaza\. Use the arrow keys or W A S D to walk\./, canvas["aria-label"])
+    assert_match(/\APlaza\. Use the arrow keys or W A S D to walk, and F to open things and read signs\./, canvas["aria-label"])
 
     assert_equal "0", canvas["tabindex"]
     assert_equal "km-canvas", evaluate_script("document.activeElement.className"), "joining starts keyboard users in the world"

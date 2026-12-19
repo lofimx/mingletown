@@ -9,7 +9,7 @@ module Kenneymini
     end
 
     def update
-      attrs = params.fetch(:space, {}).permit(:name, :visibility, :access, :password)
+      attrs = params.fetch(:space, {}).permit(:name, :visibility, :access, :password, :combat_allowed)
       attrs.delete(:password) if attrs[:password].blank?
       was = space.slice(:visibility, :access, :password_version)
       if space.update(attrs)

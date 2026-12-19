@@ -30,6 +30,8 @@ body.km { margin: 0; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, 
   background: rgba(0, 0, 0, 0.55); color: #fff;
 }
 .km-label--self { background: var(--km-accent); }
+.km-label__hearts { color: #ff8a8e; letter-spacing: 0.05em; }
+.km-label__hearts[hidden] { display: none; }
 
 .km-hud {
   position: absolute; z-index: 2; padding: 0.6rem 0.8rem; border-radius: 10px;
@@ -201,6 +203,7 @@ body.km:has(.km-page) { background: #bfe3f1; }
 }
 .km-form input:focus-visible, .km-form select:focus-visible { outline: 3px solid var(--km-accent); outline-offset: 1px; }
 .km-form__row { display: flex; gap: 1rem; }
+.km-form__reveal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
 .km-form__row > div { display: grid; gap: 0.4rem; flex: 1; }
 .km-form input[type=submit] { justify-self: start; margin-top: 0.75rem; }
 .km-hint { margin: 0; font-size: 13px; color: var(--km-muted); }
@@ -220,3 +223,14 @@ body.km:has(.km-page) { background: #bfe3f1; }
 .km-form--inline > div { display: grid; gap: 0.4rem; }
 .km-form--inline input[type=submit] { margin-top: 0; }
 .km-page section { margin-top: 1.5rem; }
+
+/* Signs (Kenney Mini's banners): a panel hung from a banner-red rail. */
+.km-sign {
+  background: var(--km-panel); color: var(--km-text); border: 1px solid var(--km-border); border-top: 10px solid #b03a2e;
+  border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
+}
+.km-sign .mt-sign__byline, .km-sign .mt-sign__note-empty, .km-sign .mt-sign__hint { color: var(--km-muted); }
+.km-sign .mt-sign__error { color: #b3261e; }
+@media (prefers-color-scheme: dark) { .km-sign .mt-sign__error { color: #ff8a80; } }
+.km-sign .mt-sign__box { background: transparent; color: var(--km-text); border-color: var(--km-border); }
+.km-sign .mt-sign__box:focus-visible, .km-sign summary:focus-visible { outline: 3px solid var(--km-accent); outline-offset: 2px; }

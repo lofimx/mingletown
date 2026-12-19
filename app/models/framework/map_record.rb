@@ -49,8 +49,19 @@ module Framework
       portals.select { live_slugs.include?(it["to"]) }
     end
 
-    # map_data as players see it.
-    def player_map_data = map_data.merge("portals" => visible_portals)
+    # map_data as players see it, with what they can use.
+    def player_map_data = map_data.merge("portals" => visible_portals, "usables" => usables)
+
+    # What the action button can use on this map: containers and signs, the
+    # top one on each cell. The world says what each object is
+    # (world::Usables.describe); signs carry their text and whether visitors
+    # can write on them.
+    def usables
+      map_data.fetch("objects", []).reverse.filter_map { |object| usable(object) }.uniq { [ it["x"], it["z"] ] }
+        .sort_by { [ it["z"], it["x"] ] }
+    end
+
+    def usable_at(x, z) = usables.find { it["x"] == x && it["z"] == z }
 
     # The portal on this map that leads to +target+, if any.
     def portal_to(target) = portals.find { |p| p["to"] == target.slug }
@@ -77,5 +88,13 @@ module Framework
     private
 
     def world = self.class.module_parent
+
+    def usable(object)
+      described = world::Usables.describe(object) or return nil
+      entry = { "x" => object["x"], "z" => object["z"], **described }
+      return entry unless described["kind"] == "sign"
+
+      entry.merge("text" => object.dig("sign", "text").to_s, "dynamic" => object.dig("sign", "dynamic") == true)
+    end
   end
 end
