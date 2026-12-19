@@ -80,4 +80,26 @@ class Kenneytiny::CatalogueTest < ActiveSupport::TestCase
     assert_equal "flat", Catalogue.layer("battle:37") # a lake blocks walking, but lies flat
     assert Catalogue.blocks?("battle:37")
   end
+
+  test "containers and signs: what the action button does with a tile" do
+    assert_equal "chest", Catalogue.use("dungeon:90")
+    assert_equal "big_chest", Catalogue.use("dungeon:89")
+    assert_equal "barrel", Catalogue.use("farm:76") # a wooden crate
+    assert_equal "small", Catalogue.use("town:107") # a sack
+    assert_equal "sign", Catalogue.use("town:83")
+    assert_nil Catalogue.use("dungeon:91"), "an open chest placed as scenery isn't a container"
+    assert_nil Catalogue.use("town:16"), "trees and grass never hold treasure"
+  end
+
+  test "container kinds are the treasure kinds, every use is an object, and open tiles belong to containers" do
+    Catalogue.packs.each do |pack|
+      pack.uses.each do |index, kind|
+        assert_includes Framework::Treasure::KINDS + [ "sign" ], kind, "#{pack.key}:#{index}"
+        assert_not pack.ground.include?(index), "#{pack.key}:#{index} is ground"
+      end
+      pack.opens.each_key { assert pack.uses[it], "#{pack.key}:#{it} opens but isn't a container" }
+    end
+    assert_equal "dungeon:91", Catalogue.opened("dungeon:90")
+    assert_nil Catalogue.opened("dungeon:89"), "no open tile: the coin floats over it instead"
+  end
 end

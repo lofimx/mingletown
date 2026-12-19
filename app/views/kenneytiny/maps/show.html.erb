@@ -8,6 +8,7 @@
         space_url: kenneytiny_space_path(space),
         space_name: space.name,
         video_mode: @map.video_mode,
+        combat: space.combat?,
         player: player.as_wire.to_json,
         characters: Kenneytiny::Character::TILES.to_json,
         assets_url: Kenneytiny::SpritesHelper::ASSETS_URL,

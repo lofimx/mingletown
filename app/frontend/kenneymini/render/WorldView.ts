@@ -1,15 +1,28 @@
 import {
-  AmbientLight, Color, DirectionalLight, Group, HemisphereLight, Object3D, OrthographicCamera,
+  AmbientLight, AnimationClip, AnimationMixer, Color, LoopOnce, DirectionalLight, Group, HemisphereLight, Object3D, OrthographicCamera,
   PCFSoftShadowMap, Plane, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import type { MapData, Placement } from "../core/MapData";
+import type { MapData } from "../core/MapData";
 import type { ModelLibrary } from "./ModelLibrary";
 import type { Vec2 } from "../../framework/grid/types";
 
 const VIEW_HEIGHT = 9; // world units visible vertically at zoom 1
 const CAMERA_OFFSET = new Vector3(10, 10, 10); // isometric: camera at (+d,+d,+d)
 const FOLLOW_RATE = 6;
+
+/** A map object with open and close animations (Kenney Mini's chest). */
+interface Lid {
+  readonly mixer: AnimationMixer;
+  readonly open: AnimationClip;
+  readonly close: AnimationClip | undefined;
+  isOpen: boolean;
+}
+
+interface BuiltMap {
+  readonly group: Group;
+  readonly lids: Map<string, Lid>;
+}
 
 /** Three.js scene, fixed isometric orthographic camera, lights and labels. */
 export class WorldView {
@@ -21,6 +34,7 @@ export class WorldView {
   private readonly raycaster = new Raycaster();
   private readonly groundPlane = new Plane(new Vector3(0, 1, 0), 0);
   private zoom = 1;
+  private lids = new Map<string, Lid>();
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new WebGLRenderer({ antialias: true });
@@ -44,7 +58,9 @@ export class WorldView {
   }
 
   async addMap(map: MapData, library: ModelLibrary): Promise<void> {
-    this.scene.add(await buildMap(map, library));
+    const built = await buildMap(map, library);
+    this.lids = built.lids;
+    this.scene.add(built.group);
   }
 
   /** Swaps in an edited map (loads the new one first, so there's no blank frame). */
@@ -52,7 +68,31 @@ export class WorldView {
     const next = await buildMap(map, library);
     const old = this.scene.getObjectByName("map");
     if (old) this.scene.remove(old);
-    this.scene.add(next);
+    this.lids = next.lids;
+    this.scene.add(next.group);
+  }
+
+  /**
+   * Opens or closes the object on cell x, z if it has open and close
+   * animations; with reduced motion it snaps to the end.
+   */
+  setOpen(x: number, z: number, open: boolean, still: boolean): void {
+    const lid = this.lids.get(`${x},${z}`);
+    if (!lid || lid.isOpen === open) return;
+    lid.isOpen = open;
+    lid.mixer.stopAllAction();
+    const clip = open ? lid.open : lid.close;
+    if (!clip) return;
+    const action = lid.mixer.clipAction(clip);
+    action.setLoop(LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.reset().play();
+    if (still) lid.mixer.update(clip.duration);
+  }
+
+  /** Advances the map's own animations (lids opening). */
+  update(dt: number): void {
+    for (const lid of this.lids.values()) lid.mixer.update(dt);
   }
 
   /** A clickable label floating over a ground cell (e.g. a portal's destination). Remove it with `remove`. */
@@ -146,17 +186,24 @@ export class WorldView {
   }
 }
 
-async function buildMap(map: MapData, library: ModelLibrary): Promise<Group> {
+async function buildMap(map: MapData, library: ModelLibrary): Promise<BuiltMap> {
   await library.preload(map.modelKeys());
   const group = new Group();
   group.name = "map";
-  const all: Placement[] = [...map.ground, ...map.objects];
-  for (const p of all) {
+  const lids = new Map<string, Lid>();
+  for (const p of map.ground) {
     const { object } = await library.instance(`${p.pack}/${p.model}`);
     placeAt(object, p);
     group.add(object);
   }
-  return group;
+  for (const p of map.objects) {
+    const { object, animations } = await library.instance(`${p.pack}/${p.model}`);
+    placeAt(object, p);
+    group.add(object);
+    const open = animations.find((a) => a.name === "open");
+    if (open) lids.set(`${p.x},${p.z}`, { mixer: new AnimationMixer(object), open, close: animations.find((a) => a.name === "close"), isOpen: false });
+  }
+  return { group, lids };
 }
 
 /** Puts a model on a cell, turned by quarter turns. */

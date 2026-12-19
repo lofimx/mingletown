@@ -36,4 +36,20 @@ describe("Inspector", () => {
     toggle().click();
     expect([body().hidden, toggle().getAttribute("aria-expanded")]).toEqual([false, "true"]);
   });
+
+  it("a banner is a sign: its text and switch change the map", () => {
+    const signs = new Palette([
+      { pack: "shop", model: "floor-wood", label: "Floor wood", kind: "floor", blocks: false },
+      { pack: "dungeon", model: "banner", label: "Banner", kind: "object", blocks: true, use: "sign" },
+    ]);
+    const changes: unknown[] = [];
+    const actions = new Proxy({}, { get: (_, name) => name === "setSign" ? (_c: unknown, i: number, sign: unknown) => changes.push([i, sign]) : () => {} }) as InspectorActions;
+    const withBanner = map.addObject(1, 1, { pack: "dungeon", model: "banner" }, true);
+    new Inspector(root(), signs, actions, (s) => s, storage()).render(withBanner, { x: 1, z: 1 });
+    const text = body().querySelector("textarea")!;
+    expect(body().querySelector(`label[for="${text.id}"]`)?.textContent).toBe("What the banner says");
+    text.value = "Welcome";
+    text.dispatchEvent(new Event("change"));
+    expect(changes).toEqual([[0, { text: "Welcome", dynamic: false }]]);
+  });
 });

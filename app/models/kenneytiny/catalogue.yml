@@ -12,6 +12,11 @@
 #             walk under, the tops of trees and lamps, cables). Every other
 #             object stands on its row and is drawn in depth order with people.
 #             Moderators can change an object's layer in the editor.
+#   uses:     what the action button does with an object, by kind: containers
+#             (small, barrel, chest, big_chest: Framework::Treasure's odds)
+#             and signs (text set in the map editor)
+#   opens:    { closed tile: open tile } for containers drawn open while open;
+#             containers without one show the coin over them instead
 #   names:    tile index => name, for search and tooltips; unnamed tiles are
 #             "<Pack> tile <index>"
 #   stamps:   multi-tile pieces placed in one go: rows of tile indices, top to
@@ -25,6 +30,10 @@ town:
   walkable: 3 4 17 29 74 78 92 93 105 113 114 115-119 123 124 127-129
   flat: 17 29 93 105 115-119 127-129
   overhead: 3 4 92 113 114
+  uses:
+    small: 107
+    barrel: 130
+    sign: 83
   names:
     0: Grass
     1: Grass with tufts
@@ -181,6 +190,11 @@ dungeon:
   walkable: 6 9-11 18 22 34 45-47 60-62 66 73 101-107 113-119 125-131
   flat: 60-62 66 101-107 113-119 125-131
   overhead: 6 9-11 18
+  uses:
+    chest: 90
+    big_chest: 89
+    barrel: 67 68
+  opens: { 90: 91 }
   names:
     0: Dark floor
     1: Stone wall, top left
@@ -543,6 +557,8 @@ ski:
   walkable: 6-9 20 21 32 33 36 41-46 48 53 57-59 62 63 74 75 84-131
   flat: 36 41 48 53 57-59 62 63 74 75 84-131
   overhead: 6 7 42-46
+  uses:
+    sign: 32 33
   names:
     0: Snow
     1: Piste edge, snow left
@@ -690,6 +706,9 @@ farm:
   walkable: 2 3 4-8 16-20 26 28-32 40-44 52-56 64-68 77 79-81 83 84 86-88 123-125 130
   flat: 4-8 16-20 28-32 40-44 52-56 64-68 77 79-81 83 84 86-88 125
   overhead: 2 3 26
+  uses:
+    small: 9 21 33 45 57 69 74
+    barrel: 11 23 35 47 59 71 75 76 85
   names:
     0: Furrow, top
     1: Watered furrow, top
@@ -842,6 +861,10 @@ factory:
   walkable: 103-107 115 116 121 122 127
   flat: 121 122
   overhead: 103-107 115 116 127
+  uses:
+    small: 73 96 123
+    barrel: 74 85 97 124
+    sign: 125 131
   names:
     0: Floor
     1: Floor, worn
@@ -996,6 +1019,8 @@ city:
   walkable: 67 68 85-87 90-92 101 103 104
   flat: 101
   overhead: 67 68 85-87 90-92
+  uses:
+    sign: 84 96
   names:
     0: Brown roof, top left
     1: Brown roof, top

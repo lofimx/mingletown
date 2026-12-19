@@ -1,3 +1,5 @@
+import type { SignSpec } from "../../../framework/editor/SignFields";
+
 /**
  * The Kenney Tiny map being edited: immutable. Every operation returns a new
  * map (or this same map when nothing changed, so History can compare by
@@ -8,10 +10,13 @@
 /** How an object is drawn: under people (flat), in depth order with them (standing), or over them (overhead). */
 export type Layer = "flat" | "standing" | "overhead";
 
+
 export interface PlacedTile {
   readonly tile: string;
   readonly blocks: boolean;
   readonly layer: Layer;
+  /** Signs only. */
+  readonly sign?: SignSpec;
 }
 
 /** An object's defaults when it's placed (from the catalogue). */
@@ -65,7 +70,9 @@ export class EditableTiles {
     const objects = new Map<string, PlacedTile[]>();
     for (const o of d.objects ?? []) {
       const key = cellKey(o.x, o.z);
-      objects.set(key, [...(objects.get(key) ?? []), { tile: o.tile, blocks: o.blocks === true, layer: o.layer ?? "standing" }]);
+      const placed: PlacedTile = { tile: o.tile, blocks: o.blocks === true, layer: o.layer ?? "standing" };
+      const sign = o.sign ? { sign: { text: String(o.sign.text ?? ""), dynamic: o.sign.dynamic === true } } : {};
+      objects.set(key, [...(objects.get(key) ?? []), { ...placed, ...sign }]);
     }
     const portals = new Map<string, PortalSpec>();
     for (const p of d.portals ?? []) portals.set(cellKey(p.x, p.z), { to: p.to, label: p.label, arrive: { x: p.arrive?.x ?? 0, z: p.arrive?.z ?? 0 } });
@@ -174,6 +181,12 @@ export class EditableTiles {
   setLayer(x: number, z: number, index: number, layer: Layer): EditableTiles {
     const o = this.objectsAt(x, z)[index];
     return o && o.layer !== layer ? this.updateObject(x, z, index, { layer }) : this;
+  }
+
+  setSign(x: number, z: number, index: number, sign: SignSpec): EditableTiles {
+    const o = this.objectsAt(x, z)[index];
+    if (!o || (o.sign?.text === sign.text && o.sign?.dynamic === sign.dynamic)) return this;
+    return this.updateObject(x, z, index, { sign: { ...sign } });
   }
 
   /**

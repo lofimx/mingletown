@@ -63,4 +63,17 @@ describe("RosterPanel", () => {
     panel.render([p("Alice"), p("Bob", 2)], "Alice", (u) => (u === "Bob" ? "call" : null));
     expect(list.querySelector("button")).toBe(button);
   });
+
+  it("in a combat space, says who's up for a fight", () => {
+    const fighter = { username: "Bo", character: "x", x: 0, z: 0, facing: 0, fighting: true };
+    panel.render([fighter], "Amy");
+    expect(list.querySelector(".mt-roster__fighter")).toBeNull();
+    panel.showFighters = true;
+    panel.render([fighter], "Amy");
+    const tag = list.querySelector("li[data-username=Bo] .mt-roster__fighter")!;
+    expect(tag.querySelector("svg[data-icon=sword][aria-hidden=true]")).not.toBeNull();
+    expect(list.querySelector("li[data-username=Bo]")!.textContent).toBe("Bo, up for a fight"); // the words are visually hidden
+    panel.render([{ ...fighter, fighting: false }], "Amy");
+    expect(list.querySelector(".mt-roster__fighter")).toBeNull();
+  });
 });

@@ -5,7 +5,7 @@
     <p>This space is private. Enter its password to come in.</p>
     <%= form_with url: pass_kenneymini_space_path(space), class: "km-form" do |f| %>
       <%= f.label :password %>
-      <%= f.password_field :password, required: true, autocomplete: "current-password", autofocus: true %>
+      <%= f.password_field :password, data: { password_toggle: true }, required: true, autocomplete: "current-password", autofocus: true %>
       <%= f.submit "Enter", class: "km-button" %>
     <% end %>
   <% else %>

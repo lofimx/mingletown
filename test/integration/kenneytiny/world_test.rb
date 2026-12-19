@@ -117,4 +117,12 @@ class Kenneytiny::WorldTest < ActionDispatch::IntegrationTest
     post kenneytiny_character_path, params: { character: "knight", back: "https://evil.example/" }
     assert_redirected_to kenneytiny_root_path
   end
+
+  test "the character page shows your Kenney Tiny coins" do
+    claimed("Dee")
+    log_in "Dee", password: "hunter2hunter2"
+    Kenneytiny::Player.for(username("Dee")).update!(coins: 25)
+    get new_kenneytiny_character_path
+    assert_select "[data-testid=coins]", /Coins: 25/
+  end
 end

@@ -45,6 +45,6 @@ class Kenneytiny::PlayerTest < ActiveSupport::TestCase
     player = Kenneytiny::Player.for(username("Lee"))
     player.update!(character: "ghost")
     player.enter(town_square)
-    assert_equal({ username: "Lee", character: "ghost", x: player.x, z: player.z, facing: 0.0 }, player.as_wire)
+    assert_equal({ username: "Lee", character: "ghost", x: player.x, z: player.z, facing: 0.0, fighting: false, hearts: 5 }, player.as_wire)
   end
 end

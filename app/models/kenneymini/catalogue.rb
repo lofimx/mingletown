@@ -16,7 +16,8 @@ module Kenneymini
 
     def self.object?(pack, model) = entry(pack, model)&.floor? == false
 
-    def self.as_json = all.map(&:to_h)
+    # For the editor, with what the action button does with each model (Usables).
+    def self.as_json = all.map { |e| e.to_h.merge(use: Usables::KINDS[e.key]).compact }
 
     def self.index = @index ||= all.index_by(&:key).freeze
   end

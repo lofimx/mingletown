@@ -21,8 +21,8 @@ module Kenneytiny
       layer = p["layer"]
       return error("The object at #{placed['x']}, #{placed['z']} has an unknown layer.") if layer && !Catalogue::LAYERS.include?(layer)
 
-      placed.merge("blocks" => p.key?("blocks") ? p["blocks"] == true : Catalogue.blocks?(placed["tile"]),
-                   "layer" => layer || Catalogue.layer(placed["tile"]))
+      with_sign(placed.merge("blocks" => p.key?("blocks") ? p["blocks"] == true : Catalogue.blocks?(placed["tile"]),
+                             "layer" => layer || Catalogue.layer(placed["tile"])), p)
     end
   end
 end

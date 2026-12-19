@@ -27,6 +27,27 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     assert_equal "character-knight", player("Alice").character
   end
 
+  test "the action button opens a chest next to you" do
+    data = plaza.map_data.deep_dup
+    data["objects"] << { "pack" => "dungeon", "model" => "chest", "x" => 9, "z" => 10, "rot" => 0, "blocks" => true } # just below where you arrive
+    plaza.update!(map_data: data)
+    Framework::Dice.rng = Struct.new(:value) { def rand = value }.new(0.0) # the likeliest find: 20 coins
+    claimed("Alice")
+
+    log_in_as "Alice", password: "hunter2hunter2"
+    go_into_town
+    choose "Knight", allow_label_click: true
+    click_on "Enter Kenney Mini"
+    join :without_media
+    assert_equal "9,9", self_cell
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Open the chest/
+    press "f"
+    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins in the chest!"
+    wait_until { player("Alice").coins == 20 }
+  ensure
+    Framework::Dice.reset!
+  end
+
   test "two players see each other arrive, move and leave" do
     using_session(:alice) { enter_world_as "Alice", character: "Lofstrand" }
     using_session(:bob) do

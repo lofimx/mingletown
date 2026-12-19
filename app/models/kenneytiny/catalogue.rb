@@ -8,7 +8,7 @@ module Kenneytiny
     # row in depth order with people, or over people.
     LAYERS = %w[ flat standing overhead ].freeze
 
-    Pack = Data.define(:key, :name, :columns, :ground, :walkable, :flat, :overhead, :names)
+    Pack = Data.define(:key, :name, :columns, :ground, :walkable, :flat, :overhead, :uses, :opens, :names)
     Stamp = Data.define(:id, :pack, :name, :layer, :rows) do
       # Every tile the stamp places.
       def refs = rows.flatten.compact
@@ -40,10 +40,17 @@ module Kenneytiny
       end
     end
 
+    # What the action button does with an object of this tile: a container
+    # kind (Framework::Treasure::KINDS), "sign", or nil.
+    def self.use(ref) = Tile.parse(ref).then { pack(it.pack).uses[it.index] }
+
+    # The tile a container is drawn as while open, if it has one.
+    def self.opened(ref) = Tile.parse(ref).then { |t| pack(t.pack).opens[t.index]&.then { "#{t.pack}:#{it}" } }
+
     def self.as_json
       @as_json ||= {
         packs: packs.map { { key: it.key, name: it.name, columns: it.columns, rows: Tile::ROWS, ground: it.ground.to_a.sort, walkable: it.walkable.to_a.sort,
-                       flat: it.flat.to_a.sort, overhead: it.overhead.to_a.sort, names: it.names } },
+                       flat: it.flat.to_a.sort, overhead: it.overhead.to_a.sort, uses: it.uses, names: it.names } },
         stamps: stamps.map(&:to_h)
       }.freeze
     end
@@ -53,7 +60,9 @@ module Kenneytiny
         yaml = YAML.load_file(Rails.root.join("app/models/kenneytiny/catalogue.yml"))
         packs = yaml.map do |key, p|
           Pack.new(key: key, name: p.fetch("name"), columns: Tile::PACKS.fetch(key),
-            ground: indices(p["ground"]), walkable: indices(p["walkable"]), flat: indices(p["flat"]), overhead: indices(p["overhead"]), names: p.fetch("names", {}).transform_keys(&:to_i).freeze)
+            ground: indices(p["ground"]), walkable: indices(p["walkable"]), flat: indices(p["flat"]), overhead: indices(p["overhead"]),
+            uses: p.fetch("uses", {}).flat_map { |kind, spec| indices(spec).map { [ it, kind ] } }.to_h.freeze,
+            opens: p.fetch("opens", {}).to_h { |closed, open| [ Integer(closed), Integer(open) ] }.freeze, names: p.fetch("names", {}).transform_keys(&:to_i).freeze)
         end
         stamps = yaml.flat_map do |key, p|
           p.fetch("stamps", []).map do |s|

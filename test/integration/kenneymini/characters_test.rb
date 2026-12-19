@@ -32,4 +32,18 @@ class Kenneymini::CharactersTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_kenneymini_character_path
     assert_equal "Pick one of the characters.", flash[:alert]
   end
+
+  test "the character page is where coins show (never the main screen)" do
+    claimed("Dee")
+    log_in "Dee", password: "hunter2hunter2"
+    Kenneymini::Player.for(username("Dee")).update!(coins: 1240)
+    get new_kenneymini_character_path
+    assert_select "[data-testid=coins]", /Coins: 1,240/
+    assert_select "[data-testid=coins]", text: /Claim your name/, count: 0
+
+    delete session_path
+    log_in "Zed"
+    get new_kenneymini_character_path
+    assert_select "[data-testid=coins]", /Coins: 0.*Claim your name/m
+  end
 end

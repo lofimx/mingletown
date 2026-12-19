@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   scope "/kenneytiny", module: :kenneytiny, as: :kenneytiny do
     root "spaces#index"
     resource :character, only: [ :new, :create ]
+    resource :combat, only: [ :update ], controller: "combat"
     resources :names, only: [ :index ]
 
     # Every space, for admins and world moderators.
@@ -59,6 +60,7 @@ Rails.application.routes.draw do
   scope "/kenneymini", module: :kenneymini, as: :kenneymini do
     root "spaces#index"
     resource :character, only: [ :new, :create ]
+    resource :combat, only: [ :update ], controller: "combat"
     resources :names, only: [ :index ]
     get "maps/:slug" => "spaces#legacy_map", as: :legacy_map # links from before Spaces: the town's maps
 

@@ -112,6 +112,12 @@
 }
 .kt-editor__stack [role=switch][aria-checked=true] { background: var(--kt-accent); color: #fff; border-color: var(--kt-accent); }
 .kt-editor__stack [role=switch][aria-checked=true]::before { content: "✓ " / ""; }
+.kt-editor__sign { display: grid; gap: 0.3rem; margin-top: 0.3rem; justify-items: start; }
+.kt-editor__sign label { font-size: 13px; }
+.kt-editor__sign-text {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 0.3rem 0.45rem; resize: vertical;
+  border-radius: 8px; border: 1px solid var(--kt-border); background: var(--kt-panel); color: var(--kt-text);
+}
 
 .kt-editor__errors { top: 76px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 20px)); padding: 0.6rem 0.9rem; border: 2px solid #c5221f; z-index: 3; }
 .kt-editor__errors[hidden] { display: none; }

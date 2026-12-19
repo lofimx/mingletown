@@ -1,3 +1,5 @@
+import { type Action, actionFor } from "./ActionKeys";
+
 /** Which direction keys are held. Each world turns these into a direction on its grid. */
 export interface DirectionKeys {
   readonly up: boolean;
@@ -17,14 +19,18 @@ const KEYS: Record<string, keyof DirectionKeys> = {
 const LETTERS_KEY = "km.letterKeys";
 
 /**
- * Tracks held movement keys, ignoring keys typed into form fields.
+ * Tracks held movement keys, ignoring keys typed into form fields, and reports
+ * the action keys (ActionKeys: use and attack).
  *
  * Arrow keys always walk. W/A/S/D are single-letter shortcuts, so they can be
  * turned off (WCAG 2.1.4): speech-input users can otherwise walk by accident.
+ * Action keys only act when the world itself (`[data-action-keys]`) or nothing
+ * has focus, so Space never fights a focused button or link.
  */
 export class KeyboardInput {
   private readonly held = new Set<keyof DirectionKeys>();
   onKeyDown: () => void = () => {};
+  onAction: (action: Action) => void = () => {};
   letters = KeyboardInput.lettersPreferred();
 
   /** The remembered W/A/S/D choice for this browser (on unless turned off). */
@@ -47,6 +53,12 @@ export class KeyboardInput {
 
   constructor(target: Window = window) {
     target.addEventListener("keydown", (e) => {
+      const action = actionFor(e.code, this.letters);
+      if (action && isWorldFocus(e.target)) {
+        e.preventDefault();
+        if (!e.repeat) this.onAction(action);
+        return;
+      }
       const dir = KEYS[e.code];
       if (!dir || isTyping(e.target)) return;
       if (!this.letters && e.code.startsWith("Key")) return;
@@ -76,6 +88,12 @@ function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return true;
   return target.closest("[data-captures-keys], dialog") !== null;
+}
+
+/** The world element itself, or nothing in particular (the page). */
+function isWorldFocus(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return true;
+  return target === document.body || target === document.documentElement || target.closest("[data-action-keys]") !== null;
 }
 
 function safeStorage(): Storage | null {

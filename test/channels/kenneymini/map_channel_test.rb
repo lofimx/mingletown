@@ -15,7 +15,7 @@ class Kenneymini::MapChannelTest < ActionCable::Channel::TestCase
     assert_broadcasts(@map.stream, 1) { subscribe map_id: @map.id }
     assert subscription.confirmed?
     assert_has_stream @map.stream
-    roster = transmissions.last
+    roster = transmissions.find { it["type"] == "roster" }
     assert_equal "roster", roster["type"]
     assert_equal [ "Rae" ], roster["players"].map { |p| p["username"] }
   end

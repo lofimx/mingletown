@@ -13,6 +13,11 @@ export interface PlayerState {
   readonly x: number;
   readonly z: number;
   readonly facing: number;
+  /** Up for a fight (Framework::CombatSwitch). */
+  readonly fighting?: boolean;
+  /** Hearts right now (Framework::Health), and when they're full again (ms), if hurt. */
+  readonly hearts?: number;
+  readonly refill_at?: number;
 }
 
 export function cellOf(pos: Vec2): string {

@@ -25,7 +25,7 @@ module Kenneymini
       entry = Catalogue.entry(placed["pack"], placed["model"])
       return error("#{placed['pack']}/#{placed['model']} isn't a placeable object.") unless entry && !entry.floor?
 
-      placed.merge("blocks" => p.key?("blocks") ? p["blocks"] == true : entry.blocks)
+      with_sign(placed.merge("blocks" => p.key?("blocks") ? p["blocks"] == true : entry.blocks), p)
     end
   end
 end

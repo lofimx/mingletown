@@ -4,6 +4,7 @@ module Kenneymini
       @characters = Character::ALL
       @selected = player.character # nil for first-time players: they pick explicitly
       @back = safe_back_path(params[:back])
+      @coins = player.coins
     end
 
     def create

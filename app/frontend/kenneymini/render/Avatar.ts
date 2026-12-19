@@ -1,4 +1,4 @@
-import { AnimationAction, AnimationMixer, DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
+import { AnimationAction, AnimationMixer, DoubleSide, LoopOnce, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { ModelLibrary } from "./ModelLibrary";
 import { angleDelta } from "../../framework/grid/Movement";
@@ -13,6 +13,9 @@ export class Avatar {
   private mixer: AnimationMixer | null = null;
   private idle: AnimationAction | null = null;
   private walk: AnimationAction | null = null;
+  private attack: AnimationAction | null = null;
+  private readonly heartsEl: HTMLElement;
+  private shownHearts: number | null = null;
   private moving = false;
   private target: Vec2;
   private targetFacing: number;
@@ -41,6 +44,10 @@ export class Avatar {
     const label = document.createElement("div");
     label.className = remote ? "km-label" : "km-label km-label--self";
     label.textContent = state.username;
+    this.heartsEl = document.createElement("span");
+    this.heartsEl.className = "km-label__hearts";
+    this.heartsEl.hidden = true;
+    label.append(this.heartsEl);
     const labelObject = new CSS2DObject(label);
     labelObject.position.set(0, 1.0, 0);
     this.root.add(labelObject);
@@ -61,6 +68,29 @@ export class Avatar {
     this.target = { x, z };
     this.targetFacing = facing;
     if (!this.remote) this.root.position.set(x, 0, z);
+  }
+
+  /** Jumps to a spot (a knock-out sends people back to the spawn). */
+  snapTo(x: number, z: number): void {
+    this.target = { x, z };
+    this.root.position.set(x, 0, z);
+  }
+
+  /** An attack: the character's melee swing, once. */
+  swing(): void {
+    const base = this.moving ? this.walk : this.idle;
+    if (!this.attack || !base) return;
+    this.attack.reset().play();
+    base.crossFadeTo(this.attack, 0.08, false);
+  }
+
+  /** Hearts on the name label, in a fight while hurt (null: hidden). */
+  setHearts(hearts: number | null, max: number): void {
+    if (hearts === this.shownHearts) return;
+    this.shownHearts = hearts;
+    this.heartsEl.hidden = hearts === null;
+    this.heartsEl.textContent = hearts === null ? "" : " " + "♥".repeat(hearts) + "♡".repeat(max - hearts);
+    if (hearts !== null) this.heartsEl.setAttribute("aria-label", `${hearts} of ${max} hearts`);
   }
 
   /** The "you can call this player" aura. */
@@ -108,6 +138,18 @@ export class Avatar {
     const walkClip = clip("walk");
     this.idle = idleClip ? this.mixer.clipAction(idleClip) : null;
     this.walk = walkClip ? this.mixer.clipAction(walkClip) : null;
+    const attackClip = clip("attack-melee-right");
+    if (attackClip) {
+      this.attack = this.mixer.clipAction(attackClip);
+      this.attack.setLoop(LoopOnce, 1);
+      this.attack.clampWhenFinished = true; // hold the last pose while fading back
+      this.mixer.addEventListener("finished", (e) => {
+        const base = this.moving ? this.walk : this.idle;
+        if (e.action !== this.attack || !base) return;
+        base.reset().play();
+        this.attack.crossFadeTo(base, 0.15, false);
+      });
+    }
     this.idle?.play();
   }
 }

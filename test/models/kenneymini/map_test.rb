@@ -60,4 +60,18 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
     Kenneymini::SeedMap.seed!
     assert_equal "Town Square", plaza.reload.name
   end
+
+  test "usables: Kenney Mini's chests, barrels, pots and baskets, and its banners as signs" do
+    o = ->(model, x, **extra) { { "pack" => model.split("/").first, "model" => model.split("/").last, "x" => x, "z" => 0, "rot" => 0, **extra } }
+    map = town.maps.new(map_data: { "objects" => [
+      o.("dungeon/chest", 0), o.("dungeon/barrel", 1), o.("dungeon/pot", 2), o.("shop/shopping-basket", 3),
+      o.("dungeon/banner", 4, "sign" => { "text" => "Welcome" }), o.("arena/banner", 5), o.("dungeon/coin", 6)
+    ] })
+    assert_equal [
+      { "x" => 0, "z" => 0, "kind" => "chest", "name" => "Chest" }, { "x" => 1, "z" => 0, "kind" => "barrel", "name" => "Barrel" },
+      { "x" => 2, "z" => 0, "kind" => "small", "name" => "Pot" }, { "x" => 3, "z" => 0, "kind" => "small", "name" => "Shopping basket" },
+      { "x" => 4, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "Welcome", "dynamic" => false },
+      { "x" => 5, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "", "dynamic" => false }
+    ], map.usables
+  end
 end

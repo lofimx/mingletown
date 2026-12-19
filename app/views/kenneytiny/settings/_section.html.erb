@@ -17,4 +17,26 @@
       <p class="mt-hint" id="kt-dm-hint">Show a browser notification when someone sends you a direct message while Kenney Tiny is in a background tab.</p>
     </li>
   </ul>
+
+  <%# Unlike the switches above, this one is your name's, not this browser's. %>
+  <h3 id="kt-combat">Fights</h3>
+  <p class="mt-hint">This one goes with your name, in every browser.</p>
+  <% if current_user %>
+    <% on_at = Kenneytiny::Player.find_by(username_key: current_username.key)&.combat_on_at %>
+    <%= form_with url: kenneytiny_combat_path, method: :patch, class: "mt-settings-form" do |f| %>
+      <% if on_at.nil? %>
+        <p>Up for a fight: <strong>off</strong>. In spaces that allow combat, people who are up for a fight can attack each other. Once you switch it on, it stays on for 24 hours.</p>
+        <%= hidden_field_tag :on, "1" %>
+        <%= f.submit "I'm up for a fight", class: "mt-button" %>
+      <% elsif Framework::CombatSwitch.may_turn_off?(on_at: on_at, now: Time.current) %>
+        <p>Up for a fight: <strong>on</strong>.</p>
+        <%= hidden_field_tag :on, "0" %>
+        <%= f.submit "Stop fighting", class: "mt-button mt-button--secondary" %>
+      <% else %>
+        <p>Up for a fight: <strong>on</strong>, until at least <%= tag.time Framework::CombatSwitch.locked_until(on_at).to_fs(:long), datetime: Framework::CombatSwitch.locked_until(on_at).iso8601 %>.</p>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="mt-hint">Set a password for your name (above) to join fights.</p>
+  <% end %>
 </section>

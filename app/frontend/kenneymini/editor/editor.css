@@ -117,6 +117,12 @@
 .km-editor__stack li > button { margin: 0.15rem 0.3rem 0 0; }
 .km-editor__stack [role=switch][aria-checked=true] { background: var(--km-accent); color: #fff; border-color: var(--km-accent); }
 .km-editor__stack [role=switch][aria-checked=true]::before { content: "✓ " / ""; }
+.km-editor__sign { display: grid; gap: 0.3rem; margin-top: 0.3rem; justify-items: start; }
+.km-editor__sign label { font-size: 13px; }
+.km-editor__sign-text {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 0.3rem 0.45rem; resize: vertical;
+  border-radius: 8px; border: 1px solid var(--km-border); background: var(--km-panel); color: var(--km-text);
+}
 
 .km-editor__errors { top: 76px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100vw - 20px)); padding: 0.6rem 0.9rem; border: 2px solid #c5221f; z-index: 3; }
 .km-editor__errors[hidden] { display: none; }

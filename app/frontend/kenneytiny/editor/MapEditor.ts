@@ -101,6 +101,8 @@ export class MapEditor {
       removeGround: (c) => this.change((m) => m.eraseGround(c.x, c.z), "Removed the ground."),
       setBlocks: (c, i, blocks) => this.change((m) => m.setBlocks(c.x, c.z, i, blocks), blocks ? "Blocks walking." : "Doesn't block walking."),
       setLayer: (c, i, layer) => this.change((m) => m.setLayer(c.x, c.z, i, layer), LAYER_MESSAGE[layer]),
+      setSign: (c, i, sign) => this.change((m) => m.setSign(c.x, c.z, i, sign),
+        sign.dynamic ? "Sign saved: visitors can write on it." : "Sign saved."),
       removeObject: (c, i) => this.change((m) => m.removeObject(c.x, c.z, i), "Removed."),
       pick: (tile) => this.panel.choose(this.palette.tileBrush(tile)),
       editPortal: (c) => this.openPortal(c),
