@@ -271,9 +271,9 @@ dungeon:
     86: Blacksmith
     87: Viking
     88: Barbarian
-    89: Chest
-    90: Chest, open
-    91: Gold chest
+    89: Big chest
+    90: Chest
+    91: Chest, open
     92: Mimic
     93: Cage, bottom left
     94: Cage, bottom
