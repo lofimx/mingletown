@@ -4,8 +4,8 @@ import { Announcer } from "../ui/Announcer";
 import { ActionButton } from "./ActionButton";
 import type { MapUsable } from "./Usables";
 
-const chest: MapUsable = { x: 3, z: 2, kind: "chest", name: "Chest", opened: "dungeon:91", text: "", dynamic: false };
-const sign: MapUsable = { x: 5, z: 2, kind: "sign", name: "Signpost", opened: null, text: "Hi", dynamic: false };
+const chest: MapUsable = { x: 3, z: 2, kind: "chest", name: "Chest", opened: "dungeon:91", text: "", dynamic: false, weapon: null };
+const sign: MapUsable = { x: 5, z: 2, kind: "sign", name: "Signpost", opened: null, text: "Hi", dynamic: false, weapon: null };
 const EAST = Math.PI / 2;
 
 describe("ActionButton", () => {
@@ -64,14 +64,14 @@ describe("ActionButton", () => {
   });
 
   it("shows and says what you found, then goes back to the prompt", () => {
-    const coins = vi.fn();
-    button.onCoins = coins;
+    const found = vi.fn();
+    button.onFound = found;
     button.update({ x: 2, z: 2 }, EAST, 0);
     spoken();
-    button.receive({ type: "found", x: 3, z: 2, kind: "chest", opened: true, coins: 20, kept: true });
-    expect(coins).toHaveBeenCalledWith(chest, 20);
-    expect(button.element.textContent).toBe("You found 20 coins in the chest!");
-    expect(spoken()).toBe("You found 20 coins in the chest!");
+    button.receive({ type: "found", x: 3, z: 2, kind: "chest", opened: true, coins: 20, weapon: { kind: "long_sword", name: "Long sword" }, kept: true, had: false });
+    expect(found).toHaveBeenCalledWith(chest, { coins: 20, weapon: "long_sword", kept: true });
+    expect(button.element.textContent).toBe("You found 20 coins and a long sword in the chest!");
+    expect(spoken()).toBe("You found 20 coins and a long sword in the chest!");
     vi.advanceTimersByTime(4000);
     expect(button.element.textContent).toBe("F Open the chest");
   });
@@ -90,6 +90,12 @@ describe("ActionButton", () => {
     expect(arrows.element.textContent).toBe("Space Open the chest");
     arrows.element.click();
     expect(sent).toEqual([["use", { x: 3, z: 2 }]]);
+  });
+
+  it("says when the server found it out of reach", () => {
+    expect(button.receive({ type: "out_of_reach", x: 3, z: 2 })).toBe(true);
+    expect(button.element.textContent).toBe("The chest is too far away.");
+    expect(spoken()).toBe("The chest is too far away.");
   });
 
   it("ignores other messages", () => {

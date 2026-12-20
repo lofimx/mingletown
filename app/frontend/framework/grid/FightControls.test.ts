@@ -21,6 +21,11 @@ describe("FightControls", () => {
     sent = [];
   });
 
+  it("the button has the HUD's tooltip (not the browser's), and is named for screen readers", () => {
+    const fights = make();
+    expect([fights.button.getAttribute("aria-label"), fights.button.dataset.tooltip, fights.button.title]).toEqual(["Attack", "Attack", ""]);
+  });
+
   it("attacks from the button, the key or a right-click, when you can fight here", () => {
     const fights = make();
     expect(fights.button.hidden).toBe(false);
@@ -49,6 +54,50 @@ describe("FightControls", () => {
     expect(swing).toHaveBeenCalledTimes(1); // not again when the server echoes it
     fights.attack(6000);
     expect(swing).toHaveBeenCalledTimes(2);
+  });
+
+  it("with a bow, you shoot instead of swinging: when the server says at whom, where you can fight", () => {
+    const fights = make();
+    const swing = vi.fn();
+    const shoot = vi.fn();
+    fights.onSwing = swing;
+    fights.onShoot = shoot;
+    fights.holding = () => "bow";
+    fights.attack(5000);
+    expect(swing).not.toHaveBeenCalled();
+    expect(shoot).not.toHaveBeenCalled();
+    expect(sent).toEqual([["attack", {}]]);
+    fights.receive({ type: "attacked", by: "Rae", target: "Sam", hit: false, weapon: "bow" });
+    expect(shoot).toHaveBeenCalledWith("Rae", "Sam", false);
+    expect(swing).not.toHaveBeenCalled();
+  });
+
+  it("anyone's bow shot flies an arrow; anyone else's sword swings", () => {
+    const fights = make();
+    const swing = vi.fn();
+    const shoot = vi.fn();
+    fights.onSwing = swing;
+    fights.onShoot = shoot;
+    fights.receive({ type: "attacked", by: "Sam", target: "Rae", hit: true, hearts: 4, weapon: "bow" });
+    expect(shoot).toHaveBeenCalledWith("Sam", "Rae", true);
+    fights.receive({ type: "attacked", by: "Sam", target: null, hit: false, weapon: "bow" });
+    expect(shoot).toHaveBeenCalledWith("Sam", null, false);
+    fights.receive({ type: "attacked", by: "Sam", target: null, hit: false, weapon: "sword" });
+    expect(swing).toHaveBeenCalledWith("Sam");
+    expect(shoot).toHaveBeenCalledTimes(2);
+  });
+
+  it("with a bow where you can't fight, the arrow flies for show at once", () => {
+    const peaceful = make(false, true);
+    const shoot = vi.fn();
+    const swing = vi.fn();
+    peaceful.onShoot = shoot;
+    peaceful.onSwing = swing;
+    peaceful.holding = () => "bow";
+    peaceful.attack();
+    expect(shoot).toHaveBeenCalledWith("Rae", null, false);
+    expect(swing).not.toHaveBeenCalled();
+    expect(spoken()).toBe("There's no fighting in this space.");
   });
 
   it("swings for show and says why not, and keeps the browser's menu, where you can't", () => {

@@ -8,6 +8,7 @@ module Framework
 
     included do
       belongs_to :map, class_name: "#{module_parent}::Map", optional: true
+      has_many :inventory_items, class_name: "#{module_parent}::InventoryItem", foreign_key: :player_id, inverse_of: :player
 
       validates :username_key, presence: true, uniqueness: true
       validates :character, inclusion: { in: module_parent::Character::ALL }, allow_nil: true
@@ -38,11 +39,39 @@ module Framework
     end
 
     # For other players: where they are, and for fights, whether they're up
-    # for one and their hearts (with when they're full again, in ms, if hurt).
+    # for one and their hearts (with when they're full again, in ms, if hurt),
+    # and the weapon they hold, if any.
     def as_wire(now: Time.current)
       hearts_now = Health.now(hearts: hearts, last_hit_at: last_hit_at, now: now)
       wire = { username: username, character: character, x: x, z: z, facing: facing, fighting: up_for_a_fight?, hearts: hearts_now }
+      wire[:weapon] = wielding if wielding
       hearts_now < Health::MAX ? wire.merge(refill_at: ((last_hit_at + Health::REFILL_AFTER).to_f * 1000).round) : wire
+    end
+
+    # The weapon kinds this player has kept, oldest first.
+    def weapons = inventory_items.order(:created_at, :id).pluck(:item)
+
+    # The weapon held (Weapons::Weapon), or nil for bare hands.
+    def weapon = Weapons.get(wielding)
+
+    # Keeps a weapon, held at once if the hands are empty. False if it isn't
+    # a weapon or is already kept (one of each).
+    def give(kind)
+      return false unless Weapons.get(kind)
+
+      inventory_items.create!(item: kind)
+      update!(wielding: kind) unless wielding
+      true
+    rescue ActiveRecord::RecordNotUnique
+      false
+    end
+
+    # Holds a kept weapon, or nothing (nil). False for one not kept.
+    def wield(kind)
+      return false unless kind.nil? || inventory_items.exists?(item: kind)
+
+      update!(wielding: kind)
+      true
     end
 
     # Up for a fight (CombatSwitch): switching on keeps the first time it was

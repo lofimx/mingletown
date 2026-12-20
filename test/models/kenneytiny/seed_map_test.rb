@@ -40,6 +40,33 @@ class Kenneytiny::SeedMapTest < ActiveSupport::TestCase
     end
   end
 
+  test "Town Square's houses open: the stone one into the Shop, the wooden one into the Cottage; each leads back" do
+    doors = MAPS["town-square"]["portals"].to_h { [ it["to"], [ it["x"], it["z"] ] ] }
+    assert_equal({ "dungeon" => [ 16, 9 ], "shop" => [ 14, 4 ], "cottage" => [ 3, 4 ] }, doors)
+    assert_equal [ "town-square" ], MAPS["shop"]["portals"].map { it["to"] }
+    assert_equal [ "town-square" ], MAPS["cottage"]["portals"].map { it["to"] }
+  end
+
+  test "the Shop sells at its anvil, and has nothing to take for free" do
+    usables = Kenneytiny::Map.new(map_data: MAPS["shop"]).usables
+    assert_equal [ [ 6, 3 ] ], usables.select { it["kind"] == "shop" }.map { it.values_at("x", "z") }
+    assert_not usables.any? { %w[ weapon rack ].include?(it["kind"]) }
+  end
+
+  test "an existing Town Square gets its house doors once, leaving the rest alone" do
+    old = MAPS["town-square"].deep_dup
+    old["portals"].select! { it["to"] == "dungeon" }
+    [ [ 14, 4 ], [ 3, 4 ] ].each do |x, z|
+      old["objects"].reject! { it["x"] == x && it["z"] == z }
+      old["objects"] << { "tile" => "town:85", "x" => x, "z" => z, "blocks" => true, "layer" => "standing" }
+    end
+    opened = Kenneytiny::SeedMap.with_house_doors(old)
+    assert_equal MAPS["town-square"]["portals"].sort_by { it["to"] }, opened["portals"].sort_by { it["to"] }
+    assert opened["objects"].none? { it["blocks"] && [ [ 14, 4 ], [ 3, 4 ] ].include?([ it["x"], it["z"] ]) }
+    assert old["portals"].one?, "the original is left alone"
+    assert_equal opened, Kenneytiny::SeedMap.with_house_doors(opened), "twice is the same as once"
+  end
+
   test "seeds the world's own space, public, with Town Square as its home map" do
     assert tiny_town.town?
     assert_equal "public", tiny_town.visibility
@@ -68,5 +95,10 @@ class Kenneytiny::SeedMapTest < ActiveSupport::TestCase
         assert_equal Kenneytiny::Catalogue.layer(o["tile"]), o["layer"], o.inspect
       end
     end
+  end
+
+  test "every seed map passes the map editor's checks" do
+    sizes = MAPS.transform_values { { "width" => it["width"], "height" => it["height"] } }
+    MAPS.each { |slug, data| assert Kenneytiny::MapValidator.call(data, destinations: sizes).ok?, slug }
   end
 end

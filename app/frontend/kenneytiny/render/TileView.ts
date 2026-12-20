@@ -17,6 +17,8 @@ export interface Figure {
   readonly highlighted?: boolean;
   /** Hearts to show over them (in a fight, while hurt), out of MAX_HEARTS. */
   readonly hearts?: number | null;
+  /** The weapon they hold, drawn small at their side, or null. */
+  readonly weapon?: TileRef | null;
 }
 
 /** A line between two players on a call together (visible to everyone). */
@@ -25,16 +27,20 @@ export interface CallLine {
   readonly to: Vec2;
 }
 
-/** What the action button changes on the map: open containers, and coins rising from them. */
+/** What changes on the map for a moment: open containers, finds (coins, weapons) rising from them, and flying arrows. */
 export interface Scene {
   /** Objects drawn as another tile for now (a chest, open). */
   readonly swaps: ReadonlyMap<TileObject, TileRef>;
-  /** Coins to draw over cells, lifted by +rise+ tiles. */
-  readonly coins: readonly { readonly x: number; readonly z: number; readonly rise: number; readonly alpha: number }[];
+  /** Tiles to draw over cells, lifted by +rise+ tiles. */
+  readonly rising: readonly { readonly tile: TileRef; readonly x: number; readonly z: number; readonly rise: number; readonly alpha: number }[];
+  /** Arrows to draw over cells, turned to +heading+ (x grows with sin, z with cos), lifted by +lift+ tiles. */
+  readonly arrows?: readonly { readonly x: number; readonly z: number; readonly heading: number; readonly lift: number; readonly alpha: number }[];
 }
 
-const NO_SCENE: Scene = { swaps: new Map(), coins: [] };
-const COIN: TileRef = { pack: "town", index: 93 };
+const NO_SCENE: Scene = { swaps: new Map(), rising: [] };
+const ARROW: TileRef = { pack: "town", index: 119 }; // drawn pointing up and right
+const ARROW_SIZE = 0.8; // of a tile
+const WEAPON_SIZE = 0.6; // of a tile
 const HEART: TileRef = { pack: "battle", index: 195 };
 const MAX_HEARTS = 5;
 
@@ -143,12 +149,13 @@ export class TileView {
     const people: Sprite[] = figures.map((f) => ({ x: f.x, z: f.z, draw: () => this.figure(f, camera) }));
     for (const sprite of drawOrder(objects, people)) sprite.draw();
     this.callLines(lines, camera, time);
-    for (const coin of scene.coins) {
+    for (const item of scene.rising) {
       ctx.save();
-      ctx.globalAlpha = coin.alpha;
-      this.tile(COIN, camera.originX + coin.x * T, camera.originY + (coin.z - coin.rise) * T, T);
+      ctx.globalAlpha = item.alpha;
+      this.tile(item.tile, camera.originX + item.x * T, camera.originY + (item.z - item.rise) * T, T);
       ctx.restore();
     }
+    for (const arrow of scene.arrows ?? []) this.arrow(arrow, camera);
     for (const f of figures) this.nameTag(f, camera);
     for (const f of figures) if (f.hearts != null) this.hearts(f, f.hearts, camera);
 
@@ -181,6 +188,35 @@ export class TileView {
     ctx.restore();
   }
 
+  /** An arrow, centred on its cell position and turned along its heading. */
+  private arrow(a: NonNullable<Scene["arrows"]>[number], camera: Camera): void {
+    const image = this.arrowImage();
+    if (!image) return;
+    const T = camera.tilePx;
+    const size = T * ARROW_SIZE;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = a.alpha;
+    ctx.translate(camera.originX + (a.x + 0.5) * T, camera.originY + (a.z + 0.5 - a.lift) * T);
+    ctx.rotate(Math.atan2(Math.cos(a.heading), Math.sin(a.heading)) + Math.PI / 4);
+    ctx.drawImage(image, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+
+  /** The arrow tile on its own (turned straight from the sheet, its neighbours' edges would show). */
+  private arrowImage(): HTMLCanvasElement | null {
+    if (this.arrowCut) return this.arrowCut;
+    const sheet = this.sheets.get(ARROW.pack);
+    if (!sheet) return null;
+    const cut = document.createElement("canvas");
+    cut.width = cut.height = TILE_PX;
+    const { sx, sy } = sourceOf(ARROW);
+    cut.getContext("2d")?.drawImage(sheet, sx, sy, TILE_PX, TILE_PX, 0, 0, TILE_PX, TILE_PX);
+    return (this.arrowCut = cut);
+  }
+
+  private arrowCut: HTMLCanvasElement | null = null;
+
   private tile(tile: TileRef, dx: number, dy: number, size: number): void {
     const sheet = this.sheets.get(tile.pack);
     if (!sheet) return;
@@ -209,14 +245,25 @@ export class TileView {
       ctx.ellipse(centre.x, centre.y + T * 0.38, T * 0.4, T * 0.14, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if (!f.flip) {
-      this.tile(f.tile, left, top, T);
+    this.mirrored(f.tile, left, top, T, f.flip);
+    if (f.weapon) {
+      // Held at their side, the way they face: small, mirrored with them.
+      const size = Math.round(T * WEAPON_SIZE);
+      const x = f.flip ? left - Math.round(T * 0.2) : left + T - size + Math.round(T * 0.2);
+      this.mirrored(f.weapon, x, top + Math.round(T * 0.35), size, f.flip);
+    }
+  }
+
+  private mirrored(tile: TileRef, left: number, top: number, size: number, flip: boolean): void {
+    if (!flip) {
+      this.tile(tile, left, top, size);
       return;
     }
+    const ctx = this.ctx;
     ctx.save();
-    ctx.translate(left + T, top);
+    ctx.translate(left + size, top);
     ctx.scale(-1, 1);
-    this.tile(f.tile, 0, 0, T);
+    this.tile(tile, 0, 0, size);
     ctx.restore();
   }
 

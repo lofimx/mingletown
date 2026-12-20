@@ -47,6 +47,10 @@ class Framework::TreasureTest < ActiveSupport::TestCase
     assert_in_delta 0.10, share(coins) { it == 300 }, 0.02
   end
 
+  test "weapon racks hold weapons, never coins" do
+    assert_equal [ 0 ], rolls("rack", 50).uniq
+  end
+
   test "an unknown kind is a programming error" do
     assert_raises(ArgumentError) { Treasure.roll("grass", rng: Random.new, turn: 0) }
   end

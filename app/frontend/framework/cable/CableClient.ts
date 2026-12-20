@@ -32,6 +32,8 @@ export class CableClient {
   private open = false;
   private closedForGood = false;
   onUnauthorized: () => void = () => {};
+  /** The socket opened (true) or closed (false); it reconnects by itself. */
+  onStatus: (open: boolean) => void = () => {};
 
   constructor(private readonly url = defaultUrl()) {}
 
@@ -39,11 +41,13 @@ export class CableClient {
     this.socket = new WebSocket(this.url, ["actioncable-v1-json", "actioncable-unsupported"]);
     this.socket.onopen = () => {
       this.open = true;
+      this.onStatus(true);
       for (const sub of this.subscriptions.values()) this.sendSubscribe(sub);
     };
     this.socket.onmessage = (event) => this.dispatch(JSON.parse(event.data as string));
     this.socket.onclose = () => {
       this.open = false;
+      if (!this.closedForGood) this.onStatus(false);
       if (!this.closedForGood) window.setTimeout(() => this.connect(), 2000);
     };
   }

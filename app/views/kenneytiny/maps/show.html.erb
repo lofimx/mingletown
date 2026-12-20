@@ -10,6 +10,9 @@
         video_mode: @map.video_mode,
         combat: space.combat?,
         player: player.as_wire.to_json,
+        weapons: Framework::Weapons.for_page(Kenneytiny::Weapons.art).to_json,
+        inventory: player.weapons.to_json,
+        moderator: moderator?,
         characters: Kenneytiny::Character::TILES.to_json,
         assets_url: Kenneytiny::SpritesHelper::ASSETS_URL,
         ready: "false"

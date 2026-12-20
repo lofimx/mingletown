@@ -32,7 +32,7 @@ class Kenneymini::SpacesTest < ActionDispatch::IntegrationTest
     space = Kenneymini::Space.find_by!(slug: "acme")
     assert_redirected_to kenneymini_space_path(space)
     assert_equal [ "Owner" ], space.moderators.pluck(:username)
-    assert_equal %w[ meeting-room plaza ], space.maps.pluck(:slug).sort
+    assert_equal %w[ meeting-room plaza shop ], space.maps.pluck(:slug).sort
 
     get kenneymini_root_path
     assert_select "[data-space=acme]", text: /Space moderator/

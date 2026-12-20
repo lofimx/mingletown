@@ -6,12 +6,14 @@ describe("parseUsables", () => {
     expect(parseUsables([
       { x: 1, z: 2, kind: "chest", name: "Chest", opened: "dungeon:91" },
       { x: 3, z: 2, kind: "sign", name: "Signpost", text: "Hi", dynamic: true },
+      { x: 5, z: 2, kind: "weapon", name: "Sword", weapon: "sword" },
       { x: "a", z: 2, kind: "chest" },
       { x: 4, z: 2, kind: 7 },
       "junk",
     ])).toEqual([
-      { x: 1, z: 2, kind: "chest", name: "Chest", opened: "dungeon:91", text: "", dynamic: false },
-      { x: 3, z: 2, kind: "sign", name: "Signpost", opened: null, text: "Hi", dynamic: true },
+      { x: 1, z: 2, kind: "chest", name: "Chest", opened: "dungeon:91", text: "", dynamic: false, weapon: null },
+      { x: 3, z: 2, kind: "sign", name: "Signpost", opened: null, text: "Hi", dynamic: true, weapon: null },
+      { x: 5, z: 2, kind: "weapon", name: "Sword", opened: null, text: "", dynamic: false, weapon: "sword" },
     ]);
     expect(parseUsables(undefined)).toEqual([]);
   });
@@ -22,15 +24,29 @@ describe("actionWords", () => {
     expect(actionWords({ kind: "chest", name: "Big chest" })).toBe("open the big chest");
     expect(actionWords({ kind: "small", name: "Seed sack" })).toBe("look in the seed sack");
     expect(actionWords({ kind: "sign", name: "Signpost" })).toBe("read the signpost");
+    expect(actionWords({ kind: "weapon", name: "Long sword" })).toBe("take the long sword");
+    expect(actionWords({ kind: "rack", name: "Weapon rack" })).toBe("search the weapon rack");
+    expect(actionWords({ kind: "shop", name: "Anvil" })).toBe("shop at the anvil");
   });
 });
 
 describe("foundWords", () => {
   it("says what you found, and whether you keep it", () => {
-    expect(foundWords({ opened: true, coins: 20, kept: true }, "Chest")).toBe("You found 20 coins in the chest!");
-    expect(foundWords({ opened: true, coins: 1, kept: true }, "Seed sack")).toBe("You found a coin in the seed sack!");
-    expect(foundWords({ opened: true, coins: 5, kept: false }, "Barrel")).toBe("You found 5 coins in the barrel. Claim your name to keep coins you find.");
-    expect(foundWords({ opened: true, coins: 0, kept: false }, "Pot")).toBe("Nothing in the pot.");
-    expect(foundWords({ opened: false, coins: 0, kept: false }, "Chest")).toBe("The chest is already open.");
+    const found = (coins: number, kept: boolean, weapon: string | null = null) => ({ opened: true, coins, kept, weapon, had: false });
+    const chest = { kind: "chest", name: "Chest" };
+    expect(foundWords(found(20, true), chest)).toBe("You found 20 coins in the chest!");
+    expect(foundWords(found(1, true), { kind: "small", name: "Seed sack" })).toBe("You found a coin in the seed sack!");
+    expect(foundWords(found(5, false), { kind: "barrel", name: "Barrel" })).toBe("You found 5 coins in the barrel. Claim your name to keep things you find.");
+    expect(foundWords(found(0, false), { kind: "small", name: "Pot" })).toBe("Nothing in the pot.");
+    expect(foundWords({ ...found(0, false), opened: false }, chest)).toBe("The chest is already open.");
+  });
+
+  it("says weapons found in containers, and taken from the map", () => {
+    const found = (coins: number, kept: boolean, weapon: string | null, had = false) => ({ opened: true, coins, kept, weapon, had });
+    expect(foundWords(found(20, true, "Axe"), { kind: "chest", name: "Chest" })).toBe("You found 20 coins and an axe in the chest!");
+    expect(foundWords(found(0, true, "Spear"), { kind: "rack", name: "Weapon rack" })).toBe("You found a spear in the weapon rack!");
+    expect(foundWords(found(0, true, "Sword"), { kind: "weapon", name: "Sword" })).toBe("You took the sword!");
+    expect(foundWords(found(0, false, "Sword", true), { kind: "weapon", name: "Sword" })).toBe("You already have a sword.");
+    expect(foundWords(found(0, false, "Sword"), { kind: "weapon", name: "Sword" })).toBe("You picked up the sword. Claim your name to keep things you find.");
   });
 });

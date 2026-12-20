@@ -10,6 +10,9 @@
         video_mode: @map.video_mode,
         combat: space.combat?,
         player: player.as_wire.to_json,
+        weapons: Framework::Weapons.for_page(Kenneymini::Weapons.art).to_json,
+        inventory: player.weapons.to_json,
+        moderator: moderator?,
         assets_url: "/kenneymini/assets",
         ready: "false"
       } do %>

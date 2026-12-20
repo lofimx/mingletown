@@ -34,7 +34,7 @@ class Kenneytiny::SpacesTest < ActionDispatch::IntegrationTest
     space = Kenneytiny::Space.find_by!(slug: "acme")
     assert_redirected_to kenneytiny_space_path(space)
     assert_equal [ "Owner" ], space.moderators.pluck(:username)
-    assert_equal %w[ dungeon town-square ], space.maps.pluck(:slug).sort
+    assert_equal %w[ cottage dungeon shop town-square ], space.maps.pluck(:slug).sort
 
     get kenneytiny_root_path
     assert_select "[data-space=acme]", text: /Space moderator/

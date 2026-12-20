@@ -45,18 +45,18 @@ class Kenneytiny::CombatTest < ActionCable::Channel::TestCase
   test "a direct hit costs a heart, and everyone sees it" do
     join "Rae", at: [ 4, 4 ]
     refill_at = (Time.current + 10.seconds).to_i * 1000
-    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: "Bo", hit: true, hearts: 4, refill_at: refill_at) { perform :attack }
+    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: "Bo", hit: true, hearts: 4, refill_at: refill_at, weapon: nil) { perform :attack }
     assert_equal 4, player("Bo").hearts
   end
 
   test "a glancing blow at 20% misses a 50% roll" do
     join "Rae", at: [ 5, 3 ] # Bo is beside you, not in front
-    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: "Bo", hit: false, hearts: 5, refill_at: nil) { perform :attack }
+    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: "Bo", hit: false, hearts: 5, refill_at: nil, weapon: nil) { perform :attack }
   end
 
   test "nobody in reach: a swing at the air" do
     join "Rae", at: [ 1, 1 ]
-    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: nil, hit: false) { perform :attack }
+    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: nil, hit: false, weapon: nil) { perform :attack }
   end
 
   test "one attack a second" do
@@ -105,5 +105,22 @@ class Kenneytiny::CombatTest < ActionCable::Channel::TestCase
     join "Rae", at: [ 1, 1 ]
     bo = transmissions.find { it["type"] == "roster" }["players"].find { it["username"] == "Bo" }
     assert_equal [ true, 3, (Time.current + 10.seconds).to_i * 1000 ], bo.values_at("fighting", "hearts", "refill_at")
+  end
+
+  test "a weapon reaches further, hits more often, and is named" do
+    player("Rae").give("spear") # +5%, a cell further
+    join "Rae", at: [ 3, 4 ]    # Bo is two cells ahead
+    assert_broadcast_on(@map.stream, type: "attacked", by: "Rae", target: "Bo", hit: true, hearts: 4,
+      refill_at: (Time.current + 10.seconds).to_i * 1000, weapon: "spear") { perform :attack }
+  end
+
+  test "holding: what you've kept, or nothing; everyone sees" do
+    player("Rae").give("spear")
+    player("Rae").give("sword")
+    join "Rae", at: [ 1, 1 ]
+    assert_broadcast_on(@map.stream, type: "wielded", username: "Rae", weapon: "sword") { perform :wield, weapon: "sword" }
+    assert_broadcast_on(@map.stream, type: "wielded", username: "Rae", weapon: nil) { perform :wield, weapon: nil }
+    assert_no_broadcasts(@map.stream) { perform :wield, weapon: "wand" }
+    assert_nil player("Rae").wielding
   end
 end

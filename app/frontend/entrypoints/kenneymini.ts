@@ -3,6 +3,7 @@ import "../framework/media/media.css";
 import "../framework/chat/chat.css";
 import "../kenneymini/kenneymini.css";
 import { KenneyMiniGame } from "../kenneymini/KenneyMiniGame";
+import { parseWeapons } from "../framework/grid/Weapons";
 import { MenuPages } from "../framework/ui/MenuPages";
 import { RosterPanel } from "../framework/ui/RosterPanel";
 import { CharacterPicker } from "../framework/ui/CharacterPicker";
@@ -45,6 +46,9 @@ if (root) {
       combat: data.combat === "true",
       assetsUrl: data.assetsUrl!,
       player: JSON.parse(data.player!),
+      weapons: parseWeapons(JSON.parse(data.weapons ?? "[]")),
+      inventory: JSON.parse(data.inventory ?? "[]") as string[],
+      moderator: data.moderator === "true",
     },
     new RosterPanel(root.querySelector("[data-testid=roster-count]")!, root.querySelector("#km-roster")!, "km"),
     root.querySelector("#km-overlay")!,

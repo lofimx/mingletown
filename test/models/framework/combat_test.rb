@@ -26,6 +26,18 @@ class Framework::CombatTest < ActiveSupport::TestCase
     assert_equal 0, chance([ 5, 3 ], facing: NORTH)
   end
 
+  test "a weapon adds to the chance, never past 98%, and reaches further" do
+    sword = Framework::Weapons.get("sword") # +15%, +1/4 cell
+    spear = Framework::Weapons.get("spear") # +5%, +1 cell
+    with = ->(target, weapon) { Framework::HitChance.for(attacker: { "x" => 5, "z" => 5, "facing" => EAST }, target: { "x" => target[0], "z" => target[1] }, weapon: weapon) }
+    assert_in_delta 0.98, with.([ 6, 5 ], sword), 0.001, "a direct hit: capped"
+    assert_in_delta 0.35, with.([ 5, 4 ], sword), 0.001, "a glancing blow, better by the bonus"
+    assert_in_delta 0.95, with.([ 7, 5 ], spear), 0.001, "two cells off with a spear: still full strength"
+    assert_in_delta 0.25, with.([ 7.5, 5 ], spear), 0.001, "the spear's edge of reach"
+    assert_equal 0, with.([ 6.8, 5 ], sword), "past a sword's reach"
+    assert_in_delta 0.9, with.([ 6, 5 ], nil), 0.001, "bare hands: as before"
+  end
+
   test "health: five hearts, one lost per hit, full again after 10 seconds without a hit" do
     now = Time.zone.parse("2026-12-19 12:00:00")
     assert_equal 5, Framework::Health::MAX

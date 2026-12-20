@@ -42,10 +42,40 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     assert_equal "9,9", self_cell
     assert_selector "[data-testid=action-prompt]", text: /F\s+Open the chest/
     press "f"
-    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins in the chest!"
+    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins and a sword in the chest!"
     wait_until { player("Alice").coins == 20 }
+    assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a sword']"
   ensure
     Framework::Dice.reset!
+  end
+
+  test "the Shop in the Plaza's tent sells a sword at its cash register" do
+    claimed("Alice")
+    log_in_as "Alice", password: "hunter2hunter2"
+    go_into_town
+    choose "Knight", allow_label_click: true
+    click_on "Enter Kenney Mini"
+    join :without_media
+    player("Alice").update!(coins: 900)
+
+    go_to "Shop"
+    assert_current_path "/kenneymini/spaces/town/maps/shop?from=plaza", wait: 30
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    assert_equal "4,5", self_cell
+    # In front of the counter, facing it (arrow keys walk the isometric screen's diagonals here).
+    player("Alice").update!(x: 4, z: 3, facing: Math::PI)
+    visit "/kenneymini/spaces/town/maps/shop"
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop at the cash register/
+    press "f"
+    within "dialog[data-testid=shop-dialog][open]" do
+      click_on "Buy the sword for 800 coins"
+      assert_selector ".mt-shop__coins", text: "100"
+    end
+    assert_announced "You bought the sword. You have 100 coins left."
+    press :escape
+    assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a sword']"
+    assert_equal [ 100, %w[ sword ] ], [ player("Alice").coins, player("Alice").weapons ]
   end
 
   test "two players see each other arrive, move and leave" do

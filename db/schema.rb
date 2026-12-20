@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["username_key"], name: "index_km_dm_locks_on_username_key", unique: true
+  end
+
+  create_table "km_inventory_items", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "item", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "item"], name: "index_km_inventory_items_on_player_id_and_item", unique: true
   end
 
   create_table "km_maps", force: :cascade do |t|
@@ -98,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
     t.integer "hearts", default: 5, null: false
     t.datetime "last_hit_at"
     t.datetime "last_attack_at"
+    t.string "wielding"
     t.index ["username_key"], name: "index_km_players_on_username_key", unique: true
   end
 
@@ -199,6 +207,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
     t.index ["username_key"], name: "index_kt_dm_locks_on_username_key", unique: true
   end
 
+  create_table "kt_inventory_items", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "item", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "item"], name: "index_kt_inventory_items_on_player_id_and_item", unique: true
+  end
+
   create_table "kt_maps", force: :cascade do |t|
     t.bigint "space_id", null: false
     t.string "slug", null: false
@@ -245,6 +260,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
     t.integer "hearts", default: 5, null: false
     t.datetime "last_hit_at"
     t.datetime "last_attack_at"
+    t.string "wielding"
     t.index ["map_id"], name: "index_kt_players_on_map_id"
     t.index ["username_key"], name: "index_kt_players_on_username_key", unique: true
   end
@@ -336,12 +352,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
     t.index ["username_key"], name: "index_users_on_username_key", unique: true
   end
 
+  add_foreign_key "km_inventory_items", "km_players", column: "player_id", on_delete: :cascade
   add_foreign_key "km_maps", "km_spaces", column: "space_id"
   add_foreign_key "km_opened_containers", "km_maps", column: "map_id"
   add_foreign_key "km_sign_notes", "km_maps", column: "map_id"
   add_foreign_key "km_space_passes", "km_spaces", column: "space_id"
   add_foreign_key "km_space_roles", "km_spaces", column: "space_id"
   add_foreign_key "km_treasure_rolls", "km_maps", column: "map_id"
+  add_foreign_key "kt_inventory_items", "kt_players", column: "player_id", on_delete: :cascade
   add_foreign_key "kt_maps", "kt_spaces", column: "space_id"
   add_foreign_key "kt_opened_containers", "kt_maps", column: "map_id"
   add_foreign_key "kt_players", "kt_maps", column: "map_id", on_delete: :nullify

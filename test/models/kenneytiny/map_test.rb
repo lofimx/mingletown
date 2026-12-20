@@ -28,12 +28,14 @@ class Kenneytiny::MapTest < ActiveSupport::TestCase
       { "tile" => "dungeon:90", "x" => 1, "z" => 1 },
       { "tile" => "town:16", "x" => 2, "z" => 1 },
       { "tile" => "town:83", "x" => 3, "z" => 1, "sign" => { "text" => "Dungeon ↓", "dynamic" => true } },
-      { "tile" => "town:107", "x" => 4, "z" => 1 }, { "tile" => "town:130", "x" => 4, "z" => 1 }
+      { "tile" => "town:107", "x" => 4, "z" => 1 }, { "tile" => "town:130", "x" => 4, "z" => 1 },
+      { "tile" => "dungeon:104", "x" => 5, "z" => 1 }
     ] })
     assert_equal [
       { "x" => 1, "z" => 1, "kind" => "chest", "name" => "Chest", "opened" => "dungeon:91" },
       { "x" => 3, "z" => 1, "kind" => "sign", "name" => "Signpost", "text" => "Dungeon ↓", "dynamic" => true },
-      { "x" => 4, "z" => 1, "kind" => "barrel", "name" => "Barrel" }
+      { "x" => 4, "z" => 1, "kind" => "barrel", "name" => "Barrel" },
+      { "x" => 5, "z" => 1, "kind" => "weapon", "name" => "Sword", "weapon" => "sword" }
     ], map.usables
     assert_equal "barrel", map.usable_at(4, 1)["kind"]
     assert_nil map.usable_at(2, 1)

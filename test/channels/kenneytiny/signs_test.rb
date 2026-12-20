@@ -39,6 +39,12 @@ class Kenneytiny::SignsTest < ActionCable::Channel::TestCase
     assert_no_broadcasts(@map.stream) { perform :write_sign, x: 4, z: 3, text: "graffiti" }
   end
 
+  test "a note carries where it was written from, so a move still on its way doesn't put the sign out of reach" do
+    join "Rae", at: [ 9, 9 ]
+    perform :write_sign, x: 2, z: 3, text: "Here", at: { "x" => 2, "z" => 2, "facing" => 0 } # as JSON arrives
+    assert_equal "Here", Kenneytiny::SignNote.last&.text
+  end
+
   test "a claimed name leaves a note on a dynamic sign; everyone on the map sees it" do
     join "Rae", at: [ 2, 2 ]
     perform :use, x: 2, z: 3

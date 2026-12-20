@@ -5,6 +5,7 @@ import "../kenneytiny/kenneytiny.css";
 import { CharacterPicker } from "../framework/ui/CharacterPicker";
 import { MenuPages } from "../framework/ui/MenuPages";
 import { KenneyTinyGame } from "../kenneytiny/KenneyTinyGame";
+import { parseWeapons } from "../framework/grid/Weapons";
 import { RosterPanel } from "../framework/ui/RosterPanel";
 import { PasswordToggle } from "../framework/ui/PasswordToggle";
 import { RevealWhen } from "../framework/ui/RevealWhen";
@@ -46,6 +47,9 @@ if (root) {
       combat: data.combat === "true",
       assetsUrl: data.assetsUrl!,
       player: JSON.parse(data.player!),
+      weapons: parseWeapons(JSON.parse(data.weapons ?? "[]")),
+      inventory: JSON.parse(data.inventory ?? "[]") as string[],
+      moderator: data.moderator === "true",
       characters: JSON.parse(data.characters!),
     },
     new RosterPanel(root.querySelector("[data-testid=roster-count]")!, root.querySelector("#kt-roster")!, "kt"),

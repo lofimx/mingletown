@@ -1,10 +1,12 @@
 import { CableClient, type Subscription } from "../framework/cable/CableClient";
 import { ActionButton } from "../framework/grid/ActionButton";
 import { inReach } from "../framework/grid/ActionTarget";
+import { arrowAt, flight, type Flight } from "../framework/grid/Arrows";
 import { COIN_MS, coinRise } from "../framework/grid/CoinRise";
 import { FightControls } from "../framework/grid/FightControls";
 import { heartsShown } from "../framework/grid/Fights";
 import { parseUsables, type MapUsable } from "../framework/grid/Usables";
+import type { Weapon } from "../framework/grid/Weapons";
 import { ChatAlerts } from "../framework/chat/ChatAlerts";
 import { ChatPanel } from "../framework/chat/ChatPanel";
 import { MAX_FRAME, WALK_SPEED, advance, facingFor } from "../framework/grid/Movement";
@@ -23,6 +25,9 @@ import { LocalMedia } from "../framework/media/LocalMedia";
 import { PreJoin } from "../framework/media/PreJoin";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { Announcer } from "../framework/ui/Announcer";
+import { ConnectionNotice } from "../framework/ui/ConnectionNotice";
+import { Inventory } from "../framework/ui/Inventory";
+import { Shop } from "../framework/ui/Shop";
 import { SignDialog } from "../framework/ui/SignDialog";
 import { listOf } from "../framework/ui/lists";
 import type { RosterPanel } from "../framework/ui/RosterPanel";
@@ -50,6 +55,12 @@ export interface GameConfig {
   readonly player: PlayerState;
   /** Character id -> tile ("dungeon:84"), from Kenneytiny::Character::TILES. */
   readonly characters: Readonly<Record<string, string>>;
+  /** Kenney Tiny's weapons, with their tiles (Framework::Weapons.for_page). */
+  readonly weapons: readonly Weapon[];
+  /** The weapon kinds you've kept. */
+  readonly inventory: readonly string[];
+  /** A moderator of this space (they may give themselves things). */
+  readonly moderator: boolean;
 }
 
 const HEARTBEAT_MS = 15_000;
@@ -57,6 +68,7 @@ const HOP_MS = 140; // the walking hop's half-period
 const STOPPED_AFTER_MS = 250; // a remote player with no news for this long is standing still
 const LUNGE_MS = 220; // an attack's lunge toward where you face
 const LUNGE = 0.3; // cells
+const COIN: TileRef = { pack: "town", index: 93 };
 
 interface Remote {
   shown: Vec2;
@@ -77,7 +89,8 @@ export class KenneyTinyGame {
   private readonly announcer: Announcer;
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private readonly remotes = new Map<string, Remote>();
-  private readonly avatars = new Map<string, string>();
+  /** Tiles as data URLs ("pack:index" => url), for video tiles and the inventory. */
+  private readonly tileImages = new Map<string, string>();
   private sheets!: ReadonlyMap<string, HTMLImageElement>;
   private view!: TileView;
   private map!: TileMap;
@@ -88,12 +101,17 @@ export class KenneyTinyGame {
   private actions!: ActionButton;
   private signs!: SignDialog;
   private fights!: FightControls;
+  private connection!: ConnectionNotice;
+  private inventory!: Inventory;
+  private shop!: Shop;
   /** When each player last swung (lowercase name => ms), for the lunge. */
   private readonly lunges = new Map<string, number>();
   /** Clicked a container or sign: use it on arrival. */
   private pendingUse: MapUsable | null = null;
-  /** Coins you found, rising from their containers: [x, z, found at]. */
-  private coins: [number, number, number][] = [];
+  /** Coins and weapons you found, rising from their containers. */
+  private rising: { tile: TileRef; x: number; z: number; at: number }[] = [];
+  /** Arrows in flight (or stuck where they landed, fading). */
+  private arrows: { flight: Flight; at: number }[] = [];
   private roster = Roster.empty();
   private rosterLoaded = false;
   private reporter = MoveReporter.start();
@@ -127,20 +145,32 @@ export class KenneyTinyGame {
     this.map = TileMap.parse(mapData);
     this.walk = Walkability.fromMap(this.map);
     const characterPacks = Object.values(this.config.characters).map((t) => parseTile(t).pack);
-    // "town" has the coin found in containers; "battle" the hearts shown in fights.
-    const extras = this.config.combat ? ["town", "battle"] : ["town"];
+    // "town" has the coin found in containers; "battle" the hearts shown in fights; then the weapons' sheets.
+    const weaponPacks = this.config.weapons.map((w) => parseTile(w.art).pack);
+    const extras = [...(this.config.combat ? ["town", "battle"] : ["town"]), ...weaponPacks];
     this.sheets = await loadSheets(this.config.assetsUrl, [...new Set([...this.map.packs(), ...characterPacks, ...extras])]);
 
     this.view = new TileView(this.root, this.sheets);
     this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
     this.actions.setUsables(parseUsables(mapData.usables));
-    this.actions.onCoins = (usable) => this.coins.push([usable.x, usable.z, performance.now()]);
+    this.actions.onFound = (usable, found) => this.found(usable, found);
     this.signs = new SignDialog(this.root, "kt", (action, data) => this.performAction(action, data), this.announcer);
     this.fights = new FightControls(this.root, this.announcer, (action, data) => this.performAction(action, data),
       this.config.username, this.config.combat, this.config.player.fighting === true);
     this.fights.listenForRightClick(this.view.canvas);
+    this.inventory = new Inventory(this.root, "kt", {
+      weapons: this.config.weapons, owned: this.config.inventory, holding: this.config.player.weapon ?? null,
+      picture: (w) => this.tilePicture(parseTile(w.art)), perform: (action, data) => this.performAction(action, data), announcer: this.announcer,
+      moderator: this.config.moderator,
+    });
+    this.shop = new Shop(this.root, "kt", {
+      weapons: this.config.weapons, picture: (w) => this.tilePicture(parseTile(w.art)),
+      perform: (action, data) => this.performAction(action, data), announcer: this.announcer, onBought: (kind) => this.inventory.add(kind),
+    });
     this.rosterPanel.showFighters = this.config.combat;
     this.fights.onSwing = (username) => this.lunges.set(username.toLowerCase(), performance.now());
+    this.fights.onShoot = (username, target, hit) => this.shoot(username, target, hit);
+    this.fights.holding = () => this.inventory.holding;
     this.fights.onStruck = (username, hearts, refillAt) => {
       const p = this.roster.get(username);
       if (p) this.setRoster(this.roster.with({ ...p, hearts, refill_at: refillAt }));
@@ -172,6 +202,9 @@ export class KenneyTinyGame {
 
   private connect(): void {
     this.cable.onUnauthorized = () => this.evicted();
+    this.connection = new ConnectionNotice(this.root, this.announcer);
+    this.connection.set(false); // until the socket opens
+    this.cable.onStatus = (open) => this.connection.set(open);
     this.subscription = this.cable.subscribe(
       { channel: "Kenneytiny::MapChannel", map_id: this.config.mapId },
       {
@@ -204,7 +237,7 @@ export class KenneyTinyGame {
   }
 
   private receive(msg: Record<string, unknown>): void {
-    if (this.actions.receive(msg) || this.signs.receive(msg) || this.fights.receive(msg)) return;
+    if (this.actions.receive(msg) || this.signs.receive(msg) || this.fights.receive(msg) || this.shop.receive(msg) || this.inventory.receive(msg)) return;
     switch (msg.type) {
       case "roster":
         this.setRoster(Roster.of(msg.players as PlayerState[]));
@@ -215,6 +248,14 @@ export class KenneyTinyGame {
       case "player_left":
         this.setRoster(this.roster.without(msg.username as string));
         break;
+      case "wielded": {
+        const username = msg.username as string;
+        const weapon = (msg.weapon as string | null) ?? undefined;
+        if (this.isSelf(username)) this.inventory.held(weapon ?? null);
+        const p = this.roster.get(username);
+        if (p) this.setRoster(this.roster.with({ ...p, weapon }));
+        break;
+      }
       case "player_moved":
         if (!this.isSelf(msg.username as string)) {
           this.setRoster(this.roster.moved(msg.username as string, msg.x as number, msg.z as number, msg.facing as number));
@@ -341,11 +382,11 @@ export class KenneyTinyGame {
       const shown = remote?.shown ?? p;
       const moving = remote ? now - remote.movedAt < STOPPED_AFTER_MS : false;
       figures.push(this.figureOf(p.username, p.character, this.lunged(p.username, shown, p.facing, now, still), p.facing, false,
-        hopping(moving), this.hovered === p.username, this.heartsOf(p)));
+        hopping(moving), this.hovered === p.username, this.heartsOf(p), p.weapon ?? null));
     }
     const me = this.roster.get(this.config.username);
     figures.push(this.figureOf(this.config.username, this.config.player.character, this.lunged(this.config.username, this.position, this.facing, now, still),
-      this.facing, true, hopping(this.moving), false, me ? this.heartsOf(me) : null));
+      this.facing, true, hopping(this.moving), false, me ? this.heartsOf(me) : null, this.inventory.holding));
     const lines: CallLine[] = [];
     for (const line of this.call?.lines() ?? []) {
       const from = this.positionOf(line.from);
@@ -355,18 +396,39 @@ export class KenneyTinyGame {
     this.view.draw(this.map, this.position, figures, lines, still ? 0 : now, this.scene(now, still));
   }
 
-  /** Open containers drawn open, and coins you found rising from theirs. */
+  /** Open containers drawn open, and what you found rising from them. */
   private scene(now: number, still: boolean): Scene {
     const swaps = new Map<TileObject, TileRef>();
     for (const [usable, object] of this.openable) {
       if (this.actions.isOpen(usable.x, usable.z)) swaps.set(object, parseTile(usable.opened!));
     }
-    this.coins = this.coins.filter(([, , at]) => now - at < COIN_MS);
-    const coins = this.coins.flatMap(([x, z, at]) => {
+    this.rising = this.rising.filter(({ at }) => now - at < COIN_MS);
+    const rising = this.rising.flatMap(({ tile, x, z, at }) => {
       const shown = coinRise(now - at, still);
-      return shown ? [{ x, z, ...shown }] : [];
+      return shown ? [{ tile, x, z, ...shown }] : [];
     });
-    return { swaps, coins };
+    this.arrows = this.arrows.filter(({ flight, at }) => arrowAt(flight, now - at, still));
+    const arrows = this.arrows.flatMap(({ flight, at }) => arrowAt(flight, now - at, still) ?? []);
+    return { swaps, rising, arrows };
+  }
+
+  /** Someone shot an arrow: it flies from them to their target, or the way they face. */
+  private shoot(username: string, target: string | null, hit: boolean): void {
+    const from = this.positionOf(username);
+    if (!from) return;
+    const facing = this.isSelf(username) ? this.facing : this.roster.get(username)?.facing ?? 0;
+    const at = target ? this.positionOf(target) : null;
+    this.arrows.push({ flight: flight(from, facing, at, hit), at: performance.now() });
+  }
+
+  /** You found coins or a weapon: they rise from where they were (side by side), and you keep a weapon that's new. */
+  private found(usable: MapUsable, found: { coins: number; weapon: string | null; kept: boolean }): void {
+    const at = performance.now();
+    const art = found.weapon ? this.config.weapons.find((w) => w.kind === found.weapon)?.art : undefined;
+    const both = found.coins > 0 && art !== undefined;
+    if (found.coins > 0) this.rising.push({ tile: COIN, x: usable.x - (both ? 0.3 : 0), z: usable.z, at });
+    if (art) this.rising.push({ tile: parseTile(art), x: usable.x + (both ? 0.3 : 0), z: usable.z, at });
+    if (found.weapon && found.kept) this.inventory.add(found.weapon);
   }
 
   /** Containers with an open tile, and the map object each one draws. */
@@ -385,13 +447,15 @@ export class KenneyTinyGame {
   private openableCache: [MapUsable, TileObject][] = [];
 
   /**
-   * Sends an action, after where we are right now: moves are only reported
-   * every 100 ms, and the server checks reach against the last one.
+   * Sends an action with where we are right now (`at`): moves are only
+   * reported every 100 ms, and the server checks reach from where we are.
+   * While not connected, says so instead.
    */
   private performAction(action: string, data: Record<string, unknown>): void {
     if (!this.subscription || this.leaving) return;
-    this.subscription.perform("move", { x: this.position.x, z: this.position.z, facing: this.facing });
-    this.subscription.perform(action, data);
+    if (!this.connection.online) return this.connection.refuse();
+    const at = this.position;
+    this.subscription.perform(action, { ...data, at: { x: at.x, z: at.z, facing: this.facing } });
   }
 
   /** Turns to face a neighbouring cell (to use what's on it). */
@@ -439,12 +503,13 @@ export class KenneyTinyGame {
   }
 
   private figureOf(name: string, character: string, at: Vec2, facing: number, self: boolean, hop: number, highlighted: boolean,
-                   hearts: number | null = null): Figure {
+                   hearts: number | null = null, weapon: string | null = null): Figure {
     // Sprites only flip left and right: facing straight up or down keeps the last side.
     const key = name.toLowerCase();
     const flip = facesLeftAfter(this.leftFacing.get(key) ?? false, facing);
     this.leftFacing.set(key, flip);
-    return { x: at.x, z: at.z, tile: this.tileOf(character), flip, name, self, hop, highlighted, hearts };
+    const art = weapon ? this.config.weapons.find((w) => w.kind === weapon)?.art : undefined;
+    return { x: at.x, z: at.z, tile: this.tileOf(character), flip, name, self, hop, highlighted, hearts, weapon: art ? parseTile(art) : null };
   }
 
   private tileOf(character: string): TileRef {
@@ -454,10 +519,22 @@ export class KenneyTinyGame {
   /** A player's character as a small picture, for their video tile when the camera is off. */
   private avatarFor(username: string): string | null {
     const character = this.isSelf(username) ? this.config.player.character : this.roster.get(username)?.character;
-    if (!character) return null;
-    const cached = this.avatars.get(character);
+    return character ? this.tileImage(this.tileOf(character)) : null;
+  }
+
+  /** A tile as a picture (decorative: the control around it is labelled), for the inventory. */
+  private tilePicture(tile: TileRef): HTMLElement {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = this.tileImage(tile) ?? "";
+    return img;
+  }
+
+  /** A tile, scaled up crisply, as a data URL (cached), or null before its sheet loads. */
+  private tileImage(tile: TileRef): string | null {
+    const key = `${tile.pack}:${tile.index}`;
+    const cached = this.tileImages.get(key);
     if (cached) return cached;
-    const tile = this.tileOf(character);
     const sheet = this.sheets.get(tile.pack);
     if (!sheet) return null;
     const size = TILE_PX * 4;
@@ -468,7 +545,7 @@ export class KenneyTinyGame {
     const { sx, sy } = sourceOf(tile);
     ctx.drawImage(sheet, sx, sy, TILE_PX, TILE_PX, 0, 0, size, size);
     const url = canvas.toDataURL();
-    this.avatars.set(character, url);
+    this.tileImages.set(key, url);
     return url;
   }
 

@@ -22,6 +22,9 @@ describe("attackWords", () => {
 
   it("swings at you", () => {
     expect(attackWords({ by: "Rae", target: "Bo", hit: true, hearts: 2 }, "Bo")).toBe("Rae hit you. You have 2 of 5 hearts.");
+    expect(attackWords({ by: "Rae", target: "Bo", hit: true, hearts: 2, weapon: "battle_axe" }, "Bo")).toBe("Rae hit you with a battle axe. You have 2 of 5 hearts.");
+    expect(attackWords({ by: "Rae", target: "Bo", hit: false, weapon: "axe" }, "Bo")).toBe("Rae swung at you with an axe and missed.");
+    expect(attackWords({ by: "Rae", target: "Bo", hit: true, hearts: 4, weapon: "spear" }, "Cy")).toBe("Rae hit Bo with a spear.");
     expect(attackWords({ by: "Rae", target: "Bo", hit: false, hearts: 5 }, "Bo")).toBe("Rae swung at you and missed.");
   });
 

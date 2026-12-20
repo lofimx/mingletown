@@ -45,23 +45,42 @@ class KenneytinyTest < ApplicationSystemTestCase
     assert_selector "#kt-game[data-zoom='#{zoom}']"
   end
 
-  test "the action button opens a chest next to you, and a claimed name keeps the coins" do
+  test "the action button opens a chest next to you, and a claimed name keeps the coins and the weapon" do
     data = town_square.map_data.deep_dup
     data["objects"] << { "tile" => "dungeon:90", "x" => 10, "z" => 8, "blocks" => true, "layer" => "standing" } # just below the spawn
     town_square.update!(map_data: data)
-    Framework::Dice.rng = Struct.new(:value) { def rand = value }.new(0.0) # the likeliest find: 20 coins
+    Framework::Dice.rng = Struct.new(:value) { def rand = value }.new(0.0) # the likeliest find: 20 coins, and the first weapon
     claimed("Alice")
 
     enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
     assert_selector "[data-testid=action-prompt]", text: /F\s+Open the chest/
     assert_accessible within: "[data-testid=action-prompt]"
+    assert_no_selector "[data-testid=inventory]", visible: true, wait: 0
     press "f"
-    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins in the chest!"
-    assert_announced "You found 20 coins in the chest!"
+    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins and a hammer in the chest!"
+    assert_announced "You found 20 coins and a hammer in the chest!"
     wait_until { tiny_player("Alice").coins == 20 }
+
+    # The hammer is held at once (empty hands), and shows in the inventory.
+    find("button[data-testid=inventory][aria-label='Inventory, holding a hammer']").click
+    within "dialog[data-testid=inventory-dialog][open]" do
+      assert_selector "h2", text: "Inventory"
+      assert_selector "label", text: /Hammer.*5% likelier to hit.*reaches a quarter of a cell further/m
+      assert_selector "input[type=radio][value=hammer]:checked"
+      choose "Bare hands", allow_label_click: true
+    end
+    assert_announced "Your hands are empty."
+    wait_until { tiny_player("Alice").wielding.nil? }
+    assert_accessible within: "dialog[data-testid=inventory-dialog]"
+    emulate_media "dark"
+    assert_accessible within: "dialog[data-testid=inventory-dialog]"
+    within("dialog[data-testid=inventory-dialog]") { click_on "Close" }
+    assert_selector "button[data-testid=inventory][aria-label=Inventory]"
 
     visit new_kenneytiny_character_path
     assert_selector "[data-testid=coins]", text: "Coins: 20"
+    assert_selector "[data-testid=weapons]", text: /Weapons:\s+Hammer/
+    assert_accessible within: "[data-testid=weapons]"
   ensure
     Framework::Dice.reset!
   end
@@ -133,6 +152,22 @@ class KenneytinyTest < ApplicationSystemTestCase
     Framework::Dice.reset!
   end
 
+  test "a sword lying about: take it, and others see you holding it" do
+    data = town_square.map_data.deep_dup
+    data["objects"] << { "tile" => "dungeon:104", "x" => 10, "z" => 8, "blocks" => false, "layer" => "standing" } # just below the spawn
+    town_square.update!(map_data: data)
+    claimed("Alice")
+
+    enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Take the sword/
+    press "f"
+    assert_announced "You took the sword!"
+    assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a sword']"
+    wait_until { tiny_player("Alice").wielding == "sword" }
+    press "f"
+    assert_announced "You already have a sword."
+  end
+
   test "a mouse user clicks a chest across the square to walk up and open it" do
     data = town_square.map_data.deep_dup
     data["objects"] << { "tile" => "dungeon:90", "x" => 13, "z" => 7, "blocks" => true, "layer" => "standing" }
@@ -143,7 +178,7 @@ class KenneytinyTest < ApplicationSystemTestCase
     # (9.5, 6.5), is the canvas's. CSS pixels per cell = zoom x 16.
     tile = find("#kt-game")["data-zoom"].to_i * 16
     click_at tiny_canvas, dx: 3.5 * tile, dy: 0.5 * tile
-    assert_selector "[data-testid=action-prompt]", text: "Claim your name to keep coins you find.", wait: 15
+    assert_selector "[data-testid=action-prompt]", text: "Claim your name to keep things you find.", wait: 15
   end
 
   test "clicking the ground walks you there" do
@@ -178,6 +213,58 @@ class KenneytinyTest < ApplicationSystemTestCase
       assert_selector "[data-testid=roster-count]", text: "1 online", wait: 10
       assert_announced "Bob left Town Square."
     end
+  end
+
+  test "the Shop: through the stone house's door, buy a dagger at the anvil" do
+    claimed("Alice")
+    enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
+    tiny_player("Alice").update!(coins: 450)
+
+    find(".kt-portal", text: "Shop").click # walks you through the door
+    assert_current_path "/kenneytiny/spaces/town/maps/shop?from=town-square", wait: 30
+    assert_tiny_ready
+    assert_equal "6,6", tiny_cell
+    tiny_walk :arrow_up
+    tiny_walk :arrow_up
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop at the anvil/
+    press "f"
+
+    within "dialog[data-testid=shop-dialog][open]" do
+      assert_selector "h2", text: "Shop"
+      assert_selector ".mt-shop__coins", text: "450"
+      assert_selector "button[aria-label='Buy the sword for 800 coins'][aria-disabled=true]"
+      click_on "Buy the dagger for 400 coins"
+      assert_selector ".mt-shop__coins", text: "50"
+      assert_selector ".mt-shop__item", text: /Dagger.*Owned/m
+    end
+    assert_announced "You bought the dagger. You have 50 coins left."
+    assert_accessible within: "dialog[data-testid=shop-dialog]"
+    press :escape
+    assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a dagger']"
+    assert_equal [ 50, %w[ dagger ] ], [ tiny_player("Alice").coins, tiny_player("Alice").weapons ]
+  end
+
+  test "the wooden house's door leads into the Cottage" do
+    enter_tiny_as "Alice", character: "Knight"
+    find(".kt-portal", text: "Cottage").click
+    assert_current_path "/kenneytiny/spaces/town/maps/cottage?from=town-square", wait: 30
+    assert_tiny_ready
+    assert_selector ".kt-hud__map", text: "Cottage"
+  end
+
+  test "moderators give themselves every weapon and coins from the inventory" do
+    Kenneytiny::Moderator.grant!(claimed("Alice"))
+    enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
+    find("button[data-testid=inventory][aria-label=Inventory]").click
+    within "dialog[data-testid=inventory-dialog][open]" do
+      click_on "Give me every weapon"
+      assert_selector "input[type=radio][value=wand]", visible: :all
+      click_on "Give me 1,000 coins"
+    end
+    assert_announced "You gave yourself 1,000 coins."
+    assert_accessible within: "dialog[data-testid=inventory-dialog]"
+    wait_until { tiny_player("Alice").coins == 1000 }
+    assert_equal Kenneytiny::Weapons.kinds.sort, tiny_player("Alice").weapons.sort
   end
 
   test "portals lead down to the Dungeon and back up" do

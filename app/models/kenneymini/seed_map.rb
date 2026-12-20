@@ -1,12 +1,18 @@
 module Kenneymini
-  # The world's own space (Kenney Mini Town) and its hand-authored maps.
+  # The world's own space (Kenney Mini Town) and its hand-authored maps: the
+  # Plaza (home), the Meeting Room, and the Shop in the Plaza's tent (weapons
+  # for coins, at the cash register).
   module SeedMap
     PLAZA_PORTAL = [ 10, 12 ].freeze
     MEETING_ROOM_PORTAL = [ 5, 8 ].freeze
+    TENT = [ 17, 11 ].freeze # the Plaza's tent: the way into the Shop
+    SHOP_PORTAL = [ 4, 7 ].freeze # the Shop's way out
+    TENT_PORTAL = { "x" => TENT[0], "z" => TENT[1], "to" => "shop", "label" => "Shop", "arrive" => { "x" => SHOP_PORTAL[0], "z" => SHOP_PORTAL[1] - 2 } }.freeze
 
     MAPS = {
       "plaza" => { name: "Plaza", video_mode: "explicit", capacity: nil },
-      "meeting-room" => { name: "Meeting Room", video_mode: "room", capacity: 6 }
+      "meeting-room" => { name: "Meeting Room", video_mode: "room", capacity: 6 },
+      "shop" => { name: "Shop", video_mode: "proximity", capacity: nil }
     }.freeze
 
     # Creates any seed map that doesn't exist yet. Never touches existing maps:
@@ -20,6 +26,20 @@ module Kenneymini
         end
       end
       town.update!(home_map: town.maps.find_by(slug: "plaza")) unless town.home_map
+    end
+
+    # Opens the tent in an existing Plaza (+map_data+, which this doesn't
+    # change): it stops blocking and becomes the portal to the Shop, unless
+    # that cell has a portal already. For the one-time migration that added
+    # the Shop (seeds never touch existing maps).
+    def self.with_shop_tent(map_data)
+      data = map_data.deep_dup
+      portals = data["portals"] ||= []
+      return data if portals.any? { it["x"] == TENT[0] && it["z"] == TENT[1] }
+
+      data["objects"].each { it["blocks"] = false if it["x"] == TENT[0] && it["z"] == TENT[1] }
+      portals << TENT_PORTAL.deep_dup
+      data
     end
 
     def self.plaza
@@ -54,9 +74,8 @@ module Kenneymini
       b.object("forest", "plant", 7, 9, blocks: false)
       b.object("forest", "plant", 12, 9, blocks: false)
       b.object("dungeon", "barrel", 2, 11)
-      b.object("forest", "tent", 17, 11, rot: 3)
-
       b.portal(*PLAZA_PORTAL, to: "meeting-room", label: "Meeting Room", arrive: [ 5, 6 ])
+      b.portal(*TENT, to: "shop", label: "Shop", arrive: [ SHOP_PORTAL[0], SHOP_PORTAL[1] - 2 ], pack: "forest", model: "tent", rot: 3)
       b.build(spawn: [ 9, 9 ])
     end
 
@@ -75,6 +94,26 @@ module Kenneymini
 
       b.portal(*MEETING_ROOM_PORTAL, to: "plaza", label: "Plaza", arrive: [ 10, 11 ])
       b.build(spawn: [ 5, 6 ])
+    end
+
+    # Inside the tent: an armoury, where the cash register sells weapons.
+    def self.shop
+      b = MapBuilder.new(width: 9, height: 8)
+      b.room(x: 0..8, z: 0..7, pack: "arena", floor: "floor", door_x: SHOP_PORTAL[0])
+      [ [ 2, 4 ], [ 6, 4 ] ].each { |x, z| b.ground("arena", "floor-detail", x, z) }
+
+      b.object("shop", "cash-register", 4, 2) # the shop
+      b.object("dungeon", "table", 3, 2)
+      b.object("dungeon", "table", 5, 2)
+      b.object("dungeon", "shield-round", 1, 1)
+      b.object("dungeon", "shield-rectangle", 7, 1)
+      b.object("arena", "trophy", 1, 4)
+      b.object("arena", "statue", 7, 4)
+      b.object("dungeon", "barrel", 1, 6)
+      b.object("dungeon", "barrel", 7, 6)
+
+      b.portal(*SHOP_PORTAL, to: "plaza", label: "Plaza", arrive: [ TENT[0] - 1, TENT[1] ])
+      b.build(spawn: [ SHOP_PORTAL[0], SHOP_PORTAL[1] - 2 ])
     end
   end
 end

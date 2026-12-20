@@ -13,8 +13,12 @@
 #             object stands on its row and is drawn in depth order with people.
 #             Moderators can change an object's layer in the editor.
 #   uses:     what the action button does with an object, by kind: containers
-#             (small, barrel, chest, big_chest: Framework::Treasure's odds)
-#             and signs (text set in the map editor)
+#             (small, barrel, chest, big_chest: Framework::Treasure's odds),
+#             signs (text set in the map editor) and shops (weapons for
+#             coins: Framework::Shop)
+#   weapons:  { tile: weapon kind } (Framework::Weapons): weapons lying about,
+#             which players can take; the first tile of each kind, in pack
+#             order, is that weapon's picture everywhere
 #   opens:    { closed tile: open tile } for containers drawn open while open;
 #             containers without one show the coin over them instead
 #   names:    tile index => name, for search and tooltips; unnamed tiles are
@@ -34,6 +38,7 @@ town:
     small: 107
     barrel: 130
     sign: 83
+  weapons: { 115: hammer, 116: pitchfork, 118: bow, 127: axe, 128: mace, 129: pickaxe }
   names:
     0: Grass
     1: Grass with tufts
@@ -194,7 +199,9 @@ dungeon:
     chest: 90
     big_chest: 89
     barrel: 67 68
+    shop: 74
   opens: { 90: 91 }
+  weapons: { 103: dagger, 104: sword, 105: broadsword, 106: long_sword, 107: club, 117: hammer, 118: battle_axe, 119: axe, 129: wand, 130: staff, 131: spear }
   names:
     0: Dark floor
     1: Stone wall, top left
@@ -865,6 +872,7 @@ factory:
     small: 73 96 123
     barrel: 74 85 97 124
     sign: 125 131
+  weapons: { 122: hammer }
   names:
     0: Floor
     1: Floor, worn

@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Kenneymini::MapValidatorTest < ActiveSupport::TestCase
-  DESTINATIONS = { "plaza" => { "width" => 20, "height" => 14 }, "meeting-room" => { "width" => 11, "height" => 9 } }.freeze
+  DESTINATIONS = { "plaza" => { "width" => 20, "height" => 14 }, "meeting-room" => { "width" => 11, "height" => 9 }, "shop" => { "width" => 9, "height" => 8 } }.freeze
 
   def floor(x, z) = { "pack" => "skate", "model" => "floor-concrete", "x" => x, "z" => z, "rot" => 0 }
 
@@ -15,6 +15,7 @@ class Kenneymini::MapValidatorTest < ActiveSupport::TestCase
   test "the seed maps are valid" do
     assert validate(Kenneymini::SeedMap.plaza).ok?, validate(Kenneymini::SeedMap.plaza).errors.inspect
     assert validate(Kenneymini::SeedMap.meeting_room).ok?
+    assert validate(Kenneymini::SeedMap.shop).ok?
   end
 
   test "a small valid map is normalised" do

@@ -30,18 +30,18 @@ end
 class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
   test "soft delete hides a map from players and portals, and restore brings both back" do
     room = meeting_room
-    assert_equal [ "meeting-room" ], plaza.visible_portals.map { it["to"] }
+    assert_equal %w[ meeting-room shop ], plaza.visible_portals.map { it["to"] }
 
     room.soft_delete!
     assert room.deleted?
     assert_not_includes Kenneymini::Map.live, room
     assert_includes Kenneymini::Map.deleted, room
-    assert_empty plaza.visible_portals
-    assert_equal [ "meeting-room" ], plaza.portals.map { it["to"] }, "the portal is kept for a restore"
-    assert_empty plaza.player_map_data["portals"]
+    assert_equal [ "shop" ], plaza.visible_portals.map { it["to"] }
+    assert_equal %w[ meeting-room shop ], plaza.portals.map { it["to"] }, "the portal is kept for a restore"
+    assert_equal [ "shop" ], plaza.player_map_data["portals"].map { it["to"] }
 
     room.restore!
-    assert_equal [ "meeting-room" ], plaza.reload.visible_portals.map { it["to"] }
+    assert_equal %w[ meeting-room shop ], plaza.reload.visible_portals.map { it["to"] }
   end
 
   test "a space's home map can't be deleted" do
@@ -61,17 +61,30 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
     assert_equal "Town Square", plaza.reload.name
   end
 
-  test "usables: Kenney Mini's chests, barrels, pots and baskets, and its banners as signs" do
+  test "usables: Kenney Mini's chests, barrels, pots and baskets, its banners as signs and cash registers as shops" do
     o = ->(model, x, **extra) { { "pack" => model.split("/").first, "model" => model.split("/").last, "x" => x, "z" => 0, "rot" => 0, **extra } }
     map = town.maps.new(map_data: { "objects" => [
       o.("dungeon/chest", 0), o.("dungeon/barrel", 1), o.("dungeon/pot", 2), o.("shop/shopping-basket", 3),
-      o.("dungeon/banner", 4, "sign" => { "text" => "Welcome" }), o.("arena/banner", 5), o.("dungeon/coin", 6)
+      o.("dungeon/banner", 4, "sign" => { "text" => "Welcome" }), o.("arena/banner", 5), o.("dungeon/coin", 6),
+      o.("arena/weapon-rack", 7), o.("forest/weapon-bow", 8), o.("characters/weapon-shooter", 9), o.("shop/cash-register", 10)
     ] })
     assert_equal [
       { "x" => 0, "z" => 0, "kind" => "chest", "name" => "Chest" }, { "x" => 1, "z" => 0, "kind" => "barrel", "name" => "Barrel" },
       { "x" => 2, "z" => 0, "kind" => "small", "name" => "Pot" }, { "x" => 3, "z" => 0, "kind" => "small", "name" => "Shopping basket" },
       { "x" => 4, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "Welcome", "dynamic" => false },
-      { "x" => 5, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "", "dynamic" => false }
+      { "x" => 5, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "", "dynamic" => false },
+      { "x" => 7, "z" => 0, "kind" => "rack", "name" => "Weapon rack" },
+      { "x" => 8, "z" => 0, "kind" => "weapon", "name" => "Bow", "weapon" => "bow" },
+      { "x" => 10, "z" => 0, "kind" => "shop", "name" => "Cash register" }
     ], map.usables
+  end
+
+  test "weapons: Kenney Mini has swords, spears and bows, held as the characters pack's models" do
+    assert_equal %w[ bow spear sword ], Kenneymini::Weapons.kinds.sort
+    assert_equal "characters/weapon-sword", Kenneymini::Weapons.art.fetch("sword")
+    Kenneymini::Weapons::MODELS.each do |model, kind|
+      assert Framework::Weapons.get(kind), model
+      assert Kenneymini::Catalogue.entry(*model.split("/")), "#{model} is in the catalogue"
+    end
   end
 end

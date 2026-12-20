@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Kenneymini::SeedMapTest < ActiveSupport::TestCase
-  MAPS = { "plaza" => Kenneymini::SeedMap.plaza, "meeting-room" => Kenneymini::SeedMap.meeting_room }.freeze
+  MAPS = Kenneymini::SeedMap::MAPS.to_h { |slug, _| [ slug, Kenneymini::SeedMap.public_send(slug.underscore) ] }.freeze
 
   MAPS.each do |slug, data|
     test "#{slug}: covers its floor and keeps the spawn free" do
@@ -34,9 +34,29 @@ class Kenneymini::SeedMapTest < ActiveSupport::TestCase
     end
   end
 
-  test "Plaza and the Meeting Room link to each other" do
-    assert_equal [ "meeting-room" ], MAPS["plaza"]["portals"].map { |p| p["to"] }
+  test "the Plaza links to the Meeting Room and, through its tent, the Shop; each links back" do
+    assert_equal %w[ meeting-room shop ], MAPS["plaza"]["portals"].map { |p| p["to"] }
     assert_equal [ "plaza" ], MAPS["meeting-room"]["portals"].map { |p| p["to"] }
+    assert_equal [ "plaza" ], MAPS["shop"]["portals"].map { |p| p["to"] }
+    tent = MAPS["plaza"]["objects"].find { it["model"] == "tent" }
+    assert_equal [ 17, 11, false ], tent.values_at("x", "z", "blocks"), "the tent is the portal"
+  end
+
+  test "the Shop sells at its cash register, and has nothing to take for free" do
+    usables = Kenneymini::Map.new(map_data: MAPS["shop"]).usables
+    assert_equal [ "shop" ], usables.map { it["kind"] }.uniq - %w[ barrel sign ]
+    assert_not usables.any? { %w[ weapon rack ].include?(it["kind"]) }
+  end
+
+  test "an existing Plaza gets the tent's portal to the Shop once, leaving the rest alone" do
+    old = MAPS["plaza"].deep_dup
+    old["portals"].reject! { it["to"] == "shop" }
+    old["objects"].find { it["model"] == "tent" }["blocks"] = true
+    opened = Kenneymini::SeedMap.with_shop_tent(old)
+    assert_equal MAPS["plaza"]["portals"].sort_by { it["to"] }, opened["portals"].sort_by { it["to"] }
+    assert_equal false, opened["objects"].find { it["model"] == "tent" }["blocks"]
+    assert_equal true, old["objects"].find { it["model"] == "tent" }["blocks"], "the original is left alone"
+    assert_equal opened, Kenneymini::SeedMap.with_shop_tent(opened), "twice is the same as once"
   end
 
   test "seeding sets each map's video mode and capacity" do
@@ -45,5 +65,10 @@ class Kenneymini::SeedMapTest < ActiveSupport::TestCase
     room = Kenneymini::Map.find_by!(slug: "meeting-room")
     assert_equal [ "explicit", nil ], [ plaza.video_mode, plaza.capacity ]
     assert_equal [ "room", 6 ], [ room.video_mode, room.capacity ]
+  end
+
+  test "every seed map passes the map editor's checks" do
+    sizes = MAPS.transform_values { { "width" => it["width"], "height" => it["height"] } }
+    MAPS.each { |slug, data| assert Kenneymini::MapValidator.call(data, destinations: sizes).ok?, slug }
   end
 end

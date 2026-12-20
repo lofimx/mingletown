@@ -3,7 +3,7 @@ require "test_helper"
 module Kenneymini
   class SpaceTest < ActiveSupport::TestCase
     test "the town holds the seed maps, with Plaza as home, and can't be deleted or made private" do
-      assert_equal %w[ meeting-room plaza ], town.maps.pluck(:slug).sort
+      assert_equal %w[ meeting-room plaza shop ], town.maps.pluck(:slug).sort
       assert_equal plaza, town.home_map
       assert_raises(ActiveRecord::RecordNotDestroyed) { town.soft_delete! }
       assert_not town.update(visibility: "private")
@@ -17,10 +17,10 @@ module Kenneymini
         end
       end
       office = make_space("acme", template: "office")
-      assert_equal %w[ meeting-room plaza ], office.maps.pluck(:slug).sort
+      assert_equal %w[ meeting-room plaza shop ], office.maps.pluck(:slug).sort
       assert_equal "plaza", office.home_map.slug
       assert_equal [ "Owner" ], office.moderators.pluck(:username)
-      assert_equal [ "meeting-room" ], office.home_map.visible_portals.map { it["to"] }, "portals stay inside the space"
+      assert_equal %w[ meeting-room shop ], office.home_map.visible_portals.map { it["to"] }, "portals stay inside the space"
     end
 
     test "map slugs repeat across spaces but not within one" do

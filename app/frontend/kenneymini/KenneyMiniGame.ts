@@ -2,16 +2,21 @@ import type { Object3D } from "three";
 import { CableClient, type Subscription } from "../framework/cable/CableClient";
 import { ActionButton } from "../framework/grid/ActionButton";
 import { inReach } from "../framework/grid/ActionTarget";
+import { arrowAt, flight, type Flight } from "../framework/grid/Arrows";
 import { coinRise } from "../framework/grid/CoinRise";
 import { FightControls } from "../framework/grid/FightControls";
 import { MAX_HEARTS, heartsShown } from "../framework/grid/Fights";
 import { parseUsables, type MapUsable } from "../framework/grid/Usables";
+import type { Weapon } from "../framework/grid/Weapons";
 import { keyLabel } from "../framework/input/ActionKeys";
 import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
 import { PreJoin } from "../framework/media/PreJoin";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { Announcer } from "../framework/ui/Announcer";
+import { ConnectionNotice } from "../framework/ui/ConnectionNotice";
+import { Inventory } from "../framework/ui/Inventory";
+import { Shop } from "../framework/ui/Shop";
 import { SignDialog } from "../framework/ui/SignDialog";
 import { listOf } from "../framework/ui/lists";
 import { ChatAlerts } from "../framework/chat/ChatAlerts";
@@ -32,6 +37,7 @@ import { KeyboardInput } from "../framework/input/KeyboardInput";
 import { Avatar } from "./render/Avatar";
 import { CallLines } from "./render/CallLines";
 import { ModelLibrary } from "./render/ModelLibrary";
+import { Thumbnails } from "./editor/render/Thumbnails";
 import { WorldView } from "./render/WorldView";
 import { CallSession, type VideoMode } from "../framework/video/CallSession";
 
@@ -49,9 +55,18 @@ export interface GameConfig {
   readonly combat: boolean;
   readonly assetsUrl: string;
   readonly player: PlayerState;
+  /** Kenney Mini's weapons, with their held models (Framework::Weapons.for_page). */
+  readonly weapons: readonly Weapon[];
+  /** The weapon kinds you've kept. */
+  readonly inventory: readonly string[];
+  /** A moderator of this space (they may give themselves things). */
+  readonly moderator: boolean;
 }
 
 const HEARTBEAT_MS = 15_000;
+const ARROW = "characters/weapon-arrow";
+const ARROW_HEIGHT = 0.5; // about hand height
+const ARROW_SCALE = 1.5;
 
 /**
  * Imperative shell for the Kenney Mini world: wires the cable, input, renderer
@@ -81,10 +96,16 @@ export class KenneyMiniGame {
   private actions!: ActionButton;
   private signs!: SignDialog;
   private fights!: FightControls;
+  private connection!: ConnectionNotice;
+  private inventory!: Inventory;
+  private shop!: Shop;
+  private thumbnails: Thumbnails | null = null;
   /** Clicked a container or sign: use it on arrival. */
   private pendingUse: MapUsable | null = null;
-  /** Coins you found, rising from their containers. */
+  /** Coins and weapons you found, rising from their containers. */
   private coins: { object: Object3D; x: number; z: number; at: number }[] = [];
+  /** Arrows in flight (or stuck where they landed), once their model has loaded. */
+  private arrows: { object: Object3D; flight: Flight; at: number }[] = [];
   private roster = Roster.empty();
   private reporter = MoveReporter.start();
   private portals!: PortalWatch;
@@ -115,12 +136,26 @@ export class KenneyMiniGame {
     this.view = new WorldView(this.root);
     this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
     this.actions.setUsables(parseUsables(mapData.usables));
-    this.actions.onCoins = (usable) => void this.addCoin(usable);
+    this.actions.onFound = (usable, found) => this.found(usable, found);
     this.signs = new SignDialog(this.root, "km", (action, data) => this.performAction(action, data), this.announcer);
     this.fights = new FightControls(this.root, this.announcer, (action, data) => this.performAction(action, data),
       this.config.username, this.config.combat, this.config.player.fighting === true);
     this.rosterPanel.showFighters = this.config.combat;
+    this.inventory = new Inventory(this.root, "km", {
+      weapons: this.config.weapons, owned: this.config.inventory, holding: this.config.player.weapon ?? null,
+      picture: (w) => this.modelPicture(w.art), perform: (action, data) => this.performAction(action, data), announcer: this.announcer,
+      moderator: this.config.moderator,
+    });
+    this.shop = new Shop(this.root, "km", {
+      weapons: this.config.weapons, picture: (w) => this.modelPicture(w.art),
+      perform: (action, data) => this.performAction(action, data), announcer: this.announcer, onBought: (kind) => this.inventory.add(kind),
+    });
     this.fights.onSwing = (username) => this.avatarOf(username)?.swing();
+    this.fights.onShoot = (username, target, hit) => {
+      this.avatarOf(username)?.swing(); // the bow's shot (Grips.attackFor)
+      void this.shoot(username, target, hit);
+    };
+    this.fights.holding = () => this.inventory.holding;
     this.fights.onStruck = (username, hearts, refillAt) => {
       const p = this.roster.get(username);
       if (p) this.setRoster(this.roster.with({ ...p, hearts, refill_at: refillAt }));
@@ -157,6 +192,9 @@ export class KenneyMiniGame {
 
   private connect(): void {
     this.cable.onUnauthorized = () => this.evicted();
+    this.connection = new ConnectionNotice(this.root, this.announcer);
+    this.connection.set(false); // until the socket opens
+    this.cable.onStatus = (open) => this.connection.set(open);
     this.subscription = this.cable.subscribe(
       { channel: "Kenneymini::MapChannel", map_id: this.config.mapId },
       {
@@ -193,7 +231,7 @@ export class KenneyMiniGame {
   }
 
   private receive(msg: Record<string, unknown>): void {
-    if (this.actions.receive(msg) || this.signs.receive(msg) || this.fights.receive(msg)) return;
+    if (this.actions.receive(msg) || this.signs.receive(msg) || this.fights.receive(msg) || this.shop.receive(msg) || this.inventory.receive(msg)) return;
     switch (msg.type) {
       case "roster":
         this.setRoster(Roster.of(msg.players as PlayerState[]));
@@ -209,6 +247,14 @@ export class KenneyMiniGame {
           this.setRoster(this.roster.moved(msg.username as string, msg.x as number, msg.z as number, msg.facing as number));
         }
         break;
+      case "wielded": {
+        const username = msg.username as string;
+        const weapon = (msg.weapon as string | null) ?? undefined;
+        if (this.isSelf(username)) this.inventory.held(weapon ?? null);
+        const p = this.roster.get(username);
+        if (p) this.setRoster(this.roster.with({ ...p, weapon }));
+        break;
+      }
       case "evicted":
         this.evicted();
         return;
@@ -344,10 +390,14 @@ export class KenneyMiniGame {
     if (portal) this.travel(portal.to);
   }
 
-  /** Hearts on labels and in your HUD, in a fight while hurt. */
+  /** Hearts on labels and in your HUD, in a fight while hurt; and weapons in hands. */
   private updateHearts(): void {
     const me = this.roster.get(this.config.username);
     this.fights.update(me);
+    void this.self?.hold(this.library, this.inventory.holding, this.artOf(this.inventory.holding));
+    for (const p of this.roster.players()) {
+      if (!this.isSelf(p.username)) void this.avatars.get(p.username.toLowerCase())?.hold(this.library, p.weapon ?? null, this.artOf(p.weapon ?? null));
+    }
     if (!this.config.combat) return;
     const at = Date.now();
     for (const p of this.roster.players()) this.avatarOf(p.username)?.setHearts(heartsShown(p, at), MAX_HEARTS);
@@ -390,24 +440,71 @@ export class KenneyMiniGame {
       if (!still) coin.object.rotation.y += dt * 4;
       return true;
     });
+    this.arrows = this.arrows.filter((arrow) => {
+      const shown = arrowAt(arrow.flight, now - arrow.at, still);
+      if (!shown) {
+        this.view.remove(arrow.object);
+        return false;
+      }
+      arrow.object.position.set(shown.x, ARROW_HEIGHT + shown.lift, shown.z);
+      arrow.object.rotation.y = shown.heading; // the model's grey tip is along +z
+      return true;
+    });
   }
 
-  private async addCoin(usable: MapUsable): Promise<void> {
-    const { object } = await this.library.instance("dungeon/coin");
-    object.position.set(usable.x, 0.6, usable.z);
+  /** Someone shot an arrow: it flies from them to their target, or the way they face. */
+  private async shoot(username: string, target: string | null, hit: boolean): Promise<void> {
+    const from = this.positionOf(username);
+    if (!from) return;
+    const facing = this.isSelf(username) ? this.facing : this.roster.get(username)?.facing ?? 0;
+    const at = target ? this.positionOf(target) : null;
+    const shot = { flight: flight({ ...from }, facing, at && { ...at }, hit), at: performance.now() };
+    const { object } = await this.library.instance(ARROW);
+    object.scale.setScalar(ARROW_SCALE);
+    object.position.set(shot.flight.from.x, ARROW_HEIGHT, shot.flight.from.z);
     this.view.add(object);
-    this.coins.push({ object, x: usable.x, z: usable.z, at: performance.now() });
+    this.arrows.push({ object, ...shot });
+  }
+
+  /** You found coins or a weapon: they rise from where they were (side by side), and you keep a weapon that's new. */
+  private found(usable: MapUsable, found: { coins: number; weapon: string | null; kept: boolean }): void {
+    const art = this.artOf(found.weapon);
+    const both = found.coins > 0 && art !== null;
+    if (found.coins > 0) void this.addRising("dungeon/coin", usable.x - (both ? 0.3 : 0), usable.z);
+    if (art) void this.addRising(art, usable.x + (both ? 0.3 : 0), usable.z);
+    if (found.weapon && found.kept) this.inventory.add(found.weapon);
+  }
+
+  private async addRising(key: string, x: number, z: number): Promise<void> {
+    const { object } = await this.library.instance(key);
+    object.position.set(x, 0.6, z);
+    this.view.add(object);
+    this.coins.push({ object, x, z, at: performance.now() });
+  }
+
+  /** A weapon kind's model (the held one), or null. */
+  private artOf(kind: string | null): string | null {
+    return kind ? this.config.weapons.find((w) => w.kind === kind)?.art ?? null : null;
+  }
+
+  /** A model as a small picture (decorative: the control around it is labelled), for the inventory. */
+  private modelPicture(key: string): HTMLElement {
+    const img = document.createElement("img");
+    img.alt = "";
+    void (this.thumbnails ??= new Thumbnails(this.library)).get(key).then((url) => (img.src = url)).catch(() => {});
+    return img;
   }
 
   /**
-   * Sends an action, after where we are right now: moves are only reported
-   * every 100 ms, and the server checks reach against the last one.
+   * Sends an action with where we are right now (`at`): moves are only
+   * reported every 100 ms, and the server checks reach from where we are.
+   * While not connected, says so instead.
    */
   private performAction(action: string, data: Record<string, unknown>): void {
     if (!this.subscription || this.leaving) return;
+    if (!this.connection.online) return this.connection.refuse();
     const at = this.self.position;
-    this.subscription.perform("move", { x: at.x, z: at.z, facing: this.facing });
-    this.subscription.perform(action, data);
+    this.subscription.perform(action, { ...data, at: { x: at.x, z: at.z, facing: this.facing } });
   }
 
   /** Turns to face a neighbouring cell (to use what's on it). */

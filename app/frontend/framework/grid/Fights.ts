@@ -1,4 +1,5 @@
 import type { PlayerState } from "./types";
+import { weaponName, withArticle } from "./Weapons";
 
 /** Hearts when unhurt (Framework::Health::MAX). */
 export const MAX_HEARTS = 5;
@@ -25,6 +26,8 @@ export interface Attacked {
   readonly target: string | null;
   readonly hit: boolean;
   readonly hearts?: number;
+  /** The weapon kind they swung, or null for bare hands. */
+  readonly weapon?: string | null;
 }
 
 /**
@@ -39,8 +42,9 @@ export function attackWords(a: Attacked, self: string): string | null {
     if (a.target === null) return "Nobody's in reach.";
     return a.hit ? `You hit ${a.target}. ${a.target} has ${heartsLabel(a.hearts ?? 0)}.` : `You missed ${a.target}.`;
   }
-  if (me(a.target)) return a.hit ? `${a.by} hit you. You have ${heartsLabel(a.hearts ?? 0)}.` : `${a.by} swung at you and missed.`;
-  return a.hit && a.target ? `${a.by} hit ${a.target}.` : null;
+  const using = a.weapon ? ` with ${withArticle(weaponName(a.weapon))}` : "";
+  if (me(a.target)) return a.hit ? `${a.by} hit you${using}. You have ${heartsLabel(a.hearts ?? 0)}.` : `${a.by} swung at you${using} and missed.`;
+  return a.hit && a.target ? `${a.by} hit ${a.target}${using}.` : null;
 }
 
 /** The map channel's `knocked_out` message, in words. */

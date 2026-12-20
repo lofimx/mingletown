@@ -89,17 +89,29 @@ class Kenneytiny::CatalogueTest < ActiveSupport::TestCase
     assert_equal "sign", Catalogue.use("town:83")
     assert_nil Catalogue.use("dungeon:91"), "an open chest placed as scenery isn't a container"
     assert_nil Catalogue.use("town:16"), "trees and grass never hold treasure"
+    assert_equal "shop", Catalogue.use("dungeon:74"), "the anvil: a smithy's shop"
   end
 
-  test "container kinds are the treasure kinds, every use is an object, and open tiles belong to containers" do
+  test "uses are treasure kinds, signs or shops; every use is an object, and open tiles belong to containers" do
     Catalogue.packs.each do |pack|
       pack.uses.each do |index, kind|
-        assert_includes Framework::Treasure::KINDS + [ "sign" ], kind, "#{pack.key}:#{index}"
+        assert_includes Framework::Treasure::KINDS + %w[ sign shop ], kind, "#{pack.key}:#{index}"
         assert_not pack.ground.include?(index), "#{pack.key}:#{index} is ground"
       end
       pack.opens.each_key { assert pack.uses[it], "#{pack.key}:#{it} opens but isn't a container" }
     end
     assert_equal "dungeon:91", Catalogue.opened("dungeon:90")
     assert_nil Catalogue.opened("dungeon:89"), "no open tile: the coin floats over it instead"
+  end
+
+  test "weapons: tiles you can take, each a weapon kind; the first tile of a kind is its picture" do
+    assert_equal "sword", Catalogue.weapon("dungeon:104")
+    assert_equal "hammer", Catalogue.weapon("factory:122")
+    assert_equal "weapon", Catalogue.use("town:118"), "a bow lying about can be taken"
+    assert_nil Catalogue.weapon("dungeon:101"), "shields aren't weapons"
+    Catalogue.packs.each { |pack| pack.weapons.each { |index, kind| assert Framework::Weapons.get(kind), "#{pack.key}:#{index}: #{kind}" } }
+    assert_equal "town:115", Catalogue.weapon_art.fetch("hammer"), "packs in order"
+    assert_equal Catalogue.weapon_art.keys.sort, Kenneytiny::Weapons.kinds.sort
+    assert_equal 15, Kenneytiny::Weapons.kinds.size
   end
 end

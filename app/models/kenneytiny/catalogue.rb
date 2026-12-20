@@ -8,7 +8,7 @@ module Kenneytiny
     # row in depth order with people, or over people.
     LAYERS = %w[ flat standing overhead ].freeze
 
-    Pack = Data.define(:key, :name, :columns, :ground, :walkable, :flat, :overhead, :uses, :opens, :names)
+    Pack = Data.define(:key, :name, :columns, :ground, :walkable, :flat, :overhead, :uses, :opens, :weapons, :names)
     Stamp = Data.define(:id, :pack, :name, :layer, :rows) do
       # Every tile the stamp places.
       def refs = rows.flatten.compact
@@ -41,8 +41,16 @@ module Kenneytiny
     end
 
     # What the action button does with an object of this tile: a container
-    # kind (Framework::Treasure::KINDS), "sign", or nil.
-    def self.use(ref) = Tile.parse(ref).then { pack(it.pack).uses[it.index] }
+    # kind (Framework::Treasure::KINDS), "sign", "weapon" (one to take), or nil.
+    def self.use(ref) = Tile.parse(ref).then { |t| pack(t.pack).uses[t.index] || ("weapon" if pack(t.pack).weapons[t.index]) }
+
+    # The weapon kind (Framework::Weapons) a tile is, or nil.
+    def self.weapon(ref) = Tile.parse(ref).then { pack(it.pack).weapons[it.index] }
+
+    # Each weapon kind's picture: its first tile, in pack order.
+    def self.weapon_art
+      @weapon_art ||= packs.each_with_object({}) { |p, art| p.weapons.each { |index, kind| art[kind] ||= "#{p.key}:#{index}" } }.freeze
+    end
 
     # The tile a container is drawn as while open, if it has one.
     def self.opened(ref) = Tile.parse(ref).then { |t| pack(t.pack).opens[t.index]&.then { "#{t.pack}:#{it}" } }
@@ -62,7 +70,8 @@ module Kenneytiny
           Pack.new(key: key, name: p.fetch("name"), columns: Tile::PACKS.fetch(key),
             ground: indices(p["ground"]), walkable: indices(p["walkable"]), flat: indices(p["flat"]), overhead: indices(p["overhead"]),
             uses: p.fetch("uses", {}).flat_map { |kind, spec| indices(spec).map { [ it, kind ] } }.to_h.freeze,
-            opens: p.fetch("opens", {}).to_h { |closed, open| [ Integer(closed), Integer(open) ] }.freeze, names: p.fetch("names", {}).transform_keys(&:to_i).freeze)
+            opens: p.fetch("opens", {}).to_h { |closed, open| [ Integer(closed), Integer(open) ] }.freeze,
+            weapons: p.fetch("weapons", {}).to_h { |index, kind| [ Integer(index), kind ] }.freeze, names: p.fetch("names", {}).transform_keys(&:to_i).freeze)
         end
         stamps = yaml.flat_map do |key, p|
           p.fetch("stamps", []).map do |s|

@@ -1,8 +1,9 @@
 import type { Usable } from "./ActionTarget";
+import { withArticle } from "./Weapons";
 
 /**
  * Something on the map the action button can use (Framework::MapRecord#usables):
- * a container (small, barrel, chest, big_chest) or a sign.
+ * a container (small, barrel, chest, big_chest, rack), a sign, or a weapon to take.
  */
 export interface MapUsable extends Usable {
   /** What it is, from the world's catalogue ("Chest", "Seed sack"). */
@@ -13,6 +14,8 @@ export interface MapUsable extends Usable {
   readonly text: string;
   /** Whether visitors can write on the sign. */
   readonly dynamic: boolean;
+  /** A weapon lying about: its kind (Framework::Weapons), or null. */
+  readonly weapon: string | null;
 }
 
 /** The server's `usables` list; anything malformed is left out. */
@@ -20,7 +23,7 @@ export function parseUsables(json: unknown): MapUsable[] {
   if (!Array.isArray(json)) return [];
   return json.flatMap((u) => {
     if (typeof u !== "object" || u === null) return [];
-    const { x, z, kind, name, opened, text, dynamic } = u as Record<string, unknown>;
+    const { x, z, kind, name, opened, text, dynamic, weapon } = u as Record<string, unknown>;
     if (!Number.isInteger(x) || !Number.isInteger(z) || typeof kind !== "string") return [];
     return [{
       x: x as number,
@@ -30,31 +33,50 @@ export function parseUsables(json: unknown): MapUsable[] {
       opened: typeof opened === "string" ? opened : null,
       text: typeof text === "string" ? text : "",
       dynamic: dynamic === true,
+      weapon: typeof weapon === "string" ? weapon : null,
     }];
   });
 }
 
-const VERBS: Readonly<Record<string, string>> = { small: "look in", barrel: "open", chest: "open", big_chest: "open", sign: "read" };
+const VERBS: Readonly<Record<string, string>> = {
+  small: "look in", barrel: "open", chest: "open", big_chest: "open", rack: "search", sign: "read", weapon: "take", shop: "shop at",
+};
 
 /** What the action button does to something, in words, for the prompt: "open the chest". */
 export function actionWords(usable: Pick<MapUsable, "kind" | "name">): string {
   return `${VERBS[usable.kind] ?? "use"} the ${usable.name.toLowerCase()}`;
 }
 
-/** What a container held (the server's `found` message). */
+/** What a container held, or the weapon you took (the server's `found` message). */
 export interface Found {
   readonly opened: boolean;
   readonly coins: number;
+  /** The weapon's name, or null. */
+  readonly weapon: string | null;
+  /** Kept: a claimed name, and something new. */
   readonly kept: boolean;
+  /** You already had this weapon (taking one from the map). */
+  readonly had: boolean;
 }
 
+const KEEP = "Claim your name to keep things you find.";
+
 /** What you found, in words, for the prompt and screen readers. */
-export function foundWords(found: Found, name: string): string {
-  const it = `the ${name.toLowerCase()}`;
+export function foundWords(found: Found, usable: Pick<MapUsable, "kind" | "name">): string {
+  const it = `the ${usable.name.toLowerCase()}`;
+  if (usable.kind === "weapon") {
+    const weapon = (found.weapon ?? usable.name).toLowerCase();
+    if (found.had) return `You already have ${withArticle(weapon)}.`;
+    return found.kept ? `You took the ${weapon}!` : `You picked up the ${weapon}. ${KEEP}`;
+  }
   if (!found.opened) return `${capitalise(it)} is already open.`;
-  if (found.coins === 0) return `Nothing in ${it}.`;
-  const coins = found.coins === 1 ? "a coin" : `${found.coins} coins`;
-  return found.kept ? `You found ${coins} in ${it}!` : `You found ${coins} in ${it}. Claim your name to keep coins you find.`;
+  const things = [
+    found.coins === 0 ? null : found.coins === 1 ? "a coin" : `${found.coins} coins`,
+    found.weapon ? withArticle(found.weapon.toLowerCase()) : null,
+  ].filter((t) => t !== null);
+  if (things.length === 0) return `Nothing in ${it}.`;
+  const what = things.join(" and ");
+  return found.kept ? `You found ${what} in ${it}!` : `You found ${what} in ${it}. ${KEEP}`;
 }
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

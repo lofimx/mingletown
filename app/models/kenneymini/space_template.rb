@@ -8,11 +8,8 @@ module Kenneymini
     def self.all
       [
         Template.new(key: "office", name: "Office",
-          description: "A copy of Kenney Mini Town: Plaza, with shops and an arcade, and a Meeting Room for calls.",
-          maps: [
-            MapSpec.new(slug: "plaza", name: "Plaza", video_mode: "explicit", capacity: nil, map_data: SeedMap.plaza),
-            MapSpec.new(slug: "meeting-room", name: "Meeting Room", video_mode: "room", capacity: 6, map_data: SeedMap.meeting_room)
-          ]),
+          description: "A copy of Kenney Mini Town: Plaza, with shops and an arcade, a Meeting Room for calls, and a Shop in the tent.",
+          maps: SeedMap::MAPS.map { |slug, attrs| MapSpec.new(slug: slug, **attrs, map_data: SeedMap.public_send(slug.underscore)) }),
         Template.new(key: "chatroom", name: "Chatroom",
           description: "One cosy room where everyone nearby can talk.",
           maps: [ MapSpec.new(slug: "lounge", name: "Lounge", video_mode: "proximity", capacity: nil, map_data: lounge) ]),

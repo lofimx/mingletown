@@ -47,4 +47,29 @@ class Kenneytiny::PlayerTest < ActiveSupport::TestCase
     player.enter(town_square)
     assert_equal({ username: "Lee", character: "ghost", x: player.x, z: player.z, facing: 0.0, fighting: false, hearts: 5 }, player.as_wire)
   end
+
+  test "an inventory: one of each weapon; the first is held if your hands are empty" do
+    player = Kenneytiny::Player.for(username("Kit"))
+    assert_equal [], player.weapons
+    assert player.give("dagger")
+    assert_equal "dagger", player.reload.wielding
+    assert player.give("sword")
+    assert_not player.give("sword"), "one of each"
+    assert_not player.give("banana"), "not a weapon"
+    assert_equal %w[ dagger sword ], player.weapons
+    assert_equal "dagger", player.reload.wielding, "still holding the first"
+    assert_equal "dagger", player.as_wire[:weapon]
+  end
+
+  test "holding: only what you have, or nothing" do
+    player = Kenneytiny::Player.for(username("Kit"))
+    player.give("dagger")
+    assert_not player.wield("sword")
+    assert_equal "dagger", player.reload.wielding
+    assert player.wield(nil)
+    assert_nil player.reload.wielding
+    assert_not player.as_wire.key?(:weapon)
+    assert player.wield("dagger")
+    assert_equal "Dagger", player.weapon.name
+  end
 end

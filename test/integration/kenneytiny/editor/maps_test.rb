@@ -134,7 +134,7 @@ class Kenneytiny::Editor::MapsTest < ActionDispatch::IntegrationTest
     get kenneytiny_space_map_path(tiny_town, dungeon, format: :json)
     assert_response :not_found
     get kenneytiny_space_map_path(tiny_town, town_square, format: :json)
-    assert_empty response.parsed_body["map_data"]["portals"], "portals to deleted maps are hidden"
+    assert_not_includes response.parsed_body["map_data"]["portals"].pluck("to"), "dungeon", "portals to deleted maps are hidden"
 
     post restore_kenneytiny_space_editor_map_path(tiny_town, dungeon)
     assert_not dungeon.reload.deleted?
@@ -166,7 +166,7 @@ class Kenneytiny::Editor::MapsTest < ActionDispatch::IntegrationTest
     log_in_moderator
     get edit_kenneytiny_space_editor_map_path(tiny_town, dungeon)
     editor = JSON.parse(css_select("#kt-editor-data").first.text)
-    assert_equal [ "town-square" ], editor["destinations"].pluck("slug")
+    assert_equal %w[ cottage shop town-square ], editor["destinations"].pluck("slug").sort
     assert_equal Kenneytiny::Tile::PACKS.keys.map(&:to_s), editor.dig("catalogue", "packs").pluck("key")
     assert_equal "/kenneytiny/assets", editor.dig("urls", "assets")
   end

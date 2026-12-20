@@ -5,6 +5,7 @@ module Kenneytiny
       @selected = player.character # nil for first-time players: they pick explicitly
       @back = safe_back_path(params[:back])
       @coins = player.coins
+      @weapons = player.weapons.map { Framework::Weapons.get(it) }
     end
 
     def create

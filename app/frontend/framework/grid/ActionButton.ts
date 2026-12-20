@@ -12,15 +12,19 @@ const MESSAGE_MS = 3500;
  * where you stand and face, shows it in a prompt at the bottom of the screen
  * (a button, for touch and mice) and tells screen readers, sends `use`, and
  * keeps track of open containers from the map channel's `opened`,
- * `containers` and `found` messages. The world draws the result; signs open
- * in a SignDialog.
+ * `containers` and `found` messages (and says when it was `out_of_reach`).
+ * The world draws the result; signs open in a SignDialog, shops in a Shop.
  */
 export class ActionButton {
   readonly element: HTMLButtonElement;
   /** A container opened (for anyone): the world draws it open. */
   onOpened: (usable: MapUsable) => void = () => {};
-  /** You found coins: the world shows one rising from the container. */
-  onCoins: (usable: MapUsable, coins: number) => void = () => {};
+  /**
+   * You found coins or a weapon (kind), or took one: the world shows them
+   * rising from where they were, and keeps a weapon that's +kept+ (new to you,
+   * and your name is claimed).
+   */
+  onFound: (usable: MapUsable, found: { coins: number; weapon: string | null; kept: boolean }) => void = () => {};
 
   private usables: readonly MapUsable[] = [];
   private open = OpenContainers.none;
@@ -102,11 +106,18 @@ export class ActionButton {
       case "containers":
         for (const c of (msg.open as { x: number; z: number; closes_at: number }[]) ?? []) this.opened(c.x, c.z, c.closes_at);
         return true;
+      case "out_of_reach": {
+        const usable = this.at(msg.x as number, msg.z as number);
+        this.say(`The ${usable ? usable.name.toLowerCase() : "thing"} is too far away.`);
+        return true;
+      }
       case "found": {
         const usable = this.at(msg.x as number, msg.z as number);
-        const found = { opened: msg.opened === true, coins: Number(msg.coins) || 0, kept: msg.kept === true };
-        if (usable && found.coins > 0) this.onCoins(usable, found.coins);
-        this.say(foundWords(found, usable?.name ?? "container"));
+        const weapon = msg.weapon as { kind: string; name: string } | null | undefined;
+        const found = { opened: msg.opened === true, coins: Number(msg.coins) || 0, weapon: weapon?.name ?? null, kept: msg.kept === true, had: msg.had === true };
+        const shown = found.had ? null : weapon?.kind ?? null; // one you already had isn't shown again
+        if (usable && (found.coins > 0 || shown)) this.onFound(usable, { coins: found.coins, weapon: shown, kept: found.kept });
+        this.say(foundWords(found, usable ?? { kind: String(msg.kind), name: "container" }));
         return true;
       }
     }

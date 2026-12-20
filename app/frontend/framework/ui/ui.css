@@ -27,9 +27,17 @@
 /* RevealWhen: hidden parts of a form stay hidden whatever their own display. */
 [data-reveal-when][hidden] { display: none !important; }
 
-/* The action button's prompt (framework/grid/ActionButton): bottom centre of a world. */
+/* Not connected (framework/ui/ConnectionNotice): top centre, over everything in the world. */
+.mt-connection {
+  position: absolute; z-index: 6; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem);
+  padding: 0.45rem 0.9rem; border-radius: 999px; border: 2px solid #ffd23f;
+  background: rgba(16, 18, 24, 0.92); color: #fff; font: 600 0.95rem/1.3 system-ui, sans-serif;
+}
+.mt-connection[hidden] { display: none; }
+
+/* The action button's prompt (framework/grid/ActionButton): bottom centre of a world, above the call controls; its messages at the top. */
 .mt-action-prompt {
-  position: absolute; z-index: 3; left: 50%; bottom: 16px; transform: translateX(-50%);
+  position: absolute; z-index: 3; left: 50%; bottom: 88px; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 0.5rem; max-width: min(90vw, 32rem);
   padding: 0.5rem 0.9rem; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.85);
   background: rgba(16, 18, 24, 0.88); color: #fff; font: 600 0.95rem/1.3 system-ui, sans-serif; cursor: pointer;
@@ -41,8 +49,9 @@
   padding: 0.05rem 0.45rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.7);
   background: rgba(255, 255, 255, 0.15); font: inherit; font-size: 0.85rem;
 }
-.mt-action-prompt--message { border-color: #ffd23f; }
-@media (max-width: 640px) { .mt-action-prompt { bottom: 64px; } }
+@media (max-width: 640px) { .mt-action-prompt { bottom: 72px; } }
+/* What you found (and other messages) shows at the top, clear of the call controls and below the hearts. */
+.mt-action-prompt--message { border-color: #ffd23f; top: 72px; bottom: auto; }
 
 /* A sign, read with the action button (framework/ui/SignDialog); each world themes .kt-sign / .km-sign. */
 .mt-sign {
@@ -71,13 +80,59 @@
 @media (prefers-color-scheme: dark) { .mt-roster__fighter { color: #ff8a80; } }
 
 /* Fights (framework/grid/FightControls): an Attack button for touch and mice, and your hearts while hurt. */
-.mt-attack-button {
-  position: absolute; z-index: 3; left: 12px; bottom: 16px; min-width: 64px; min-height: 64px; padding: 0 1rem;
-  border-radius: 999px; border: 3px solid #fff; background: #b3261e; color: #fff;
-  font: 700 1rem/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+/*
+ * The HUD's bottom-left buttons (attack, inventory) are built like the call
+ * bar beside them (framework/media/media.css .mt-controls): a round
+ * --mt-call-panel surface with its border and shadow, as tall as the bar,
+ * with the same blue focus ring and the HUD's tooltip. The attack button is a
+ * red button in a panel ring, as the bar's turned-off mic is.
+ */
+.mt-attack-button, .mt-inventory-button {
+  --mt-hud-button: 48px; /* the call bar's buttons */
+  --mt-hud-ring: 0.4rem; /* the call bar's padding */
+  position: absolute; z-index: 3; left: 12px; bottom: 14px; box-sizing: border-box;
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+  width: calc(var(--mt-hud-button) + 2 * var(--mt-hud-ring) + 2px); height: calc(var(--mt-hud-button) + 2 * var(--mt-hud-ring) + 2px);
+  border-radius: 999px; border: 1px solid var(--mt-call-border); background: var(--mt-call-panel); color: var(--mt-call-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); backdrop-filter: blur(6px);
 }
-.mt-attack-button[hidden] { display: none; }
-.mt-attack-button:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
+.mt-attack-button:hover, .mt-inventory-button:hover { filter: brightness(0.94); }
+.mt-attack-button:focus-visible, .mt-inventory-button:focus-visible { outline: 3px solid var(--mt-call-accent); outline-offset: 2px; }
+.mt-attack-button[hidden], .mt-inventory-button[hidden] { display: none; }
+.mt-attack-button { color: #fff; }
+.mt-attack-button::before { content: ""; position: absolute; inset: var(--mt-hud-ring); border-radius: 999px; background: #b3261e; }
+.mt-attack-button .mt-icon { position: relative; width: 26px; height: 26px; }
+/* The inventory (framework/ui/Inventory): above the Attack button when that shows. */
+.mt-attack-button:not([hidden]) ~ .mt-inventory-button { bottom: calc(14px + var(--mt-hud-button) + 2 * var(--mt-hud-ring) + 2px + 8px); }
+.mt-inventory-button .mt-icon { width: 24px; height: 24px; }
+.mt-inventory-button img, .mt-inventory-button canvas { width: 36px; height: 36px; image-rendering: pixelated; }
+.mt-inventory__hold { display: grid; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
+.mt-inventory__legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; }
+.mt-inventory__item {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.3rem 0.6rem; border-radius: 8px;
+  border: 2px solid transparent; cursor: pointer;
+}
+.mt-inventory__item:has(input:checked) { border-color: currentColor; }
+.mt-inventory__item input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: currentColor; }
+.mt-inventory__picture { display: grid; place-items: center; width: 40px; height: 40px; }
+.mt-inventory__picture img, .mt-inventory__picture canvas { width: 40px; height: 40px; image-rendering: pixelated; }
+.mt-inventory__picture .mt-icon { width: 26px; height: 26px; }
+.mt-inventory__name { font-weight: 600; margin-right: auto; }
+.mt-inventory__stat { display: inline-flex; align-items: center; gap: 0.2rem; font-variant-numeric: tabular-nums; }
+.mt-inventory__stat .mt-icon { width: 1.1em; height: 1.1em; }
+.mt-inventory__gifts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.mt-inventory__gifts .mt-inventory__legend { flex-basis: 100%; margin: 0; font-size: 1rem; }
+
+/* A shop (framework/ui/Shop): your coins, then rows like the inventory's, each with a price and Buy. */
+.mt-shop__coins { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mt-shop__coins .mt-icon { width: 1.3em; height: 1.3em; }
+.mt-shop__hint { margin: 0 0 0.75rem; }
+.mt-shop__items { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.mt-shop__price { min-width: 4.5em; justify-content: flex-end; font-weight: 600; }
+.mt-shop__owned { min-width: 4.5em; text-align: center; font-weight: 600; opacity: 0.8; }
+.mt-shop__buy { min-width: 4.5em; }
+.mt-shop__item { cursor: default; }
+.mt-shop__buy[aria-disabled="true"] { cursor: not-allowed; filter: grayscale(1); }
 .mt-hearts {
   position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 0.15rem;
   padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(16, 18, 24, 0.8); font: 1.25rem/1 system-ui, sans-serif;
@@ -85,4 +140,9 @@
 .mt-hearts[hidden] { display: none; }
 .mt-hearts__full { color: #ff5a5f; }
 .mt-hearts__empty { color: #c9ced6; }
-@media (max-width: 640px) { .mt-attack-button { bottom: 64px; } .mt-hearts { top: 56px; } }
+@media (max-width: 640px) {
+  /* Above the strip of video tiles, sized like the phone's call bar buttons. */
+  .mt-attack-button, .mt-inventory-button { --mt-hud-button: 44px; --mt-hud-ring: 0.3rem; bottom: 64px; left: 8px; }
+  .mt-attack-button:not([hidden]) ~ .mt-inventory-button { bottom: calc(64px + var(--mt-hud-button) + 2 * var(--mt-hud-ring) + 2px + 8px); }
+  .mt-hearts { top: 56px; }
+}

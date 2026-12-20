@@ -1,15 +1,26 @@
 module Kenneytiny
   # The world's own space (Kenney Tiny Town) and its hand-authored maps: Town
-  # Square (home) and the Dungeon under it. Tile numbers are positions on the
-  # Tiny Town and Tiny Dungeon sheets.
+  # Square (home), the Dungeon under it, and the insides of its two houses:
+  # the Shop (weapons for coins, at the anvil) and the Cottage. Tile numbers
+  # are positions on the Tiny Town and Tiny Dungeon sheets.
   module SeedMap
     HOME = "town-square".freeze
     TOWN_DOOR = [ 16, 9 ].freeze # the archway down to the Dungeon
     DUNGEON_DOOR = [ 7, 9 ].freeze # the door back up
+    SHOP_DOOR = [ 6, 8 ].freeze # the Shop's door out
+    COTTAGE_DOOR = [ 5, 7 ].freeze # the Cottage's door out
+
+    # The houses' doors in Town Square, and where each leads.
+    HOUSE_DOORS = [
+      { at: [ 14, 4 ], tile: "town:89", to: "shop", label: "Shop", arrive: [ SHOP_DOOR[0], SHOP_DOOR[1] - 2 ] }, # the stone house
+      { at: [ 3, 4 ], tile: "town:85", to: "cottage", label: "Cottage", arrive: [ COTTAGE_DOOR[0], COTTAGE_DOOR[1] - 2 ] } # the wooden house
+    ].freeze
 
     MAPS = {
       "town-square" => { name: "Town Square", video_mode: "explicit", capacity: nil },
-      "dungeon" => { name: "Dungeon", video_mode: "proximity", capacity: nil }
+      "dungeon" => { name: "Dungeon", video_mode: "proximity", capacity: nil },
+      "shop" => { name: "Shop", video_mode: "proximity", capacity: nil },
+      "cottage" => { name: "Cottage", video_mode: "proximity", capacity: nil }
     }.freeze
 
     # Creates the town and any seed map that doesn't exist yet. Never touches
@@ -21,6 +32,23 @@ module Kenneytiny
         town.maps.find_or_create_by!(slug: slug) { it.assign_attributes(**attrs, map_data: public_send(slug.underscore)) }
       end
       town.update!(home_map: town.maps.find_by(slug: HOME)) unless town.home_map
+    end
+
+    # Opens the houses' doors in an existing Town Square (+map_data+, which
+    # this doesn't change): each door stops blocking and becomes a portal,
+    # unless that cell has a portal already. For the one-time migration that
+    # added the houses (seeds never touch existing maps).
+    def self.with_house_doors(map_data)
+      data = map_data.deep_dup
+      portals = data["portals"] ||= []
+      HOUSE_DOORS.each do |door|
+        x, z = door[:at]
+        next if portals.any? { it["x"] == x && it["z"] == z }
+
+        data["objects"].each { it["blocks"] = false if it["x"] == x && it["z"] == z }
+        portals << { "x" => x, "z" => z, "to" => door[:to], "label" => door[:label], "arrive" => { "x" => door[:arrive][0], "z" => door[:arrive][1] } }
+      end
+      data
     end
 
     def self.town_square
@@ -46,7 +74,47 @@ module Kenneytiny
       b.ground("town:2", 12, 5) # flowers are ground, not an object (they'd be drawn over people)
 
       b.portal(*TOWN_DOOR, to: "dungeon", label: "Dungeon", arrive: [ DUNGEON_DOOR[0], DUNGEON_DOOR[1] - 2 ], tile: "town:78")
+      HOUSE_DOORS.each { b.portal(*it[:at], to: it[:to], label: it[:label], arrive: it[:arrive], tile: it[:tile]) }
       b.build(spawn: [ 10, 7 ])
+    end
+
+    # Inside the stone house: a smithy, where the anvil sells weapons.
+    def self.shop
+      b = MapBuilder.new(width: 12, height: 9)
+      b.fill_ground("town:109") # castle floor
+      b.border { |_x, z| z.zero? ? "dungeon:14" : "dungeon:40" }
+      b.object("dungeon:29", 3, 0) # banners on the back wall
+      b.object("dungeon:29", 8, 0)
+      b.object("dungeon:74", 6, 3) # the anvil: the shop
+      b.block(1, 1, [ %w[dungeon:75 dungeon:75] ]) # bookshelves
+      b.object("dungeon:72", 9, 3) # a table and its stools
+      b.object("dungeon:73", 8, 3, blocks: false)
+      b.object("dungeon:73", 10, 3, blocks: false)
+      b.object("dungeon:67", 1, 7) # barrels
+      b.object("dungeon:68", 10, 7)
+      b.object("dungeon:65", 10, 1)
+
+      b.portal(*SHOP_DOOR, to: "town-square", label: "Town Square", arrive: [ 14, 5 ], tile: "dungeon:45")
+      b.build(spawn: [ SHOP_DOOR[0], SHOP_DOOR[1] - 2 ])
+    end
+
+    # Inside the wooden house: somewhere to sit.
+    def self.cottage
+      b = MapBuilder.new(width: 10, height: 8)
+      b.fill_ground { |x, z| (x * 3 + z * 5) % 7 == 0 ? "dungeon:49" : "dungeon:48" }
+      b.border { |_x, z| z.zero? ? "dungeon:14" : "dungeon:40" }
+      b.object("dungeon:63", 1, 1) # bookshelves
+      b.object("dungeon:63", 2, 1)
+      b.object("dungeon:90", 8, 1) # a chest
+      b.object("dungeon:72", 6, 3) # a table and its stools
+      b.object("dungeon:73", 5, 3, blocks: false)
+      b.object("dungeon:73", 7, 3, blocks: false)
+      b.object("dungeon:66", 3, 4, blocks: false) # a rug
+      b.object("dungeon:67", 1, 6) # a barrel
+      b.object("town:107", 8, 6) # a sack
+
+      b.portal(*COTTAGE_DOOR, to: "town-square", label: "Town Square", arrive: [ 3, 5 ], tile: "dungeon:45")
+      b.build(spawn: [ COTTAGE_DOOR[0], COTTAGE_DOOR[1] - 2 ])
     end
 
     def self.dungeon

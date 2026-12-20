@@ -18,6 +18,8 @@ export interface PlayerState {
   /** Hearts right now (Framework::Health), and when they're full again (ms), if hurt. */
   readonly hearts?: number;
   readonly refill_at?: number;
+  /** The weapon kind they hold (Framework::Weapons), if any. */
+  readonly weapon?: string;
 }
 
 export function cellOf(pos: Vec2): string {

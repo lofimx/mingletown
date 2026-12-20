@@ -12,11 +12,12 @@ module Framework
   # - chest: always something. ALttP fills each chest by hand, with 20, 50,
   #   100 or 300 rupees (Ancilla_AddRupees); the weights are ours.
   # - big_chest: 50, 100 or 300; weights ours.
+  # - rack (weapon racks): never coins; always a weapon (Weapons).
   #
   # Pure: the caller passes the random number source (anything with #rand) and
   # the person's turn, and gets back [coins, next turn].
   module Treasure
-    KINDS = %w[ small barrel chest big_chest ].freeze
+    KINDS = %w[ small barrel chest big_chest rack ].freeze
     BARREL_SLOTS = [ 5, 1, 5, 20, 5, 1, 5, 5 ].freeze
     CHEST = { 20 => 70, 50 => 20, 100 => 8, 300 => 2 }.freeze
     BIG_CHEST = { 50 => 60, 100 => 30, 300 => 10 }.freeze
@@ -27,6 +28,7 @@ module Framework
       when "barrel" then rng.rand < 0.5 ? [ BARREL_SLOTS[turn % BARREL_SLOTS.size], (turn + 1) % BARREL_SLOTS.size ] : [ 0, turn ]
       when "chest" then [ weighted(CHEST, rng), turn ]
       when "big_chest" then [ weighted(BIG_CHEST, rng), turn ]
+      when "rack" then [ 0, turn ]
       else raise ArgumentError, "no treasure for #{kind.inspect}"
       end
     end

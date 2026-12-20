@@ -2,7 +2,9 @@ module Kenneymini
   # What the action button does with a Kenney Mini map object (see
   # Framework::MapRecord#usables). Hand-written here, because catalogue.yml is
   # generated. Banners are Kenney Mini's signs (Steven, 2026-12-19). The chest
-  # model has its own open and close animations.
+  # model has its own open and close animations. The arena's weapon rack holds
+  # weapons; weapons lying about can be taken (Weapons::MODELS). Cash registers
+  # are shops (Framework::Shop).
   module Usables
     KINDS = {
       "dungeon/chest" => "chest",
@@ -10,12 +12,17 @@ module Kenneymini
       "dungeon/pot" => "small",
       "shop/shopping-basket" => "small",
       "dungeon/banner" => "sign",
-      "arena/banner" => "sign"
+      "arena/banner" => "sign",
+      "arena/weapon-rack" => "rack",
+      "shop/cash-register" => "shop"
     }.freeze
 
     def self.describe(object)
-      kind = KINDS["#{object['pack']}/#{object['model']}"] or return nil
-      { "kind" => kind, "name" => Catalogue.entry(object["pack"], object["model"]).label }
+      model = "#{object['pack']}/#{object['model']}"
+      weapon = Weapons::MODELS[model]
+      kind = KINDS[model] || ("weapon" if weapon) or return nil
+      { "kind" => kind, "name" => weapon ? Framework::Weapons.get(weapon).name : Catalogue.entry(object["pack"], object["model"]).label,
+        **({ "weapon" => weapon } if weapon) }
     end
   end
 end

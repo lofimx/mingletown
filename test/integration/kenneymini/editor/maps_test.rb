@@ -133,7 +133,7 @@ class Kenneymini::Editor::MapsTest < ActionDispatch::IntegrationTest
     get kenneymini_space_map_path(town, meeting_room, format: :json)
     assert_response :not_found
     get kenneymini_space_map_path(town, plaza, format: :json)
-    assert_empty response.parsed_body["map_data"]["portals"], "portals to deleted maps are hidden"
+    assert_not_includes response.parsed_body["map_data"]["portals"].pluck("to"), "meeting-room", "portals to deleted maps are hidden"
 
     post restore_kenneymini_space_editor_map_path(town, meeting_room)
     assert_not meeting_room.reload.deleted?

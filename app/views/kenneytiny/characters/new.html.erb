@@ -17,7 +17,12 @@
   <%# Money only shows here, never on the main screen: this is an office, not a game. %>
   <p class="kt-picker__coins" data-testid="coins">
     Coins: <strong><%= number_with_delimiter(@coins) %></strong>
-    <% unless current_user %><span class="kt-hint">Claim your name in Account settings to keep coins you find.</span><% end %>
+    <% unless current_user %><span class="kt-hint">Claim your name in Account settings to keep coins and weapons you find.</span><% end %>
   </p>
+  <% if @weapons.any? %>
+    <p class="kt-picker__weapons" data-testid="weapons">
+      Weapons: <% @weapons.each do |weapon| %><span class="kt-picker__weapon" title="<%= weapon.name %>"><% if (art = Kenneytiny::Weapons.art[weapon.kind]) %><%= kt_tile(art, size: 32) %><% end %><%= weapon.name %></span><% end %>
+    </p>
+  <% end %>
   <p><%= link_to "Back to Mingle Town", root_path %></p>
 </main>

@@ -8,11 +8,8 @@ module Kenneytiny
     def self.all
       [
         Template.new(key: "town", name: "Town",
-          description: "A copy of Kenney Tiny Town: Town Square, with cottages and a well, and the Dungeon under it.",
-          maps: [
-            MapSpec.new(slug: "town-square", name: "Town Square", video_mode: "explicit", capacity: nil, map_data: SeedMap.town_square),
-            MapSpec.new(slug: "dungeon", name: "Dungeon", video_mode: "proximity", capacity: nil, map_data: SeedMap.dungeon)
-          ]),
+          description: "A copy of Kenney Tiny Town: Town Square, with a well, the Dungeon under it, and a Shop and a Cottage to go into.",
+          maps: SeedMap::MAPS.map { |slug, attrs| MapSpec.new(slug: slug, **attrs, map_data: SeedMap.public_send(slug.underscore)) }),
         Template.new(key: "farm", name: "Farm",
           description: "A farmyard with a barn, fields and animals, where everyone nearby can talk.",
           maps: [ MapSpec.new(slug: "farm", name: "Farm", video_mode: "proximity", capacity: nil, map_data: farm) ]),
