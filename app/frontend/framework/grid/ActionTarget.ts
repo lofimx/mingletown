@@ -16,13 +16,22 @@ export function facedCell(position: Vec2, facing: number): Vec2 {
   return { x: here.x + Math.round(Math.sin(facing)), z: here.z + Math.round(Math.cos(facing)) };
 }
 
+/** Kinds served across a counter, so they reach this far in a straight line. */
+const COUNTERED: ReadonlySet<string> = new Set(["shop"]);
+const ACROSS = 2;
+
 /**
  * Whether you can use the thing at +target+ from +position+: it's on your
- * cell or one of the four next to it. The server checks the same rule
+ * cell or one of the four next to it, or it's a shop(keeper) two cells away
+ * in a straight line, across a counter. The server checks the same rule
  * (Framework::Reach).
  */
-export function inReach(position: Vec2, target: Vec2): boolean {
-  return steps(cell(position), target) <= 1;
+export function inReach(position: Vec2, target: Vec2 & { readonly kind?: string }): boolean {
+  const here = cell(position);
+  const n = steps(here, target);
+  if (n <= 1) return true;
+  const straight = here.x === target.x || here.z === target.z;
+  return COUNTERED.has(target.kind ?? "") && straight && n <= ACROSS;
 }
 
 /**

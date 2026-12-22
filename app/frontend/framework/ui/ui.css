@@ -27,11 +27,21 @@
 /* RevealWhen: hidden parts of a form stay hidden whatever their own display. */
 [data-reveal-when][hidden] { display: none !important; }
 
+/*
+ * Notices (the connection, the action prompt and its messages, your hearts)
+ * sit on the HUD's panels: the world's panel colour (--mt-call-panel, which
+ * each world sets), the panels' 10px corners, blur and the call bar's shadow,
+ * outlined in the notices' yellow as thick as the HUD's focus rings.
+ */
+.mt-connection, .mt-action-prompt, .mt-hearts {
+  border-radius: 10px; border: 3px solid #ffd23f; background: var(--mt-call-panel); color: var(--mt-call-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); backdrop-filter: blur(6px);
+}
+
 /* Not connected (framework/ui/ConnectionNotice): top centre, over everything in the world. */
 .mt-connection {
   position: absolute; z-index: 6; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem);
-  padding: 0.45rem 0.9rem; border-radius: 999px; border: 2px solid #ffd23f;
-  background: rgba(16, 18, 24, 0.92); color: #fff; font: 600 0.95rem/1.3 system-ui, sans-serif;
+  padding: 0.45rem 0.9rem; font: 600 0.95rem/1.3 system-ui, sans-serif;
 }
 .mt-connection[hidden] { display: none; }
 
@@ -39,19 +49,18 @@
 .mt-action-prompt {
   position: absolute; z-index: 3; left: 50%; bottom: 88px; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 0.5rem; max-width: min(90vw, 32rem);
-  padding: 0.5rem 0.9rem; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.85);
-  background: rgba(16, 18, 24, 0.88); color: #fff; font: 600 0.95rem/1.3 system-ui, sans-serif; cursor: pointer;
+  padding: 0.5rem 0.9rem; font: 600 0.95rem/1.3 system-ui, sans-serif; cursor: pointer;
 }
 .mt-action-prompt[hidden] { display: none; }
 .mt-action-prompt:disabled { cursor: default; }
-.mt-action-prompt:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.mt-action-prompt:focus-visible { outline: 3px solid var(--mt-call-accent); outline-offset: 2px; }
 .mt-action-prompt kbd {
-  padding: 0.05rem 0.45rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.15); font: inherit; font-size: 0.85rem;
+  padding: 0.05rem 0.45rem; border-radius: 6px; border: 1px solid var(--mt-call-muted);
+  background: var(--mt-call-border); font: inherit; font-size: 0.85rem;
 }
 @media (max-width: 640px) { .mt-action-prompt { bottom: 72px; } }
 /* What you found (and other messages) shows at the top, clear of the call controls and below the hearts. */
-.mt-action-prompt--message { border-color: #ffd23f; top: 72px; bottom: auto; }
+.mt-action-prompt--message { top: 72px; bottom: auto; }
 
 /* A sign, read with the action button (framework/ui/SignDialog); each world themes .kt-sign / .km-sign. */
 .mt-sign {
@@ -99,6 +108,11 @@
 .mt-attack-button:hover, .mt-inventory-button:hover { filter: brightness(0.94); }
 .mt-attack-button:focus-visible, .mt-inventory-button:focus-visible { outline: 3px solid var(--mt-call-accent); outline-offset: 2px; }
 .mt-attack-button[hidden], .mt-inventory-button[hidden] { display: none; }
+/* Their tooltips (media.css draws them above) open to the right: above, they'd run off the window's left edge, and the attack button's would sit under the inventory button. The transparent border still bridges the gap (1.4.13 hoverable). */
+:is(.mt-attack-button, .mt-inventory-button)[data-tooltip]:is(:hover, :focus-visible):not([data-tooltip-dismissed])::after {
+  inset: 50% auto auto 100%; transform: translateY(-50%);
+  border-bottom: 0; border-left: 8px solid transparent;
+}
 .mt-attack-button { color: #fff; }
 .mt-attack-button::before { content: ""; position: absolute; inset: var(--mt-hud-ring); border-radius: 999px; background: #b3261e; }
 .mt-attack-button .mt-icon { position: relative; width: 26px; height: 26px; }
@@ -135,11 +149,13 @@
 .mt-shop__buy[aria-disabled="true"] { cursor: not-allowed; filter: grayscale(1); }
 .mt-hearts {
   position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 0.15rem;
-  padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(16, 18, 24, 0.8); font: 1.25rem/1 system-ui, sans-serif;
+  padding: 0.2rem 0.6rem; font: 1.25rem/1 system-ui, sans-serif;
 }
 .mt-hearts[hidden] { display: none; }
-.mt-hearts__full { color: #ff5a5f; }
-.mt-hearts__empty { color: #c9ced6; }
+.mt-hearts { border: 1px solid var(--mt-call-border); } /* a status, not a notice: a panel's border */
+.mt-hearts__full { color: #d93025; }
+.mt-hearts__empty { color: var(--mt-call-muted); }
+@media (prefers-color-scheme: dark) { .mt-hearts__full { color: #ff5a5f; } }
 @media (max-width: 640px) {
   /* Above the strip of video tiles, sized like the phone's call bar buttons. */
   .mt-attack-button, .mt-inventory-button { --mt-hud-button: 44px; --mt-hud-ring: 0.3rem; bottom: 64px; left: 8px; }

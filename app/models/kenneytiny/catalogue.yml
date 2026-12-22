@@ -198,8 +198,8 @@ dungeon:
   uses:
     chest: 90
     big_chest: 89
-    barrel: 67 68
-    shop: 74
+    barrel: 82
+    shop: 86
   opens: { 90: 91 }
   weapons: { 103: dagger, 104: sword, 105: broadsword, 106: long_sword, 107: club, 117: hammer, 118: battle_axe, 119: axe, 129: wand, 130: staff, 131: spear }
   names:
@@ -270,11 +270,11 @@ dungeon:
     64: Mushroom table
     65: Gravestone
     66: Rug
-    67: Barrel, left
-    68: Barrel, right
-    69: Cage, top left
-    70: Cage, top
-    71: Cage, top right
+    67: Mine track, bottom end
+    68: Mine track, top end
+    69: Mine track, curve top left
+    70: Mine track, top
+    71: Mine track, curve top right
     72: Table
     73: Stool
     74: Anvil
@@ -282,11 +282,11 @@ dungeon:
     76: Iron fence, left
     77: Iron fence
     78: Iron fence, right
-    79: Bench, left
-    80: Bench, right
-    81: Cage, left
-    82: Cage with barrel
-    83: Cage, right
+    79: Mine track, left end
+    80: Mine track, right end
+    81: Mine track, left
+    82: Barrel
+    83: Mine track, right
     84: Wizard
     85: Villager
     86: Blacksmith
@@ -296,9 +296,9 @@ dungeon:
     90: Chest
     91: Chest, open
     92: Mimic
-    93: Cage, bottom left
-    94: Cage, bottom
-    95: Cage, bottom right
+    93: Mine track, curve bottom left
+    94: Mine track, bottom
+    95: Mine track, curve bottom right
     96: Knight
     97: Guard
     98: Squire
@@ -344,9 +344,9 @@ dungeon:
     - { name: Arched doorway, rows: [[9, 10, 11], [21, 22, 23], [33, 34, 35]] }
     - { name: Double door, rows: [[46, 47]] }
     - { name: Iron fence, rows: [[76, 77, 78]] }
-    - { name: Bench, rows: [[79, 80]] }
-    - { name: Cage, rows: [[69, 70, 71], [81, 82, 83], [93, 94, 95]] }
-    - { name: Barrels, rows: [[67, 68]] }
+    - { name: Mine track, rows: [[79, 80]] }
+    - { name: Upright mine track, rows: [[68], [67]] }
+    - { name: Mine track around a barrel, rows: [[69, 70, 71], [81, 82, 83], [93, 94, 95]] }
 
 battle:
   name: Battle

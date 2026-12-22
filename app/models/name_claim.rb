@@ -20,7 +20,7 @@ class NameClaim
 
   MESSAGES = {
     invalid: "Names are 2-20 letters, digits, '_' or '-'.",
-    password_required: "That name is claimed. Enter its password.",
+    password_required: "This name has already been claimed. Enter its password to use it.",
     wrong_password: "Wrong password for that name.",
     name_in_use: "Someone is online with that name right now. Pick another."
   }.freeze

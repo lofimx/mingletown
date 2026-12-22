@@ -79,20 +79,40 @@ module Kenneytiny
     end
 
     # Inside the stone house: a smithy, where the anvil sells weapons.
+    BARREL = "town:130"
+    SHOPKEEPER = [ 6, 1 ].freeze
+    # Tiles the first Shop and Cottage used: an anvil for the shop (6, 3), and
+    # mine track for barrels (the catalogue named them wrongly).
+    OLD_ANVIL = { "tile" => "dungeon:74", "x" => 6, "z" => 3 }.freeze
+    TRACK_BARRELS = %w[ dungeon:67 dungeon:68 ].freeze
+
+    # An existing Shop or Cottage, brought up to date (pure, idempotent): a
+    # Shop still selling at the old anvil becomes today's Shop; mine track
+    # standing in for barrels becomes barrels. Anything a moderator rebuilt
+    # is left alone.
+    def self.refit(slug, map_data)
+      if slug == "shop" && map_data["objects"].any? { it.slice("tile", "x", "z") == OLD_ANVIL }
+        shop
+      else
+        map_data.merge("objects" => map_data["objects"].map { TRACK_BARRELS.include?(it["tile"]) ? it.merge("tile" => BARREL) : it })
+      end
+    end
+
     def self.shop
       b = MapBuilder.new(width: 12, height: 9)
       b.fill_ground("town:109") # castle floor
       b.border { |_x, z| z.zero? ? "dungeon:14" : "dungeon:40" }
       b.object("dungeon:29", 3, 0) # banners on the back wall
       b.object("dungeon:29", 8, 0)
-      b.object("dungeon:74", 6, 3) # the anvil: the shop
-      b.block(1, 1, [ %w[dungeon:75 dungeon:75] ]) # bookshelves
-      b.object("dungeon:72", 9, 3) # a table and its stools
-      b.object("dungeon:73", 8, 3, blocks: false)
-      b.object("dungeon:73", 10, 3, blocks: false)
-      b.object("dungeon:67", 1, 7) # barrels
-      b.object("dungeon:68", 10, 7)
-      b.object("dungeon:65", 10, 1)
+      # The blacksmith, the shop, behind its counter and between shelves: served from (6, 3), across the counter.
+      b.object("dungeon:86", *SHOPKEEPER)
+      b.block(5, 2, [ %w[dungeon:72 dungeon:72 dungeon:72] ]) # the counter
+      [ 4, 5, 7, 8 ].each { b.object("dungeon:75", it, 1) } # shelves
+      b.object("dungeon:63", 1, 1) # a bookshelf
+      b.object("dungeon:72", 9, 4) # a table and its stools
+      b.object("dungeon:73", 8, 4, blocks: false)
+      b.object("dungeon:73", 10, 4, blocks: false)
+      [ [ 10, 1 ], [ 1, 7 ], [ 10, 7 ] ].each { |x, z| b.object(BARREL, x, z) }
 
       b.portal(*SHOP_DOOR, to: "town-square", label: "Town Square", arrive: [ 14, 5 ], tile: "dungeon:45")
       b.build(spawn: [ SHOP_DOOR[0], SHOP_DOOR[1] - 2 ])
@@ -110,7 +130,7 @@ module Kenneytiny
       b.object("dungeon:73", 5, 3, blocks: false)
       b.object("dungeon:73", 7, 3, blocks: false)
       b.object("dungeon:66", 3, 4, blocks: false) # a rug
-      b.object("dungeon:67", 1, 6) # a barrel
+      b.object(BARREL, 1, 6)
       b.object("town:107", 8, 6) # a sack
 
       b.portal(*COTTAGE_DOOR, to: "town-square", label: "Town Square", arrive: [ 3, 5 ], tile: "dungeon:45")

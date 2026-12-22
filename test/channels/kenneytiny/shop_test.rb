@@ -9,7 +9,7 @@ class Kenneytiny::ShopTest < ActionCable::Channel::TestCase
     @space = make_space("market", template: "empty", world: Kenneytiny)
     @map = @space.home_map
     data = @map.map_data.deep_dup
-    data["objects"] << { "tile" => "dungeon:74", "x" => 3, "z" => 2, "blocks" => true, "layer" => "standing" } # an anvil
+    data["objects"] << { "tile" => "dungeon:86", "x" => 3, "z" => 2, "blocks" => true, "layer" => "standing" } # the blacksmith
     @map.update!(map_data: data)
   end
 
@@ -26,7 +26,7 @@ class Kenneytiny::ShopTest < ActionCable::Channel::TestCase
   def player(name) = Kenneytiny::Player.for(username(name))
   def last(type) = transmissions.reverse.find { it["type"] == type }
 
-  test "an anvil is a shop: using it lists the world's weapons, cheapest first, with your coins" do
+  test "the blacksmith is a shop: using them lists the world's weapons, cheapest first, with your coins" do
     join "Rae", at: [ 2, 2 ], coins: 450
     perform :use, x: 3, z: 2
     shop = last("shop")
@@ -67,6 +67,16 @@ class Kenneytiny::ShopTest < ActionCable::Channel::TestCase
     perform :buy, x: 3, z: 2, weapon: "dagger"
     assert_equal "out_of_reach", transmissions.last["type"]
     assert_equal 900, player("Cy").coins
+  end
+
+  test "you're served across a counter: two cells straight ahead, not diagonally" do
+    join "Rae", at: [ 3, 4 ], coins: 450
+    perform :buy, x: 3, z: 2, weapon: "dagger"
+    assert_equal "bought", last("bought")["type"]
+
+    join "Bo", at: [ 2, 3 ], coins: 450
+    perform :use, x: 3, z: 2
+    assert_equal "out_of_reach", transmissions.last["type"]
   end
 
   test "only a shop sells" do

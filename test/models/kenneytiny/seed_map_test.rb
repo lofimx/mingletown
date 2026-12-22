@@ -1,6 +1,7 @@
 require "test_helper"
 
 class Kenneytiny::SeedMapTest < ActiveSupport::TestCase
+  include ShopLayoutAssertions
   MAPS = Kenneytiny::SeedMap::MAPS.to_h { |slug, _| [ slug, Kenneytiny::SeedMap.public_send(slug.underscore) ] }.freeze
 
   def cells(list) = list.map { |c| [ c["x"], c["z"] ] }
@@ -47,9 +48,10 @@ class Kenneytiny::SeedMapTest < ActiveSupport::TestCase
     assert_equal [ "town-square" ], MAPS["cottage"]["portals"].map { it["to"] }
   end
 
-  test "the Shop sells at its anvil, and has nothing to take for free" do
+  test "the Shop's blacksmith sells from behind a counter, and has nothing to take for free" do
     usables = Kenneytiny::Map.new(map_data: MAPS["shop"]).usables
-    assert_equal [ [ 6, 3 ] ], usables.select { it["kind"] == "shop" }.map { it.values_at("x", "z") }
+    assert_equal [ [ 6, 1, "Blacksmith" ] ], usables.select { it["kind"] == "shop" }.map { it.values_at("x", "z", "name") }
+    assert_behind_counter MAPS["shop"], keeper: [ 6, 1 ], front: [ 6, 3 ]
     assert_not usables.any? { %w[ weapon rack ].include?(it["kind"]) }
   end
 
@@ -100,5 +102,25 @@ class Kenneytiny::SeedMapTest < ActiveSupport::TestCase
   test "every seed map passes the map editor's checks" do
     sizes = MAPS.transform_values { { "width" => it["width"], "height" => it["height"] } }
     MAPS.each { |slug, data| assert Kenneytiny::MapValidator.call(data, destinations: sizes).ok?, slug }
+  end
+
+  test "the Shop and Cottage keep their barrels in barrels, not mine track" do
+    %w[ shop cottage ].each do |slug|
+      tiles = MAPS[slug]["objects"].map { it["tile"] }
+      assert_includes tiles, "town:130", slug
+      assert_empty tiles & %w[ dungeon:67 dungeon:68 dungeon:65 ], slug
+    end
+  end
+
+  test "an existing Shop or Cottage is refitted once; one a moderator rebuilt is left alone" do
+    old_shop = MAPS["shop"].deep_dup.tap { |d| d["objects"] = d["objects"].reject { it["tile"] == "dungeon:86" } << { "tile" => "dungeon:74", "x" => 6, "z" => 3, "blocks" => true, "layer" => "standing" } }
+    assert_equal MAPS["shop"], Kenneytiny::SeedMap.refit("shop", old_shop)
+    rebuilt = MAPS["shop"].deep_dup.tap { |d| d["objects"] = [] }
+    assert_equal rebuilt, Kenneytiny::SeedMap.refit("shop", rebuilt)
+
+    old_cottage = MAPS["cottage"].deep_dup.tap { |d| d["objects"].find { it["tile"] == "town:130" }["tile"] = "dungeon:67" }
+    refitted = Kenneytiny::SeedMap.refit("cottage", old_cottage)
+    assert_equal MAPS["cottage"], refitted
+    assert_equal refitted, Kenneytiny::SeedMap.refit("cottage", refitted), "twice is the same as once"
   end
 end

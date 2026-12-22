@@ -49,7 +49,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     Framework::Dice.reset!
   end
 
-  test "the Shop in the Plaza's tent sells a sword at its cash register" do
+  test "the Shop in the Plaza's tent: its shopkeeper sells a sword across the counter" do
     claimed("Alice")
     log_in_as "Alice", password: "hunter2hunter2"
     go_into_town
@@ -66,7 +66,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     player("Alice").update!(x: 4, z: 3, facing: Math::PI)
     visit "/kenneymini/spaces/town/maps/shop"
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop at the cash register/
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop with the shopkeeper/
     press "f"
     within "dialog[data-testid=shop-dialog][open]" do
       click_on "Buy the sword for 800 coins"
@@ -125,7 +125,8 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
     using_session(:other) do
       log_in_as "carol"
-      assert_selector "[role=alert]", text: "That name is claimed"
+      # Refused: by the form, if its password box opened before Enter, or by the server.
+      assert_selector "[role=alert]", text: /Enter this name's password|already been claimed/
 
       log_in_as "carol", password: "hunter2hunter2"
       assert_selector "[data-testid=current-name]", text: "Carol"

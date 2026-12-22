@@ -89,7 +89,11 @@ class Kenneytiny::CatalogueTest < ActiveSupport::TestCase
     assert_equal "sign", Catalogue.use("town:83")
     assert_nil Catalogue.use("dungeon:91"), "an open chest placed as scenery isn't a container"
     assert_nil Catalogue.use("town:16"), "trees and grass never hold treasure"
-    assert_equal "shop", Catalogue.use("dungeon:74"), "the anvil: a smithy's shop"
+    assert_equal "shop", Catalogue.use("dungeon:86"), "the blacksmith: a shopkeeper"
+    assert_nil Catalogue.use("dungeon:74"), "an anvil is just an anvil"
+    assert_equal "barrel", Catalogue.use("dungeon:82"), "the barrel (on mine track)"
+    assert_nil Catalogue.use("dungeon:67"), "mine track, not a barrel"
+    assert_nil Catalogue.use("dungeon:68")
   end
 
   test "uses are treasure kinds, signs or shops; every use is an object, and open tiles belong to containers" do

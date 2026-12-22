@@ -3,8 +3,9 @@ module Kenneymini
   # Framework::MapRecord#usables). Hand-written here, because catalogue.yml is
   # generated. Banners are Kenney Mini's signs (Steven, 2026-12-19). The chest
   # model has its own open and close animations. The arena's weapon rack holds
-  # weapons; weapons lying about can be taken (Weapons::MODELS). Cash registers
-  # are shops (Framework::Shop).
+  # weapons; weapons lying about can be taken (Weapons::MODELS). The shop
+  # pack's employee is a shopkeeper (Framework::Shop), served across a counter
+  # (Framework::Reach); a cash register is just a counter (Steven, 2026-12-21).
   module Usables
     KINDS = {
       "dungeon/chest" => "chest",
@@ -14,7 +15,7 @@ module Kenneymini
       "dungeon/banner" => "sign",
       "arena/banner" => "sign",
       "arena/weapon-rack" => "rack",
-      "shop/cash-register" => "shop"
+      "shop/character-employee" => "shop"
     }.freeze
 
     def self.describe(object)

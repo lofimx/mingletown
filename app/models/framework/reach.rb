@@ -1,14 +1,22 @@
 module Framework
   # What a player can use from where they stand (pure): things on their own
   # cell or the four next to it, by their stored position ({"x", "z"}, cell
-  # units). The client's ActionTarget.inReach applies the same rule.
+  # units). A shop (its shopkeeper) also reaches two cells in a straight line:
+  # across its counter. The client's ActionTarget.inReach applies the same rule.
   module Reach
-    def self.within?(position, x, z)
+    ACROSS = 2 # for kinds served across a counter
+    COUNTERED = %w[ shop ].freeze
+
+    def self.within?(position, x, z, kind: nil)
       px = position["x"]
       pz = position["z"]
       return false if px.nil? || pz.nil?
 
-      (px.round - x).abs + (pz.round - z).abs <= 1
+      dx = (px.round - x).abs
+      dz = (pz.round - z).abs
+      return true if dx + dz <= 1
+
+      COUNTERED.include?(kind) && [ dx, dz ].min.zero? && dx + dz <= ACROSS
     end
   end
 end

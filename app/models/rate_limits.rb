@@ -11,8 +11,10 @@ module RateLimits
   PASSWORD_PER_IP = 10
   EMAIL_PER_IP = 5
   EMAIL_PER_NAME = 3
+  NAME_LOOKUPS_PER_IP = 60 # the login form asks as you type (debounced)
   WINDOW = 5.minutes
   NAME_WINDOW = 15.minutes
+  LOOKUP_WINDOW = 1.minute
 
   def self.increment(...) = (store || Rails.cache).increment(...)
 

@@ -61,12 +61,12 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
     assert_equal "Town Square", plaza.reload.name
   end
 
-  test "usables: Kenney Mini's chests, barrels, pots and baskets, its banners as signs and cash registers as shops" do
+  test "usables: Kenney Mini's chests, barrels, pots and baskets, its banners as signs and shopkeepers as shops" do
     o = ->(model, x, **extra) { { "pack" => model.split("/").first, "model" => model.split("/").last, "x" => x, "z" => 0, "rot" => 0, **extra } }
     map = town.maps.new(map_data: { "objects" => [
       o.("dungeon/chest", 0), o.("dungeon/barrel", 1), o.("dungeon/pot", 2), o.("shop/shopping-basket", 3),
       o.("dungeon/banner", 4, "sign" => { "text" => "Welcome" }), o.("arena/banner", 5), o.("dungeon/coin", 6),
-      o.("arena/weapon-rack", 7), o.("forest/weapon-bow", 8), o.("characters/weapon-shooter", 9), o.("shop/cash-register", 10)
+      o.("arena/weapon-rack", 7), o.("forest/weapon-bow", 8), o.("characters/weapon-shooter", 9), o.("shop/character-employee", 10), o.("shop/cash-register", 11)
     ] })
     assert_equal [
       { "x" => 0, "z" => 0, "kind" => "chest", "name" => "Chest" }, { "x" => 1, "z" => 0, "kind" => "barrel", "name" => "Barrel" },
@@ -75,7 +75,7 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
       { "x" => 5, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "", "dynamic" => false },
       { "x" => 7, "z" => 0, "kind" => "rack", "name" => "Weapon rack" },
       { "x" => 8, "z" => 0, "kind" => "weapon", "name" => "Bow", "weapon" => "bow" },
-      { "x" => 10, "z" => 0, "kind" => "shop", "name" => "Cash register" }
+      { "x" => 10, "z" => 0, "kind" => "shop", "name" => "Shopkeeper" }
     ], map.usables
   end
 

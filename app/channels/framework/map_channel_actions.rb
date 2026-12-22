@@ -262,7 +262,7 @@ module Framework
       return nil unless x && z
 
       usable = fresh_map.usable_at(x, z)
-      usable if usable && Reach.within?({ "x" => @player.x, "z" => @player.z }, x, z)
+      usable if usable && Reach.within?({ "x" => @player.x, "z" => @player.z }, x, z, kind: usable["kind"])
     end
 
     def open_container(usable)

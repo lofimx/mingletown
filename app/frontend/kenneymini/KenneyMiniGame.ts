@@ -428,7 +428,7 @@ export class KenneyMiniGame {
     for (const u of this.actions.all()) {
       if (u.kind !== "sign") this.view.setOpen(u.x, u.z, this.actions.isOpen(u.x, u.z), still);
     }
-    this.view.update(dt);
+    this.view.update(dt, still);
     this.coins = this.coins.filter((coin) => {
       const shown = coinRise(now - coin.at, still);
       if (!shown) {

@@ -571,6 +571,11 @@
   kind: object
   blocks: true
 - pack: shop
+  model: character-employee
+  label: Shopkeeper
+  kind: object
+  blocks: true
+- pack: shop
   model: clothing-rack
   label: Clothing rack
   kind: object

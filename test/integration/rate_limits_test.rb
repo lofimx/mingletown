@@ -38,4 +38,11 @@ class RateLimitsTest < ActionDispatch::IntegrationTest
     (RateLimits::PASSWORD_PER_IP + 1).times { post pass_kenneymini_space_path(space), params: { password: "nope" } }
     assert_equal RateLimits::MESSAGE, flash[:alert]
   end
+
+  test "name lookups are limited per address" do
+    RateLimits::NAME_LOOKUPS_PER_IP.times { get "/api/name_claim", params: { name: "Bea#{it}" } }
+    assert_response :success
+    get "/api/name_claim", params: { name: "Bea" }
+    assert_response :too_many_requests
+  end
 end

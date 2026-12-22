@@ -6,7 +6,7 @@ module MingletownSystemHelpers
   def log_in_as(name, password: nil)
     visit root_path
     fill_in "Name", with: name
-    fill_in "Password (only for claimed names)", with: password if password
+    fill_in "Password", with: password if password # shows once the name turns out to be claimed
     click_on "Enter"
   end
 

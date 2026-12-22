@@ -36,4 +36,18 @@ describe("inReach", () => {
     expect(inReach({ x: 1.4, z: 2 }, chest)).toBe(false);
     expect(inReach({ x: 2, z: 1 }, chest)).toBe(false); // diagonal
   });
+
+  it("a shop also reaches two cells in a straight line: across its counter (as Framework::Reach)", () => {
+    const shop = { x: 3, z: 2, kind: "shop" };
+    expect(inReach({ x: 3, z: 4 }, shop)).toBe(true);
+    expect(inReach({ x: 5, z: 2 }, shop)).toBe(true);
+    expect(inReach({ x: 2, z: 3 }, shop)).toBe(false);
+    expect(inReach({ x: 3, z: 5 }, shop)).toBe(false);
+    expect(inReach({ x: 3, z: 4 }, chest)).toBe(false);
+  });
+
+  it("the action button picks a shop across its counter", () => {
+    const shop = { x: 3, z: 2, kind: "shop" };
+    expect(pickUsable({ x: 3, z: 4 }, north, [shop])).toBe(shop);
+  });
 });

@@ -215,7 +215,7 @@ class KenneytinyTest < ApplicationSystemTestCase
     end
   end
 
-  test "the Shop: through the stone house's door, buy a dagger at the anvil" do
+  test "the Shop: through the stone house's door, buy a dagger from the blacksmith, across the counter" do
     claimed("Alice")
     enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
     tiny_player("Alice").update!(coins: 450)
@@ -224,9 +224,9 @@ class KenneytinyTest < ApplicationSystemTestCase
     assert_current_path "/kenneytiny/spaces/town/maps/shop?from=town-square", wait: 30
     assert_tiny_ready
     assert_equal "6,6", tiny_cell
-    tiny_walk :arrow_up
-    tiny_walk :arrow_up
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop at the anvil/
+    3.times { tiny_walk :arrow_up } # up to the counter
+    assert_equal "6,3", tiny_cell
+    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop with the blacksmith/
     press "f"
 
     within "dialog[data-testid=shop-dialog][open]" do

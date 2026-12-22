@@ -15,6 +15,8 @@ FLOOR = /\A(floor($|-)|dirt\z)/
 # Things you can walk over or through: decals, small items, door frames, seats.
 WALKABLE = /\A(patch-|stones\z|rocks-low\z|plant\z|coin\z|key\z|potion\z|trap\z|chair\z|banner\z|flag\z|weapon-|shield-|aid[-_]|item-|skateboard\z|scooter\z|plank\z|pallet\z|wall-door-rotate\z|fence-door-rotate\z|wall-gate\z|gate\z|wall-opening\z|bridge\z|platform\z|building-platform\z|prizes\z|shopping-basket\z)/
 
+NPCS = { "shop/character-employee" => "Shopkeeper" }.freeze
+
 existing = File.exist?(OUT) ? YAML.load_file(OUT).to_h { [ "#{it['pack']}/#{it['model']}", it ] } : {}
 
 entries = Dir.children(ASSETS).sort.flat_map do |pack|
@@ -23,10 +25,13 @@ entries = Dir.children(ASSETS).sort.flat_map do |pack|
 
   Dir.children(dir).grep(/\.glb\z/).sort.filter_map do |file|
     model = file.delete_suffix(".glb")
-    next if model.start_with?("character-") # rigged: they'd stand in a T-pose
+    # Rigged characters are players' (and would stand in a T-pose), except the
+    # shop's employee: a shopkeeper, who stands idling (WorldView plays a map
+    # object's "idle" clip).
+    next if model.start_with?("character-") && !NPCS.key?("#{pack}/#{model}")
 
     kind = model.match?(FLOOR) ? "floor" : "object"
-    defaults = { "pack" => pack, "model" => model, "label" => model.tr("-_", "  ").capitalize, "kind" => kind,
+    defaults = { "pack" => pack, "model" => model, "label" => NPCS["#{pack}/#{model}"] || model.tr("-_", "  ").capitalize, "kind" => kind,
                  "blocks" => kind == "object" && !model.match?(WALKABLE) }
     defaults.merge(existing.fetch("#{pack}/#{model}", {}).slice("label", "blocks"))
   end

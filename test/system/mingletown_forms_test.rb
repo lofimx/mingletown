@@ -46,15 +46,15 @@ class MingletownFormsTest < ApplicationSystemTestCase
   test "password fields have a show/hide toggle that starts hidden and controls only its own field" do
     User.create!(username: "Bea", password: "hunter2hunter2")
     visit root_path
-    field = find_field("Password (only for claimed names)")
-    fill_in "Password (only for claimed names)", with: "hunter2hunter2"
+    fill_in "Name", with: "Bea"
+    field = find_field("Password") # shows once the name turns out to be claimed
+    fill_in "Password", with: "hunter2hunter2"
     assert_equal "password", field[:type]
     click_on "Show password"
     assert_equal "text", field[:type]
     click_on "Hide password"
     assert_equal "password", field[:type]
     click_on "Show password"
-    fill_in "Name", with: "Bea"
     click_on "Enter"
     assert_selector "h1", text: "Choose a world" # sending a shown password still logs in
 

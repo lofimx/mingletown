@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   resources :password_resets, only: [ :new, :create, :edit, :update ], param: :token
   namespace :api do
     resource :ice_servers, only: :show
+    resource :name_claim, only: :show
   end
   resources :spaces, only: [ :new ] # "Create a space": choose a world first
   get "admin" => "admin#show", as: :admin

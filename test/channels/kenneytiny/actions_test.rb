@@ -82,7 +82,7 @@ class Kenneytiny::ActionsTest < ActionCable::Channel::TestCase
 
   test "barrels hand out ALttP's rupee pack in turn, per person" do
     data = @map.map_data.deep_dup
-    data["objects"] << { "tile" => "dungeon:67", "x" => 2, "z" => 3, "blocks" => true, "layer" => "standing" }
+    data["objects"] << { "tile" => "dungeon:82", "x" => 2, "z" => 3, "blocks" => true, "layer" => "standing" } # a barrel
     @map.update!(map_data: data)
     join "Rae", at: [ 2, 2 ]
     coins = 4.times.map do

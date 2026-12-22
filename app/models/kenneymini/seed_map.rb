@@ -97,14 +97,29 @@ module Kenneymini
     end
 
     # Inside the tent: an armoury, where the cash register sells weapons.
+    SHOPKEEPER = [ 4, 1 ].freeze
+
+    # An existing Shop, brought up to date (pure, idempotent): one still
+    # selling at its cash register (4, 2), with no shopkeeper, becomes
+    # today's Shop. Anything a moderator rebuilt is left alone.
+    def self.refit(slug, map_data)
+      objects = map_data["objects"]
+      old = slug == "shop" && objects.none? { it["model"] == "character-employee" } &&
+        objects.any? { it["model"] == "cash-register" && it.values_at("x", "z") == [ 4, 2 ] }
+      old ? shop : map_data
+    end
+
     def self.shop
       b = MapBuilder.new(width: 9, height: 8)
       b.room(x: 0..8, z: 0..7, pack: "arena", floor: "floor", door_x: SHOP_PORTAL[0])
       [ [ 2, 4 ], [ 6, 4 ] ].each { |x, z| b.ground("arena", "floor-detail", x, z) }
 
-      b.object("shop", "cash-register", 4, 2) # the shop
-      b.object("dungeon", "table", 3, 2)
+      # The shopkeeper, the shop, behind a counter and between shelves: served from (4, 3), across the counter.
+      b.object("shop", "character-employee", *SHOPKEEPER)
+      b.object("dungeon", "table", 3, 2) # the counter
+      b.object("shop", "cash-register", 4, 2)
       b.object("dungeon", "table", 5, 2)
+      [ 2, 3, 5, 6 ].each { b.object("shop", "shelf-boxes", it, 1) }
       b.object("dungeon", "shield-round", 1, 1)
       b.object("dungeon", "shield-rectangle", 7, 1)
       b.object("arena", "trophy", 1, 4)

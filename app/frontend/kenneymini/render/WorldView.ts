@@ -22,6 +22,8 @@ interface Lid {
 interface BuiltMap {
   readonly group: Group;
   readonly lids: Map<string, Lid>;
+  /** Map objects that idle (the shop's shopkeeper): their "idle" clip, looping. */
+  readonly idlers: AnimationMixer[];
 }
 
 /** Three.js scene, fixed isometric orthographic camera, lights and labels. */
@@ -35,6 +37,7 @@ export class WorldView {
   private readonly groundPlane = new Plane(new Vector3(0, 1, 0), 0);
   private zoom = 1;
   private lids = new Map<string, Lid>();
+  private idlers: AnimationMixer[] = [];
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new WebGLRenderer({ antialias: true });
@@ -60,6 +63,7 @@ export class WorldView {
   async addMap(map: MapData, library: ModelLibrary): Promise<void> {
     const built = await buildMap(map, library);
     this.lids = built.lids;
+    this.idlers = built.idlers;
     this.scene.add(built.group);
   }
 
@@ -69,6 +73,7 @@ export class WorldView {
     const old = this.scene.getObjectByName("map");
     if (old) this.scene.remove(old);
     this.lids = next.lids;
+    this.idlers = next.idlers;
     this.scene.add(next.group);
   }
 
@@ -90,9 +95,10 @@ export class WorldView {
     if (still) lid.mixer.update(clip.duration);
   }
 
-  /** Advances the map's own animations (lids opening). */
-  update(dt: number): void {
+  /** Advances the map's own animations (lids opening; shopkeepers idling, unless +still+: reduced motion). */
+  update(dt: number, still = false): void {
     for (const lid of this.lids.values()) lid.mixer.update(dt);
+    if (!still) for (const idler of this.idlers) idler.update(dt);
   }
 
   /** A clickable label floating over a ground cell (e.g. a portal's destination). Remove it with `remove`. */
@@ -191,6 +197,7 @@ async function buildMap(map: MapData, library: ModelLibrary): Promise<BuiltMap> 
   const group = new Group();
   group.name = "map";
   const lids = new Map<string, Lid>();
+  const idlers: AnimationMixer[] = [];
   for (const p of map.ground) {
     const { object } = await library.instance(`${p.pack}/${p.model}`);
     placeAt(object, p);
@@ -202,8 +209,15 @@ async function buildMap(map: MapData, library: ModelLibrary): Promise<BuiltMap> 
     group.add(object);
     const open = animations.find((a) => a.name === "open");
     if (open) lids.set(`${p.x},${p.z}`, { mixer: new AnimationMixer(object), open, close: animations.find((a) => a.name === "close"), isOpen: false });
+    const idle = animations.find((a) => a.name === "idle");
+    if (idle) {
+      const mixer = new AnimationMixer(object);
+      mixer.clipAction(idle).play();
+      mixer.update(0); // posed (not a T-pose) even when still
+      idlers.push(mixer);
+    }
   }
-  return { group, lids };
+  return { group, lids, idlers };
 }
 
 /** Puts a model on a cell, turned by quarter turns. */

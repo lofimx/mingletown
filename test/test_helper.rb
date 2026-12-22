@@ -1,6 +1,7 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "support/shop_layout_assertions"
 
 # Build the frontend once, in the parent process, before parallel workers fork.
 # Otherwise several workers render pages at once, each tries to auto-build Vite,

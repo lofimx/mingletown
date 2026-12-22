@@ -21,6 +21,9 @@ class SessionsController < ApplicationController
       redirect_to take_destination(root_path)
     else
       outcome = :name_in_use if outcome == :ok
+      # Back to the form with the name filled in, and its password box shown if it's claimed.
+      flash[:login_name] = username.display.first(20) unless outcome == :invalid
+      flash[:login_claimed] = claimed_user.present?
       redirect_to root_path, alert: NameClaim.message(outcome)
     end
   end

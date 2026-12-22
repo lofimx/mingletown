@@ -39,7 +39,7 @@ export function parseUsables(json: unknown): MapUsable[] {
 }
 
 const VERBS: Readonly<Record<string, string>> = {
-  small: "look in", barrel: "open", chest: "open", big_chest: "open", rack: "search", sign: "read", weapon: "take", shop: "shop at",
+  small: "look in", barrel: "open", chest: "open", big_chest: "open", rack: "search", sign: "read", weapon: "take", shop: "shop with",
 };
 
 /** What the action button does to something, in words, for the prompt: "open the chest". */

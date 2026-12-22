@@ -59,4 +59,41 @@ class SessionsTest < ActionDispatch::IntegrationTest
     patch password_settings_path, params: { password: "password1", password_confirmation: "password1" }
     assert User.claimed("omar")&.authenticate("password1")
   end
+
+  test "the login form asks only for a name; its password box is hidden until the name is claimed" do
+    get root_path
+    assert_select "input[name=username]"
+    assert_select "[data-testid=login-password][hidden] input[name=password]"
+    assert_select "form[data-name-claim-url='/api/name_claim']"
+  end
+
+  test "a claimed name without its password comes back filled in, its password box showing" do
+    User.create!(username: "Mo", password: "password1")
+    log_in "mo"
+    follow_redirect!
+    assert_select "[role=alert]", "This name has already been claimed. Enter its password to use it."
+    assert_select "input[name=username][value=mo]"
+    assert_select "[data-testid=login-password]:not([hidden]) input[name=password]"
+
+    log_in "mo", password: "wrong"
+    follow_redirect!
+    assert_select "[data-testid=login-password]:not([hidden])", 1, "and after a wrong one"
+  end
+
+  test "a free name that's taken right now comes back filled in, without a password box" do
+    Presence.claim(username("Lena"), token: "someone-else")
+    log_in "Lena"
+    follow_redirect!
+    assert_select "input[name=username][value=Lena]"
+    assert_select "[data-testid=login-password][hidden]"
+  end
+
+  test "anyone can ask whether a name is claimed" do
+    User.create!(username: "Mo", password: "password1")
+    [ [ "MO", true ], [ "Lena", false ], [ "no spaces!", false ], [ "", false ] ].each do |name, claimed|
+      get "/api/name_claim", params: { name: }
+      assert_response :success
+      assert_equal({ "claimed" => claimed }, response.parsed_body, name)
+    end
+  end
 end
