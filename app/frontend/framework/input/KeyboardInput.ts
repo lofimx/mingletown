@@ -22,8 +22,9 @@ const LETTERS_KEY = "km.letterKeys";
  * Tracks held movement keys, ignoring keys typed into form fields, and reports
  * the action keys (ActionKeys: use and attack).
  *
- * Arrow keys always walk. W/A/S/D are single-letter shortcuts, so they can be
- * turned off (WCAG 2.1.4): speech-input users can otherwise walk by accident.
+ * Arrow keys always walk. W/A/S/D are single-letter shortcuts, so they're off
+ * until turned on in Settings (WCAG 2.1.4): speech-input users could
+ * otherwise walk by accident.
  * Action keys only act when the world itself (`[data-action-keys]`) or nothing
  * has focus, so Space never fights a focused button or link.
  */
@@ -33,12 +34,12 @@ export class KeyboardInput {
   onAction: (action: Action) => void = () => {};
   letters = KeyboardInput.lettersPreferred();
 
-  /** The remembered W/A/S/D choice for this browser (on unless turned off). */
+  /** The remembered W/A/S/D choice for this browser (off unless turned on: Steven, 2026-12-22). */
   static lettersPreferred(storage: Pick<Storage, "getItem"> | null = safeStorage()): boolean {
     try {
-      return storage?.getItem(LETTERS_KEY) !== "off";
+      return storage?.getItem(LETTERS_KEY) === "on";
     } catch {
-      return true;
+      return false;
     }
   }
 

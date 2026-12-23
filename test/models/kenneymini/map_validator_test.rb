@@ -1,7 +1,8 @@
 require "test_helper"
 
 class Kenneymini::MapValidatorTest < ActiveSupport::TestCase
-  DESTINATIONS = { "plaza" => { "width" => 20, "height" => 14 }, "meeting-room" => { "width" => 11, "height" => 9 }, "shop" => { "width" => 9, "height" => 8 } }.freeze
+  DESTINATIONS = { "plaza" => { "width" => 20, "height" => 14 }, "meeting-room" => { "width" => 11, "height" => 9 }, "shop" => { "width" => 9, "height" => 8 },
+                   "welcome" => { "width" => 16, "height" => 9 } }.freeze
 
   def floor(x, z) = { "pack" => "skate", "model" => "floor-concrete", "x" => x, "z" => z, "rot" => 0 }
 
@@ -16,6 +17,8 @@ class Kenneymini::MapValidatorTest < ActiveSupport::TestCase
     assert validate(Kenneymini::SeedMap.plaza).ok?, validate(Kenneymini::SeedMap.plaza).errors.inspect
     assert validate(Kenneymini::SeedMap.meeting_room).ok?
     assert validate(Kenneymini::SeedMap.shop).ok?
+    assert validate(Kenneymini::SeedMap.town_map("plaza")).ok?
+    assert validate(Kenneymini::SeedMap.welcome).ok?, validate(Kenneymini::SeedMap.welcome).errors.inspect
   end
 
   test "a small valid map is normalised" do
@@ -68,5 +71,31 @@ class Kenneymini::MapValidatorTest < ActiveSupport::TestCase
     result = validate(small("objects" => [ banner ]))
     assert result.ok?, result.errors.inspect
     assert_equal({ "text" => "Hi", "dynamic" => false }, result.map_data["objects"].first["sign"])
+  end
+
+  test "a sign may link to a page on this site, never another site" do
+    banner = ->(link) { { "pack" => "dungeon", "model" => "banner", "x" => 1, "z" => 1, "rot" => 0, "sign" => { "text" => "Hi", "link" => link } } }
+    result = validate(small("objects" => [ banner.({ "label" => " Choose a world ", "path" => "/worlds" }) ]))
+    assert result.ok?, result.errors.inspect
+    assert_equal({ "text" => "Hi", "dynamic" => false, "link" => { "label" => "Choose a world", "path" => "/worlds" } }, result.map_data["objects"].first["sign"])
+
+    assert_equal({ "text" => "Hi", "dynamic" => false }, validate(small("objects" => [ banner.({ "label" => "", "path" => "" }) ])).map_data["objects"].first["sign"],
+      "an empty link is no link")
+    [ "https://example.com", "//example.com", "/\\example.com", "javascript:alert(1)", "worlds" ].each do |path|
+      assert_includes validate(small("objects" => [ banner.({ "label" => "Go", "path" => path }) ])).errors,
+        "The sign at 1, 1 can only link to a page on this site (an address starting with /).", path
+    end
+    assert_includes validate(small("objects" => [ banner.({ "label" => "", "path" => "/worlds" }) ])).errors,
+      "The sign at 1, 1 needs link text (up to 40 characters) for its link."
+  end
+
+  test "Security says what's set in the editor, and nothing else" do
+    security = { "pack" => "characters", "model" => "character-male-c", "x" => 1, "z" => 1, "rot" => 0,
+                 "sign" => { "text" => "Hello!", "dynamic" => true, "link" => { "label" => "Go", "path" => "/worlds" } } }
+    result = validate(small("objects" => [ security ]))
+    assert result.ok?, result.errors.inspect
+    assert_equal({ "text" => "Hello!" }, result.map_data["objects"].first["sign"])
+    assert_includes validate(small("objects" => [ security.merge("sign" => { "text" => "x" * 501 }) ])).errors,
+      "Security at 1, 1 says too much: at most 500 characters and 12 lines."
   end
 end

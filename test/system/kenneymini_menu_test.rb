@@ -20,7 +20,7 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
       assert_no_text "DM notifications"
       assert_no_text "Walk with W A S D keys"
       assert_no_button "World moderator" # moderators only
-      assert_link "Leave Kenney Mini"
+      assert_link "Change world"
     end
 
     # Opening the menu focuses its first item; keys then go to the menu, not to walking.
@@ -43,7 +43,7 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     using_session(:bob) do
       enter_world_as "Bob", character: "Robot"
       click_on "Menu"
-      click_on "Leave Kenney Mini"
+      click_on "Change world"
       assert_selector "h1", text: "Choose a world"
     end
     using_session(:alice) { assert_no_selector "#km-roster li[data-username=Bob]", wait: 10 }
@@ -75,8 +75,6 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     log_in_as "Mod", password: "hunter2hunter2"
     assert_selector "h1", text: "Choose a world"
     go_into_town
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
     join :without_media
     click_on "Menu"
     click_on "World moderator"
@@ -120,7 +118,7 @@ class KenneyminiMenuTest < ApplicationSystemTestCase
     viewport = evaluate_script("[window.innerWidth, window.innerHeight]")
     assert_in_delta viewport[0], rect["width"], 1, "full width"
     assert_in_delta viewport[1], rect["bottom"], 2, "anchored to the bottom"
-    within(sheet) { click_on "Leave Kenney Mini" }
+    within(sheet) { click_on "Change world" }
     assert_selector "h1", text: "Choose a world"
   ensure
     page.current_window.resize_to(1280, 800)

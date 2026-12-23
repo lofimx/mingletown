@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { iconButton, iconToggle, setPressed } from "./PreJoin";
+import { iconButton, iconToggle, setPressed } from "./MediaPrompt";
 
 describe("iconToggle + setPressed", () => {
   it("holds both icons and reports state through aria-pressed, its name and a tooltip", () => {

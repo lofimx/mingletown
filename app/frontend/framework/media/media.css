@@ -112,6 +112,18 @@
   content: "Connecting…"; position: absolute; inset: 0; display: grid; place-content: center; color: #fff; font-size: 13px;
 }
 
+/* What an NPC says, beside its tile (CallSession#talkTo) */
+.mt-npc-words {
+  max-width: 320px; max-height: 40vh; overflow-y: auto; padding: 0.5rem 0.75rem; border-radius: 10px;
+  font-size: 14px; line-height: 1.4; color: var(--mt-call-text); background: var(--mt-call-panel);
+  border: 3px solid #ffd23f; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); backdrop-filter: blur(6px);
+}
+.mt-npc-words[hidden] { display: none; }
+.mt-npc-words:focus-visible { outline: 3px solid var(--mt-call-accent); outline-offset: 2px; }
+.mt-npc-words__name { margin: 0 0 0.25rem; font-size: 14px; }
+.mt-npc-words__text { margin: 0 0 0.4rem; }
+.mt-npc-words__text:last-child { margin-bottom: 0; }
+
 /* Control bar */
 .mt-controls {
   position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 3;
@@ -126,6 +138,9 @@
   .mt-strip--others { left: 8px; right: 104px; flex-wrap: nowrap; overflow-x: auto; }
   .mt-strip--self { right: 8px; }
   .mt-tile { width: 96px; flex: none; }
+  /* What an NPC says goes above the tiles, the strip's full width, rather than scrolling off its side. */
+  .mt-strip--others:has(.mt-npc-words:not([hidden])) { flex-wrap: wrap; }
+  .mt-npc-words { order: -1; flex: 0 0 100%; max-width: none; max-height: 30vh; box-sizing: border-box; font-size: 13px; }
   .mt-tile--enlarged { width: min(320px, calc(100vw - 16px)); }
   .mt-controls { bottom: max(8px, env(safe-area-inset-bottom)); gap: 0.25rem; max-width: calc(100vw - 16px); }
   .mt-controls .mt-toggle--icon { width: 44px; height: 44px; }

@@ -104,16 +104,31 @@ module Framework
       { "x" => x, "z" => z, "to" => to, "label" => label, "arrive" => { "x" => ax, "z" => az } }
     end
 
-    # A sign object keeps its text and whether visitors can write on it
-    # ("sign" => {text, dynamic}); anything else loses a "sign". The world
-    # says what's a sign (world::Usables).
+    # A sign keeps its text, whether visitors can write on it and an optional
+    # link to a page on this site ("sign" => {text, dynamic, link: {label,
+    # path}}); a character to talk to (an NPC) keeps only what it says
+    # ("sign" => {text}). Anything else loses a "sign". The world says
+    # what's what (world::Usables).
     def with_sign(placed, p)
-      return placed unless p["sign"].is_a?(Hash) && self.class.module_parent::Usables.describe(placed)&.fetch("kind") == "sign"
+      kind = self.class.module_parent::Usables.describe(placed)&.fetch("kind")
+      return placed unless p["sign"].is_a?(Hash) && %w[sign npc].include?(kind)
 
       text = SignText.clean(p["sign"]["text"])
-      return error("The sign at #{placed['x']}, #{placed['z']} is too long: #{SignText::LIMITS}.") if text.nil?
+      at = "#{placed['x']}, #{placed['z']}"
+      return npc_words(placed, text, at) if kind == "npc"
+      return error("The sign at #{at} is too long: #{SignText::LIMITS}.") if text.nil?
 
-      placed.merge("sign" => { "text" => text, "dynamic" => p["sign"]["dynamic"] == true })
+      link = SignLink.clean(p["sign"]["link"])
+      return error("The sign at #{at} #{link.message}.") if link.is_a?(SignLink::Invalid)
+
+      placed.merge("sign" => { "text" => text, "dynamic" => p["sign"]["dynamic"] == true, **({ "link" => link } if link) })
+    end
+
+    def npc_words(placed, text, at)
+      name = self.class.module_parent::Usables.describe(placed)["name"]
+      return error("#{name} at #{at} says too much: #{SignText::LIMITS}.") if text.nil?
+
+      placed.merge("sign" => { "text" => text })
     end
 
     def check_unique_floors(ground)

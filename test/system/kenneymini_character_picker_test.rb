@@ -1,15 +1,17 @@
 require "application_system_test_case"
 
-# The character picker: nothing pre-selected the first time, your character
-# pre-selected afterwards, and picking the selected character again joins.
+# The character picker (Menu › Change character; newcomers are given a
+# character at random): nothing pre-selected before you have one, your
+# character pre-selected afterwards, and picking the selected one again joins.
 class KenneyminiCharacterPickerTest < ApplicationSystemTestCase
   include KenneyminiSystemHelpers
 
   setup { plaza }
 
-  test "first-time players start with nothing selected, can't submit empty, and join by picking a card twice" do
+  test "without a character yet, nothing is selected, it can't be sent empty, and picking a card twice joins" do
     log_in_as "Alice"
-    go_into_town
+    assert_selector "h1", text: "Choose a world"
+    visit new_kenneymini_character_path(back: "/kenneymini/spaces/town")
     assert_selector "h1", text: "Choose your character"
     assert_no_selector "input[name=character]:checked", visible: :all
 

@@ -63,7 +63,7 @@
         <li><%= link_to kenneymini_root_path, class: "km-menu__item" do %><%= km_icon(:door) %><span>Spaces</span><% end %></li>
         <li><%= link_to new_kenneymini_character_path(back: request.path), class: "km-menu__item" do %><%= km_icon(:character) %><span>Change character</span><% end %></li>
         <li><%= link_to settings_path(back: request.path), class: "km-menu__item" do %><%= km_icon(:settings) %><span>Account settings</span><% end %></li>
-        <li><%= link_to root_path, class: "km-menu__item km-menu__item--exit" do %><%= km_icon(:exit) %><span>Leave Kenney Mini</span><% end %></li>
+        <li><%= link_to worlds_path, class: "km-menu__item km-menu__item--exit" do %><%= km_icon(:exit) %><span>Change world</span><% end %></li>
       </ul>
     </div>
 

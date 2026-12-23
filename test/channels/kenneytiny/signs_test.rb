@@ -11,7 +11,9 @@ class Kenneytiny::SignsTest < ActionCable::Channel::TestCase
     data = @map.map_data.deep_dup
     data["objects"] += [
       { "tile" => "town:83", "x" => 2, "z" => 3, "blocks" => true, "layer" => "standing", "sign" => { "text" => "Leave a note!", "dynamic" => true } },
-      { "tile" => "town:83", "x" => 4, "z" => 3, "blocks" => true, "layer" => "standing", "sign" => { "text" => "Keep off the grass" } }
+      { "tile" => "town:83", "x" => 4, "z" => 3, "blocks" => true, "layer" => "standing", "sign" => { "text" => "Keep off the grass" } },
+      { "tile" => "town:83", "x" => 6, "z" => 3, "blocks" => true, "layer" => "standing",
+        "sign" => { "text" => "Elsewhere:", "link" => { "label" => "Choose a world", "path" => "/worlds" } } }
     ]
     @map.update!(map_data: data)
     RateLimits.store = ActiveSupport::Cache::MemoryStore.new
@@ -37,6 +39,13 @@ class Kenneytiny::SignsTest < ActionCable::Channel::TestCase
     sign = last("sign")
     assert_equal [ "Signpost", "Keep off the grass", false, nil, false ], sign.values_at("name", "text", "dynamic", "note", "can_write")
     assert_no_broadcasts(@map.stream) { perform :write_sign, x: 4, z: 3, text: "graffiti" }
+    assert_nil sign["link"]
+  end
+
+  test "a sign's link comes with it" do
+    join "Rae", at: [ 6, 2 ]
+    perform :use, x: 6, z: 3
+    assert_equal({ "label" => "Choose a world", "path" => "/worlds" }, last("sign")["link"])
   end
 
   test "a note carries where it was written from, so a move still on its way doesn't put the sign out of reach" do

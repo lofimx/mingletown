@@ -24,16 +24,10 @@ module KenneytinySystemHelpers
     assert_selector "#kt-roster li[data-username=#{name}]", visible: :all, wait: 10 # collapsed on phones
   end
 
-  # Answers the pre-join check, then waits for the world.
+  # Waits for the world; with media, turns the camera and mic on (nothing is asked on arrival).
   def tiny_join(media = :without_media)
-    assert_selector "dialog[open]", text: "Ready to join", wait: TINY_LOAD
-    if media == :with_media
-      assert_selector ".mt-prejoin button[aria-pressed=true][aria-label='Camera: on']", wait: 10
-      click_on "Join now"
-    else
-      click_on "Join without camera and mic"
-    end
     assert_tiny_ready
+    turn_on_media if media == :with_media
   end
 
   def assert_tiny_ready = assert_selector("#kt-game[data-ready=true]", wait: TINY_LOAD)

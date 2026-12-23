@@ -1,0 +1,16 @@
+<section class="mt-card">
+  <h1>Choose a world</h1>
+  <ul class="mt-worlds">
+    <% @worlds.each do |world| %>
+      <li class="mt-world">
+        <h2><%= world.name %></h2>
+        <p><%= world.tagline %></p>
+        <p class="mt-world__actions">
+          <%= link_to "Enter #{world.name}", world.path, class: "mt-button" %>
+          <%= link_to "Create a space", world.new_space_path, "aria-label": "Create a space in #{world.name}" if world.new_space_path %>
+        </p>
+      </li>
+    <% end %>
+  </ul>
+  <% if current_user&.admin? %><p><%= link_to "Admin", admin_path %></p><% end %>
+</section>

@@ -14,6 +14,8 @@ interface Sign {
   readonly z: number;
   readonly name: string;
   readonly text: string;
+  /** A page on this site to go to from the sign (Framework::SignLink). */
+  readonly link?: { readonly label: string; readonly path: string } | null;
   readonly dynamic: boolean;
   readonly note: Note | null;
   readonly can_write: boolean;
@@ -33,8 +35,9 @@ export function noteTime(at: number, now = Date.now()): string {
 
 /**
  * A sign, read with the action button: a modal dialog styled by the world
- * ("kt-sign", "km-sign"). Shows the sign's own text and, on dynamic signs,
- * the newest note, a box for claimed names to pin a new one, and for
+ * ("kt-sign", "km-sign"). Shows the sign's own text, its link (a page on
+ * this site) if it has one, and, on dynamic signs, the newest note, a box
+ * for claimed names to pin a new one, and for
  * moderators a Clear button and earlier notes to put back. Text is always
  * set as text, never HTML. Escape or Close returns focus to the world.
  */
@@ -115,6 +118,15 @@ export class SignDialog {
     const text = el("p", "mt-sign__text", sign.text || (sign.dynamic ? "" : `The ${this.noun} is blank.`));
     const parts: HTMLElement[] = [title];
     if (text.textContent) parts.push(text);
+    const link = sign.link;
+    if (link && typeof link.label === "string" && link.label && onThisSite(link.path)) {
+      const a = document.createElement("a");
+      a.href = link.path;
+      a.textContent = link.label;
+      const line = el("p", "mt-sign__link");
+      line.append(a);
+      parts.push(line);
+    }
     if (sign.dynamic) parts.push(this.noteSection(sign));
 
     const close = el("form", "mt-sign__actions");
@@ -199,6 +211,11 @@ export class SignDialog {
     details.append(list);
     return details;
   }
+}
+
+/** A path on this site ("/…"), never another site ("//host", "/\\host"), as the server checks (LocalPath). */
+function onThisSite(path: unknown): path is string {
+  return typeof path === "string" && /^\/(?![/\\])[^\s\\]*$/.test(path);
 }
 
 function el(tag: string, className: string, text?: string): HTMLElement {

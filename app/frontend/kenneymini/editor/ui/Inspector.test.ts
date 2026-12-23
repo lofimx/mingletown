@@ -52,4 +52,21 @@ describe("Inspector", () => {
     text.dispatchEvent(new Event("change"));
     expect(changes).toEqual([[0, { text: "Welcome", dynamic: false }]]);
   });
+
+  it("Security is someone to talk to: the inspector sets what they say, and nothing else", () => {
+    const palette = new Palette([
+      { pack: "shop", model: "floor-wood", label: "Floor wood", kind: "floor", blocks: false },
+      { pack: "characters", model: "character-male-c", label: "Security", kind: "object", blocks: true, use: "npc" },
+    ]);
+    const changes: unknown[] = [];
+    const actions = new Proxy({}, { get: (_, name) => name === "setSign" ? (_c: unknown, i: number, sign: unknown) => changes.push([i, sign]) : () => {} }) as InspectorActions;
+    const withSecurity = map.addObject(1, 1, { pack: "characters", model: "character-male-c" }, true);
+    new Inspector(root(), palette, actions, (s) => s, storage()).render(withSecurity, { x: 1, z: 1 });
+    const text = body().querySelector("textarea")!;
+    expect(body().querySelector(`label[for="${text.id}"]`)?.textContent).toBe("What Security says");
+    expect(body().querySelector(".km-editor__sign [role=switch]")).toBeNull();
+    text.value = "Hello!";
+    text.dispatchEvent(new Event("change"));
+    expect(changes).toEqual([[0, { text: "Hello!", dynamic: false }]]);
+  });
 });

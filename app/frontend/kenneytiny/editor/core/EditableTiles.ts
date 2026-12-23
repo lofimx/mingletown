@@ -1,4 +1,4 @@
-import type { SignSpec } from "../../../framework/editor/SignFields";
+import { parseSign, sameSign, type SignSpec } from "../../../framework/editor/SignFields";
 
 /**
  * The Kenney Tiny map being edited: immutable. Every operation returns a new
@@ -71,7 +71,7 @@ export class EditableTiles {
     for (const o of d.objects ?? []) {
       const key = cellKey(o.x, o.z);
       const placed: PlacedTile = { tile: o.tile, blocks: o.blocks === true, layer: o.layer ?? "standing" };
-      const sign = o.sign ? { sign: { text: String(o.sign.text ?? ""), dynamic: o.sign.dynamic === true } } : {};
+      const sign = o.sign ? { sign: parseSign(o.sign) } : {};
       objects.set(key, [...(objects.get(key) ?? []), { ...placed, ...sign }]);
     }
     const portals = new Map<string, PortalSpec>();
@@ -185,7 +185,7 @@ export class EditableTiles {
 
   setSign(x: number, z: number, index: number, sign: SignSpec): EditableTiles {
     const o = this.objectsAt(x, z)[index];
-    if (!o || (o.sign?.text === sign.text && o.sign?.dynamic === sign.dynamic)) return this;
+    if (!o || sameSign(o.sign, sign)) return this;
     return this.updateObject(x, z, index, { sign: { ...sign } });
   }
 

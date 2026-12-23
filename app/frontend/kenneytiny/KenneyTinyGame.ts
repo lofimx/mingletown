@@ -22,7 +22,7 @@ import { keyLabel } from "../framework/input/ActionKeys";
 import { KeyboardInput } from "../framework/input/KeyboardInput";
 import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
-import { PreJoin } from "../framework/media/PreJoin";
+import { MediaGate } from "../framework/media/MediaGate";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { Announcer } from "../framework/ui/Announcer";
 import { ConnectionNotice } from "../framework/ui/ConnectionNotice";
@@ -189,8 +189,7 @@ export class KenneyTinyGame {
     this.draw();
     this.hideOverlay();
 
-    await PreJoin.run(this.root, `Ready to join ${this.config.mapName}?`, this.media, this.speaker, this.prefs);
-    // Start keyboard users in the world (the pre-join dialog, if shown, had focus).
+    // Start keyboard users in the world. The camera and mic are asked for when a call starts (MediaGate).
     this.view.canvas.focus({ preventScroll: true });
 
     this.listenForPointer();
@@ -216,6 +215,7 @@ export class KenneyTinyGame {
       this.root, this.config.username, this.config.videoMode, this.media, this.speaker,
       (action, data) => this.subscription.perform(action, data),
       (username) => this.avatarFor(username),
+      new MediaGate(this.root, this.media, this.speaker, this.prefs),
     );
     this.chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".kt-hud--top-right")!,
       { username: this.config.username, mapId: this.config.mapId, channel: "Kenneytiny::ChatChannel", namesUrl: "/kenneytiny/names" },
@@ -772,7 +772,7 @@ export class KenneyTinyGame {
 
   private showMessage(text: string): void {
     const link = document.createElement("a");
-    link.href = "/";
+    link.href = "/worlds";
     link.textContent = "Back to Mingle Town";
     const p = document.createElement("p");
     p.textContent = text;

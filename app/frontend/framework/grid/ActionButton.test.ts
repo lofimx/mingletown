@@ -29,6 +29,18 @@ describe("ActionButton", () => {
     return announcer.element.textContent;
   };
 
+  it("talking to someone who isn't a person is the world's, not the server's", () => {
+    const security: MapUsable = { x: 2, z: 3, kind: "npc", name: "Security", opened: null, text: "Hello!", dynamic: false, weapon: null };
+    const talked: MapUsable[] = [];
+    button.onTalk = (u) => talked.push(u);
+    button.setUsables([security]);
+    button.update({ x: 2, z: 2 }, 0, 0);
+    expect(button.element.textContent).toBe("F Talk to Security");
+    button.use();
+    expect(talked).toEqual([security]);
+    expect(sent).toEqual([]);
+  });
+
   it("prompts for what you face, and uses it", () => {
     button.update({ x: 2, z: 2 }, EAST, 0);
     expect(button.element.hidden).toBe(false);

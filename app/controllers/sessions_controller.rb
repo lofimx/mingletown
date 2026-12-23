@@ -18,7 +18,7 @@ class SessionsController < ApplicationController
     if outcome == :ok && Presence.claim(username, token: presence_token, force: claimed_user.present?)
       session[:username] = (claimed_user&.username || username.display)
       Rails.logger.info "[Session] #{session[:username]} logged in"
-      redirect_to take_destination(root_path)
+      redirect_to take_destination(World.landing_for(Username.new(session[:username])))
     else
       outcome = :name_in_use if outcome == :ok
       # Back to the form with the name filled in, and its password box shown if it's claimed.

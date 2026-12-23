@@ -4,7 +4,7 @@ class Kenneymini::CatalogueTest < ActiveSupport::TestCase
   test "every entry has an asset, and the only rigged character in the palette is the shopkeeper" do
     missing = Kenneymini::Catalogue.all.reject { Rails.public_path.join("kenneymini/assets/#{it.key}.glb").exist? }
     assert_empty missing.map(&:key)
-    assert_equal [ "shop/character-employee" ], Kenneymini::Catalogue.all.select { it.model.start_with?("character-") }.map(&:key)
+    assert_equal [ "characters/character-male-c", "shop/character-employee" ], Kenneymini::Catalogue.all.select { it.model.start_with?("character-") }.map(&:key).sort
     assert_equal "Shopkeeper", Kenneymini::Catalogue.entry("shop", "character-employee").label
   end
 

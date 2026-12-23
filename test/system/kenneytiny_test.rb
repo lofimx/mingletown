@@ -25,16 +25,16 @@ class KenneytinyTest < ApplicationSystemTestCase
     wait_until { tiny_player("Alice").x.round != 10 }
 
     # Coming back later keeps the character and position.
-    visit root_path
+    visit worlds_path
     go_into_tiny_town
-    assert_tiny_ready # the pre-join check is once per browser session
+    assert_tiny_ready
     assert_equal moved_to, tiny_cell
   end
 
   test "the world has keyboard focus and says where you are" do
     enter_tiny_as "Alice", character: "Knight"
     canvas = tiny_canvas
-    assert_equal "Town Square. Use the arrow keys or W A S D to walk, F to open things and read signs, and plus or minus to zoom. The menu lists places to go.", canvas["aria-label"]
+    assert_equal "Town Square. Use the arrow keys to walk, Space to open things and read signs, and plus or minus to zoom. The menu lists places to go.", canvas["aria-label"]
     assert evaluate_script("document.activeElement === document.querySelector('#kt-game canvas')"), "the world should have focus on arrival"
     assert_announced "You're in Town Square. Nobody else is here yet."
 
@@ -53,10 +53,10 @@ class KenneytinyTest < ApplicationSystemTestCase
     claimed("Alice")
 
     enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Open the chest/
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Open the chest/
     assert_accessible within: "[data-testid=action-prompt]"
     assert_no_selector "[data-testid=inventory]", visible: true, wait: 0
-    press "f"
+    press :space
     assert_selector "[data-testid=action-prompt]", text: "You found 20 coins and a hammer in the chest!"
     assert_announced "You found 20 coins and a hammer in the chest!"
     wait_until { tiny_player("Alice").coins == 20 }
@@ -93,8 +93,8 @@ class KenneytinyTest < ApplicationSystemTestCase
     claimed("Alice")
 
     enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Read the signpost/
-    press "f"
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Read the signpost/
+    press :space
     within "dialog[data-testid=sign][open]" do
       assert_selector "h2", text: "Signpost"
       assert_text "Leave a note for the team"
@@ -137,8 +137,8 @@ class KenneytinyTest < ApplicationSystemTestCase
       visit kenneytiny_space_path(arena)
       tiny_join
       assert_selector "#kt-roster li[data-username=Bo] .mt-roster__fighter svg[data-icon=sword]", visible: :all
-      assert_match "Space or right-click to attack.", tiny_canvas["aria-label"]
-      press :space
+      assert_match "X or right-click to attack.", tiny_canvas["aria-label"]
+      press "x"
       assert_announced "You hit Bo. Bo has 4 of 5 hearts."
     end
     using_session(:bo) do
@@ -159,12 +159,12 @@ class KenneytinyTest < ApplicationSystemTestCase
     claimed("Alice")
 
     enter_tiny_as "Alice", character: "Knight", password: "hunter2hunter2"
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Take the sword/
-    press "f"
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Take the sword/
+    press :space
     assert_announced "You took the sword!"
     assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a sword']"
     wait_until { tiny_player("Alice").wielding == "sword" }
-    press "f"
+    press :space
     assert_announced "You already have a sword."
   end
 
@@ -206,7 +206,7 @@ class KenneytinyTest < ApplicationSystemTestCase
 
     using_session(:bob) do
       assert_selector "#kt-roster li[data-username=Alice][data-cell='#{alice_cell}']", wait: 10
-      visit root_path
+      visit worlds_path
     end
 
     using_session(:alice) do
@@ -226,8 +226,8 @@ class KenneytinyTest < ApplicationSystemTestCase
     assert_equal "6,6", tiny_cell
     3.times { tiny_walk :arrow_up } # up to the counter
     assert_equal "6,3", tiny_cell
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop with the blacksmith/
-    press "f"
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Shop with the blacksmith/
+    press :space
 
     within "dialog[data-testid=shop-dialog][open]" do
       assert_selector "h2", text: "Shop"
@@ -299,10 +299,7 @@ class KenneytinyTest < ApplicationSystemTestCase
       assert_accessible
       choose "Elder", allow_label_click: true
       click_on "Enter Kenney Tiny"
-      assert_selector "dialog[open]", text: "Ready to join", wait: TINY_LOAD
-      assert_accessible # the pre-join check
-      click_on "Join without camera and mic"
-      assert_tiny_ready
+      assert_tiny_ready # nothing asked on arrival: the camera and mic wait for a call
       assert_accessible
       click_on "Chat"
       assert_selector "#mt-chat:not([hidden])"

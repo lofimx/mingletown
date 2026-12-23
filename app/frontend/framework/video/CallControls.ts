@@ -1,6 +1,6 @@
 import { DevicePanel, el } from "../media/DevicePanel";
 import type { LocalMedia } from "../media/LocalMedia";
-import { iconButton, iconToggle, setPressed } from "../media/PreJoin";
+import { iconButton, iconToggle, setPressed } from "../media/MediaPrompt";
 import type { SpeakerOutput } from "../media/SpeakerOutput";
 
 /**

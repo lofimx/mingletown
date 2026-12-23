@@ -1,19 +1,31 @@
 module Kenneymini
   # The world's own space (Kenney Mini Town) and its hand-authored maps: the
-  # Plaza (home), the Meeting Room, and the Shop in the Plaza's tent (weapons
-  # for coins, at the cash register).
+  # Plaza (home), the Meeting Room, the Shop in the Plaza's tent (weapons
+  # for coins, from the shopkeeper), and the Welcome room, where new names
+  # start (Kenneymini::Landing) with a sign and Security to talk to.
   module SeedMap
     PLAZA_PORTAL = [ 10, 12 ].freeze
     MEETING_ROOM_PORTAL = [ 5, 8 ].freeze
     TENT = [ 17, 11 ].freeze # the Plaza's tent: the way into the Shop
     SHOP_PORTAL = [ 4, 7 ].freeze # the Shop's way out
     TENT_PORTAL = { "x" => TENT[0], "z" => TENT[1], "to" => "shop", "label" => "Shop", "arrive" => { "x" => SHOP_PORTAL[0], "z" => SHOP_PORTAL[1] - 2 } }.freeze
+    WELCOME_DOOR = [ 5, 12 ].freeze # the Plaza's way into the Welcome room
+    WELCOME_PORTAL = [ 14, 8 ].freeze # the Welcome room's way out, at its far end
+    WELCOME_SPAWN = [ 2, 2 ].freeze
 
     MAPS = {
       "plaza" => { name: "Plaza", video_mode: "explicit", capacity: nil },
       "meeting-room" => { name: "Meeting Room", video_mode: "room", capacity: 6 },
-      "shop" => { name: "Shop", video_mode: "proximity", capacity: nil }
+      "shop" => { name: "Shop", video_mode: "proximity", capacity: nil },
+      # Click-to-call: Security is talked to by clicking, never by walking near (Steven, 2026-12-22).
+      "welcome" => { name: "Welcome", video_mode: "explicit", capacity: nil }
     }.freeze
+
+    # Only the world's own town has these (the Office template copies the rest).
+    TOWN_ONLY = %w[ welcome ].freeze
+
+    # A seed map as the town has it: its Plaza has the door to the Welcome room.
+    def self.town_map(slug) = slug == "plaza" ? with_welcome_door(plaza) : public_send(slug.underscore)
 
     # Creates any seed map that doesn't exist yet. Never touches existing maps:
     # moderators edit them in the map editor, and seeds run on every deploy.
@@ -22,7 +34,7 @@ module Kenneymini
       town = Space.find_or_create_by!(town: true) { it.assign_attributes(name: "Kenney Mini Town", slug: "town", visibility: "public") }
       MAPS.each do |slug, attrs|
         town.maps.find_or_create_by!(slug: slug) do |map|
-          map.assign_attributes(**attrs, map_data: public_send(slug.underscore))
+          map.assign_attributes(**attrs, map_data: town_map(slug))
         end
       end
       town.update!(home_map: town.maps.find_by(slug: "plaza")) unless town.home_map
@@ -41,6 +53,26 @@ module Kenneymini
       portals << TENT_PORTAL.deep_dup
       data
     end
+
+    # Adds the Plaza's door to the Welcome room (pure, idempotent), unless
+    # there's a portal to it already or anything on that cell: for the town's
+    # Plaza (town_map), and the one-time migration that added the Welcome room.
+    def self.with_welcome_door(map_data)
+      data = map_data.deep_dup
+      x, z = WELCOME_DOOR
+      taken = data["portals"].any? { it["to"] == "welcome" || it.values_at("x", "z") == [ x, z ] } ||
+        data["objects"].any? { it.values_at("x", "z") == [ x, z ] }
+      return data if taken
+
+      b = MapBuilder.new(width: 1, height: 1)
+      welcome_door(b)
+      built = b.build(spawn: [ 0, 0 ])
+      data["objects"] += built["objects"]
+      data["portals"] += built["portals"]
+      data
+    end
+
+    def self.welcome_door(b) = b.portal(*WELCOME_DOOR, to: "welcome", label: "Welcome", arrive: [ WELCOME_PORTAL[0], WELCOME_PORTAL[1] - 1 ])
 
     def self.plaza
       b = MapBuilder.new(width: 20, height: 14)
@@ -129,6 +161,37 @@ module Kenneymini
 
       b.portal(*SHOP_PORTAL, to: "plaza", label: "Plaza", arrive: [ TENT[0] - 1, TENT[1] ])
       b.build(spawn: [ SHOP_PORTAL[0], SHOP_PORTAL[1] - 2 ])
+    end
+
+    WELCOME_SIGN = <<~TEXT.strip
+      Welcome to Mingle Town! You're in Kenney Mini, one of its worlds. Each world has spaces: rooms people make for friends, teams and events.
+
+      Change worlds or find a space at any time from the menu (top right), or with the link below. To go straight to the Plaza, walk through the door at the far end.
+    TEXT
+
+    SECURITY_WORDS = <<~TEXT.strip
+      Hello! I'm Security. I'm not a real person, but most characters you meet here are. Click one, walk up to them, or share a room with them, and you'll see and hear each other on video.
+
+      This is what a call looks like. Press Leave call when you're done.
+    TEXT
+
+    # Where new names start: a long room with a sign by the spawn, Security a
+    # few steps on, and the way to the Plaza at the far end.
+    def self.welcome
+      b = MapBuilder.new(width: 16, height: 9)
+      b.room(x: 0..15, z: 0..8, pack: "shop", floor: "floor-wood", door_x: WELCOME_PORTAL[0])
+
+      b.object("dungeon", "banner", WELCOME_SPAWN[0], WELCOME_SPAWN[1] - 1, blocks: false,
+        sign: { "text" => WELCOME_SIGN, "dynamic" => false, "link" => { "label" => "Choose a world", "path" => "/worlds" } })
+      b.object("characters", Character::SECURITY, 5, 1, sign: { "text" => SECURITY_WORDS })
+
+      [ 8, 11 ].each { b.object("forest", "plant", it, 1, blocks: false) }
+      [ 4, 8 ].each { b.object("skate", "bench", it, 7) }
+      b.object("shop", "display-flowers", 14, 1)
+      b.object("shop", "display-flowers", 1, 7)
+
+      b.portal(*WELCOME_PORTAL, to: "plaza", label: "Plaza", arrive: [ WELCOME_DOOR[0], WELCOME_DOOR[1] - 1 ])
+      b.build(spawn: WELCOME_SPAWN)
     end
   end
 end

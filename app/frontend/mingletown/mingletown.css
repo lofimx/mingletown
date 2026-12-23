@@ -111,6 +111,7 @@ a { color: var(--mt-link); }
 .mt-flash--alert { color: var(--mt-alert); }
 .mt-login__password { display: grid; gap: 0.4rem; }
 .mt-login__password[hidden] { display: none; }
+.mt-login__forgot { justify-self: start; font-size: 0.9rem; }
 .mt-login__error { margin: 0; color: var(--mt-alert); font-weight: 600; }
 .mt-login__error:empty { margin-top: -0.4rem; } /* takes no room while empty (it stays, as a live region) */
 .mt-flash--notice { color: var(--mt-notice); }

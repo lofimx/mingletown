@@ -1,11 +1,33 @@
 require "test_helper"
 
 class SessionsTest < ActionDispatch::IntegrationTest
-  test "logging in with a free name shows the world picker" do
+  setup { town } # the Welcome room
+
+  test "a new name lands in Kenney Mini Town's Welcome room" do
     log_in "Lena"
-    follow_redirect!
+    assert_redirected_to "/kenneymini/spaces/town/maps/welcome"
+  end
+
+  test "a name that has been in Kenney Mini goes back to the space it was last in" do
+    space = make_space("book-club")
+    Kenneymini::Player.for(username("Lena")).enter(space.home_map)
+    log_in "Lena"
+    assert_redirected_to "/kenneymini/spaces/book-club"
+  end
+
+  test "the world picker is at /worlds, and / takes you where you'd land" do
+    log_in "Lena"
+    get root_path
+    assert_redirected_to "/kenneymini/spaces/town/maps/welcome"
+    get worlds_path
     assert_select "[data-testid=current-name]", "Lena"
+    assert_select "h1", "Choose a world"
     assert_select "a[href='/kenneymini']", /Enter Kenney Mini/
+  end
+
+  test "the world picker needs a name" do
+    get worlds_path
+    assert_redirected_to root_path
   end
 
   test "an unclaimed name that is online elsewhere is refused" do
@@ -23,7 +45,7 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", /claimed/
 
     log_in "mo", password: "password1"
-    follow_redirect!
+    get worlds_path
     assert_select "[data-testid=current-name]", "Mo"
   end
 
@@ -38,14 +60,14 @@ class SessionsTest < ActionDispatch::IntegrationTest
 
     delete session_path
     log_in "mo", password: "password1"
-    assert_redirected_to root_path, "used once"
+    assert_redirected_to "/kenneymini/spaces/town/maps/welcome", "used once"
   end
 
   test "only page visits are remembered, not form posts or data requests" do
     post "/kenneytiny/spaces/town/pass", params: { password: "x" }
     get "/kenneytiny/spaces.json"
     log_in "Lena"
-    assert_redirected_to root_path
+    assert_redirected_to "/kenneymini/spaces/town/maps/welcome"
   end
 
   test "logging out frees the name" do
@@ -64,6 +86,8 @@ class SessionsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "input[name=username]"
     assert_select "[data-testid=login-password][hidden] input[name=password]"
+    assert_select "[data-testid=login-password][hidden] a[href='/password_resets/new']", "Forgot your password?"
+    assert_select "a[href='/password_resets/new']", 1, "only with the password box"
     assert_select "form[data-name-claim-url='/api/name_claim']"
   end
 
@@ -74,6 +98,7 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", "This name has already been claimed. Enter its password to use it."
     assert_select "input[name=username][value=mo]"
     assert_select "[data-testid=login-password]:not([hidden]) input[name=password]"
+    assert_select "[data-testid=login-password]:not([hidden]) a", "Forgot your password?"
 
     log_in "mo", password: "wrong"
     follow_redirect!

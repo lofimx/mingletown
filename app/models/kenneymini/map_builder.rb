@@ -24,8 +24,9 @@ module Kenneymini
       @ground[[ x, z ]] = { "pack" => pack, "model" => model, "x" => x, "z" => z, "rot" => 0 }
     end
 
-    def object(pack, model, x, z, rot: 0, blocks: true)
-      @objects << { "pack" => pack, "model" => model, "x" => x, "z" => z, "rot" => rot, "blocks" => blocks }
+    # +sign+: what a sign or a character to talk to says (see Framework::MapValidator#with_sign).
+    def object(pack, model, x, z, rot: 0, blocks: true, sign: nil)
+      @objects << { "pack" => pack, "model" => model, "x" => x, "z" => z, "rot" => rot, "blocks" => blocks, **({ "sign" => sign } if sign) }
     end
 
     def portal(x, z, to:, label:, arrive:, pack: "dungeon", model: "gate", rot: 0)

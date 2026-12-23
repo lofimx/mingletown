@@ -44,14 +44,20 @@ export class VideoStrip {
     this.self.hidden = !inCall;
   }
 
-  addRemote(username: string, stream: MediaStream): void {
+  /** A participant's tile; +caption+ names it if not their name ("Security (not a real person)"). */
+  addRemote(username: string, stream: MediaStream, caption?: string): void {
     this.remove(username);
-    const tile = this.tile(username, false);
+    const tile = this.tile(username, false, caption);
     const video = tile.querySelector("video")!;
     video.srcObject = stream;
     this.speaker.attach(video);
     tile.dataset.connected = "false";
     this.others.append(tile);
+  }
+
+  /** Puts +element+ (what an NPC says) just after +username+'s tile. */
+  besideTile(username: string, element: HTMLElement): void {
+    this.tiles.get(key(username))?.after(element);
   }
 
   setConnected(username: string): void {
@@ -77,7 +83,7 @@ export class VideoStrip {
     this.tiles.delete(key(username));
   }
 
-  private tile(username: string, isSelf: boolean): HTMLElement {
+  private tile(username: string, isSelf: boolean, caption?: string): HTMLElement {
     const tile = el("figure", "mt-tile");
     tile.dataset.tile = username;
     tile.dataset.camera = "false";
@@ -95,11 +101,11 @@ export class VideoStrip {
       img.alt = "";
       avatar.append(img);
     }
-    const caption = el("figcaption", undefined, isSelf ? `${username} (you)` : username);
+    const label = el("figcaption", undefined, isSelf ? `${username} (you)` : caption ?? username);
     const muted = el("span", "mt-tile__muted", "muted");
     muted.hidden = true;
-    caption.append(muted);
-    tile.append(video, avatar, caption);
+    label.append(muted);
+    tile.append(video, avatar, label);
     tile.addEventListener("click", () => this.toggleEnlarged(username, tile));
     this.tiles.set(key(username), tile);
     return tile;

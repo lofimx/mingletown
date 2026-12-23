@@ -86,9 +86,9 @@ export class Inspector {
           blocks,
           button("Remove", `Remove ${label}`, `remove-${i}`, () => this.actions.removeObject(cell, i)),
         );
-        if (this.palette.isSign(o)) {
+        if (this.palette.isSign(o) || this.palette.talks(o)) {
           item.append(signFields("km", this.palette.entry(o)?.label ?? "sign", o.sign ?? { text: "", dynamic: false }, `sign-${i}`,
-            (sign) => this.actions.setSign(cell, i, sign)));
+            (sign) => this.actions.setSign(cell, i, sign), { words: this.palette.talks(o) }));
         }
         list.append(item);
       });

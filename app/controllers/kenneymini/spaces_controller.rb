@@ -38,7 +38,7 @@ module Kenneymini
     def show
       return redirect_to kenneymini_root_path, alert: "#{space.name} has been closed." if space.deleted?
       return render :gate, status: :forbidden unless space_access.enter
-      return if require_character
+      ensure_character
 
       last = player.map if player.map&.space_id == space.id && !player.map.deleted?
       redirect_to kenneymini_space_map_path(space, last || space.home_map)

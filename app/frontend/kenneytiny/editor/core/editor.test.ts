@@ -111,6 +111,9 @@ describe("signs", () => {
     const again = EditableTiles.fromMapData(signed.toMapData());
     expect(again.objectsAt(1, 1)[0].sign).toEqual({ text: "Hi", dynamic: true });
     expect(EditableTiles.fromMapData(map.addObject(1, 1, "town:16", true, "standing").toMapData()).objectsAt(1, 1)[0]).not.toHaveProperty("sign");
+    const linked = signed.setSign(1, 1, 0, { text: "Hi", dynamic: true, link: { label: "Choose a world", path: "/worlds" } });
+    expect(linked).not.toBe(signed);
+    expect(EditableTiles.fromMapData(linked.toMapData()).objectsAt(1, 1)[0].sign).toEqual({ text: "Hi", dynamic: true, link: { label: "Choose a world", path: "/worlds" } });
   });
 });
 

@@ -43,6 +43,8 @@ describe("KeyboardInput", () => {
   it("remembers the letter-key choice", () => {
     const store = new Map<string, string>();
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+    expect(KeyboardInput.lettersPreferred(storage)).toBe(false); // off until turned on
+    KeyboardInput.saveLetters(true, storage);
     expect(KeyboardInput.lettersPreferred(storage)).toBe(true);
     KeyboardInput.saveLetters(false, storage);
     expect(KeyboardInput.lettersPreferred(storage)).toBe(false);

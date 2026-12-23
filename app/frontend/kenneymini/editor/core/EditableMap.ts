@@ -1,4 +1,4 @@
-import type { SignSpec } from "../../../framework/editor/SignFields";
+import { parseSign, sameSign, type SignSpec } from "../../../framework/editor/SignFields";
 /**
  * The map being edited: immutable. Every operation returns a new map (or this
  * same map when nothing changed, so History and the renderer can compare by
@@ -17,7 +17,7 @@ export interface Floor extends ModelRef {
 export interface PlacedObject extends ModelRef {
   readonly rot: number;
   readonly blocks: boolean;
-  /** Signs only. */
+  /** Signs, and what someone to talk to (an npc) says. */
   readonly sign?: SignSpec;
 }
 
@@ -63,7 +63,7 @@ export class EditableMap {
     const objects = new Map<string, PlacedObject[]>();
     for (const o of d.objects ?? []) {
       const key = cellKey(o.x, o.z);
-      const sign = o.sign ? { sign: { text: String(o.sign.text ?? ""), dynamic: o.sign.dynamic === true } } : {};
+      const sign = o.sign ? { sign: parseSign(o.sign) } : {};
       objects.set(key, [...(objects.get(key) ?? []), { pack: o.pack, model: o.model, rot: o.rot ?? 0, blocks: o.blocks !== false, ...sign }]);
     }
     const portals = new Map<string, PortalSpec>();
@@ -178,7 +178,7 @@ export class EditableMap {
 
   setSign(x: number, z: number, index: number, sign: SignSpec): EditableMap {
     const o = this.objectsAt(x, z)[index];
-    if (!o || (o.sign?.text === sign.text && o.sign?.dynamic === sign.dynamic)) return this;
+    if (!o || sameSign(o.sign, sign)) return this;
     return this.updateObject(x, z, index, (p) => ({ ...p, sign: { ...sign } }));
   }
 

@@ -20,7 +20,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     wait_until { player("Alice").x.round != 9 }
 
     # Coming back later keeps the character and position.
-    visit root_path
+    visit worlds_path
     go_into_town
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD # no pre-join: remembered for the session
     assert_equal moved_to, self_cell
@@ -36,12 +36,10 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
     log_in_as "Alice", password: "hunter2hunter2"
     go_into_town
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
     join :without_media
     assert_equal "9,9", self_cell
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Open the chest/
-    press "f"
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Open the chest/
+    press :space
     assert_selector "[data-testid=action-prompt]", text: "You found 20 coins and a sword in the chest!"
     wait_until { player("Alice").coins == 20 }
     assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a sword']"
@@ -53,8 +51,6 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     claimed("Alice")
     log_in_as "Alice", password: "hunter2hunter2"
     go_into_town
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
     join :without_media
     player("Alice").update!(coins: 900)
 
@@ -66,8 +62,8 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     player("Alice").update!(x: 4, z: 3, facing: Math::PI)
     visit "/kenneymini/spaces/town/maps/shop"
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
-    assert_selector "[data-testid=action-prompt]", text: /F\s+Shop with the shopkeeper/
-    press "f"
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Shop with the shopkeeper/
+    press :space
     within "dialog[data-testid=shop-dialog][open]" do
       click_on "Buy the sword for 800 coins"
       assert_selector ".mt-shop__coins", text: "100"
@@ -94,7 +90,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
 
     using_session(:bob) do
       assert_selector "#km-roster li[data-username=Alice][data-cell='#{alice_cell}']", wait: 10
-      visit root_path # leave the world
+      visit worlds_path # leave the world
     end
 
     using_session(:alice) do
@@ -131,8 +127,6 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
       log_in_as "carol", password: "hunter2hunter2"
       assert_selector "[data-testid=current-name]", text: "Carol"
       go_into_town
-      choose "Worker", allow_label_click: true
-      click_on "Enter Kenney Mini"
       join :without_media
     end
   end

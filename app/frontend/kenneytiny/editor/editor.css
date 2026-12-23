@@ -114,7 +114,7 @@
 .kt-editor__stack [role=switch][aria-checked=true]::before { content: "✓ " / ""; }
 .kt-editor__sign { display: grid; gap: 0.3rem; margin-top: 0.3rem; justify-items: start; }
 .kt-editor__sign label { font-size: 13px; }
-.kt-editor__sign-text {
+.kt-editor__sign-text, .kt-editor__sign-link {
   width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 0.3rem 0.45rem; resize: vertical;
   border-radius: 8px; border: 1px solid var(--kt-border); background: var(--kt-panel); color: var(--kt-text);
 }

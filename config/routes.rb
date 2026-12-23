@@ -8,6 +8,7 @@ Rails.application.routes.draw do
 
   # Mingle Town
   root "home#index"
+  get "worlds" => "home#worlds", as: :worlds
   resource :session, only: [ :create, :destroy ]
   resource :settings, only: [ :show ] do
     patch :password, action: :update_password

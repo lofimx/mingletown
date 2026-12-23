@@ -29,6 +29,11 @@ export class Palette {
     return this.entry(ref)?.use === "sign";
   }
 
+  /** Someone to talk to who isn't a person (Security): the editor sets what they say. */
+  talks(ref: ModelRef): boolean {
+    return this.entry(ref)?.use === "npc";
+  }
+
   /** "Wall (Shop)": unique enough to announce and list. */
   labelOf(ref: ModelRef): string {
     const e = this.entry(ref);

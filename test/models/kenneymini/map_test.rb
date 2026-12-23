@@ -30,18 +30,18 @@ end
 class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
   test "soft delete hides a map from players and portals, and restore brings both back" do
     room = meeting_room
-    assert_equal %w[ meeting-room shop ], plaza.visible_portals.map { it["to"] }
+    assert_equal %w[ meeting-room shop welcome ], plaza.visible_portals.map { it["to"] }
 
     room.soft_delete!
     assert room.deleted?
     assert_not_includes Kenneymini::Map.live, room
     assert_includes Kenneymini::Map.deleted, room
-    assert_equal [ "shop" ], plaza.visible_portals.map { it["to"] }
-    assert_equal %w[ meeting-room shop ], plaza.portals.map { it["to"] }, "the portal is kept for a restore"
-    assert_equal [ "shop" ], plaza.player_map_data["portals"].map { it["to"] }
+    assert_equal %w[ shop welcome ], plaza.visible_portals.map { it["to"] }
+    assert_equal %w[ meeting-room shop welcome ], plaza.portals.map { it["to"] }, "the portal is kept for a restore"
+    assert_equal %w[ shop welcome ], plaza.player_map_data["portals"].map { it["to"] }
 
     room.restore!
-    assert_equal %w[ meeting-room shop ], plaza.reload.visible_portals.map { it["to"] }
+    assert_equal %w[ meeting-room shop welcome ], plaza.reload.visible_portals.map { it["to"] }
   end
 
   test "a space's home map can't be deleted" do
@@ -61,12 +61,14 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
     assert_equal "Town Square", plaza.reload.name
   end
 
-  test "usables: Kenney Mini's chests, barrels, pots and baskets, its banners as signs and shopkeepers as shops" do
+  test "usables: Kenney Mini's chests, barrels, pots and baskets, its banners as signs (with links), shopkeepers as shops and Security as someone to talk to" do
     o = ->(model, x, **extra) { { "pack" => model.split("/").first, "model" => model.split("/").last, "x" => x, "z" => 0, "rot" => 0, **extra } }
     map = town.maps.new(map_data: { "objects" => [
       o.("dungeon/chest", 0), o.("dungeon/barrel", 1), o.("dungeon/pot", 2), o.("shop/shopping-basket", 3),
       o.("dungeon/banner", 4, "sign" => { "text" => "Welcome" }), o.("arena/banner", 5), o.("dungeon/coin", 6),
-      o.("arena/weapon-rack", 7), o.("forest/weapon-bow", 8), o.("characters/weapon-shooter", 9), o.("shop/character-employee", 10), o.("shop/cash-register", 11)
+      o.("arena/weapon-rack", 7), o.("forest/weapon-bow", 8), o.("characters/weapon-shooter", 9), o.("shop/character-employee", 10), o.("shop/cash-register", 11),
+      o.("characters/character-male-c", 12, "sign" => { "text" => "Hello!" }),
+      o.("dungeon/banner", 13, "sign" => { "text" => "Go", "link" => { "label" => "Choose a world", "path" => "/worlds" } })
     ] })
     assert_equal [
       { "x" => 0, "z" => 0, "kind" => "chest", "name" => "Chest" }, { "x" => 1, "z" => 0, "kind" => "barrel", "name" => "Barrel" },
@@ -75,7 +77,9 @@ class Kenneymini::MapSoftDeleteTest < ActiveSupport::TestCase
       { "x" => 5, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "", "dynamic" => false },
       { "x" => 7, "z" => 0, "kind" => "rack", "name" => "Weapon rack" },
       { "x" => 8, "z" => 0, "kind" => "weapon", "name" => "Bow", "weapon" => "bow" },
-      { "x" => 10, "z" => 0, "kind" => "shop", "name" => "Shopkeeper" }
+      { "x" => 10, "z" => 0, "kind" => "shop", "name" => "Shopkeeper" },
+      { "x" => 12, "z" => 0, "kind" => "npc", "name" => "Security", "text" => "Hello!" },
+      { "x" => 13, "z" => 0, "kind" => "sign", "name" => "Banner", "text" => "Go", "dynamic" => false, "link" => { "label" => "Choose a world", "path" => "/worlds" } }
     ], map.usables
   end
 

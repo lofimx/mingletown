@@ -119,7 +119,7 @@
 .km-editor__stack [role=switch][aria-checked=true]::before { content: "✓ " / ""; }
 .km-editor__sign { display: grid; gap: 0.3rem; margin-top: 0.3rem; justify-items: start; }
 .km-editor__sign label { font-size: 13px; }
-.km-editor__sign-text {
+.km-editor__sign-text, .km-editor__sign-link {
   width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 0.3rem 0.45rem; resize: vertical;
   border-radius: 8px; border: 1px solid var(--km-border); background: var(--km-panel); color: var(--km-text);
 }

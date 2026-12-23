@@ -24,9 +24,6 @@ class KenneyminiSpacesTest < ApplicationSystemTestCase
     choose "Private", allow_label_click: true
     choose "Members only", allow_label_click: true
     click_on "Create space"
-
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
     join :without_media
     assert_selector ".km-hud__space", text: "Board Games"
     assert_selector "[data-map-name]", text: "Lounge"
@@ -49,8 +46,6 @@ class KenneyminiSpacesTest < ApplicationSystemTestCase
       click_on "Enter Kenney Mini"
       within("[data-space=board-games]") { assert_text "Member" }
       click_on "Enter Board Games"
-      choose "Robot", allow_label_click: true
-      click_on "Enter Kenney Mini"
       join :without_media
       assert_selector "#km-roster li[data-username=Owner]", visible: :all, wait: 10
     end
@@ -67,8 +62,6 @@ class KenneyminiSpacesTest < ApplicationSystemTestCase
     assert_selector "[role=alert]", text: "That password isn't right."
     fill_in "Password", with: "letmein"
     click_on "Enter"
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
     join :without_media
     assert_selector ".km-hud__space", text: "Club"
   end

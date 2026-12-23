@@ -22,7 +22,7 @@ module Kenneymini
     private
 
     def enter_map
-      return if require_character
+      ensure_character
 
       if @map.full_for?(current_username)
         fallback = space.home_map unless @map.home?

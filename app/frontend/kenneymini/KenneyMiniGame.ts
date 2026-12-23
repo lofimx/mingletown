@@ -11,7 +11,7 @@ import type { Weapon } from "../framework/grid/Weapons";
 import { keyLabel } from "../framework/input/ActionKeys";
 import { DevicePreferences } from "../framework/media/DevicePreferences";
 import { LocalMedia } from "../framework/media/LocalMedia";
-import { PreJoin } from "../framework/media/PreJoin";
+import { MediaGate } from "../framework/media/MediaGate";
 import { SpeakerOutput } from "../framework/media/SpeakerOutput";
 import { Announcer } from "../framework/ui/Announcer";
 import { ConnectionNotice } from "../framework/ui/ConnectionNotice";
@@ -37,6 +37,7 @@ import { KeyboardInput } from "../framework/input/KeyboardInput";
 import { Avatar } from "./render/Avatar";
 import { CallLines } from "./render/CallLines";
 import { ModelLibrary } from "./render/ModelLibrary";
+import { NpcCamera } from "./render/NpcCamera";
 import { Thumbnails } from "./editor/render/Thumbnails";
 import { WorldView } from "./render/WorldView";
 import { CallSession, type VideoMode } from "../framework/video/CallSession";
@@ -100,6 +101,8 @@ export class KenneyMiniGame {
   private inventory!: Inventory;
   private shop!: Shop;
   private thumbnails: Thumbnails | null = null;
+  /** Security's pretend camera, while you're talking to them. */
+  private npcCamera: NpcCamera | null = null;
   /** Clicked a container or sign: use it on arrival. */
   private pendingUse: MapUsable | null = null;
   /** Coins and weapons you found, rising from their containers. */
@@ -137,6 +140,7 @@ export class KenneyMiniGame {
     this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
     this.actions.setUsables(parseUsables(mapData.usables));
     this.actions.onFound = (usable, found) => this.found(usable, found);
+    this.actions.onTalk = (npc) => void this.talkTo(npc);
     this.signs = new SignDialog(this.root, "km", (action, data) => this.performAction(action, data), this.announcer);
     this.fights = new FightControls(this.root, this.announcer, (action, data) => this.performAction(action, data),
       this.config.username, this.config.combat, this.config.player.fighting === true);
@@ -179,8 +183,7 @@ export class KenneyMiniGame {
     this.view.render();
     this.hideOverlay();
 
-    await PreJoin.run(this.root, `Ready to join ${this.config.mapName}?`, this.media, this.speaker, this.prefs);
-    // Start keyboard users in the world (the pre-join dialog, if shown, had focus).
+    // Start keyboard users in the world. The camera and mic are asked for when a call starts (MediaGate).
     this.view.canvas.focus({ preventScroll: true });
 
     this.listenForPointer();
@@ -209,6 +212,7 @@ export class KenneyMiniGame {
         const character = this.roster.get(username)?.character;
         return character ? `${this.config.assetsUrl}/characters/previews/${character}.png` : null;
       },
+      new MediaGate(this.root, this.media, this.speaker, this.prefs),
     );
     const alerts = new ChatAlerts(this.speaker, "Kenney Mini");
     this.chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".km-hud--top-right")!,
@@ -219,6 +223,10 @@ export class KenneyMiniGame {
       this.chat.setCallThread(this.call.callThread());
     };
     this.call.announce = (text) => this.announcer.say(text);
+    this.call.onNpcEnded = () => {
+      this.npcCamera?.dispose();
+      this.npcCamera = null;
+    };
     this.bindPlaces();
     this.rosterPanel.onAction = (username) => this.call.activate(username);
     this.cable.connect();
@@ -339,6 +347,7 @@ export class KenneyMiniGame {
     this.updateHearts();
     this.call.tick(this.self.position, this.roster);
     this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
+    this.npcCamera?.update(dt, this.reducedMotion.matches);
     this.view.follow(this.self.position, dt, this.reducedMotion.matches);
     this.view.render();
     requestAnimationFrame((t) => this.frame(t));
@@ -426,7 +435,7 @@ export class KenneyMiniGame {
   private updateContainers(dt: number, now: number): void {
     const still = this.reducedMotion.matches;
     for (const u of this.actions.all()) {
-      if (u.kind !== "sign") this.view.setOpen(u.x, u.z, this.actions.isOpen(u.x, u.z), still);
+      if (u.kind !== "sign" && u.kind !== "npc") this.view.setOpen(u.x, u.z, this.actions.isOpen(u.x, u.z), still);
     }
     this.view.update(dt, still);
     this.coins = this.coins.filter((coin) => {
@@ -450,6 +459,27 @@ export class KenneyMiniGame {
       arrow.object.rotation.y = shown.heading; // the model's grey tip is along +z
       return true;
     });
+  }
+
+  /**
+   * Talks to someone who isn't a person (Security), clicked from anywhere
+   * or used with the action key: a pretend call with their model on camera
+   * and what they say (CallSession#talkTo).
+   */
+  private async talkTo(npc: MapUsable): Promise<void> {
+    if (!this.call || this.call.talkingTo(npc.name)) return;
+    const object = [...this.map.objects].reverse().find((o) => o.x === npc.x && o.z === npc.z);
+    if (!object) return;
+    const camera = await NpcCamera.create(this.library, `${object.pack}/${object.model}`);
+    this.call.talkTo({ name: npc.name, stream: camera.stream, words: npc.text }); // ends any other first (onNpcEnded)
+    this.npcCamera = camera;
+  }
+
+  /** The npc nearest a screen point, if close enough on the ground (as for players). */
+  private npcAt(clientX: number, clientY: number): MapUsable | null {
+    const at = this.view.groundAt(clientX, clientY);
+    const npcs = this.actions.all().filter((u) => u.kind === "npc").map((u) => ({ position: { x: u.x, z: u.z }, usable: u }));
+    return at ? nearest(npcs, at)?.usable ?? null : null;
   }
 
   /** Someone shot an arrow: it flies from them to their target, or the way they face. */
@@ -620,7 +650,7 @@ export class KenneyMiniGame {
     const use = keyLabel("use", this.keyboard.letters);
     const attack = this.config.combat && this.config.player.fighting ? ` ${keyLabel("attack", this.keyboard.letters)} or right-click to attack.` : "";
     canvas.setAttribute("aria-label",
-      `${this.config.mapName}. Use the ${keys} to walk, and ${use} to open things and read signs.${attack} The menu lists places to go.`);
+      `${this.config.mapName}. Use the ${keys} to walk, and ${use} to open things, read signs and talk.${attack} The menu lists places to go.`);
   }
 
   /** Walks through a portal: the server places us at the portal's arrival point. */
@@ -651,12 +681,20 @@ export class KenneyMiniGame {
   }
 
   private listenForPointer(): void {
-    this.view.canvas.addEventListener("pointermove", (e) => this.hover(this.playerAt(e.clientX, e.clientY)));
+    this.view.canvas.addEventListener("pointermove", (e) => {
+      this.hover(this.playerAt(e.clientX, e.clientY));
+      if (!this.hovered) this.view.canvas.style.cursor = this.npcAt(e.clientX, e.clientY) ? "pointer" : "";
+    });
     this.view.canvas.addEventListener("click", (e) => {
       const player = this.playerAt(e.clientX, e.clientY);
       const action = player ? this.call.actionFor(player) : null;
       if (player && (action === "call" || action === "join")) {
         this.call.activate(player);
+        return;
+      }
+      const npc = this.npcAt(e.clientX, e.clientY);
+      if (npc) {
+        void this.talkTo(npc); // click to talk, from anywhere (Steven, 2026-12-22)
         return;
       }
       const at = this.view.groundAt(e.clientX, e.clientY);
@@ -717,7 +755,7 @@ export class KenneyMiniGame {
 
   private showMessage(text: string): void {
     const link = document.createElement("a");
-    link.href = "/";
+    link.href = "/worlds";
     link.textContent = "Back to Mingle Town";
     const p = document.createElement("p");
     p.textContent = text;

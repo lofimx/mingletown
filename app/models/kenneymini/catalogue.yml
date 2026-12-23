@@ -246,6 +246,11 @@
   kind: object
   blocks: false
 - pack: characters
+  model: character-male-c
+  label: Security
+  kind: object
+  blocks: true
+- pack: characters
   model: item-luggage-upright
   label: Item luggage upright
   kind: object

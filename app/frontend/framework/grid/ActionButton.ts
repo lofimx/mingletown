@@ -14,6 +14,8 @@ const MESSAGE_MS = 3500;
  * keeps track of open containers from the map channel's `opened`,
  * `containers` and `found` messages (and says when it was `out_of_reach`).
  * The world draws the result; signs open in a SignDialog, shops in a Shop.
+ * Talking to someone who isn't a person (npc) needs no server: the world
+ * opens its pretend call (onTalk).
  */
 export class ActionButton {
   readonly element: HTMLButtonElement;
@@ -25,6 +27,9 @@ export class ActionButton {
    * and your name is claimed).
    */
   onFound: (usable: MapUsable, found: { coins: number; weapon: string | null; kept: boolean }) => void = () => {};
+
+  /** The action key or a click on an npc: the world opens its pretend call. */
+  onTalk: (usable: MapUsable) => void = () => {};
 
   private usables: readonly MapUsable[] = [];
   private open = OpenContainers.none;
@@ -89,7 +94,8 @@ export class ActionButton {
    * reach, and answers with what was in a container or what a sign says.
    */
   useAt(usable: MapUsable): void {
-    this.perform("use", { x: usable.x, z: usable.z });
+    if (usable.kind === "npc") this.onTalk(usable);
+    else this.perform("use", { x: usable.x, z: usable.z });
   }
 
   /** The usable on cell x, z, if any (what a click on that cell would use). */

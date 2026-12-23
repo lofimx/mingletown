@@ -6,6 +6,9 @@ module Kenneymini
   # weapons; weapons lying about can be taken (Weapons::MODELS). The shop
   # pack's employee is a shopkeeper (Framework::Shop), served across a counter
   # (Framework::Reach); a cash register is just a counter (Steven, 2026-12-21).
+  # Security is someone to talk to (npc): the Welcome room's greeter, whose
+  # words are set in the editor; the client opens a pretend call
+  # (plans/2026-12-22-simpler-onboarding.md).
   module Usables
     KINDS = {
       "dungeon/chest" => "chest",
@@ -15,7 +18,8 @@ module Kenneymini
       "dungeon/banner" => "sign",
       "arena/banner" => "sign",
       "arena/weapon-rack" => "rack",
-      "shop/character-employee" => "shop"
+      "shop/character-employee" => "shop",
+      "characters/character-male-c" => "npc"
     }.freeze
 
     def self.describe(object)

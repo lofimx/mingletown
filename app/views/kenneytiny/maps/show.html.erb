@@ -64,7 +64,7 @@
         <li><%= link_to kenneytiny_root_path, class: "kt-menu__item" do %><%= kt_icon(:door) %><span>Spaces</span><% end %></li>
         <li><%= link_to new_kenneytiny_character_path(back: request.path), class: "kt-menu__item" do %><%= kt_icon(:character) %><span>Change character</span><% end %></li>
         <li><%= link_to settings_path(back: request.path), class: "kt-menu__item" do %><%= kt_icon(:settings) %><span>Account settings</span><% end %></li>
-        <li><%= link_to root_path, class: "kt-menu__item kt-menu__item--exit" do %><%= kt_icon(:exit) %><span>Leave Kenney Tiny</span><% end %></li>
+        <li><%= link_to worlds_path, class: "kt-menu__item kt-menu__item--exit" do %><%= kt_icon(:exit) %><span>Change world</span><% end %></li>
       </ul>
     </div>
 

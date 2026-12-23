@@ -41,8 +41,8 @@ module Kenneymini
       head :not_found unless moderator?
     end
 
-    def require_character
-      redirect_to new_kenneymini_character_path(back: request.fullpath) unless player.character_chosen?
-    end
+    # A name without a character is given one at random rather than sent to
+    # the picker, which is for changing it (Menu › Change character).
+    def ensure_character = player.choose_random_character!
   end
 end

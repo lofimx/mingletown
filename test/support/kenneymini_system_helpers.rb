@@ -11,31 +11,34 @@ module KenneyminiSystemHelpers
     click_on "Enter Kenney Mini Town"
   end
 
-  # media: :without_media or :with_media (fake camera + mic)
+  # Into the town's Plaza as +character+ (its label, e.g. "Knight": newcomers
+  # get one at random, so it's set first). media: :without_media or
+  # :with_media (the fake camera and mic, on before any call).
   def enter_world_as(name, character:, media: :without_media)
     log_in_as name
     assert_selector "h1", text: "Choose a world"
+    Kenneymini::Player.for(Username.new(name)).update!(character: Kenneymini::Character::ALL.find { Kenneymini::Character.label(it) == character })
     go_into_town
-    assert_selector "h1", text: "Choose your character"
-    choose character, allow_label_click: true
-    click_on "Enter Kenney Mini"
     join media
     assert_selector "#km-roster li[data-username=#{name}]", visible: :all, wait: 10 # collapsed on phones
   end
 
-  # Answers the pre-join check.
+  # Waits for the world; with media, turns the camera and mic on.
   def join(media)
-    assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
-    if media == :with_media
-      assert_selector ".mt-prejoin button[aria-pressed=true][aria-label='Camera: on']", wait: 10
-      click_on "Join now"
-    else
-      click_on "Join without camera and mic"
-    end
     assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    turn_on_media if media == :with_media
   end
 
   def self_cell = find("#km-game")["data-self-cell"]
+
+  # In the Welcome room: stands beside Security, facing them, and talks (the action key).
+  def talk_to_security(name = "Alice")
+    player(name).update!(x: 5, z: 2, facing: Math::PI)
+    visit "/kenneymini/spaces/town/maps/welcome"
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    assert_selector "[data-testid=action-prompt]", text: /Space\s+Talk to Security/
+    press :space
+  end
 
   # Travels through the menu: Menu → Go to › → "Go to <place>".
   def go_to(place)

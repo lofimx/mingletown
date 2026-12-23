@@ -12,18 +12,17 @@ class Kenneymini::WorldTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "first visit: the Spaces page, then a character, then Plaza" do
+  test "first visit: the Spaces page, then Plaza with a character chosen at random (never Security's)" do
     log_in "Pat"
     get kenneymini_root_path
     assert_response :success
     assert_select "[data-space=town] a", text: "Enter"
 
     get kenneymini_space_path(town)
-    assert_redirected_to new_kenneymini_character_path(back: kenneymini_space_path(town))
-    post kenneymini_character_path, params: { character: "character-knight", back: kenneymini_space_path(town) }
-    assert_redirected_to kenneymini_space_path(town)
-    follow_redirect!
     assert_redirected_to kenneymini_space_map_path(town, plaza)
+    character = Kenneymini::Player.for(username("Pat")).character
+    assert Kenneymini::Character.valid?(character)
+    assert_not_equal Kenneymini::Character::SECURITY, character
     follow_redirect!
     assert_select "#km-game[data-map-id='#{plaza.id}'][data-username='Pat'][data-video-mode='explicit'][data-space-url='/kenneymini/spaces/town']"
   end

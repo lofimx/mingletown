@@ -30,16 +30,17 @@ describe("WorldSettings", () => {
 
   it("keeps every world's copy of a shared switch in step", () => {
     WorldSettings.mount();
+    expect(letters().map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "false"]); // off by default
     letters()[1].click();
-    expect(letters().map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "false"]);
-    expect(letters()[0].textContent).toContain("Off");
+    expect(letters().map((b) => b.getAttribute("aria-checked"))).toEqual(["true", "true"]);
+    expect(letters()[0].textContent).toContain("On");
   });
 
   it("mounts each section once, however many worlds call it", () => {
     WorldSettings.mount();
     WorldSettings.mount();
     letters()[0].click();
-    expect(KeyboardInput.lettersPreferred()).toBe(false);
+    expect(KeyboardInput.lettersPreferred()).toBe(true); // toggled once, not twice
   });
 
   it("hides DM notifications where the browser has no notifications", () => {

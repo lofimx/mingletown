@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Acceptance tests for phase 4 video: the pre-join check, click-to-call in Plaza,
+# Acceptance tests for phase 4 video: camera and mic on first use, click-to-call in Plaza,
 # device controls mid-call, and the Meeting Room's room-wide call via portals.
 # Chromium's fake camera/mic stand in for real devices.
 class KenneyminiVideoTest < ApplicationSystemTestCase
@@ -8,25 +8,44 @@ class KenneyminiVideoTest < ApplicationSystemTestCase
 
   setup { plaza }
 
-  test "the pre-join check previews devices, defaults to System default, and joins with camera and mic" do
-    log_in_as "Alice"
-    go_into_town
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
+  test "nothing is asked on arrival; a starting call asks for the camera and mic, and asks again next time if both were left off" do
+    using_session(:alice) { enter_world_as "Alice", character: "Knight" }
+    using_session(:bob) { enter_world_as "Bob", character: "Robot" }
 
-    within("dialog[open]", wait: KenneyminiSystemHelpers::WORLD_LOAD) do
-      assert_select "Microphone", selected: "System default"
-      assert_select "Camera", selected: "System default"
-      assert_selector "select[data-kind=videoinput] option", minimum: 3 # System default + 2 fake cameras
-      assert_selector "button[aria-pressed=true][aria-label='Microphone: on']", wait: 10
-      assert_selector "button[aria-pressed=true][aria-label='Camera: on']"
+    using_session(:alice) do
+      assert_no_selector "[data-testid=media-prompt]"
+      click_on "Call Bob", wait: 10
+      within("[data-testid=media-prompt][open]", wait: 10) do
+        assert_selector "h2", text: "Turn on your camera and mic for your call with Bob?"
+        assert_select "Microphone", selected: "System default"
+        assert_select "Camera", selected: "System default"
+        assert_selector "select[data-kind=videoinput] option", minimum: 3 # System default + 2 fake cameras
+        assert_selector "button[aria-pressed=true][aria-label='Microphone: on']", wait: 10
+        assert_selector "button[aria-pressed=true][aria-label='Camera: on']"
+      end
+      answer_media_prompt with: :nothing
+      assert_selector ".mt-controls button[aria-label='Camera: off']"
     end
-    click_on "Join now"
+    using_session(:bob) do # called: asked too
+      answer_media_prompt with: :media, call_with: "Alice"
+      within(".mt-controls") do
+        assert_selector "button[aria-pressed=true][aria-label='Microphone: on']"
+        assert_selector "button[aria-pressed=true][aria-label='Camera: on']"
+      end
+      assert_selector tile("Alice"), wait: CONNECT
+    end
 
-    assert_selector "#km-game[data-ready=true]", wait: KenneyminiSystemHelpers::WORLD_LOAD
-    within(".mt-controls") do
-      assert_selector "button[aria-pressed=true][aria-label='Microphone: on']"
-      assert_selector "button[aria-pressed=true][aria-label='Camera: on']"
+    using_session(:alice) do
+      assert_selector tile("Bob"), wait: CONNECT
+      within(".mt-controls") { click_on "Leave call" }
+      assert_no_selector "[data-tile=Bob]", wait: 10
+      click_on "Call Bob", wait: 10
+      answer_media_prompt with: :media, call_with: "Bob" # left both off: asked again
+      assert_selector tile("Bob"), wait: CONNECT
+    end
+    using_session(:bob) do
+      assert_selector tile("Alice"), wait: CONNECT
+      assert_no_selector "[data-testid=media-prompt]" # turned on: not asked again
     end
   end
 

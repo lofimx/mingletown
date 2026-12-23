@@ -3,7 +3,7 @@ require "test_helper"
 module Kenneymini
   class SpaceTest < ActiveSupport::TestCase
     test "the town holds the seed maps, with Plaza as home, and can't be deleted or made private" do
-      assert_equal %w[ meeting-room plaza shop ], town.maps.pluck(:slug).sort
+      assert_equal %w[ meeting-room plaza shop welcome ], town.maps.pluck(:slug).sort
       assert_equal plaza, town.home_map
       assert_raises(ActiveRecord::RecordNotDestroyed) { town.soft_delete! }
       assert_not town.update(visibility: "private")

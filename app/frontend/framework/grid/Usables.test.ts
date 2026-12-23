@@ -27,6 +27,7 @@ describe("actionWords", () => {
     expect(actionWords({ kind: "weapon", name: "Long sword" })).toBe("take the long sword");
     expect(actionWords({ kind: "rack", name: "Weapon rack" })).toBe("search the weapon rack");
     expect(actionWords({ kind: "shop", name: "Blacksmith" })).toBe("shop with the blacksmith");
+    expect(actionWords({ kind: "npc", name: "Security" })).toBe("talk to Security");
   });
 });
 

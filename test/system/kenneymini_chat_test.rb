@@ -138,7 +138,7 @@ class KenneyminiChatTest < ApplicationSystemTestCase
       say "private"
       click_on "Close chat"
       click_on "Menu"
-      click_on "Leave Kenney Mini"
+      click_on "Change world"
       click_on "Log out"
     end
     using_session(:second_browser) do

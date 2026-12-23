@@ -3,14 +3,15 @@ import { withArticle } from "./Weapons";
 
 /**
  * Something on the map the action button can use (Framework::MapRecord#usables):
- * a container (small, barrel, chest, big_chest, rack), a sign, or a weapon to take.
+ * a container (small, barrel, chest, big_chest, rack), a sign, a weapon to
+ * take, a shopkeeper (shop), or someone to talk to who isn't a person (npc).
  */
 export interface MapUsable extends Usable {
   /** What it is, from the world's catalogue ("Chest", "Seed sack"). */
   readonly name: string;
   /** The tile a container is drawn as while open (Kenney Tiny), or null. */
   readonly opened: string | null;
-  /** A sign's text, set in the map editor ("" for containers). */
+  /** A sign's text, or what an npc says, set in the map editor ("" for containers). */
   readonly text: string;
   /** Whether visitors can write on the sign. */
   readonly dynamic: boolean;
@@ -44,6 +45,7 @@ const VERBS: Readonly<Record<string, string>> = {
 
 /** What the action button does to something, in words, for the prompt: "open the chest". */
 export function actionWords(usable: Pick<MapUsable, "kind" | "name">): string {
+  if (usable.kind === "npc") return `talk to ${usable.name}`; // a name, not a thing
   return `${VERBS[usable.kind] ?? "use"} the ${usable.name.toLowerCase()}`;
 }
 

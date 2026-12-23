@@ -15,7 +15,7 @@ module Framework
       dynamic = usable["dynamic"] == true
       notes = dynamic ? notes_class(map).on(map, usable["x"], usable["z"]).limit(HISTORY).to_a : []
       current = notes.first unless notes.first&.blank?
-      { type: "sign", x: usable["x"], z: usable["z"], name: usable["name"], text: usable["text"], dynamic: dynamic,
+      { type: "sign", x: usable["x"], z: usable["z"], name: usable["name"], text: usable["text"], link: usable["link"], dynamic: dynamic,
         note: current&.as_wire, can_write: dynamic && claimed, can_moderate: dynamic && moderator,
         history: dynamic && moderator ? notes.reject(&:blank?).map(&:as_wire) : [] }
     end

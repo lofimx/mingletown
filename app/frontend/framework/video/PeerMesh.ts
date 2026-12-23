@@ -8,6 +8,8 @@ export type Signaller = (to: string, type: SignalType, payload?: unknown) => voi
 export interface PeerMeshEvents {
   /** A remote participant's stream (tracks are added to it as they arrive). */
   remoteStream(username: string, stream: MediaStream): void;
+  /** A connection to +username+ is being set up (either side started it). */
+  opening(username: string): void;
   connected(username: string): void;
   closed(username: string): void;
   mediaState(username: string, state: MediaState): void;
@@ -187,6 +189,7 @@ export class PeerMesh {
       }
     };
     this.events.remoteStream(username, peer.stream);
+    this.events.opening(username);
     return peer;
   }
 

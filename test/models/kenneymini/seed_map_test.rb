@@ -2,7 +2,7 @@ require "test_helper"
 
 class Kenneymini::SeedMapTest < ActiveSupport::TestCase
   include ShopLayoutAssertions
-  MAPS = Kenneymini::SeedMap::MAPS.to_h { |slug, _| [ slug, Kenneymini::SeedMap.public_send(slug.underscore) ] }.freeze
+  MAPS = Kenneymini::SeedMap::MAPS.to_h { |slug, _| [ slug, Kenneymini::SeedMap.town_map(slug) ] }.freeze
 
   MAPS.each do |slug, data|
     test "#{slug}: covers its floor and keeps the spawn free" do
@@ -35,8 +35,9 @@ class Kenneymini::SeedMapTest < ActiveSupport::TestCase
     end
   end
 
-  test "the Plaza links to the Meeting Room and, through its tent, the Shop; each links back" do
-    assert_equal %w[ meeting-room shop ], MAPS["plaza"]["portals"].map { |p| p["to"] }
+  test "the Plaza links to the Meeting Room, the Welcome room and, through its tent, the Shop; each links back" do
+    assert_equal %w[ meeting-room shop welcome ], MAPS["plaza"]["portals"].map { |p| p["to"] }.sort
+    assert_equal [ "plaza" ], MAPS["welcome"]["portals"].map { |p| p["to"] }
     assert_equal [ "plaza" ], MAPS["meeting-room"]["portals"].map { |p| p["to"] }
     assert_equal [ "plaza" ], MAPS["shop"]["portals"].map { |p| p["to"] }
     tent = MAPS["plaza"]["objects"].find { it["model"] == "tent" }
@@ -60,6 +61,68 @@ class Kenneymini::SeedMapTest < ActiveSupport::TestCase
     assert_equal false, opened["objects"].find { it["model"] == "tent" }["blocks"]
     assert_equal true, old["objects"].find { it["model"] == "tent" }["blocks"], "the original is left alone"
     assert_equal opened, Kenneymini::SeedMap.with_shop_tent(opened), "twice is the same as once"
+  end
+
+  # The cells you can walk to from the spawn (4-neighbour, around anything that blocks).
+  def reachable(data)
+    floor = data["ground"].map { [ it["x"], it["z"] ] }.to_set - data["objects"].select { it["blocks"] }.map { [ it["x"], it["z"] ] }
+    seen = Set[[ data["spawn"]["x"], data["spawn"]["z"] ]]
+    queue = seen.to_a
+    while (x, z = queue.shift)
+      [ [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ] ].each do |dx, dz|
+        cell = [ x + dx, z + dz ]
+        queue << cell if floor.include?(cell) && seen.add?(cell)
+      end
+    end
+    seen
+  end
+
+  def within_reach?(cells, x, z) = cells.any? { |cx, cz| (cx - x).abs + (cz - z).abs <= 1 }
+
+  test "the Welcome room: a click-to-call room, its sign by the spawn (linking to the world list), Security, and the way to the Plaza at the far end" do
+    data = MAPS["welcome"]
+    assert_equal({ name: "Welcome", video_mode: "explicit", capacity: nil }, Kenneymini::SeedMap::MAPS["welcome"])
+    usables = Kenneymini::Map.new(map_data: data).usables
+    assert_equal %w[ npc sign ], usables.map { it["kind"] }.sort, "nothing else to use"
+
+    spawn = data["spawn"].values_at("x", "z")
+    sign = usables.find { it["kind"] == "sign" }
+    assert_operator (sign["x"] - spawn[0]).abs + (sign["z"] - spawn[1]).abs, :<=, 1, "readable where you appear"
+    assert_equal({ "label" => "Choose a world", "path" => "/worlds" }, sign["link"])
+    assert_match "Plaza", sign["text"]
+
+    security = usables.find { it["kind"] == "npc" }
+    assert_equal "Security", security["name"]
+    assert_match "not a real person", security["text"]
+
+    door = data["portals"].sole
+    assert_equal [ "plaza", "Plaza" ], door.values_at("to", "label")
+    assert_operator door["x"] - spawn[0], :>=, 10, "at the other side of the room"
+
+    cells = reachable(data)
+    assert_includes cells, door.values_at("x", "z")
+    assert within_reach?(cells, sign["x"], sign["z"])
+    assert within_reach?(cells, security["x"], security["z"])
+  end
+
+  test "only the town has the Welcome room: the Office template's Plaza has no door to it" do
+    office = Kenneymini::SpaceTemplate.find("office").maps
+    assert_equal %w[ meeting-room plaza shop ], office.map(&:slug).sort
+    assert_not office.find { it.slug == "plaza" }.map_data["portals"].any? { it["to"] == "welcome" }
+  end
+
+  test "an existing Plaza gets its Welcome door once, unless something is already there" do
+    old = MAPS["plaza"].deep_dup
+    door = old["portals"].find { it["to"] == "welcome" }
+    old["portals"].delete(door)
+    old["objects"].reject! { it.values_at("x", "z") == door.values_at("x", "z") }
+    added = Kenneymini::SeedMap.with_welcome_door(old)
+    assert_equal MAPS["plaza"]["portals"].sort_by { it["to"] }, added["portals"].sort_by { it["to"] }
+    assert_equal MAPS["plaza"]["objects"].sort_by(&:to_a), added["objects"].sort_by(&:to_a)
+    assert_equal added, Kenneymini::SeedMap.with_welcome_door(added), "twice is the same as once"
+
+    built_on = old.deep_dup.tap { it["objects"] << { "pack" => "skate", "model" => "bench", "x" => door["x"], "z" => door["z"], "rot" => 0, "blocks" => true } }
+    assert_equal built_on, Kenneymini::SeedMap.with_welcome_door(built_on), "a moderator's bench stays"
   end
 
   test "seeding sets each map's video mode and capacity" do

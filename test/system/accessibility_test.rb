@@ -24,22 +24,34 @@ class AccessibilityTest < ApplicationSystemTestCase
 
       visit root_path
       assert_accessible
-      log_in_as "Alice"
+      log_in_fresh "Alice" # a new name: the Welcome room
+      assert_current_path "/kenneymini/spaces/town/maps/welcome", wait: 10
+      assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+      assert_accessible
+      press :space # the sign by the spawn
+      assert_selector "dialog[data-testid=sign][open] a", text: "Choose a world"
+      assert_accessible
+      press :escape
+
+      talk_to_security
+      assert_selector "[data-testid=media-prompt][open] button[aria-pressed=true][aria-label='Camera: on']", wait: 10
+      assert_accessible # the camera prompt
+      click_on "Join call"
+      assert_selector tile("Security")
+      assert_selector "[data-testid=npc-words]", text: "not a real person"
+      assert_accessible # Security's call: both tiles and what they say
+
+      visit worlds_path
       assert_accessible
       visit settings_path
       assert_accessible
+      visit new_kenneymini_character_path(back: "/kenneymini/spaces/town")
+      assert_accessible
 
-      visit root_path
-      go_into_town
-      assert_accessible
-      choose "Knight", allow_label_click: true
-      click_on "Enter Kenney Mini"
-      assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
-      assert_selector ".mt-prejoin button[aria-pressed=true][aria-label='Camera: on']", wait: 10
-      assert_accessible
-      click_on "Join now"
+      visit "/kenneymini/spaces/town/maps/plaza"
       assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
       assert_accessible
+      turn_on_media
       within(".mt-controls") { click_on "Camera: on" } # the call bar with a red "off" button
       assert_selector ".mt-controls button[aria-label='Camera: off']"
       assert_accessible
@@ -82,6 +94,8 @@ class AccessibilityTest < ApplicationSystemTestCase
       page.current_window.resize_to(*size)
       emulate_media(scheme)
       visit root_path
+      assert_no_link "Forgot your password?" # only beside a claimed name's password box
+      fill_in "Name", with: "Bea"
       click_on "Forgot your password?"
       assert_selector "h1", text: "Forgot your password?"
       assert_accessible
@@ -97,29 +111,31 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_accessible
   end
 
-  test "the pre-join check is modal: it starts at its heading and keeps focus inside" do
-    log_in_as "Alice"
-    go_into_town
-    choose "Knight", allow_label_click: true
-    click_on "Enter Kenney Mini"
-    assert_selector "dialog[open]", text: "Ready to join", wait: WORLD_LOAD
-    assert_equal "Ready to join Plaza?", evaluate_script("document.activeElement.textContent")
+  test "the camera prompt is modal: it starts at its heading, keeps focus inside, and Escape joins without camera and mic" do
+    log_in_fresh "Alice"
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+    talk_to_security
+    assert_selector "[data-testid=media-prompt][open]", wait: 10
+    assert_equal "Turn on your camera and mic for your call with Security?", evaluate_script("document.activeElement.textContent")
 
     12.times do
       press :tab
       # Past the last control, Chrome moves focus to its own UI (the body, headless), never to the page behind.
       assert evaluate_script("document.activeElement === document.body || document.activeElement.closest('dialog.mt-prejoin') !== null"),
-        "focus reached the page behind the pre-join dialog"
+        "focus reached the page behind the camera prompt"
     end
     press :escape
-    assert_selector "dialog[open]", text: "Ready to join" # Escape doesn't skip the choice
+    assert_no_selector "[data-testid=media-prompt]"
+    assert_selector tile("Security") # the call goes on, without your camera and mic
+    assert_selector ".mt-controls button[aria-label='Camera: off']"
+    assert_equal "km-canvas", evaluate_script("document.activeElement.className"), "focus goes back to the world"
   end
 
   test "the world is a labelled, focusable application you can walk in with the arrow keys" do
     enter_world_as "Alice", character: "Knight"
     canvas = find("canvas.km-canvas")
     assert_equal "application", canvas["role"]
-    assert_match(/\APlaza\. Use the arrow keys or W A S D to walk, and F to open things and read signs\./, canvas["aria-label"])
+    assert_match(/\APlaza\. Use the arrow keys to walk, and Space to open things, read signs and talk\./, canvas["aria-label"])
 
     assert_equal "0", canvas["tabindex"]
     assert_equal "km-canvas", evaluate_script("document.activeElement.className"), "joining starts keyboard users in the world"
@@ -129,26 +145,30 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_announced "You're in Plaza. Nobody else is here yet."
   end
 
-  test "W A S D can be turned off in Settings, and the choice is remembered; arrows still walk" do
+  test "W A S D is off until turned on in Settings, and the choice is remembered; arrows always walk" do
     enter_world_as "Alice", character: "Knight"
-    click_on "Menu"
-    click_on "Account settings"
-    within("[data-world-settings=kenneymini]") { find("[role=switch]", text: "Walk with W A S D keys").click }
-    # It's a per-browser setting every world reads, so every world's copy of the switch follows.
-    assert_selector "[role=switch][aria-checked=false]", text: "Walk with W A S D keys", count: World.all.size
-    click_on "Back to Kenney Mini"
-    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
-
     start = self_cell
     key_down "d"
     sleep 1
     key_up "d"
-    assert_equal start, self_cell, "D shouldn't walk once letter keys are off"
+    assert_equal start, self_cell, "D doesn't walk while letter keys are off (the default)"
     walk :arrow_right
-    assert_match(/Use the arrow keys to walk/, find("canvas.km-canvas")["aria-label"])
+    assert_match(/Use the arrow keys to walk, and Space to open things/, find("canvas.km-canvas")["aria-label"])
+
+    click_on "Menu"
+    click_on "Account settings"
+    assert_selector "[data-world-settings=kenneymini] [role=switch][aria-checked=false]", text: "Walk with W A S D keys"
+    within("[data-world-settings=kenneymini]") { find("[role=switch]", text: "Walk with W A S D keys").click }
+    # It's a per-browser setting every world reads, so every world's copy of the switch follows.
+    assert_selector "[role=switch][aria-checked=true]", text: "Walk with W A S D keys", count: World.all.size
+    click_on "Back to Kenney Mini"
+    assert_selector "#km-game[data-ready=true]", wait: WORLD_LOAD
+
+    walk "d"
+    assert_match(/Use the arrow keys or W A S D to walk, and F to open things/, find("canvas.km-canvas")["aria-label"])
 
     visit settings_path
-    assert_selector "[data-world-settings=kenneymini] [role=switch][aria-checked=false]", text: "Walk with W A S D keys" # remembered
+    assert_selector "[data-world-settings=kenneymini] [role=switch][aria-checked=true]", text: "Walk with W A S D keys" # remembered
   end
 
   test "the menu's Go to list takes a portal without finding it on the map" do
@@ -170,7 +190,7 @@ class AccessibilityTest < ApplicationSystemTestCase
       assert_announced "You're in Plaza with Alice."
     end
     using_session(:alice) { assert_announced "Bob joined Plaza." }
-    using_session(:bob) { visit root_path }
+    using_session(:bob) { visit worlds_path }
     using_session(:alice) { assert_announced "Bob left Plaza." }
   end
 
@@ -183,7 +203,8 @@ class AccessibilityTest < ApplicationSystemTestCase
 
   test "the character picker shows keyboard focus and a selected state that isn't colour alone" do
     log_in_as "Alice"
-    go_into_town
+    assert_selector "h1", text: "Choose a world"
+    visit new_kenneymini_character_path(back: "/kenneymini/spaces/town")
     choose "Knight", allow_label_click: true
     knight = find("label.km-picker__option", text: "Knight")
     assert_equal "800", evaluate_script("getComputedStyle(arguments[0].querySelector('span')).fontWeight", knight)

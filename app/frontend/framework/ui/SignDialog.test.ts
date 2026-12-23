@@ -36,6 +36,21 @@ describe("SignDialog", () => {
     expect(el().querySelector("textarea")).toBeNull();
   });
 
+  it("shows a sign's link as a real link, after its text", () => {
+    dialog.receive(sign({ dynamic: false, can_write: false, text: "Elsewhere:", link: { label: "Choose a world", path: "/worlds" } }));
+    const link = el().querySelector<HTMLAnchorElement>(".mt-sign__link a")!;
+    expect(link.textContent).toBe("Choose a world");
+    expect(link.getAttribute("href")).toBe("/worlds");
+    expect(el().querySelector(".mt-sign__text")!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("never links off the site, whatever arrives", () => {
+    for (const path of ["https://example.com", "//example.com", "/\\example.com", "javascript:alert(1)"]) {
+      dialog.receive(sign({ dynamic: false, can_write: false, link: { label: "Go", path } }));
+      expect(el().querySelector(".mt-sign__link")).toBeNull();
+    }
+  });
+
   it("a blank static sign says so", () => {
     dialog.receive(sign({ dynamic: false, can_write: false, text: "" }));
     expect(el().querySelector(".mt-sign__text")!.textContent).toBe("The signpost is blank.");

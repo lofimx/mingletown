@@ -14,7 +14,7 @@ class Kenneytiny::WorldTest < ActionDispatch::IntegrationTest
 
   test "Mingle Town lists Kenney Tiny, with its own Create a space" do
     log_in "Pat"
-    get root_path
+    get worlds_path
     assert_select ".mt-world h2", text: "Kenney Tiny"
     assert_select "a[href='/kenneytiny']", text: "Enter Kenney Tiny"
     assert_select "a[aria-label='Create a space in Kenney Tiny'][href='/kenneytiny/spaces/new']"

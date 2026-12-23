@@ -12,6 +12,12 @@ module Kenneymini
 
     def self.valid?(id) = ALL.include?(id)
 
+    # The Welcome room's greeter (an NPC), so nobody is given it at random.
+    SECURITY = "character-male-c"
+
+    # A character for a name that hasn't chosen one (they can change it from the menu).
+    def self.random(random: Random) = (ALL - [ SECURITY ]).sample(random: random)
+
     # Display names for the generic "female/male" models (see doc/characters.md).
     # The others are named after their model: "character-knight" => "Knight".
     NAMES = {

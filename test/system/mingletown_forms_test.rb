@@ -44,6 +44,7 @@ class MingletownFormsTest < ApplicationSystemTestCase
   end
 
   test "password fields have a show/hide toggle that starts hidden and controls only its own field" do
+    town
     User.create!(username: "Bea", password: "hunter2hunter2")
     visit root_path
     fill_in "Name", with: "Bea"
@@ -56,7 +57,7 @@ class MingletownFormsTest < ApplicationSystemTestCase
     assert_equal "password", field[:type]
     click_on "Show password"
     click_on "Enter"
-    assert_selector "h1", text: "Choose a world" # sending a shown password still logs in
+    assert_current_path "/kenneymini/spaces/town/maps/welcome" # sending a shown password still logs in (a new name lands here)
 
     visit settings_path
     new_password = find_field("New password (8+ characters)")

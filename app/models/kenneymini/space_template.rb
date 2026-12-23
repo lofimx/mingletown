@@ -9,7 +9,7 @@ module Kenneymini
       [
         Template.new(key: "office", name: "Office",
           description: "A copy of Kenney Mini Town: Plaza, with shops and an arcade, a Meeting Room for calls, and a Shop in the tent.",
-          maps: SeedMap::MAPS.map { |slug, attrs| MapSpec.new(slug: slug, **attrs, map_data: SeedMap.public_send(slug.underscore)) }),
+          maps: SeedMap::MAPS.except(*SeedMap::TOWN_ONLY).map { |slug, attrs| MapSpec.new(slug: slug, **attrs, map_data: SeedMap.public_send(slug.underscore)) }),
         Template.new(key: "chatroom", name: "Chatroom",
           description: "One cosy room where everyone nearby can talk.",
           maps: [ MapSpec.new(slug: "lounge", name: "Lounge", video_mode: "proximity", capacity: nil, map_data: lounge) ]),

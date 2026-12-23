@@ -54,8 +54,9 @@ module Framework
 
     # What the action button can use on this map: containers and signs, the
     # top one on each cell. The world says what each object is
-    # (world::Usables.describe); signs carry their text and whether visitors
-    # can write on them.
+    # (world::Usables.describe); signs carry their text, whether visitors
+    # can write on them and their link, if any; characters to talk to (npc),
+    # what they say.
     def usables
       map_data.fetch("objects", []).reverse.filter_map { |object| usable(object) }.uniq { [ it["x"], it["z"] ] }
         .sort_by { [ it["z"], it["x"] ] }
@@ -92,9 +93,14 @@ module Framework
     def usable(object)
       described = world::Usables.describe(object) or return nil
       entry = { "x" => object["x"], "z" => object["z"], **described }
-      return entry unless described["kind"] == "sign"
-
-      entry.merge("text" => object.dig("sign", "text").to_s, "dynamic" => object.dig("sign", "dynamic") == true)
+      text = object.dig("sign", "text").to_s
+      case described["kind"]
+      when "npc" then entry.merge("text" => text)
+      when "sign"
+        link = object.dig("sign", "link")
+        entry.merge("text" => text, "dynamic" => object.dig("sign", "dynamic") == true, **({ "link" => link } if link.is_a?(Hash)))
+      else entry
+      end
     end
   end
 end
