@@ -27,7 +27,7 @@ class Kenneytiny::PlayerTest < ActiveSupport::TestCase
   test "re-entering the same map keeps the last position" do
     player = Kenneytiny::Player.for(username("Kim"))
     player.enter(town_square)
-    player.move_to(x: 5.5, z: 6.0, facing: 1.0)
+    player.move_to(x: 5.5, z: 6.0, facing: 1.0, on: player.map)
     player.reload.enter(town_square)
     assert_equal [ 5.5, 6.0 ], [ player.x, player.z ]
   end

@@ -1,0 +1,9 @@
+# ActiveStorage keeps files on the local disk only (Doom's WADs): under
+# storage/, which production mounts as the mingletown_storage volume.
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>

@@ -1,0 +1,31 @@
+<% content_for :title, "All spaces · Doom" %>
+<main class="dm-page">
+  <h1>All spaces</h1>
+  <p class="dm-page__actions">
+    <%= dm_role_badge(current_user.admin? ? "Admin" : "World moderator") %>
+    <%= link_to "Back to Doom", doom_root_path %>
+  </p>
+  <ul class="dm-map-list" aria-label="Spaces">
+    <% @spaces.each do |space| %>
+      <li class="dm-map-list__item" data-space="<%= space.slug %>">
+        <div>
+          <strong><%= space.name %></strong>
+          <span class="dm-map-list__meta">
+            /<%= space.slug %> · <%= dm_space_visibility(space) %> · <%= pluralize(@map_counts.fetch(space.id, 0), "map") %>
+            · <%= space.town? ? "the world's own space" : "made by #{space.created_by}" %>
+            · moderators: <%= space.roles.select(&:moderator?).map(&:username).to_sentence.presence || "none" %>
+            <%= "· deleted #{time_ago_in_words(space.deleted_at)} ago" if space.deleted? %>
+          </span>
+        </div>
+        <div class="dm-map-list__actions">
+          <% if space.deleted? %>
+            <%= button_to "Restore", restore_doom_admin_space_path(space), class: "dm-button", "aria-label": "Restore #{space.name}" %>
+          <% else %>
+            <%= link_to "Settings", doom_space_settings_path(space), "aria-label": "#{space.name} settings" if world_moderator? %>
+            <%= button_to "Delete", doom_admin_space_path(space), method: :delete, class: "dm-link-button dm-link-button--danger", "aria-label": "Delete #{space.name}" unless space.town? %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</main>

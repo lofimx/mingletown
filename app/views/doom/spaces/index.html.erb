@@ -1,0 +1,37 @@
+<% content_for :title, "Spaces · Doom" %>
+<% online = ->(space) { @online.sum { |map_id, n| @map_spaces[map_id] == space.id ? n : 0 } } %>
+<main class="dm-page">
+  <h1>Doom</h1>
+  <p class="dm-page__actions">
+    <% if current_user %>
+      <%= link_to "Create a space", new_doom_space_path, class: "dm-button" %>
+    <% else %>
+      <span class="dm-hint">To create a space, <%= link_to "set a password for your name", settings_path(back: request.path) %> first.</span>
+    <% end %>
+    <% if world_moderator? %>
+      <%= dm_role_badge("World moderator") %> <%= link_to "All spaces", doom_admin_spaces_path %>
+    <% end %>
+    <%= link_to "Back to Mingle Town", worlds_path %>
+  </p>
+
+  <h2 id="dm-town-title">The town</h2>
+  <ul class="dm-map-list" aria-labelledby="dm-town-title">
+    <%= render "space", space: @town, role: nil, online: online.(@town) %>
+  </ul>
+
+  <% if @yours.any? %>
+    <h2 id="dm-yours-title">Your spaces</h2>
+    <ul class="dm-map-list" aria-labelledby="dm-yours-title">
+      <% @yours.each do |role| %><%= render "space", space: role.space, role: role, online: online.(role.space) %><% end %>
+    </ul>
+  <% end %>
+
+  <h2 id="dm-listed-title">Public spaces</h2>
+  <% if @listed.any? %>
+    <ul class="dm-map-list" aria-labelledby="dm-listed-title">
+      <% @listed.each do |space| %><%= render "space", space: space, role: nil, online: online.(space) %><% end %>
+    </ul>
+  <% else %>
+    <p class="dm-hint">No public spaces yet.</p>
+  <% end %>
+</main>

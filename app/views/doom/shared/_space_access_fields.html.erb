@@ -1,0 +1,30 @@
+<%# Who can enter a space: visibility, and for private spaces how. locals: f, space
+    "Who gets in" shows only for Private, and the password only for Private +
+    "Anyone with the password" (framework/ui/RevealWhen; everything shows
+    without JavaScript). A password error keeps the field showing. %>
+<fieldset class="dm-choices">
+  <legend>Who can find and enter it</legend>
+  <% [ [ "public", "Public", "Listed on the Spaces page. Anyone can enter." ],
+       [ "unlisted", "Unlisted", "Not listed. Anyone with the link can enter." ],
+       [ "private", "Private", "Not listed. Only the people below can enter." ] ].each do |value, label, hint| %>
+    <label class="dm-choice">
+      <%= f.radio_button :visibility, value %>
+      <span><strong><%= label %></strong> <span class="dm-hint"><%= hint %></span></span>
+    </label>
+  <% end %>
+</fieldset>
+<fieldset class="dm-choices" data-reveal-when="visibility=private"<%= " data-reveal-keep" if space.errors[:access].any? %>>
+  <legend>If private, who gets in</legend>
+  <label class="dm-choice">
+    <%= f.radio_button :access, "members" %>
+    <span><strong>Members only</strong> <span class="dm-hint">Moderators add people by name.</span></span>
+  </label>
+  <label class="dm-choice">
+    <%= f.radio_button :access, "password" %>
+    <span><strong>Anyone with the password</strong> <span class="dm-hint">Names with a password stay let in until it changes; others only for that browser session.</span></span>
+  </label>
+</fieldset>
+<div class="dm-form__reveal" data-reveal-when="visibility=private access=password"<%= " data-reveal-keep" if space.errors[:password].any? %>>
+  <%= f.label :password, space.password_digest.present? ? "New password (blank to keep it)" : "Password" %>
+  <%= f.password_field :password, data: { password_toggle: true }, autocomplete: "new-password", minlength: 6, maxlength: 72 %>
+</div>

@@ -1,0 +1,17 @@
+<%# Moderators or members, each with a Remove button. locals: entries, labelled_by, what %>
+<% if entries.any? %>
+  <ul class="dm-map-list" aria-labelledby="<%= labelled_by %>">
+    <% entries.each do |entry| %>
+      <li class="dm-map-list__item" data-person="<%= entry.username_key %>">
+        <div>
+          <strong><%= entry.username %></strong>
+          <% if entry.unclaimed? %><span class="dm-map-list__meta">No password: until their browser session ends</span><% end %>
+        </div>
+        <%= button_to "Remove", doom_space_role_path(space, entry.username_key), method: :delete,
+              class: "dm-link-button dm-link-button--danger", "aria-label": "Remove #{entry.username} as #{what}" %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="dm-hint">None yet.</p>
+<% end %>

@@ -23,7 +23,13 @@ World = Data.define(:slug, :name, :tagline, :path, :settings_partial, :new_space
           path: "/kenneytiny", settings_partial: "kenneytiny/settings/section",
           new_space_path: "/kenneytiny/spaces/new", admin_path: "/kenneytiny/admin/spaces",
           session_end: ->(presence_token) { Kenneytiny::SpaceRole.expire_session!(presence_token) },
-          seed: -> { Kenneytiny::SeedMap.seed! }, landing: nil)
+          seed: -> { Kenneytiny::SeedMap.seed! }, landing: nil),
+      new(slug: "doom", name: "Doom",
+          tagline: "An office you walk through in first person, drawn like Doom. Bring your own WADs.",
+          path: "/doom", settings_partial: "doom/settings/section",
+          new_space_path: "/doom/spaces/new", admin_path: "/doom/admin/spaces",
+          session_end: ->(presence_token) { Doom::SpaceRole.expire_session!(presence_token) },
+          seed: -> { Doom::SeedMap.seed! }, landing: nil)
     ]
   end
 

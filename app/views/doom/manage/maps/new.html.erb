@@ -1,0 +1,11 @@
+<% content_for :title, "New map · #{space.name} · Doom" %>
+<main class="dm-page">
+  <h1>New map in <%= space.name %></h1>
+  <%= render "doom/shared/errors", record: @map, heading: "Couldn't create the map:" %>
+  <%= form_with model: @map, url: doom_space_manage_maps_path(space), scope: :map, class: "dm-form" do |f| %>
+    <%= render "fields", f: f, map: @map %>
+    <%= f.label :slug, "Address (lowercase letters, digits and dashes)" %>
+    <%= f.text_field :slug, required: true, pattern: "[a-z0-9-]+", maxlength: 40 %>
+    <div><%= f.submit "Create map", class: "dm-button" %> <%= link_to "Cancel", doom_space_manage_root_path(space) %></div>
+  <% end %>
+</main>

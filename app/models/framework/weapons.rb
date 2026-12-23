@@ -31,7 +31,17 @@ module Framework
       [ "bow", "Bow", 0, 3, 8 ],
       [ "long_sword", "Long sword", 0.20, 0.5, 6 ],
       [ "battle_axe", "Battle axe", 0.20, 0.5, 6 ],
-      [ "wand", "Wand", 0.10, 2, 4 ]
+      [ "wand", "Wand", 0.10, 2, 4 ],
+      # Guns, for worlds that shoot (Doom's foam darts and upgrades): they
+      # reach across a room, and the rarest further. Damage is still one heart.
+      [ "foam_dart", "Foam dart blaster", 0, 4, 30 ],
+      [ "chainsaw", "Chainsaw", 0.20, 0.25, 15 ],
+      [ "shotgun", "Shotgun", 0.10, 4, 15 ],
+      [ "double_shotgun", "Double shotgun", 0.20, 3, 10 ],
+      [ "chaingun", "Chaingun", 0.10, 6, 10 ],
+      [ "rocket_launcher", "Rocket launcher", 0.15, 8, 6 ],
+      [ "plasma_rifle", "Plasma rifle", 0.15, 8, 5 ],
+      [ "energy_cannon", "Energy cannon", 0.25, 10, 3 ]
     ].to_h { |kind, name, to_hit, reach, rarity| [ kind, Weapon.new(kind:, name:, to_hit:, reach:, rarity:) ] }.freeze
 
     # How often each container kind (Treasure::KINDS) holds a weapon.

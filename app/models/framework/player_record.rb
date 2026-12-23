@@ -25,17 +25,24 @@ module Framework
     # Places the player on +map+: at +at+ (e.g. a portal's arrival point) if given,
     # otherwise where they last were on that map, otherwise at its spawn. An
     # arrival point outside the map (it was made smaller since) is ignored.
+    # They face the way the arrival point or spawn says, if it says (Doom's
+    # starts do), else south.
     def enter(map, at: nil)
       at = nil if at && !map.in_bounds?(at["x"], at["z"])
       if at
-        update!(map: map, x: at["x"], z: at["z"], facing: 0.0)
+        update!(map: map, x: at["x"], z: at["z"], facing: at["facing"] || 0.0)
       elsif map_id != map.id || x.nil?
-        update!(map: map, x: map.spawn["x"], z: map.spawn["z"], facing: 0.0)
+        update!(map: map, x: map.spawn["x"], z: map.spawn["z"], facing: map.spawn["facing"] || 0.0)
       end
     end
 
-    def move_to(x:, z:, facing:)
-      update_columns(x: x, z: z, facing: facing, updated_at: Time.current)
+    # A move reported on +on+ (the map whose channel sent it). It's ignored,
+    # returning false, if they've gone to another map since: a portal's last
+    # report can arrive after the next map's page has placed them there.
+    def move_to(x:, z:, facing:, on:)
+      moved = self.class.where(id: id, map_id: on.id).update_all(x: x, z: z, facing: facing, updated_at: Time.current) == 1
+      assign_attributes(x: x, z: z, facing: facing) if moved
+      moved
     end
 
     # For other players: where they are, and for fights, whether they're up

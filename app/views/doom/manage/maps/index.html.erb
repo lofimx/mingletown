@@ -1,0 +1,74 @@
+<% content_for :title, "Maps and WADs · #{space.name} · Doom" %>
+<main class="dm-page">
+  <h1>Maps and WADs: <%= space.name %></h1>
+  <p class="dm-page__actions">
+    <% if space.maps_full? %>
+      <span class="dm-hint"><%= space.name %> has <%= Doom::Space::MAX_MAPS %> maps, the most a space can have. Delete one to make another.</span>
+    <% else %>
+      <%= link_to "New map", new_doom_space_manage_map_path(space), class: "dm-button" %>
+    <% end %>
+    <%= link_to "Space settings", doom_space_settings_path(space) %>
+    <%= link_to "Back to #{space.name}", doom_space_path(space) %>
+  </p>
+
+  <h2 id="dm-maps-title">Maps</h2>
+  <ul class="dm-map-list" aria-labelledby="dm-maps-title">
+    <% wads = @wads.index_by(&:id) %>
+    <% @maps.each do |map| %>
+      <li class="dm-map-list__item" data-map="<%= map.slug %>">
+        <div>
+          <strong><%= map.name %></strong>
+          <span class="dm-map-list__meta"><%= map.slug %> · <%= wads[map.map_data["wad_id"]]&.name || "no WAD" %> <%= map.map_data["lump"] %> · <%= map.video_mode %><%= " · up to #{map.capacity}" if map.capacity %></span>
+        </div>
+        <div class="dm-map-list__actions">
+          <%= link_to "Settings", edit_doom_space_manage_map_path(space, map), class: "dm-button", "aria-label": "#{map.name} settings" %>
+          <%= link_to "Visit", doom_space_map_path(space, map), "aria-label": "Visit #{map.name}" %>
+          <% unless map.home? %>
+            <%= button_to "Delete", doom_space_manage_map_path(space, map), method: :delete, class: "dm-link-button dm-link-button--danger", "aria-label": "Delete #{map.name}" %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @deleted.any? %>
+    <h2 id="dm-deleted-title">Deleted maps</h2>
+    <ul class="dm-map-list" aria-labelledby="dm-deleted-title">
+      <% @deleted.each do |map| %>
+        <li class="dm-map-list__item" data-map="<%= map.slug %>">
+          <div>
+            <strong><%= map.name %></strong>
+            <span class="dm-map-list__meta"><%= map.slug %> · deleted <%= time_ago_in_words(map.deleted_at) %> ago</span>
+          </div>
+          <%= button_to "Restore", restore_doom_space_manage_map_path(space, map), class: "dm-button", "aria-label": "Restore #{map.name}" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h2 id="dm-wads-title">WADs</h2>
+  <p class="dm-hint">
+    Maps come from WAD files, made with a Doom map editor such as SLADE or Ultimate Doom Builder.
+    Textures come from Freedoom and the office's own; <%= link_to "the help page", doom_help_path %> lists the things Mingle Town knows.
+    Up to <%= Doom::Wad::MAX_BYTES / 1.megabyte %> MB each, and <%= Doom::Wad::SPACE_BYTES / 1.megabyte %> MB for the space
+    (<%= number_to_human_size(space.wad_bytes) %> used).
+  </p>
+  <ul class="dm-map-list" aria-labelledby="dm-wads-title">
+    <% @wads.each do |wad| %>
+      <li class="dm-map-list__item" data-wad="<%= wad.name %>">
+        <div>
+          <strong><%= wad.name %></strong>
+          <span class="dm-map-list__meta"><%= wad.kind %> · <%= number_to_human_size(wad.byte_size) %> · <%= wad.playable_maps.join(", ").presence || "no maps we can use" %> · uploaded by <%= wad.uploaded_by %></span>
+        </div>
+        <div class="dm-map-list__actions">
+          <%= button_to "Delete", doom_space_manage_wad_path(space, wad), method: :delete, class: "dm-link-button dm-link-button--danger", "aria-label": "Delete #{wad.name}" %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <%= form_with url: doom_space_manage_wads_path(space), scope: :wad, multipart: true, class: "dm-form" do |f| %>
+    <%= f.label :file, "Upload a WAD" %>
+    <%= f.file_field :file, accept: ".wad,.WAD", required: true %>
+    <div><%= f.submit "Upload", class: "dm-button" %></div>
+  <% end %>
+</main>

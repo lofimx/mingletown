@@ -1,0 +1,47 @@
+<% content_for :title, "#{@map.name} settings · #{space.name} · Doom" %>
+<main class="dm-page">
+  <h1><%= @map.name %> settings</h1>
+  <p class="dm-page__actions">
+    <%= link_to "Visit #{@map.name}", doom_space_map_path(space, @map) %>
+    <%= link_to "All maps and WADs", doom_space_manage_root_path(space) %>
+  </p>
+  <%= render "doom/shared/errors", record: @map, heading: "Couldn't save the map:" %>
+  <%= form_with model: @map, url: doom_space_manage_map_path(space, @map), scope: :map, method: :patch, class: "dm-form dm-form--wide" do |f| %>
+    <%= f.hidden_field :lock_version %>
+    <%= render "fields", f: f, map: @map %>
+
+    <% words = @map.map_data["objects"].select { %w[sign npc].include?(Doom::Usables.describe(it)&.fetch("kind")) } %>
+    <% if words.any? %>
+      <h2>Signs and people</h2>
+      <% words.each do |object| %>
+        <% thing = Doom::Things.get(object["type"]) %>
+        <% sign = object["sign"] || {} %>
+        <% id = "dm-sign-#{object['thing']}" %>
+        <fieldset class="dm-fieldset" data-sign="<%= object['thing'] %>">
+          <legend><%= thing.name %> at <%= object["x"] %>, <%= object["z"] %></legend>
+          <label for="<%= id %>"><%= thing.use == "npc" ? "What they say" : "What it says" %></label>
+          <%= text_area_tag "signs[#{object['thing']}][text]", sign["text"], id: id, rows: 4, maxlength: Framework::SignText::MAX_CHARS %>
+          <% if thing.use == "sign" %>
+            <label class="dm-check"><%= check_box_tag "signs[#{object['thing']}][dynamic]", "1", sign["dynamic"], id: "#{id}-dynamic" %> Visitors can write on it</label>
+            <label for="<%= id %>-label">Link text (optional)</label>
+            <%= text_field_tag "signs[#{object['thing']}][link][label]", sign.dig("link", "label"), id: "#{id}-label", maxlength: Framework::SignLink::MAX_LABEL %>
+            <label for="<%= id %>-path">Link to a page on this site (optional, starting with /)</label>
+            <%= text_field_tag "signs[#{object['thing']}][link][path]", sign.dig("link", "path"), id: "#{id}-path", maxlength: Framework::SignLink::MAX_PATH %>
+          <% end %>
+        </fieldset>
+      <% end %>
+    <% end %>
+
+    <% if @map.map_data["exits"].any? %>
+      <h2>Exits</h2>
+      <p class="dm-hint">Walking into an exit takes you to the map you choose, arriving where it starts. An exit that leads nowhere does nothing.</p>
+      <% portals = @map.map_data["portals"].index_by { it["line"] } %>
+      <% @map.map_data["exits"].each do |exit| %>
+        <label for="dm-exit-<%= exit['line'] %>">Exit at <%= exit["x"] %>, <%= exit["z"] %> leads to</label>
+        <%= select_tag "portals[#{exit['line']}]", options_for_select([ [ "Nowhere", "" ] ] + destinations.map { |slug, d| [ d["name"], slug ] }, portals[exit["line"]]&.dig("to")), id: "dm-exit-#{exit['line']}" %>
+      <% end %>
+    <% end %>
+
+    <div><%= f.submit "Save", class: "dm-button" %></div>
+  <% end %>
+</main>

@@ -1,0 +1,41 @@
+<% content_for :title, "Help · Doom" %>
+<main class="dm-page">
+  <h1>Doom: help and credits</h1>
+  <p><%= link_to "Back to Doom", doom_root_path %></p>
+
+  <h2>Getting about</h2>
+  <ul>
+    <li>The up and down arrow keys walk forward and back; left and right turn. Hold Shift with left or right to step sideways.
+        W A S D work too if you turn them on in Account settings.</li>
+    <li>Or click the world, then move the mouse to look around (Escape lets the mouse go), or drag on a phone.</li>
+    <li>Space or X uses what's in front of you: opens doors and drawers, reads notices, talks to people at counters.</li>
+    <li>Click someone to call them. Walk into a lift (an exit) to go to another map.</li>
+    <li>In spaces that allow fights, people who are up for one can shoot foam darts at each other: press F or right-click.</li>
+  </ul>
+
+  <h2>Making maps</h2>
+  <p>
+    A space's moderators upload WAD files from its <strong>Maps and WADs</strong> page, then make maps from the maps in them.
+    Make WADs with a Doom map editor (such as SLADE or Ultimate Doom Builder) in Doom's own map format, using Freedoom's textures
+    or your own (a WAD's own PNAMES, TEXTURE1, patches, flats and sprites are used). Each 64 map units is one step of the grid
+    Mingle Town uses for reach and portals.
+  </p>
+  <p>Doors that open on use (specials 1, 26-28, 31-34, 117 and 118) and lifts (62 and 88) work. Exits (11, 51, 52 and 124) become portals once a moderator says where they lead. Monsters, keys and damage don't exist here.</p>
+  <table class="dm-table">
+    <caption>Things Mingle Town knows</caption>
+    <thead><tr><th scope="col">Number</th><th scope="col">What</th><th scope="col">Use</th></tr></thead>
+    <tbody>
+      <% @things.each do |thing| %>
+        <tr><td><%= thing.type %></td><td><%= thing.name %></td><td><%= thing.use ? (thing.use == "weapon" ? "picked up" : thing.use.tr("_", " ")) : "scenery" %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p class="dm-hint">Thing 1 (player 1 start) is where people arrive. Containers (small, barrel, chest, big chest) hold coins and sometimes weapons.</p>
+
+  <h2>Credits</h2>
+  <ul>
+    <li>Textures, flats and sprites from <a href="https://freedoom.github.io/">Freedoom</a> <%= "0.13.0" %>, under a <a href="/doom/assets/freedoom-COPYING.txt">BSD licence</a>.</li>
+    <li>The office's textures and furniture are drawn by Mingle Town's own code, in Freedoom's palette.</li>
+    <li>Drawn with <a href="https://threejs.org/">three.js</a> (MIT licence). Doom is a trademark of id Software; this isn't Doom, just drawn like it.</li>
+  </ul>
+</main>

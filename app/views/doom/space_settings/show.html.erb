@@ -1,0 +1,66 @@
+<% content_for :title, "#{space.name} settings · Doom" %>
+<% world_mods = Doom::Moderator.order(:username).pluck(:username) %>
+<main class="dm-page">
+  <h1><%= space.name %> settings</h1>
+  <p class="dm-page__actions">
+    <%= dm_role_badge(moderator_label) %>
+    <%= link_to "Enter #{space.name}", doom_space_path(space) %>
+    <%= link_to "Maps and WADs", doom_space_manage_root_path(space) %>
+    <%= link_to "Back to Doom", doom_root_path %>
+  </p>
+
+  <section aria-labelledby="dm-space-general">
+    <h2 id="dm-space-general">General</h2>
+    <%= render "doom/shared/errors", record: space, heading: "Couldn't save the settings:" %>
+    <%= form_with model: space, url: doom_space_settings_path(space), method: :patch, scope: :space, class: "dm-form" do |f| %>
+      <%= f.label :name %>
+      <%= f.text_field :name, required: true, maxlength: 40 %>
+      <% if space.town? %>
+        <p class="dm-hint">The town is always public.</p>
+      <% else %>
+        <%= render "doom/shared/space_access_fields", f: f, space: space %>
+      <% end %>
+      <fieldset class="dm-choices">
+        <legend>Fights</legend>
+        <label class="dm-choice">
+          <%= f.check_box :combat_allowed %>
+          <span><strong>Combat allowed</strong> <span class="dm-hint">People who have switched on “Up for a fight” in their settings can attack each other here. Off by default.</span></span>
+        </label>
+      </fieldset>
+      <%= f.submit "Save settings", class: "dm-button" %>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="dm-space-people-title" id="dm-space-people">
+    <h2 id="dm-space-people-title">People</h2>
+    <h3 id="dm-space-mods">Space moderators</h3>
+    <p class="dm-hint">They can edit maps, change these settings and add or remove people.</p>
+    <%= render "people", entries: space.moderators, labelled_by: "dm-space-mods", what: "moderator" %>
+
+    <h3 id="dm-space-members">Members</h3>
+    <p class="dm-hint">
+      <% if space.members_only? %>Only members and moderators can enter.<% else %>Members only matter when the space is private and members-only.<% end %>
+      Names without a password stay members only while that browser session lasts.
+    </p>
+    <%= render "people", entries: space.members, labelled_by: "dm-space-members", what: "member" %>
+
+    <%= form_with url: doom_space_roles_path(space), class: "dm-form dm-form--inline" do |f| %>
+      <div><%= f.label :name, "Name" %><%= f.text_field :name, required: true, maxlength: 20, autocomplete: "off" %></div>
+      <div><%= f.label :role, "Role" %><%= f.select :role, [ [ "Member", "member" ], [ "Space moderator", "moderator" ] ] %></div>
+      <div><%= f.submit "Add", class: "dm-button" %></div>
+    <% end %>
+
+    <h3>World moderators</h3>
+    <p class="dm-hint">
+      <%= world_mods.any? ? "#{world_mods.to_sentence} can also moderate this space (and every other one)." : "Nobody is a World moderator yet." %>
+    </p>
+  </section>
+
+  <% unless space.town? %>
+    <section aria-labelledby="dm-space-delete">
+      <h2 id="dm-space-delete">Delete this space</h2>
+      <p>Everyone in it is sent back to the Spaces page. Its moderators can restore it from there.</p>
+      <%= button_to "Delete #{space.name}", doom_space_path(space), method: :delete, class: "dm-link-button dm-link-button--danger" %>
+    </section>
+  <% end %>
+</main>

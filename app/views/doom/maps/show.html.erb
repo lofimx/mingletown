@@ -1,0 +1,129 @@
+<%= tag.main id: "dm-game", class: "dm-game",
+      data: {
+        username: current_username.display,
+        map_id: @map.id,
+        map_slug: @map.slug,
+        map_name: @map.name,
+        map_url: doom_space_map_path(space, @map, format: :json),
+        space_url: doom_space_path(space),
+        space_name: space.name,
+        video_mode: @map.video_mode,
+        combat: space.combat?,
+        player: player.as_wire.to_json,
+        weapons: Framework::Weapons.for_page(Doom::Weapons.art).to_json,
+        inventory: player.weapons.to_json,
+        moderator: moderator?,
+        characters: Doom::Character.translations.to_json,
+        things: Doom::Things.as_wire.to_json,
+        assets_url: Doom::SpritesHelper::ASSETS_URL,
+        ready: "false"
+      } do %>
+  <h1 class="mt-sr-only">Doom: <span data-map-name><%= @map.name %></span></h1>
+  <div class="dm-hud dm-hud--top-left">
+    <div class="dm-hud__space"><%= space.name %></div>
+    <div class="dm-hud__map" data-map-name><%= @map.name %></div>
+    <details class="dm-roster" open>
+      <summary class="dm-roster__count" data-testid="roster-count">Connecting…</summary>
+      <ul class="dm-roster__list" id="dm-roster" aria-label="Players on this map"></ul>
+    </details>
+  </div>
+
+  <div class="dm-hud dm-hud--top-right">
+    <button type="button" class="dm-menu-button" popovertarget="dm-menu" aria-label="Menu" title="Menu" data-testid="menu-button">
+      <%= dm_character(player.character, size: 32) %>
+      <span class="dm-menu-button__name"><%= current_username %></span>
+      <%= dm_icon(:menu) %>
+    </button>
+  </div>
+
+  <nav id="dm-menu" class="dm-menu" popover aria-label="Doom menu" data-captures-keys>
+    <%# Drill-in pages (framework/ui/MenuPages): the main page, then one per submenu. %>
+    <div class="dm-menu__page" data-menu-page="main">
+      <div class="dm-menu__header">
+        <%= dm_character(player.character, size: 48) %>
+        <div>
+          <div class="dm-menu__name"><%= current_username %></div>
+          <div class="dm-menu__sub"><%= Doom::Character.label(player.character) %> · <span data-map-name><%= @map.name %></span></div>
+        </div>
+        <button type="button" class="dm-icon-button" popovertarget="dm-menu" popovertargetaction="hide" aria-label="Close menu">
+          <%= dm_icon(:close) %>
+        </button>
+      </div>
+      <ul class="dm-menu__items">
+        <li>
+          <button type="button" class="dm-menu__item" data-submenu="whats-here" aria-controls="dm-menu-whats-here" data-whats-here-button>
+            <%= dm_icon(:look) %><span>What's here</span><span class="dm-menu__chevron" aria-hidden="true">›</span>
+          </button>
+        </li>
+        <li data-places-item <%= "hidden" if @map.visible_portals.empty? %>>
+          <button type="button" class="dm-menu__item" data-submenu="places" aria-controls="dm-menu-places">
+            <%= dm_icon(:door) %><span>Go to</span><span class="dm-menu__chevron" aria-hidden="true">›</span>
+          </button>
+        </li>
+        <% if moderator? %>
+          <li>
+            <button type="button" class="dm-menu__item" data-submenu="moderator" aria-controls="dm-menu-moderator">
+              <%= dm_icon(:edit) %><span><%= moderator_label %></span><span class="dm-menu__chevron" aria-hidden="true">›</span>
+            </button>
+          </li>
+        <% end %>
+        <li><%= link_to doom_root_path, class: "dm-menu__item" do %><%= dm_icon(:door) %><span>Spaces</span><% end %></li>
+        <li><%= link_to new_doom_character_path(back: request.path), class: "dm-menu__item" do %><%= dm_icon(:character) %><span>Change character</span><% end %></li>
+        <li><%= link_to settings_path(back: request.path), class: "dm-menu__item" do %><%= dm_icon(:settings) %><span>Account settings</span><% end %></li>
+        <li><%= link_to doom_help_path, class: "dm-menu__item" do %><%= dm_icon(:help) %><span>Help and credits</span><% end %></li>
+        <li><%= link_to worlds_path, class: "dm-menu__item dm-menu__item--exit" do %><%= dm_icon(:exit) %><span>Change world</span><% end %></li>
+      </ul>
+    </div>
+
+    <div class="dm-menu__page" id="dm-menu-whats-here" data-menu-page="whats-here" hidden>
+      <div class="dm-menu__subhead">
+        <button type="button" class="dm-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+        <h2 class="dm-menu__title" id="dm-menu-whats-here-title">What's here</h2>
+      </div>
+      <p class="dm-hint dm-menu__note">Nearest first. Choose one to turn and face it.</p>
+      <%# Filled in by the game (DoomGame#renderWhatsHere). %>
+      <ul class="dm-menu__items" aria-labelledby="dm-menu-whats-here-title" data-whats-here></ul>
+    </div>
+
+    <div class="dm-menu__page" id="dm-menu-places" data-menu-page="places" hidden>
+      <div class="dm-menu__subhead">
+        <button type="button" class="dm-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+        <h2 class="dm-menu__title" id="dm-menu-places-title">Go to</h2>
+      </div>
+      <%# Rebuilt by the game when the map is edited (see DoomGame#renderPlaces). %>
+      <ul class="dm-menu__items" aria-labelledby="dm-menu-places-title" data-places>
+        <% @map.visible_portals.each do |portal| %>
+          <li>
+            <button type="button" class="dm-menu__item" data-portal-to="<%= portal["to"] %>">
+              <%= dm_icon(:door) %><span>Go to <%= portal["label"] %></span>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <% if moderator? %>
+      <div class="dm-menu__page" id="dm-menu-moderator" data-menu-page="moderator" hidden>
+        <div class="dm-menu__subhead">
+          <button type="button" class="dm-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+          <h2 class="dm-menu__title" id="dm-menu-moderator-title"><%= moderator_label %></h2>
+        </div>
+        <ul class="dm-menu__items" aria-labelledby="dm-menu-moderator-title">
+          <li><%= link_to edit_doom_space_manage_map_path(space, @map), class: "dm-menu__item" do %><%= dm_icon(:edit) %><span>This map's settings</span><% end %></li>
+          <li><%= link_to doom_space_manage_root_path(space), class: "dm-menu__item" do %><%= dm_icon(:edit) %><span>Maps and WADs</span><% end %></li>
+          <li><%= link_to doom_space_settings_path(space), class: "dm-menu__item" do %><%= dm_icon(:settings) %><span>Space settings</span><% end %></li>
+        </ul>
+      </div>
+    <% end %>
+  </nav>
+
+  <div class="dm-crosshair" aria-hidden="true"></div>
+  <%# For touch screens (shown on coarse pointers): hold to walk or turn. %>
+  <div class="dm-pad" role="group" aria-label="Walk and turn" data-touch-pad>
+    <button type="button" class="dm-pad__button dm-pad__button--left" data-pad="left" aria-label="Turn left"><span aria-hidden="true">◀</span></button>
+    <button type="button" class="dm-pad__button dm-pad__button--up" data-pad="up" aria-label="Walk forward"><span aria-hidden="true">▲</span></button>
+    <button type="button" class="dm-pad__button dm-pad__button--down" data-pad="down" aria-label="Walk back"><span aria-hidden="true">▼</span></button>
+    <button type="button" class="dm-pad__button dm-pad__button--right" data-pad="right" aria-label="Turn right"><span aria-hidden="true">▶</span></button>
+  </div>
+  <div class="dm-overlay" id="dm-overlay" hidden></div>
+<% end %>

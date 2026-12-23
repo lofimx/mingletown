@@ -44,6 +44,7 @@ describe("inReach", () => {
     expect(inReach({ x: 2, z: 3 }, shop)).toBe(false);
     expect(inReach({ x: 3, z: 5 }, shop)).toBe(false);
     expect(inReach({ x: 3, z: 4 }, chest)).toBe(false);
+    expect(inReach({ x: 3, z: 4 }, { x: 3, z: 2, kind: "npc" })).toBe(true); // a receptionist
   });
 
   it("the action button picks a shop across its counter", () => {

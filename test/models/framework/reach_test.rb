@@ -16,5 +16,6 @@ class Framework::ReachTest < ActiveSupport::TestCase
     assert_not Framework::Reach.within?({ "x" => 2, "z" => 3 }, 3, 2, kind: "shop"), "not diagonally"
     assert_not Framework::Reach.within?({ "x" => 3, "z" => 5 }, 3, 2, kind: "shop")
     assert_not Framework::Reach.within?({ "x" => 3, "z" => 4 }, 3, 2, kind: "chest"), "others, a cell"
+    assert Framework::Reach.within?({ "x" => 3, "z" => 4 }, 3, 2, kind: "npc"), "a receptionist, across the desk"
   end
 end

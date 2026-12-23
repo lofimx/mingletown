@@ -9,8 +9,9 @@ class SettingsTest < ActionDispatch::IntegrationTest
     assert_select "section[data-device-settings] h2", "Audio and video"
     assert_select "section[data-world-settings=kenneymini] h2", "Kenney Mini"
     assert_select "section[data-world-settings=kenneytiny] h2", "Kenney Tiny"
-    assert_select "section[data-world-settings] [role=switch]", text: /Walk with W A S D keys/, count: 2
-    assert_select "section[data-world-settings] [role=switch]", text: /DM notifications/, count: 2
+    assert_select "section[data-world-settings=doom] h2", "Doom"
+    assert_select "section[data-world-settings] [role=switch]", text: /Walk with W A S D keys/, count: 3
+    assert_select "section[data-world-settings] [role=switch]", text: /DM notifications/, count: 3
   end
 
   test "opened from a world, it links back there (and keeps that through a password change)" do

@@ -78,7 +78,8 @@ module Framework
       facing = Float(data["facing"], exception: false) || 0.0
       return unless x && z && @map.in_bounds?(x, z)
 
-      @player.move_to(x: x, z: z, facing: facing)
+      return unless @player.move_to(x: x, z: z, facing: facing, on: @map)
+
       broadcast(type: "player_moved", username: @player.username, x: x, z: z, facing: facing)
     end
 

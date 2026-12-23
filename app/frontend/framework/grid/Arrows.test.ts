@@ -6,6 +6,8 @@ const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 5);
 describe("shoots", () => {
   it("is the bow, not other weapons or bare hands", () => {
     expect(shoots("bow")).toBe(true);
+    expect(shoots("foam_dart")).toBe(true);
+    expect(shoots("chainsaw")).toBe(false);
     expect(shoots("sword")).toBe(false);
     expect(shoots(null)).toBe(false);
     expect(shoots(undefined)).toBe(false);

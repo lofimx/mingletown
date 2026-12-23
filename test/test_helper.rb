@@ -36,6 +36,16 @@ module ActiveSupport
 
     def dungeon = tiny_town.maps.find_by!(slug: "dungeon")
 
+    # Doom's own space (the Doom Office) and its maps.
+    def doom_office
+      Doom::SeedMap.seed! unless Doom::Space.exists?(town: true)
+      Doom::Space.town
+    end
+
+    def lobby = doom_office.maps.find_by!(slug: "lobby")
+
+    def open_plan = doom_office.maps.find_by!(slug: "open-plan")
+
     def claimed(name, password: "hunter2hunter2") = User.create!(username: name, password: password)
 
     # A new space created by +creator+ (a claimed name, made if needed), in +world+.

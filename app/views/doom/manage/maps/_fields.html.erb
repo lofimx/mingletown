@@ -1,0 +1,9 @@
+<%# Name, video mode, capacity and which WAD map it is. locals: f, map %>
+<%= f.label :name %>
+<%= f.text_field :name, required: true, maxlength: 40 %>
+<label for="map_source">Map</label>
+<%= select_tag "map[source]", options_for_select(wad_choices, params.dig(:map, :source) || "#{map.map_data&.dig('wad_id')}:#{map.map_data&.dig('lump')}"), id: "map_source", required: true %>
+<%= f.label :video_mode, "Calls" %>
+<%= f.select :video_mode, [ [ "Click someone to call them", "explicit" ], [ "Everyone here is in one call", "room" ], [ "People near each other talk", "proximity" ] ] %>
+<%= f.label :capacity, "Most people at once (blank: no limit)" %>
+<%= f.number_field :capacity, min: 1 %>

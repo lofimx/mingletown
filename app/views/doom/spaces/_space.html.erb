@@ -1,0 +1,20 @@
+<%# One space on the Spaces page. locals: space, role (SpaceRole or nil), online (count) %>
+<li class="dm-map-list__item" data-space="<%= space.slug %>">
+  <div>
+    <strong><%= space.name %></strong>
+    <% if role %><%= dm_role_badge(role.moderator? ? "Space moderator" : "Member") %><% end %>
+    <span class="dm-map-list__meta">
+      <%= dm_space_visibility(space) %> · <%= dm_people_online(online) %><%= " · deleted #{time_ago_in_words(space.deleted_at)} ago" if space.deleted? %>
+    </span>
+  </div>
+  <div class="dm-map-list__actions">
+    <% if space.deleted? %>
+      <%= button_to "Restore", restore_doom_space_path(space), class: "dm-button", "aria-label": "Restore #{space.name}" %>
+    <% else %>
+      <%= link_to "Enter", doom_space_path(space), class: "dm-button", "aria-label": "Enter #{space.name}" %>
+      <% if role&.moderator? %>
+        <%= link_to "Settings", doom_space_settings_path(space), "aria-label": "#{space.name} settings" %>
+      <% end %>
+    <% end %>
+  </div>
+</li>

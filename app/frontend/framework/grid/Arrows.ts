@@ -11,9 +11,13 @@ const ARC = 0.25; // cells of lift at the top of the flight
 const MISS_ASIDE = 0.6; // cells beside the target
 const MISS_PAST = 0.5; // cells past it
 
-/** Weapons that shoot arrows instead of swinging. */
+/** Weapons that shoot (arrows, darts, shot) instead of swinging (Framework::Weapons' kinds). */
+const SHOOTERS: ReadonlySet<string> = new Set([
+  "bow", "foam_dart", "shotgun", "double_shotgun", "chaingun", "rocket_launcher", "plasma_rifle", "energy_cannon",
+]);
+
 export function shoots(weapon: string | null | undefined): boolean {
-  return weapon === "bow";
+  return SHOOTERS.has(weapon ?? "");
 }
 
 /** An arrow's flight: where from, where it lands, and how long it flies. */

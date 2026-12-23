@@ -1,0 +1,42 @@
+<%# Doom's part of the Mingle Town Settings page (World#settings_partial). %>
+<% content_for :head do %><%= vite_typescript_tag "doom_settings" %><% end %>
+<section class="mt-settings-section" aria-labelledby="dm-settings-title" data-world-settings="doom">
+  <h2 id="dm-settings-title">Doom</h2>
+  <p class="mt-hint">These apply to this browser.</p>
+  <ul class="mt-switches">
+    <li>
+      <button type="button" class="mt-switch" role="switch" aria-checked="false" aria-describedby="dm-letter-keys-hint" data-setting="letter-keys">
+        <span>Walk with W A S D keys</span><span class="mt-switch__state">Off</span>
+      </button>
+      <p class="mt-hint" id="dm-letter-keys-hint">The arrow keys always walk. Single-letter keys can get in the way of screen readers and speech input, so they're off unless you turn them on.</p>
+    </li>
+    <li data-notifications-setting>
+      <button type="button" class="mt-switch" role="switch" aria-checked="false" aria-describedby="dm-dm-hint" data-setting="dm-notifications">
+        <span>DM notifications</span><span class="mt-switch__state">Off</span>
+      </button>
+      <p class="mt-hint" id="dm-dm-hint">Show a browser notification when someone sends you a direct message while Doom is in a background tab.</p>
+    </li>
+  </ul>
+
+  <%# Unlike the switches above, this one is your name's, not this browser's. %>
+  <h3 id="dm-combat">Fights</h3>
+  <p class="mt-hint">This one goes with your name, in every browser.</p>
+  <% if current_user %>
+    <% on_at = Doom::Player.find_by(username_key: current_username.key)&.combat_on_at %>
+    <%= form_with url: doom_combat_path, method: :patch, class: "mt-settings-form" do |f| %>
+      <% if on_at.nil? %>
+        <p>Up for a fight: <strong>off</strong>. In spaces that allow combat, people who are up for a fight can attack each other. Once you switch it on, it stays on for 24 hours.</p>
+        <%= hidden_field_tag :on, "1" %>
+        <%= f.submit "I'm up for a fight", class: "mt-button" %>
+      <% elsif Framework::CombatSwitch.may_turn_off?(on_at: on_at, now: Time.current) %>
+        <p>Up for a fight: <strong>on</strong>.</p>
+        <%= hidden_field_tag :on, "0" %>
+        <%= f.submit "Stop fighting", class: "mt-button mt-button--secondary" %>
+      <% else %>
+        <p>Up for a fight: <strong>on</strong>, until at least <%= tag.time Framework::CombatSwitch.locked_until(on_at).to_fs(:long), datetime: Framework::CombatSwitch.locked_until(on_at).iso8601 %>.</p>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="mt-hint">Set a password for your name (above) to join fights.</p>
+  <% end %>
+</section>

@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Onboarding (plans/2026-12-22-simpler-onboarding.md): a new name types its
+# Onboarding (plans/2026-12-22-1-simpler-onboarding.md): a new name types its
 # name, presses Enter and is in Kenney Mini Town's Welcome room, with a sign
 # that links to the world list, Security to talk to (a pretend call), and the
 # door to the Plaza at the far end.

@@ -10,9 +10,204 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "dm_call_threads", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "map_slug", null: false
+    t.jsonb "participants", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_dm_call_threads_on_token", unique: true
+  end
+
+  create_table "dm_chat_messages", force: :cascade do |t|
+    t.string "room_key", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.text "body", null: false
+    t.jsonb "mentions", default: [], null: false
+    t.datetime "created_at", null: false
+    t.index ["room_key", "id"], name: "index_dm_chat_messages_on_room_key_and_id"
+  end
+
+  create_table "dm_chat_reads", force: :cascade do |t|
+    t.string "reader_key", null: false
+    t.string "room_key", null: false
+    t.bigint "last_read_id", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reader_key", "room_key"], name: "index_dm_chat_reads_on_reader_key_and_room_key", unique: true
+  end
+
+  create_table "dm_dm_locks", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.string "lock_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_dm_dm_locks_on_username_key", unique: true
+  end
+
+  create_table "dm_inventory_items", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "item", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "item"], name: "index_dm_inventory_items_on_player_id_and_item", unique: true
+  end
+
+  create_table "dm_maps", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.string "video_mode", default: "proximity", null: false
+    t.integer "capacity"
+    t.jsonb "map_data", default: {}, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "slug"], name: "index_dm_maps_on_space_id_and_slug", unique: true
+  end
+
+  create_table "dm_moderators", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_dm_moderators_on_username_key", unique: true
+  end
+
+  create_table "dm_opened_containers", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "opened_at", null: false
+    t.index ["map_id", "x", "z"], name: "index_dm_opened_containers_on_map_id_and_x_and_z", unique: true
+  end
+
+  create_table "dm_players", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "character"
+    t.bigint "map_id"
+    t.float "x"
+    t.float "z"
+    t.float "facing", default: 0.0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "coins", default: 0, null: false
+    t.jsonb "treasure_turns", default: {}, null: false
+    t.datetime "combat_on_at"
+    t.integer "hearts", default: 5, null: false
+    t.datetime "last_hit_at"
+    t.datetime "last_attack_at"
+    t.string "wielding"
+    t.index ["map_id"], name: "index_dm_players_on_map_id"
+    t.index ["username_key"], name: "index_dm_players_on_username_key", unique: true
+  end
+
+  create_table "dm_sign_notes", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.text "text", default: "", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["map_id", "x", "z", "id"], name: "index_dm_sign_notes_on_map_id_and_x_and_z_and_id"
+  end
+
+  create_table "dm_space_passes", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username_key", null: false
+    t.integer "password_version", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_dm_space_passes_on_space_id_and_username_key", unique: true
+  end
+
+  create_table "dm_space_roles", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "role", null: false
+    t.string "bound_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_dm_space_roles_on_space_id_and_username_key", unique: true
+    t.index ["username_key"], name: "index_dm_space_roles_on_username_key"
+  end
+
+  create_table "dm_spaces", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "visibility", default: "public", null: false
+    t.string "access", default: "members", null: false
+    t.string "password_digest"
+    t.integer "password_version", default: 0, null: false
+    t.bigint "home_map_id"
+    t.string "created_by"
+    t.string "created_by_key"
+    t.boolean "town", default: false, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "combat_allowed", default: false, null: false
+    t.index ["created_by_key"], name: "index_dm_spaces_on_created_by_key"
+    t.index ["slug"], name: "index_dm_spaces_on_slug", unique: true
+    t.index ["town"], name: "index_dm_spaces_on_town", unique: true, where: "town"
+  end
+
+  create_table "dm_treasure_rolls", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "rolled_at", null: false
+    t.index ["username_key", "map_id", "x", "z"], name: "index_dm_treasure_rolls_on_username_key_and_map_id_and_x_and_z", unique: true
+  end
+
+  create_table "dm_wads", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.jsonb "maps", default: [], null: false
+    t.string "uploaded_by", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id"], name: "index_dm_wads_on_space_id"
+  end
 
   create_table "km_call_threads", force: :cascade do |t|
     t.string "token", null: false
@@ -352,6 +547,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000001) do
     t.index ["username_key"], name: "index_users_on_username_key", unique: true
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "dm_inventory_items", "dm_players", column: "player_id", on_delete: :cascade
+  add_foreign_key "dm_maps", "dm_spaces", column: "space_id"
+  add_foreign_key "dm_opened_containers", "dm_maps", column: "map_id"
+  add_foreign_key "dm_players", "dm_maps", column: "map_id", on_delete: :nullify
+  add_foreign_key "dm_sign_notes", "dm_maps", column: "map_id"
+  add_foreign_key "dm_space_passes", "dm_spaces", column: "space_id"
+  add_foreign_key "dm_space_roles", "dm_spaces", column: "space_id"
+  add_foreign_key "dm_treasure_rolls", "dm_maps", column: "map_id"
+  add_foreign_key "dm_wads", "dm_spaces", column: "space_id"
   add_foreign_key "km_inventory_items", "km_players", column: "player_id", on_delete: :cascade
   add_foreign_key "km_maps", "km_spaces", column: "space_id"
   add_foreign_key "km_opened_containers", "km_maps", column: "map_id"

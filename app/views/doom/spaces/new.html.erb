@@ -1,0 +1,26 @@
+<% content_for :title, "Create a space · Doom" %>
+<main class="dm-page">
+  <h1>Create a space in Doom</h1>
+  <p class="dm-hint">A space has its own maps, chat and people. You'll be its moderator. Each name can have up to <%= Doom::Space::MAX_PER_CREATOR %> spaces.</p>
+  <%= render "doom/shared/errors", record: @space, heading: "Couldn't create the space:" %>
+  <%= form_with model: @space, url: doom_spaces_path, scope: :space, class: "dm-form" do |f| %>
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true, maxlength: 40 %>
+    <%= f.label :slug, "Address (lowercase letters, digits and dashes)" %>
+    <%= f.text_field :slug, required: true, pattern: "[a-z0-9-]+", maxlength: 40, "aria-describedby": "dm-slug-hint" %>
+    <p id="dm-slug-hint" class="dm-hint">The space's link: /doom/spaces/<em>address</em>. It can't be changed later.</p>
+
+    <fieldset class="dm-choices">
+      <legend>Start from</legend>
+      <% Doom::SpaceTemplate.all.each do |template| %>
+        <label class="dm-choice">
+          <%= radio_button_tag "space[template]", template.key, @template == template.key %>
+          <span><strong><%= template.name %></strong> <span class="dm-hint"><%= template.description %></span></span>
+        </label>
+      <% end %>
+    </fieldset>
+
+    <%= render "doom/shared/space_access_fields", f: f, space: @space %>
+    <div><%= f.submit "Create space", class: "dm-button" %> <%= link_to "Cancel", doom_root_path %></div>
+  <% end %>
+</main>
