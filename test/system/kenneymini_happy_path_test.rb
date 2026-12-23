@@ -40,7 +40,7 @@ class KenneyminiHappyPathTest < ApplicationSystemTestCase
     assert_equal "9,9", self_cell
     assert_selector "[data-testid=action-prompt]", text: /Space\s+Open the chest/
     press :space
-    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins and a sword in the chest!"
+    assert_announced "You found 20 coins and a sword in the chest!" # the prompt shows it only briefly
     wait_until { player("Alice").coins == 20 }
     assert_selector "button[data-testid=inventory][aria-label='Inventory, holding a sword']"
   ensure

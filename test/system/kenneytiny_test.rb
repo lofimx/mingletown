@@ -57,7 +57,6 @@ class KenneytinyTest < ApplicationSystemTestCase
     assert_accessible within: "[data-testid=action-prompt]"
     assert_no_selector "[data-testid=inventory]", visible: true, wait: 0
     press :space
-    assert_selector "[data-testid=action-prompt]", text: "You found 20 coins and a hammer in the chest!"
     assert_announced "You found 20 coins and a hammer in the chest!"
     wait_until { tiny_player("Alice").coins == 20 }
 

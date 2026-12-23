@@ -69,7 +69,7 @@ class DoomTest < ApplicationSystemTestCase
     enter_doom_as "Alice", password: "hunter2hunter2"
     assert_selector "[data-testid=action-prompt]", text: /Space\s+Open the filing cabinet/
     press :space
-    assert_selector "[data-testid=action-prompt]", text: /in the filing cabinet/
+    assert_announced(/in the filing cabinet/) # the prompt shows it only briefly
     wait_until { doom_player("Alice").coins.positive? }
     assert_includes doom_player("Alice").weapons, "foam_dart", "a claimed name has a foam dart blaster"
   ensure
