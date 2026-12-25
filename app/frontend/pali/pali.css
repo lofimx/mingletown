@@ -207,7 +207,6 @@ body.pl:has(.pl-picker) { background: #f3e9d2; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
 }
 .pl-talk[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto; gap: 0.6rem; }
-.pl-talk__note { margin: 0; font-size: 0.8rem; color: var(--pl-muted); }
 .pl-talk::backdrop { background: rgba(0, 0, 0, 0.15); }
 @media (max-width: 640px) { .pl-talk { inset: auto 0.5rem 0.5rem 0.5rem; width: auto; max-height: 70dvh; } }
 .pl-talk__header { display: flex; align-items: center; gap: 0.7rem; }

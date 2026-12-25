@@ -11,6 +11,8 @@ class SettingsTest < ActionDispatch::IntegrationTest
     assert_select "section[data-world-settings=kenneytiny] h2", "Kenney Tiny"
     assert_select "section[data-world-settings=doom] h2", "Doom"
     assert_select "section[data-world-settings=pali] h2", "Pali"
+    assert_select "section[data-world-settings=pali] h3#pl-ai-notice", "AI notice"
+    assert_select "section[data-world-settings=pali] li", text: /played by an AI model/
     assert_select "section[data-world-settings] [role=switch]", text: /Walk with W A S D keys/, count: 4
     assert_select "section[data-world-settings] [role=switch]", text: /DM notifications/, count: 4
   end

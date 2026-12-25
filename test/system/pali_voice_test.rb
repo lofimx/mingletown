@@ -63,11 +63,12 @@ class PaliVoiceTest < ApplicationSystemTestCase
     end
   end
 
-  test "push-to-talk: what you said goes into the box, to check and Say; typing still works" do
+  test "push-to-talk, reviewing: what you said goes into the box, to check and Say; typing still works" do
     with_open_router(@fake) do
       enter_pali_as "Alice"
       talk_to_the_potter
       within "dialog[data-testid=conversation][open]" do
+        check "Review Before Sending"
         click_on "Speak"
         assert_selector "button[aria-pressed=true][aria-label='Stop, and have it heard']"
         assert_selector "[role=status]", text: "Listening"
@@ -86,12 +87,12 @@ class PaliVoiceTest < ApplicationSystemTestCase
     end
   end
 
-  test "with the option on, what's heard is said straight away, and the option is remembered" do
+  test "by default, what's heard is said straight away; Review Before Sending is off and remembered" do
     with_open_router(@fake) do
       enter_pali_as "Alice"
       talk_to_the_potter
       within "dialog[data-testid=conversation][open]" do
-        check "Say what's heard straight away, without checking it"
+        assert_no_checked_field "Review Before Sending"
         click_on "Speak"
         assert_selector "button[aria-pressed=true][aria-label='Stop, and have it heard']"
         sleep 1
@@ -100,7 +101,9 @@ class PaliVoiceTest < ApplicationSystemTestCase
         assert_field "Your reply, in Pali", with: ""
       end
       talk_to_the_potter
-      assert_checked_field "Say what's heard straight away, without checking it"
+      within("dialog[data-testid=conversation][open]") { check "Review Before Sending" }
+      talk_to_the_potter
+      assert_checked_field "Review Before Sending"
     end
   end
 

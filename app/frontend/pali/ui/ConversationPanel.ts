@@ -67,8 +67,9 @@ const QUIET_MS = 1000;
  * (a switch in the header turns voices off, remembered per browser), and
  * each NPC line can be heard again, slowly. The microphone button records
  * what the learner says (press, speak, press again); what was heard goes
- * into the text box, in their script, for them to check and Say, or (an
- * option under the box, remembered per browser) is said straight away.
+ * is said straight away, or, with "Review Before Sending" checked (under the
+ * box, off by default, remembered per browser), goes into the text box, in
+ * their script, for them to check and Say.
  * Typing always works.
  */
 export class ConversationPanel {
@@ -86,7 +87,7 @@ export class ConversationPanel {
   private readonly voiceSwitch: HTMLButtonElement;
   private readonly mic: HTMLButtonElement;
   private glossFor: HTMLButtonElement | null = null;
-  private readonly sendNow: HTMLInputElement;
+  private readonly review: HTMLInputElement;
   private speaking: boolean;
   private hearing = false;
   private npc: Npc | null = null;
@@ -186,13 +187,13 @@ export class ConversationPanel {
     this.mic.append(icon("mic"));
     this.mic.hidden = ears === null;
     this.mic.addEventListener("click", () => void this.toggleListening());
-    // Spoken lines go into the box to check (the default), or are said at once.
+    // Spoken lines are said at once (the default), or go into the box to review (checked).
     const option = el("label", "pl-talk__option");
-    this.sendNow = el("input");
-    this.sendNow.type = "checkbox";
-    this.sendNow.checked = this.read(SEND_KEY) === "now";
-    this.sendNow.addEventListener("change", () => this.write(SEND_KEY, this.sendNow.checked ? "now" : "check"));
-    option.append(this.sendNow, " Say what's heard straight away, without checking it");
+    this.review = el("input");
+    this.review.type = "checkbox";
+    this.review.checked = this.read(SEND_KEY) === "check";
+    this.review.addEventListener("change", () => this.write(SEND_KEY, this.review.checked ? "check" : "now"));
+    option.append(this.review, " Review Before Sending");
     option.hidden = ears === null;
     this.form.append(this.inputLabel, this.input, this.mic, say, option);
     this.form.addEventListener("submit", (e) => {
@@ -214,12 +215,8 @@ export class ConversationPanel {
       this.glossFor = null;
     });
 
-    const note = el("p", "pl-talk__note");
-    note.textContent = ears
-      ? "The people here are played by an AI model. What you say to them is kept, and sent to it. Speaking sends your voice to a speech recogniser; the recording isn't kept."
-      : "The people here are played by an AI model. What you say to them is kept, and sent to it.";
-
-    this.dialog.append(header, this.languages, this.log, this.typing, this.status, this.form, note, this.gloss);
+    // The AI notice is in Account settings (the Pali section).
+    this.dialog.append(header, this.languages, this.log, this.typing, this.status, this.form, this.gloss);
     host.append(this.dialog);
   }
 
@@ -415,10 +412,11 @@ export class ConversationPanel {
       const heard = await this.ears.hear(this.language, this.npc.id);
       this.input.value = written(heard.canonical, this.language, this.script).text;
       this.input.focus();
-      if (this.sendNow.checked) {
+      if (this.review.checked) this.say("Heard. Check it, then Say.");
+      else {
         this.say("");
         this.send();
-      } else this.say("Heard. Check it, then Say.");
+      }
     } catch (error) {
       this.say(hearingTrouble((error as Error).message));
     } finally {

@@ -70,7 +70,7 @@ class PaliConversationTest < ApplicationSystemTestCase
 
       within "dialog[data-testid=conversation][open]" do
         assert_selector "h2", text: "Bhaddā"
-        assert_text "The people here are played by an AI model. What you say to them is kept, and sent to it."
+        assert_no_text "AI model"
         assert_selector "input[type=radio][value=pi]:checked", visible: :all
         assert evaluate_script("document.activeElement.id === 'pl-talk-input'"), "focus should start in the reply box"
         fill_in "Your reply, in Pali", with: "Namo"
