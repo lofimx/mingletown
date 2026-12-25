@@ -1,7 +1,7 @@
 import {
   AmbientLight, Box3, DirectionalLight, HemisphereLight, OrthographicCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from "three";
-import type { ModelLibrary } from "../../render/ModelLibrary";
+import type { ModelLibrary } from "../../../framework/three/ModelLibrary";
 
 const SIZE = 128;
 const VIEW = new Vector3(1, 0.9, 1).normalize();

@@ -4,6 +4,7 @@ require_relative "support/mingletown_system_helpers"
 require_relative "support/kenneymini_system_helpers"
 require_relative "support/kenneytiny_system_helpers"
 require_relative "support/doom_system_helpers"
+require_relative "support/pali_system_helpers"
 require_relative "support/axe_helpers"
 
 # Find controls by their accessible name too (e.g. "Call Bob" buttons labelled via aria-label).

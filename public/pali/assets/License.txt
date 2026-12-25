@@ -1,0 +1,17 @@
+Pali's models
+
+Built by script/pali/build_models.ts from two sources:
+
+- Kenney's Mini packs (Mini Characters, Mini Dungeon, Mini Forest, Mini Skate),
+  created and distributed by Kenney (www.kenney.nl) under Creative Commons
+  Zero (CC0): http://creativecommons.org/publicdomain/zero/1.0/
+  The characters (Kenney's bodies, rig and animations, repainted, with clothes
+  and gestures added), the water pot, rock, bush, fence, pine and bench are
+  Kenney's models, repainted. The source files and their licences are in
+  script/pali/kenney/.
+
+- Everything else (the buildings, objects, ground and animals, the extra
+  clothes and the point, bow, give and beckon animations) is generated in
+  code in Kenney's style, painted from Pali's own atlas (Textures/colormap.png).
+
+Thanks to Kenney.

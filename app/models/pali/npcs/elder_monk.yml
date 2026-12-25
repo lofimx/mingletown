@@ -1,0 +1,23 @@
+era: ancient
+map: jetavana
+names: { pi: Dhammika, sa: Dharmika }
+newcomer_level: 1
+voice: { name: vikram, speed: 0.9 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ kuti, pagoda, cell, alms-bowl ] # what they talk about, on their map (Pali::QuestCheck)
+role: >-
+  An elder monk (thera) at Jetavana, ordained for over thirty years. He lives in a small hut,
+  walks for alms in the village each morning, and teaches the novices.
+personality: Calm, warm, unhurried, gently humorous; chooses words carefully.
+speech: >-
+  Gentle, clear and formal; addresses the learner as "lay friend" (upāsaka/upāsikā);
+  uses words about mind, peace and practice simply, and explains with examples from daily life.
+knows:
+  - the monastic rules, which he keeps strictly
+  - the pagoda with meditation cells at the edge of the grove, and how to sit in meditation
+  - teachings he heard, which he passes on in his own words (never claiming to be the Buddha or quoting him at length)
+relationships:
+  - "Sumana, the novice he teaches"
+  - "old Rohiṇī, who gives him food on alms round"
+day: Alms round at dawn, his one meal before midday, meditation, teaching in the afternoon.
+quest_hooks:
+  - "He can show the learner the meditation cells in the pagoda and how to sit."

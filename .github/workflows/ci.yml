@@ -72,6 +72,9 @@ jobs:
       - name: Unit tests (Vitest)
         run: npx vitest run
 
+      - name: Pali ASR comparison scripts (standard library only, smoke run included)
+        run: cd script/pali/asr_eval && python3 -m unittest discover -s tests -t .
+
       - name: Audit JS dependencies
         run: npm audit --omit=dev
 

@@ -1,0 +1,65 @@
+{
+ "data": [
+  {
+   "id": "openai/gpt-4o-transcribe",
+   "name": "OpenAI: GPT-4o Transcribe",
+   "created": 1777332895,
+   "input_modalities": [
+    {
+     "type": "audio"
+    }
+   ],
+   "output_modalities": [
+    {
+     "type": "transcription",
+     "supported_parameters": {
+      "response_format": {
+       "type": "enum",
+       "values": [
+        "json"
+       ]
+      },
+      "keyterms": {
+       "type": "array",
+       "max_items": 1000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nvidia/parakeet-tdt-0.6b-v3",
+   "name": "NVIDIA: Parakeet TDT 0.6B v3",
+   "created": 1779848335,
+   "input_modalities": [
+    {
+     "type": "audio"
+    }
+   ],
+   "output_modalities": [
+    {
+     "type": "transcription",
+     "supported_parameters": {
+      "response_format": {
+       "type": "enum",
+       "values": [
+        "json",
+        "verbose_json"
+       ]
+      },
+      "timestamp_granularities": {
+       "type": "array",
+       "items": {
+        "type": "enum",
+        "values": [
+         "word",
+         "segment"
+        ]
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

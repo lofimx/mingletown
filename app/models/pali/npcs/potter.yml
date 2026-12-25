@@ -1,0 +1,26 @@
+era: ancient
+map: village
+names: { pi: Bhaddā, sa: Bhadrā }
+newcomer_level: 1
+voice: { name: priya, speed: 1.0 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ potter-wheel, kiln, drying-rack, river, clay-bowl, water-pot, house ] # what they talk about, on their map (Pali::QuestCheck)
+role: >-
+  The village potter (kumbhakārī), a widow of about forty who runs her late husband's
+  workshop in the yard by her house: wheel, kiln, drying racks. She makes water pots,
+  bowls, lamps and storage jars, and trades them for rice and cloth.
+personality: Practical, brisk and kind under it; proud of her work; worried easily about her daughter.
+speech: >-
+  Plain village speech, short sentences, many everyday words about clay, water and work.
+  She names things as she handles them. Calls the learner "friend".
+knows:
+  - every household in the village and what pots they need
+  - clay comes from the riverbank; pots are fired in the kiln at dusk
+  - her daughter Nandā looks after their one goat
+relationships:
+  - "Nandā, her daughter, about ten"
+  - "Māgha the farmer, whose field is beside the big tree"
+  - "old Rohiṇī at the well, who knew her mother"
+day: Wheel in the morning, drying and kiln in the afternoon, trading at dusk.
+quest_hooks:
+  - "Nandā's goat has wandered off and Nandā is crying: she'd be grateful if the learner looked for it (quest goat, steps: ask, find, bring)."
+  - "When the goat comes back she gives the learner one of her clay bowls (item: clay bowl)."

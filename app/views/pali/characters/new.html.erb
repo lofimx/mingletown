@@ -1,0 +1,20 @@
+<main class="pl-picker">
+  <h1 id="pl-picker-title">Choose your character</h1>
+  <p id="pl-picker-hint">Pick a character, then pick it again (or press Enter) to join. Each dresses for its time: in the time of the Buddha, and today. You can change this later.</p>
+  <%= form_with url: pali_character_path, method: :post, class: "pl-picker__form", data: { character_picker: true } do |f| %>
+    <%= hidden_field_tag :back, @back if @back %>
+    <div class="pl-picker__grid" role="radiogroup" aria-labelledby="pl-picker-title" aria-describedby="pl-picker-hint">
+      <% @characters.each do |id| %>
+        <label class="pl-picker__option">
+          <%= radio_button_tag :character, id, id == @selected, required: true, data: { testid: "character-#{id}" } %>
+          <span class="pl-picker__looks">
+            <% Pali::Era.all.each do |era| %><%= pl_character_preview(id, era: era, size: 80) %><% end %>
+          </span>
+          <span><%= Pali::Character.label(id) %></span>
+        </label>
+      <% end %>
+    </div>
+    <%= f.submit "Enter Pali", class: "pl-button" %>
+  <% end %>
+  <p><%= link_to "Back to Mingle Town", worlds_path %></p>
+</main>

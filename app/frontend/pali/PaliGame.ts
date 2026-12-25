@@ -1,0 +1,836 @@
+import type { Object3D } from "three";
+import { CableClient, type Subscription } from "../framework/cable/CableClient";
+import { ChatAlerts } from "../framework/chat/ChatAlerts";
+import { ChatPanel } from "../framework/chat/ChatPanel";
+import { ActionButton } from "../framework/grid/ActionButton";
+import { inReach } from "../framework/grid/ActionTarget";
+import { MoveReporter } from "../framework/grid/MoveReporter";
+import { MAX_FRAME, WALK_SPEED, advance, facingFor } from "../framework/grid/Movement";
+import { findPath } from "../framework/grid/Pathfinder";
+import { PathFollower } from "../framework/grid/PathFollower";
+import { nearest } from "../framework/grid/Picking";
+import { PortalWatch } from "../framework/grid/PortalWatch";
+import { Roster } from "../framework/grid/Roster";
+import { parseUsables, type MapUsable } from "../framework/grid/Usables";
+import { Walkability } from "../framework/grid/Walkability";
+import { cellOf, type PlayerState, type Vec2 } from "../framework/grid/types";
+import { keyLabel } from "../framework/input/ActionKeys";
+import { KeyboardInput } from "../framework/input/KeyboardInput";
+import { DevicePreferences } from "../framework/media/DevicePreferences";
+import { LocalMedia } from "../framework/media/LocalMedia";
+import { MediaGate } from "../framework/media/MediaGate";
+import { SpeakerOutput } from "../framework/media/SpeakerOutput";
+import { CallLines } from "../framework/three/CallLines";
+import { keysToWorldDirection } from "../framework/three/core/ScreenDirection";
+import { Announcer } from "../framework/ui/Announcer";
+import { ConnectionNotice } from "../framework/ui/ConnectionNotice";
+import type { RosterPanel } from "../framework/ui/RosterPanel";
+import { SignDialog } from "../framework/ui/SignDialog";
+import { CallSession, type VideoMode } from "../framework/video/CallSession";
+import { arrival } from "./core/Arrival";
+import catalogue from "./core/catalogue.json";
+import { hallAt, hallSizes, hallsIn, type Hall } from "./core/Halls";
+import { ModelLibrary } from "../framework/three/ModelLibrary";
+import { ERA_LANGUAGES, gestureClip, shown, type Line } from "./core/Conversation";
+import { VOICE_KEY, voiceOn, WELCOME, type WorldSpeech } from "./speech/core/Speaking";
+import { Ears, WorldVoice } from "./speech/WorldVoice";
+import { bagAfter, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
+import { MapData, type EraKey } from "./core/MapData";
+import { meditationPlaces, nearestWay, type MeditateChoice, type MeditationPlace } from "./core/Meditation";
+import { written } from "./core/ScriptChoice";
+import { parseWords } from "./core/Words";
+import { Figure } from "./render/Figure";
+import { Follower } from "./render/Follower";
+import { PaliView } from "./render/PaliView";
+import { ConversationPanel, npcOf, type Npc } from "./ui/ConversationPanel";
+import { MeditateDialog } from "./ui/MeditateDialog";
+import { SCRIPT_EVENT, ScriptSwitch } from "./ui/ScriptSwitch";
+import { WordsDialog } from "./ui/WordsDialog";
+
+const HALL_SIZES = hallSizes(catalogue.models);
+import type { ScriptKey } from "./core/ScriptChoice";
+
+export interface GameConfig {
+  readonly username: string;
+  readonly mapId: number;
+  readonly mapSlug: string;
+  readonly mapName: string;
+  readonly mapUrl: string;
+  /** Where the models are: public/pali/assets. */
+  readonly assetsUrl: string;
+  /** The space's front door: /pali/spaces/<slug>. Its maps live under it. */
+  readonly spaceUrl: string;
+  readonly spaceName: string;
+  readonly videoMode: VideoMode;
+  /** How the HUD names this map's era ("the time of the Buddha", "today"). */
+  readonly period: string;
+  readonly player: PlayerState;
+  /** What the player carries (Pali::Catalogue::Item#as_wire, raw). */
+  readonly bag: unknown;
+  /** They arrived by meditating (they open their eyes here). */
+  readonly meditated: boolean;
+  /** The browser voices NPCs may speak with (Pali::Speech::Config#to_world, parsed). */
+  readonly speech: WorldSpeech;
+  /** Where push-to-talk sends what it hears, and the longest clip; none if listening isn't available. */
+  readonly hearing: { readonly url: string; readonly maxSeconds: number } | null;
+}
+
+const NOTE_MS = 5000;
+const FADE_MS = 1500; // the slow fade between times (none under reduced motion)
+
+
+const HEARTBEAT_MS = 15_000;
+
+/**
+ * Imperative shell for the Pali world: wires the cable, input, renderer,
+ * chat and calls to the framework's grid core (Roster, Movement,
+ * Walkability, MoveReporter, PortalWatch). Signs can be read, and the
+ * people who live here talked to (ConversationPanel). You can sit to
+ * meditate (MeditateDialog), and at a place that opens onto another time,
+ * open your eyes there; take things (Kāḷī, led on her rope, follows you:
+ * Follower); see what you carry (the menu's Bag) and the words you've met
+ * (WordsDialog). Quest steps are told as notes, in the conversation if it's
+ * open.
+ */
+export class PaliGame {
+  private readonly library: ModelLibrary;
+  private readonly keyboard = new KeyboardInput();
+  private readonly cable = new CableClient();
+  private readonly figures = new Map<string, Figure>();
+  private readonly prefs = new DevicePreferences();
+  private readonly media = new LocalMedia(this.prefs);
+  private readonly speaker = new SpeakerOutput();
+  private readonly callLines = new CallLines();
+  private readonly announcer: Announcer;
+  private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private rosterLoaded = false;
+  private view!: PaliView;
+  private map!: MapData;
+  private walk!: Walkability;
+  private self!: Figure;
+  private subscription!: Subscription;
+  private call!: CallSession;
+  private actions!: ActionButton;
+  private signs!: SignDialog;
+  private talk!: ConversationPanel;
+  private voice!: WorldVoice;
+  /** The people who live here, by persona: who they are and their body. */
+  private readonly npcs = new Map<string, { npc: Npc; figure: Figure }>();
+  private connection!: ConnectionNotice;
+  /** Clicked a sign: read it on arrival. */
+  private pendingUse: MapUsable | null = null;
+  private roster = Roster.empty();
+  private reporter = MoveReporter.start();
+  private portals!: PortalWatch;
+  private portalLabels: Object3D[] = [];
+  private path = PathFollower.idle;
+  private hovered: string | null = null;
+  private leaving = false;
+  private facing: number;
+  private lastFrame = 0;
+  /** The halls you can walk into, and the one you're in (its roof cut away). */
+  private halls: Hall[] = [];
+  private inHall: Hall | undefined;
+  private script: ScriptKey = ScriptSwitch.current();
+  private bag: Item[] = [];
+  /** Something you carry that follows you (an animal you lead). */
+  private follower: Follower | null = null;
+  /** Things on the map to take, by the items they give. */
+  private sources: ItemSource[] = [];
+  private places: MeditationPlace[] = [];
+  private meditation!: MeditateDialog;
+  private words!: WordsDialog;
+  /** Where you sit, while the meditation dialog is open. */
+  private seat: MapUsable | null = null;
+  private note!: HTMLElement;
+  private noteTimer = 0;
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly config: GameConfig,
+    private readonly rosterPanel: RosterPanel,
+    private readonly overlay: HTMLElement,
+  ) {
+    this.facing = config.player.facing;
+    this.library = new ModelLibrary(config.assetsUrl);
+    this.speaker.follow(this.media);
+    this.announcer = new Announcer(root);
+  }
+
+  async start(): Promise<void> {
+    this.showOverlay(`Loading ${this.config.mapName}…`);
+    const mapData = (await (await fetch(this.config.mapUrl, { headers: { Accept: "application/json" } })).json()).map_data;
+    this.map = MapData.parse(mapData);
+    this.walk = Walkability.fromMap(this.map);
+    this.halls = hallsIn(this.map.objects, HALL_SIZES);
+    this.view = new PaliView(this.root, this.map.era);
+    this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
+    this.actions.setUsables(parseUsables(mapData.usables));
+    this.signs = new SignDialog(this.root, "pl", (action, data) => this.performAction(action, data), this.announcer);
+    this.talk = new ConversationPanel(this.root, this.map.era, this.config.assetsUrl, ScriptSwitch.current(),
+      (action, data) => this.performAction(action, data), (this.voice = new WorldVoice(this.config.speech)), this.ears());
+    this.talk.onReply = (id, line) => this.npcReplied(id, line);
+    this.talk.onClose = () => this.view.canvas.focus({ preventScroll: true });
+    this.places = meditationPlaces(mapData.usables);
+    this.sources = itemSources(mapData.usables);
+    this.meditation = new MeditateDialog(this.root);
+    this.meditation.onChoose = (choice) => this.meditated(choice);
+    this.words = new WordsDialog(this.root, this.script, () => this.performAction("words", {}));
+    this.words.dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
+    this.note = document.createElement("div");
+    this.note.className = "pl-note";
+    this.note.hidden = true;
+    this.note.setAttribute("aria-hidden", "true"); // said by the announcer
+    this.root.append(this.note);
+    this.bag = parseItems(this.config.bag);
+    this.actions.onTalk = (usable) => this.talkTo(usable);
+    document.addEventListener(SCRIPT_EVENT, (e) => this.scriptChanged((e as CustomEvent<ScriptKey>).detail));
+    this.keyboard.onAction = (action) => {
+      if (action === "use") this.actions.use();
+    };
+    this.describeCanvas();
+    await this.view.addMap(this.map, this.library);
+    this.view.add(this.callLines.root);
+    this.addPortalLabels();
+    this.addNpcs(mapData.usables);
+
+    const start = this.walk.canOccupy(this.config.player.x, this.config.player.z) ? this.config.player : { ...this.config.player, ...this.map.spawn };
+    this.self = this.figureFor(start, false);
+    this.view.add(this.self.root);
+    this.view.follow(this.self.position, 0, true);
+    this.portals = PortalWatch.at(start);
+    this.root.dataset.selfCell = cellOf(start);
+    this.renderBag();
+    this.syncFollower();
+    this.view.render();
+    this.hideOverlay();
+    if (this.config.meditated) this.fade(false); // opening your eyes
+
+    // Start keyboard users in the world. The camera and mic are asked for when a call starts (MediaGate).
+    this.view.canvas.focus({ preventScroll: true });
+
+    this.listenForPointer();
+    this.connect();
+    this.root.dataset.ready = "true";
+    requestAnimationFrame((t) => this.frame(t));
+    this.welcome();
+  }
+
+  /** A short welcome in the era's language: it loads the voice before the first reply, and plays if voices are on (pali/speech/WorldVoice). */
+  private welcome(): void {
+    const { text, code } = WELCOME[this.map.era];
+    let on = true;
+    try {
+      on = voiceOn(window.localStorage.getItem(VOICE_KEY));
+    } catch {
+      // Storage refused: voices are on.
+    }
+    void this.voice.welcome(text, code, on).then((how) => { this.root.dataset.welcome = how; });
+  }
+
+  private figureFor(p: PlayerState, remote: boolean): Figure {
+    const figure = new Figure(p.username, p, remote);
+    void figure.load(this.library, `characters/${this.characterModel(p.character)}`);
+    return figure;
+  }
+
+  /** A character's model and picture in this map's era: "<id>-<era>" (Pali::Character.model). */
+  private characterModel(character: string): string {
+    const era: EraKey = this.map.era;
+    return `${character}-${era}`;
+  }
+
+  private connect(): void {
+    this.cable.onUnauthorized = () => this.evicted();
+    this.connection = new ConnectionNotice(this.root, this.announcer);
+    this.connection.set(false); // until the socket opens
+    this.cable.onStatus = (open) => this.connection.set(open);
+    this.subscription = this.cable.subscribe(
+      { channel: "Pali::MapChannel", map_id: this.config.mapId },
+      {
+        received: (msg) => this.receive(msg),
+        rejected: () => this.showMessage(`Couldn't join ${this.config.mapName}. It may be full.`),
+      },
+    );
+    this.call = new CallSession(
+      this.root, this.config.username, this.config.videoMode, this.media, this.speaker,
+      (action, data) => this.subscription.perform(action, data),
+      (username) => this.pictureOf(username),
+      new MediaGate(this.root, this.media, this.speaker, this.prefs),
+    );
+    const chat = new ChatPanel(this.root, this.root.querySelector<HTMLElement>(".pl-hud--top-right")!,
+      { username: this.config.username, mapId: this.config.mapId, channel: "Pali::ChatChannel", namesUrl: "/pali/names" },
+      this.cable, new ChatAlerts(this.speaker, "Pali"));
+    this.call.onChange = () => {
+      this.renderRoster();
+      chat.setCallThread(this.call.callThread());
+    };
+    this.call.announce = (text) => this.announcer.say(text);
+    this.bindPlaces();
+    this.rosterPanel.onAction = (username) => this.call.activate(username);
+    this.cable.connect();
+    // Leave the map as soon as the page goes away, so others see us go immediately.
+    window.addEventListener("pagehide", () => {
+      this.media.stop();
+      this.cable.close();
+    });
+    window.setInterval(() => this.subscription.perform("heartbeat"), HEARTBEAT_MS);
+  }
+
+  /** A player's picture for their call tile: their character's portrait in this era. */
+  private pictureOf(username: string): string | null {
+    const character = this.roster.get(username)?.character;
+    return character ? `${this.config.assetsUrl}/characters/previews/${this.characterModel(character)}.png` : null;
+  }
+
+  private receive(msg: Record<string, unknown>): void {
+    if (this.talk.receive(msg) || this.actions.receive(msg) || this.signs.receive(msg)) return;
+    switch (msg.type) {
+      case "roster":
+        this.setRoster(Roster.of(msg.players as PlayerState[]));
+        break;
+      case "player_joined":
+        this.setRoster(this.roster.with(msg.player as PlayerState));
+        break;
+      case "player_left":
+        this.setRoster(this.roster.without(msg.username as string));
+        break;
+      case "player_moved":
+        if (!this.isSelf(msg.username as string)) {
+          this.setRoster(this.roster.moved(msg.username as string, msg.x as number, msg.z as number, msg.facing as number));
+        }
+        break;
+      case "evicted":
+        this.evicted();
+        return;
+      case "map_updated": // there's no editor yet; a changed map is simply reloaded
+        window.location.reload();
+        return;
+      case "quest": {
+        const outcome = parseOutcome(msg);
+        if (outcome) this.questStep(outcome);
+        return;
+      }
+      case "took": { // into the bag, for no quest
+        const item = parseItem(msg.item);
+        if (item) this.questStep({ quest: "", step: "", done: false, given: [item], taken: [], by: null });
+        return;
+      }
+      case "not_taken": {
+        const source = this.sources.find((l) => l.item === msg.item);
+        const usable = source && this.actions.at(source.x, source.z);
+        this.showNote([notTakenWords(String(msg.reason), usable?.name ?? "it", source?.follows ?? false)], []);
+        return;
+      }
+      case "travel":
+        if (typeof msg.to === "string") this.timeTravel(msg.to);
+        return;
+      case "words":
+        this.words.show(parseWords(msg));
+        return;
+      case "map_deleted":
+      case "space_closed":
+        this.leave(`You can't stay in ${this.config.mapName} any more.`);
+        return;
+    }
+    this.call.receive(msg);
+  }
+
+  private setRoster(next: Roster): void {
+    const membershipChanged = next.size !== this.roster.size || next.players().some((p) => !this.roster.has(p.username));
+    if (membershipChanged) this.announceRoster(next);
+    this.roster = next;
+    this.renderRoster();
+    this.syncFigures();
+    if (membershipChanged) this.call.rosterChanged(next);
+  }
+
+  /** Tells screen-reader users where and when they are, and who's here, on arrival; then who comes and goes. */
+  private announceRoster(next: Roster): void {
+    const others = (r: Roster) => r.players().map((p) => p.username).filter((u) => !this.isSelf(u));
+    const map = this.config.mapName;
+    if (!this.rosterLoaded) {
+      this.rosterLoaded = true;
+      this.announcer.say(`${this.config.meditated ? "You open your eyes. " : ""}${arrival(this.placeName(), this.config.period, others(next))}`);
+      return;
+    }
+    const { joined, left } = this.roster.changesTo(next);
+    for (const name of joined.filter((u) => !this.isSelf(u))) this.announcer.say(`${name} joined ${map}.`);
+    for (const name of left.filter((u) => !this.isSelf(u))) this.announcer.say(`${name} left ${map}.`);
+  }
+
+  /**
+   * The place's name for announcements: always in Latin, since the live
+   * region is English and a screen reader may have no voice for Devanagari.
+   */
+  private placeName(): string {
+    return this.root.querySelector<HTMLElement>("[data-script-text]")?.dataset.scriptText ?? this.config.mapName;
+  }
+
+  private renderRoster(): void {
+    this.rosterPanel.render(this.roster.players(), this.config.username, (u) => this.call.actionFor(u));
+  }
+
+  private syncFigures(): void {
+    for (const p of this.roster.players()) {
+      if (this.isSelf(p.username)) continue;
+      const key = p.username.toLowerCase();
+      const figure = this.figures.get(key);
+      if (figure) figure.setState(p.x, p.z, p.facing);
+      else {
+        const added = this.figureFor(p, true);
+        this.figures.set(key, added);
+        this.view.add(added.root);
+      }
+    }
+    for (const [key, figure] of this.figures) {
+      if (!this.roster.has(key)) {
+        figure.dispose();
+        this.figures.delete(key);
+      }
+    }
+  }
+
+  private frame(now: number): void {
+    const dt = this.lastFrame ? Math.min(MAX_FRAME, (now - this.lastFrame) / 1000) : 0;
+    this.lastFrame = now;
+    const still = this.reducedMotion.matches;
+    if (!this.leaving) this.moveSelf(dt, now);
+    this.showInside();
+    this.view.tick(dt, still);
+    this.follower?.update(this.self.position, this.facing, dt, still);
+    for (const figure of this.figures.values()) figure.update(dt, still);
+    for (const { figure } of this.npcs.values()) figure.update(dt, still);
+    this.self.update(dt, still);
+    this.call.tick(this.self.position, this.roster);
+    this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
+    this.view.follow(this.self.position, dt, still);
+    this.view.render();
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  /** Walking into a hall cuts its roof away (and says where you are); walking out puts it back. */
+  private showInside(): void {
+    const hall = hallAt(this.halls, this.self.position);
+    if (hall === this.inHall) return;
+    this.inHall = hall;
+    this.view.openRoof(hall);
+    if (hall) this.announcer.say(`Inside the ${hall.name}.`);
+  }
+
+  private moveSelf(dt: number, now: number): void {
+    const from = this.self.position;
+    let dir = keysToWorldDirection(this.keyboard.keys);
+    let walkFor = dt;
+    if (dir.x !== 0 || dir.z !== 0) { // keys cancel click-to-move
+      this.path = PathFollower.idle;
+      this.pendingUse = null;
+    } else if (!this.path.done) {
+      const [rest, next] = this.path.steer(from);
+      this.path = rest;
+      dir = next ?? { x: 0, z: 0 };
+      // Stop at the waypoint rather than overshoot a corner on a slow frame.
+      walkFor = Math.min(dt, Math.hypot(dir.x, dir.z) / WALK_SPEED);
+    }
+
+    const to = advance(from, dir, walkFor, this.walk);
+    const moved = to.x !== from.x || to.z !== from.z;
+    if (dir.x !== 0 || dir.z !== 0) this.facing = facingFor(dir);
+    if (!moved && !this.path.done && dt > 0) this.path = PathFollower.idle; // blocked: give up
+    this.self.setState(to.x, to.z, this.facing);
+    this.self.setMoving(moved);
+
+    const [reporter, report] = this.reporter.observe(to, this.facing, now);
+    this.reporter = reporter;
+    if (report) {
+      this.subscription.perform("move", { ...report });
+      this.root.dataset.selfCell = cellOf(report);
+      this.setRoster(this.roster.moved(this.config.username, report.x, report.z, report.facing));
+    }
+
+    this.actions.update(to, this.facing);
+    const pending = this.pendingUse;
+    if (pending && this.path.done) {
+      this.pendingUse = null;
+      if (inReach(to, pending)) {
+        this.faceTowards(pending);
+        this.actions.useAt(pending);
+      }
+    }
+
+    const [watch, portal] = this.portals.observe(to, this.map);
+    this.portals = watch;
+    if (portal) this.travel(portal.to);
+  }
+
+  /**
+   * Sends an action with where we are right now (`at`): moves are only
+   * reported every 100 ms, and the server checks reach from where we are.
+   * While not connected, says so instead.
+   */
+  private performAction(action: string, data: Record<string, unknown>): void {
+    if (this.leaving) return;
+    if (action === "use") { // sitting to meditate needs no server
+      const usable = this.actions.at(data.x as number, data.z as number);
+      if (usable?.kind === "meditate") return this.sitAt(usable);
+    }
+    if (!this.subscription) return;
+    if (!this.connection.online) return this.connection.refuse();
+    const at = this.self.position;
+    this.subscription.perform(action, { ...data, at: { x: at.x, z: at.z, facing: this.facing } });
+  }
+
+  /** Turns to face a neighbouring cell (to use what's on it). */
+  private faceTowards(target: Vec2): void {
+    const dx = target.x - Math.round(this.self.position.x);
+    const dz = target.z - Math.round(this.self.position.z);
+    if (dx === 0 && dz === 0) return;
+    this.facing = facingFor({ x: dx, z: dz });
+    this.self.setState(this.self.position.x, this.self.position.z, this.facing);
+  }
+
+  /**
+   * The menu: "Go to …" walks into that portal, or to the nearest place
+   * that opens onto that time, where you sit to meditate; "Words I know"
+   * opens them.
+   */
+  private bindPlaces(): void {
+    const menu = this.root.querySelector<HTMLElement>("#pl-menu");
+    menu?.addEventListener("click", (e) => {
+      const target = e.target as Element;
+      const portal = target.closest<HTMLButtonElement>("[data-portal-to]");
+      const time = target.closest<HTMLButtonElement>("[data-travel-to]");
+      const words = target.closest("[data-words-open]");
+      if (!portal && !time && !words) return;
+      menu.hidePopover();
+      if (portal) this.travel(portal.dataset.portalTo!);
+      else if (time) this.goSit(time.dataset.travelTo!);
+      else this.words.open();
+    });
+  }
+
+  /** Walks to the nearest place that opens onto +to+'s time, and sits there. */
+  private goSit(to: string): void {
+    const place = nearestWay(this.places, to, this.self.position);
+    const usable = place && this.actions.at(place.x, place.z);
+    if (!usable) return;
+    if (inReach(this.self.position, usable)) return this.actions.useAt(usable);
+    this.announcer.say(`Walking to the ${usable.name}.`);
+    this.walkTo(usable);
+    this.pendingUse = usable;
+  }
+
+  /** Sits to meditate on (or in, or under) +usable+, facing the way one sits there, and asks what next. */
+  private sitAt(usable: MapUsable): void {
+    this.path = PathFollower.idle;
+    this.pendingUse = null;
+    const placed = this.map.objects.find((o) => o.x === usable.x && o.z === usable.z);
+    if (placed && this.walk.canOccupy(usable.x, usable.z)) { // on the mat, in the cell
+      // Which way one sits there (the catalogue's sit): the way it faces (a cell, open to the pagoda), or away (a mat, towards the teacher's seat).
+      const sit = (catalogue.models as Record<string, { sit?: string }>)[placed.model]?.sit;
+      this.facing = ((placed.rot + (sit === "back" ? 2 : 0)) * Math.PI) / 2;
+      this.self.setState(usable.x, usable.z, this.facing);
+    } else this.faceTowards(usable);
+    this.self.setSitting(true);
+    this.seat = usable;
+    const travel = this.places.find((p) => p.x === usable.x && p.z === usable.z)?.travel ?? null;
+    this.meditation.open(`the ${usable.name}`, travel);
+  }
+
+  private meditated(choice: MeditateChoice): void {
+    const seat = this.seat;
+    this.seat = null;
+    if (choice === "travel" && seat) {
+      this.announcer.say("You let go of the present moment…");
+      this.performAction("travel", { x: seat.x, z: seat.z });
+      return;
+    }
+    if (choice === "rise") {
+      this.self.setSitting(false);
+      this.announcer.say("You get up.");
+    }
+    this.view.canvas.focus({ preventScroll: true });
+  }
+
+  /** The server agreed: a slow fade (none under reduced motion), and you open your eyes on +to+. */
+  private timeTravel(to: string): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.fade(true, () => window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(to)}?from=${encodeURIComponent(this.config.mapSlug)}`));
+  }
+
+  /** Fades the world to light (+out+) and then calls +done+, or back in from light; at once under reduced motion. */
+  private fade(out: boolean, done: () => void = () => {}): void {
+    const veil = document.createElement("div");
+    veil.className = "pl-fade";
+    veil.setAttribute("aria-hidden", "true");
+    veil.style.opacity = out ? "0" : "1";
+    this.root.append(veil);
+    if (this.reducedMotion.matches) {
+      if (out) return done();
+      return veil.remove();
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => (veil.style.opacity = out ? "1" : "0")));
+    window.setTimeout(() => (out ? done() : veil.remove()), FADE_MS);
+  }
+
+  /** Push-to-talk, where the server listens and the browser can record. */
+  private ears(): Ears | null {
+    const hearing = this.config.hearing;
+    if (!hearing || typeof MediaRecorder === "undefined" || !navigator.mediaDevices) return null;
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
+    return new Ears(hearing.url, csrf, hearing.maxSeconds);
+  }
+
+  /** A quest step finished (or something taken): the bag changes, and you're told (in the conversation, if it's open). */
+  private questStep(outcome: QuestOutcome): void {
+    this.bag = bagAfter(this.bag, outcome);
+    this.renderBag();
+    this.syncFollower();
+    const npc = outcome.by ? this.npcs.get(outcome.by)?.npc : undefined;
+    const by = npc ? plainName(npc) : null;
+    const sentences = outcomeWords(outcome, by);
+    const pictures = [...outcome.taken, ...outcome.given].map((i) => i.picture);
+    if (this.talk.isOpen) this.talk.note(sentences, pictures);
+    else this.showNote(sentences, pictures);
+  }
+
+  /** A note at the bottom of the screen for a few seconds, and said. */
+  private showNote(sentences: readonly string[], pictures: readonly string[]): void {
+    if (sentences.length === 0) return;
+    this.note.replaceChildren(...pictures.map((src) => {
+      const img = document.createElement("img");
+      img.src = `${this.config.assetsUrl}/${src}`;
+      img.alt = "";
+      img.width = img.height = 40;
+      return img;
+    }), Object.assign(document.createElement("span"), { textContent: sentences.join(" ") }));
+    this.note.hidden = false;
+    this.announcer.say(sentences.join(" "));
+    window.clearTimeout(this.noteTimer);
+    this.noteTimer = window.setTimeout(() => (this.note.hidden = true), NOTE_MS);
+  }
+
+  /** The menu's Bag: each thing's picture and its word in the era's languages (its English name for screen readers). */
+  private renderBag(): void {
+    const list = this.root.querySelector<HTMLElement>("[data-bag]");
+    const empty = this.root.querySelector<HTMLElement>("[data-bag-empty]");
+    if (!list) return;
+    list.replaceChildren(...this.bag.map((item) => {
+      const li = document.createElement("li");
+      li.className = "pl-bag__item";
+      li.title = item.name;
+      li.dataset.item = item.key;
+      const img = document.createElement("img");
+      img.src = `${this.config.assetsUrl}/${item.picture}`;
+      img.alt = "";
+      img.width = img.height = 40;
+      li.append(img);
+      ERA_LANGUAGES[this.map.era].forEach((code, i) => {
+        const word = item.words[code];
+        if (!word) return;
+        const text = written(word, code, this.script);
+        if (i > 0) li.append(" · ");
+        li.append(Object.assign(document.createElement("span"), { lang: text.lang, textContent: text.text, className: "pl-bag__word" }));
+      });
+      li.append(Object.assign(document.createElement("span"), { className: "mt-sr-only", textContent: ` (${item.name})` }));
+      return li;
+    }));
+    if (empty) empty.hidden = this.bag.length > 0;
+  }
+
+  /** What you carry that follows you, follows you; and what you took isn't where you took it from. */
+  private syncFollower(): void {
+    const following = this.bag.find((i) => i.follows);
+    if (following && !this.follower) {
+      this.follower = new Follower(this.self.position);
+      void this.follower.load(this.library, following.model);
+      this.view.add(this.follower.root);
+    } else if (!following && this.follower) {
+      this.follower.dispose();
+      this.follower = null;
+    }
+    for (const source of this.sources) this.view.setObjectShown(source.x, source.z, !this.bag.some((i) => i.key === source.item));
+  }
+
+  /**
+   * The canvas is one focusable "application" for screen readers (keys pass
+   * straight through to walking), named after the map with how to move.
+   */
+  private describeCanvas(): void {
+    const canvas = this.view.canvas;
+    canvas.tabIndex = 0;
+    canvas.setAttribute("role", "application");
+    canvas.setAttribute("aria-roledescription", "world");
+    canvas.dataset.actionKeys = "";
+    const keys = this.keyboard.letters ? "arrow keys or W A S D" : "arrow keys";
+    const use = keyLabel("use", this.keyboard.letters);
+    canvas.setAttribute("aria-label", `${this.config.mapName}. Use the ${keys} to walk, and ${use} to read signs, talk and meditate. The menu lists places to go, what you carry and the words you know.`);
+  }
+
+  /** Walks through a portal: the server places us at the portal's arrival point. */
+  private travel(slug: string): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    const label = this.map.portals.find((p) => p.to === slug)?.label;
+    if (label) this.announcer.say(`Going to ${label}…`);
+    this.subscription.perform("move", { x: this.self.position.x, z: this.self.position.z, facing: this.facing });
+    window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}?from=${encodeURIComponent(this.config.mapSlug)}`);
+  }
+
+  /** The people who live here (npc usables), standing where the map puts them, named in the chosen language and script. */
+  private addNpcs(usables: unknown): void {
+    if (!Array.isArray(usables)) return;
+    for (const usable of usables) {
+      const npc = npcOf(usable);
+      if (!npc) continue;
+      const rot = this.map.objects.find((o) => o.model === "npc" && o.x === npc.x && o.z === npc.z)?.rot ?? 0;
+      const name = this.talk.nameOf(npc);
+      const figure = new Figure(name.text, { username: name.text, character: npc.id, x: npc.x, z: npc.z, facing: (rot * Math.PI) / 2 }, true);
+      figure.setLabel(name.text, name.lang);
+      void figure.load(this.library, `characters/npc/${npc.id}`);
+      this.view.add(figure.root);
+      this.npcs.set(npc.id, { npc, figure });
+    }
+  }
+
+  /** The action button (or a click) on someone: they turn to you, and the conversation opens. */
+  private talkTo(usable: MapUsable): void {
+    const found = [...this.npcs.values()].find(({ npc }) => npc.x === usable.x && npc.z === usable.z);
+    if (!found) return;
+    found.figure.faceTowards(this.self.position);
+    this.talk.open(found.npc);
+  }
+
+  /** An NPC answered: they face you and act out their stage direction (only words under reduced motion). */
+  private npcReplied(id: string, line: Line): void {
+    const found = this.npcs.get(id);
+    if (!found) return;
+    found.figure.faceTowards(this.self.position);
+    const clip = gestureClip(line.gesture);
+    if (clip && !this.reducedMotion.matches) found.figure.gesture(clip);
+  }
+
+  private scriptChanged(script: ScriptKey): void {
+    this.script = script;
+    this.talk.setScript(script);
+    this.words.setScript(script);
+    this.renderBag();
+    for (const { npc, figure } of this.npcs.values()) {
+      const name = this.talk.nameOf(npc);
+      figure.setLabel(name.text, name.lang);
+    }
+  }
+
+  private addPortalLabels(): void {
+    for (const label of this.portalLabels) this.view.remove(label);
+    this.portalLabels = this.map.portals.map((portal) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pl-portal";
+      button.dataset.portal = portal.to;
+      button.textContent = `→ ${portal.label}`;
+      button.title = `Walk to ${portal.label}`;
+      button.addEventListener("click", () => this.walkTo({ x: portal.x, z: portal.z }));
+      return this.view.addLabel(button, { x: portal.x, z: portal.z });
+    });
+  }
+
+  private listenForPointer(): void {
+    this.view.canvas.addEventListener("pointermove", (e) => this.hover(this.playerAt(e.clientX, e.clientY)));
+    this.view.canvas.addEventListener("click", (e) => {
+      const player = this.playerAt(e.clientX, e.clientY);
+      const action = player ? this.call.actionFor(player) : null;
+      if (player && (action === "call" || action === "join")) {
+        this.call.activate(player);
+        return;
+      }
+      const at = this.view.groundAt(e.clientX, e.clientY);
+      if (!at) return;
+      const usable = this.actions.at(Math.round(at.x), Math.round(at.z));
+      if (usable && inReach(this.self.position, usable)) {
+        this.path = PathFollower.idle;
+        this.faceTowards(usable);
+        this.actions.useAt(usable);
+        return;
+      }
+      this.walkTo(at);
+      this.pendingUse = usable ?? null;
+    });
+    this.view.canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      this.view.zoomBy(e.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+  }
+
+  /** Click-to-move: a path around walls and through doors (or as close as you can get). */
+  private walkTo(target: Vec2): void {
+    this.pendingUse = null;
+    this.path = PathFollower.along(findPath(this.walk, this.self.position, target));
+  }
+
+  /** The other player nearest a screen point, if close enough on the ground. */
+  private playerAt(clientX: number, clientY: number): string | null {
+    const at = this.view.groundAt(clientX, clientY);
+    const hit = at ? nearest(this.figures.values(), at) : null;
+    return hit ? hit.username : null;
+  }
+
+  private hover(username: string | null): void {
+    const action = username ? this.call.actionFor(username) : null;
+    const target = action === "call" || action === "join" ? username : null;
+    if (target === this.hovered) return;
+    if (this.hovered) this.figures.get(this.hovered.toLowerCase())?.setHighlighted(false);
+    if (target) this.figures.get(target.toLowerCase())?.setHighlighted(true);
+    this.hovered = target;
+    this.view.canvas.style.cursor = target ? "pointer" : "";
+  }
+
+  private positionOf(username: string): Vec2 | null {
+    if (this.isSelf(username)) return this.self.position;
+    return this.figures.get(username.toLowerCase())?.position ?? null;
+  }
+
+  private isSelf(username: string): boolean {
+    return username.toLowerCase() === this.config.username.toLowerCase();
+  }
+
+  /** The map or space closed, or we may no longer be here: back to the space's front door. */
+  private leave(words: string): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.announcer.say(words);
+    window.location.assign(this.config.spaceUrl);
+  }
+
+  private evicted(): void {
+    this.cable.close();
+    this.media.stop();
+    this.showMessage(`Someone else is using the name ${this.config.username} now.`);
+  }
+
+  private showMessage(text: string): void {
+    const link = document.createElement("a");
+    link.href = "/worlds";
+    link.textContent = "Back to Mingle Town";
+    const p = document.createElement("p");
+    p.textContent = text;
+    this.overlay.replaceChildren(p, link);
+    this.overlay.hidden = false;
+  }
+
+  private showOverlay(text: string): void {
+    this.overlay.textContent = text;
+    this.overlay.hidden = false;
+  }
+
+  private hideOverlay(): void {
+    this.overlay.hidden = true;
+  }
+}
+
+/** An NPC's name for English sentences, in Latin letters (Pali, spoken in both eras). */
+function plainName(npc: Npc): string {
+  const code = npc.names.pi ? "pi" : (Object.keys(npc.names)[0] as keyof Npc["names"] | undefined) ?? "pi";
+  return shown(npc.names[code] ?? npc.id, code, "latn").text;
+}

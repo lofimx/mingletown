@@ -11,8 +11,9 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"]
   },
-  "include": ["app/frontend/**/*.ts"],
+  "include": ["app/frontend/**/*.ts", "script/pali/**/*.ts"],
   "exclude": ["node_modules"]
 }

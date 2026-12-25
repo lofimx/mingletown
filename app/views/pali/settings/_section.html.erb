@@ -1,0 +1,22 @@
+<%# Pali's part of the Mingle Town Settings page (World#settings_partial). %>
+<% content_for :head do %><%= vite_typescript_tag "pali_settings" %><% end %>
+<section class="mt-settings-section" aria-labelledby="pl-settings-title" data-world-settings="pali">
+  <h2 id="pl-settings-title">Pali</h2>
+  <p class="mt-hint">These apply to this browser.</p>
+  <%= render "pali/shared/script_switch", name: "pl-settings-script", hint: "pl-script-hint" %>
+  <p class="mt-hint" id="pl-script-hint">How Pali, Sanskrit and Hindi words are written in the world. Screen readers may not have a voice for these languages: Latin is usually easier to follow with one.</p>
+  <ul class="mt-switches">
+    <li>
+      <button type="button" class="mt-switch" role="switch" aria-checked="false" aria-describedby="pl-letter-keys-hint" data-setting="letter-keys">
+        <span>Walk with W A S D keys</span><span class="mt-switch__state">Off</span>
+      </button>
+      <p class="mt-hint" id="pl-letter-keys-hint">The arrow keys always walk. Single-letter keys can get in the way of screen readers and speech input, so they're off unless you turn them on.</p>
+    </li>
+    <li data-notifications-setting>
+      <button type="button" class="mt-switch" role="switch" aria-checked="false" aria-describedby="pl-dm-hint" data-setting="dm-notifications">
+        <span>DM notifications</span><span class="mt-switch__state">Off</span>
+      </button>
+      <p class="mt-hint" id="pl-dm-hint">Show a browser notification when someone sends you a direct message while Pali is in a background tab.</p>
+    </li>
+  </ul>
+</section>

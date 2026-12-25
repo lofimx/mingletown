@@ -1,0 +1,55 @@
+require "test_helper"
+
+class Pali::QuestCheckTest < ActiveSupport::TestCase
+  def maps = Pali::SeedMap::MAPS.keys.to_h { [ it, Pali::SeedMap.public_send(it) ] }
+
+  def problems(maps) = Pali::QuestCheck.problems(maps:, home: Pali::SeedMap::HOME)
+
+  def move(maps, slug, &) = maps[slug]["objects"].each(&)
+
+  test "every quest can be finished in the world as seeded" do
+    assert_empty problems(maps)
+  end
+
+  test "every map is reachable from home: by road, and by meditating" do
+    assert_equal %w[ jetavana sineru village ], Pali::QuestCheck.reachable(maps, "village").keys.sort
+  end
+
+  test "someone walled in, or out of the hall they're needed in, is found out" do
+    walled = maps
+    move(walled, "sineru") { it.merge!("x" => 1, "z" => 13) if it["npc"] == "cook" } # inside the hall's wall, by the kitchen corner
+    walled["sineru"]["objects"] << { "model" => "block", "x" => 2, "z" => 13, "blocks" => true }
+    walled["sineru"]["objects"] << { "model" => "block", "x" => 1, "z" => 12, "blocks" => true }
+    assert_includes problems(walled), "bowl/ask: none of cook can be reached inside the dining-hall"
+
+    outside = maps
+    move(outside, "sineru") { it.merge!("x" => 12, "z" => 11) if it["npc"] == "cook" } # in the courtyard: reachable, but not her kitchen
+    assert_includes problems(outside), "bowl/bring: none of cook can be reached inside the dining-hall"
+  end
+
+  test "a quest item no one and nothing gives is found out" do
+    gone = maps
+    gone["village"]["objects"].reject! { it["item"] == "goat" }
+    assert_includes problems(gone), "goat/find: nothing to take gives goat"
+  end
+
+  test "a map you can't get to takes its people with it" do
+    cut = maps
+    cut["jetavana"]["objects"].each { it.delete("travel") }
+    assert_includes problems(cut), "bowl: cook (who starts it) can't be reached"
+  end
+
+  def persona_problems(maps) = Pali::QuestCheck.persona_problems(maps:, home: Pali::SeedMap::HOME)
+
+  test "everyone stands where they're said to, and everything they talk about is there to see" do
+    assert_empty persona_problems(maps)
+  end
+
+  test "a missing place, or a manager out of his office, is found out" do
+    broken = maps
+    broken["sineru"]["objects"].reject! { it["model"] == "phone-locker" }
+    move(broken, "sineru") { it.merge!("x" => 10, "z" => 15) if it["npc"] == "manager" }
+    assert_includes persona_problems(broken), "manager: no phone-locker to be seen on sineru"
+    assert_includes persona_problems(broken), "manager can't be reached inside the office"
+  end
+end

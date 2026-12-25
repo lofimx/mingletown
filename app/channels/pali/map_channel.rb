@@ -1,0 +1,139 @@
+module Pali
+  # Presence, movement and WebRTC signalling for one Pali map (see
+  # Framework::MapChannelActions), and talking with the people who live on it.
+  #
+  # Talking (plans/2026-12-24-pali-first-pass.md, phase 5):
+  #   talk {x, z, at}                  → conversation {npc, lines, pending}
+  #   say  {x, z, language, text, at}  → said {npc, utterance}, then the
+  #       reply on the player's own stream (Pali::NpcTurn); or npc_busy {npc}
+  #       while the last line is still being answered, or not_said {npc, reason}.
+  # Both need the person within reach (Framework::Reach: across a counter too).
+  #
+  # Learning and quests (phase 6):
+  #   use {x, z, at} on something to take (take: Pali::Taking) → quest
+  #       {...} if it finished a quest step, took {item}, or not_taken
+  #       {item, reason: "carried" | "not_now"}
+  #   travel {x, z, at}: meditating at a place that opens your eyes on
+  #       another map → travel {to}, and the page for it places you there
+  #       (Pali::MapsController); or out_of_reach
+  #   glossed {language, lemma}: they looked a word up (Pali::Vocab)
+  #   words {} → words {languages: [{code, level, words: [{lemma, gloss, from, known}]}]}
+  #       for this era's languages, newest first
+  # The reply job sends quest {quest, step, done, given, taken, by} on the
+  # player's own stream when an NPC's events finish a step.
+  class MapChannel < ApplicationCable::Channel
+    include Framework::MapChannelActions
+
+    HISTORY = 20 # lines the panel shows on opening
+    WORDS = 500 # per language, in the "Words I know" list
+
+    def subscribed
+      super
+      stream_from Conversation.stream(@player) if joined?
+    end
+
+    def talk(data)
+      return unless joined?
+
+      arrive(data)
+      persona = person(data) or return
+      conversation = Conversation.with(@player, persona)
+      transmit({ type: "conversation", npc: persona.id, lines: conversation.utterances.last(HISTORY).map(&:as_wire),
+                 pending: conversation.pending? })
+    end
+
+    def say(data)
+      return unless joined?
+
+      arrive(data)
+      persona = person(data) or return
+      language = Language.all.find { it.code == data["language"] }
+      return not_said(persona, "language") unless language && persona.speaks?(language)
+
+      text = clean(data["text"])
+      return not_said(persona, "length") unless text.length.between?(1, TalkConfig.current.max_message)
+
+      conversation = Conversation.with(@player, persona)
+      return transmit({ type: "npc_busy", npc: persona.id }) if conversation.pending?
+
+      said = conversation.utterances.create!(speaker: "learner", language: language.code, text:)
+      transmit({ type: "said", npc: persona.id, utterance: said.as_wire })
+      NpcReplyJob.perform_later(said.id)
+    end
+
+    # Pali's own uses (take); the rest are the framework's.
+    def use(data)
+      return super unless joined? && peek(data)&.dig("kind") == "take"
+
+      arrive(data)
+      usable = reachable(data) or return out_of_reach(data)
+      take(usable)
+    end
+
+    def travel(data)
+      return unless joined?
+
+      arrive(data)
+      usable = reachable(data)
+      return out_of_reach(data) unless usable&.dig("kind") == "meditate"
+
+      to = usable.dig("travel", "to")
+      transmit({ type: "travel", to: }) if to && space.maps.where(slug: to).exists?
+    end
+
+    def glossed(data)
+      return unless joined?
+
+      language = era_language(data) or return
+      Vocab.glossed(@player, language, data["lemma"])
+    end
+
+    def words(_data = nil)
+      return unless joined?
+
+      names = Persona.all.to_h { [ it.id, it.name(Language.fetch("pi")) ] }
+      languages = @map.era.languages.map do |language|
+        words = @player.vocab.in_language(language).order(first_seen_at: :desc, id: :desc).limit(WORDS)
+        { code: language.code, level: Learner.for(@player, language).level,
+          words: words.map { { lemma: it.lemma, gloss: it.gloss, from: names[it.source], known: it.known? } } }
+      end
+      transmit({ type: "words", languages: })
+    end
+
+    private
+
+    def take(usable)
+      item = Catalogue.item(usable["item"]) or return
+      result = Taking.call(@player.reload, item)
+      if result.outcome then transmit({ type: "quest", **result.outcome.as_wire })
+      elsif result.kept then transmit({ type: "took", item: item.as_wire })
+      else transmit({ type: "not_taken", item: item.key, reason: result.refused })
+      end
+    end
+
+    # What's on the cell in +data+, near or not.
+    def peek(data)
+      x = Integer(data["x"], exception: false)
+      z = Integer(data["z"], exception: false)
+      fresh_map.usable_at(x, z) if x && z
+    end
+
+    def era_language(data) = @map.era.languages.find { it.code == data["language"] }
+
+    def space = @map.space
+
+    # The persona of the person at {x, z}, if they're within reach.
+    def person(data)
+      usable = reachable(data)
+      return Persona.fetch(usable["npc"]) if usable&.dig("kind") == "npc"
+
+      out_of_reach(data) unless usable
+      nil
+    end
+
+    def not_said(persona, reason) = transmit({ type: "not_said", npc: persona.id, reason: })
+
+    # One line of plain text: NFC, ṃ for ṁ, spaces collapsed, no control characters.
+    def clean(text) = text.to_s.unicode_normalize(:nfc).tr("ṁṀ", "ṃṂ").gsub(/[[:cntrl:]]/, " ").squish
+  end
+end

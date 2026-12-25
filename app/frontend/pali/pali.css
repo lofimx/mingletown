@@ -1,0 +1,332 @@
+/* Pali's world UI (copied from Kenney Mini's and recoloured; worlds don't share CSS). Its palette is the
+   village's and the monastery's: plaster panels, terracotta accents. */
+:root {
+  --pl-panel: rgba(251, 246, 236, 0.92);
+  --pl-text: #2b211a;
+  --pl-muted: #6b5a4c; /* 5.9:1 on the panel */
+  --pl-accent: #8a3a12; /* fills behind white text (8.7:1) and focus rings */
+  --pl-accent-text: #8a3a12;
+  --pl-border: rgba(43, 33, 26, 0.16);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pl-panel: rgba(34, 27, 22, 0.9);
+    --pl-text: #f5ede4;
+    --pl-muted: #c4b3a3;
+    --pl-border: rgba(245, 237, 228, 0.18);
+    --pl-accent-text: #f0a774; /* 8.6:1 on the dark panel */
+  }
+}
+
+* { box-sizing: border-box; }
+body.pl { margin: 0; overflow: hidden; font: 15px/1.45 "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pl-text); background: #ebd9b0; }
+
+.pl-game { position: fixed; inset: 0; }
+.pl-canvas, .pl-labels { position: absolute; inset: 0; }
+.pl-canvas:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: -3px; }
+.pl-labels { pointer-events: none; }
+
+.pl-label {
+  padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.55); color: #fff;
+}
+.pl-label--self { background: var(--pl-accent); }
+
+.pl-hud {
+  position: absolute; z-index: 2; padding: 0.6rem 0.8rem; border-radius: 10px;
+  background: var(--pl-panel); border: 1px solid var(--pl-border); backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* the call bar's (framework media.css) */
+}
+.pl-hud--top-left { top: 12px; left: 12px; min-width: 160px; }
+.pl-hud--top-right { top: 12px; right: 12px; display: flex; gap: 0.9rem; align-items: center; }
+.pl-hud a { color: var(--pl-accent-text); }
+
+.pl-roster__count { color: var(--pl-muted); font-size: 13px; }
+.pl-roster__list { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.pl-roster__list li::before { content: "● "; color: #3bb273; }
+.pl-roster__self { font-weight: 700; }
+
+.pl-overlay {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; text-align: center;
+  padding: 1rem; font-size: 1.2rem; font-weight: 600; background: var(--pl-panel);
+}
+.pl-overlay[hidden] { display: none; }
+
+.pl-picker { max-width: 900px; margin: 0 auto; padding: 1.5rem 16px; overflow: auto; height: 100vh; }
+/* The picker's text sits on the page, so it needs a page colour that suits the colour scheme. */
+body.pl:has(.pl-picker) { background: #f3e9d2; }
+@media (prefers-color-scheme: dark) { body.pl:has(.pl-picker) { background: #2a2019; } }
+.pl-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.pl-picker__option {
+  display: grid; justify-items: center; gap: 0.25rem; padding: 0.6rem; cursor: pointer;
+  position: relative; border-radius: 10px; background: var(--pl-panel); border: 2px solid transparent;
+}
+/* Selected: accent border, tint, bold name and a checkmark (not colour alone). */
+.pl-picker__option:has(input:checked) {
+  border-color: var(--pl-accent); background: color-mix(in srgb, var(--pl-accent) 14%, var(--pl-panel));
+}
+.pl-picker__option:has(input:checked) span { font-weight: 800; }
+.pl-picker__option:has(input:checked)::after {
+  content: "✓" / ""; position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 999px; background: var(--pl-accent); color: #fff; font-weight: 800;
+}
+/* Keyboard focus: a ring outside the card, distinct from the selected border. */
+.pl-picker__option:has(input:focus-visible) { outline: 3px solid var(--pl-text); outline-offset: 3px; }
+.pl-picker__option input { position: absolute; opacity: 0; }
+.pl-button:focus-visible, .pl-picker a:focus-visible { outline: 3px solid var(--pl-text); outline-offset: 2px; }
+.pl-picker__looks { display: flex; gap: 0.25rem; }
+.pl-picker__option img { width: 80px; height: 80px; object-fit: contain; }
+.pl-button {
+  font: inherit; font-weight: 700; cursor: pointer; padding: 0.6rem 1.2rem; border: 0; border-radius: 8px;
+  background: var(--pl-accent); color: #fff;
+}
+.mt-flash { margin: 12px; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--pl-panel); }
+
+/* Portal labels (clickable: walks you to the portal) */
+.pl-portal {
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; pointer-events: auto; white-space: nowrap;
+  padding: 3px 10px; border-radius: 999px; border: 2px solid #fff; background: var(--pl-accent); color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.pl-portal:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+
+/* Roster call actions */
+.pl-roster__list li { display: flex; align-items: center; gap: 0.5rem; }
+.pl-roster__action {
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: auto;
+  padding: 1px 8px; border-radius: 999px; border: 0; background: var(--pl-accent); color: #fff;
+}
+.pl-roster__badge { margin-left: auto; font-size: 12px; color: var(--pl-muted); }
+
+/* Icons (sprite in kenneymini/shared/_icons) */
+.pl-icon { width: 20px; height: 20px; flex: none; }
+.pl-icon-button {
+  display: inline-grid; place-content: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 999px; background: transparent; color: inherit;
+}
+.pl-icon-button:hover { background: var(--pl-border); }
+:is(.pl-icon-button, .pl-menu-button, .pl-menu__item):focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+
+/* Top-right: character + name + hamburger opens the menu */
+.pl-hud--top-right { padding: 0.25rem; }
+.pl-menu-button {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 999px; background: transparent; color: var(--pl-text);
+}
+.pl-menu-button:hover { background: var(--pl-border); }
+
+/* The menu (a native popover: Escape and outside clicks close it) */
+.pl-menu {
+  position: fixed; inset: 60px 12px auto auto; margin: 0; width: min(320px, calc(100vw - 24px)); padding: 0.5rem;
+  border: 1px solid var(--pl-border); border-radius: 14px; background: var(--pl-panel); color: var(--pl-text);
+  backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.pl-menu__header { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-bottom: 1px solid var(--pl-border); }
+.pl-menu__header img { width: 56px; height: 56px; object-fit: contain; }
+.pl-menu__header > div { flex: 1; min-width: 0; }
+.pl-menu__name { font-weight: 800; font-size: 1.05rem; }
+.pl-menu__sub { color: var(--pl-muted); font-size: 13px; }
+.pl-menu__items { list-style: none; margin: 0; padding: 0.25rem 0 0; }
+.pl-menu__item {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 48px; padding: 0 0.75rem;
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  border: 0; border-radius: 10px; background: transparent; color: var(--pl-text);
+}
+.pl-menu__item:hover { background: var(--pl-border); }
+.pl-menu__item--exit { color: #c5221f; }
+.pl-menu__page[hidden] { display: none; }
+.pl-menu__chevron { margin-left: auto; font-size: 1.4rem; line-height: 1; color: var(--pl-muted); }
+.pl-menu__subhead { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.25rem 0.5rem; border-bottom: 1px solid var(--pl-border); }
+.pl-menu__back {
+  display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; padding: 0 0.75rem; cursor: pointer;
+  font: inherit; font-weight: 600; border: 0; border-radius: 10px; background: transparent; color: var(--pl-accent-text);
+}
+.pl-menu__back span { font-size: 1.4rem; line-height: 1; }
+.pl-menu__back:hover { background: var(--pl-border); }
+.pl-menu__back:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+.pl-menu__title { margin: 0; font-size: 1.05rem; font-weight: 800; }
+@media (prefers-color-scheme: dark) { .pl-menu__item--exit { color: #ff8a80; } }
+
+/* Roster as a collapsible <details> */
+.pl-roster summary { cursor: pointer; list-style: none; }
+.pl-roster summary::-webkit-details-marker { display: none; }
+.pl-roster summary::before { content: "▸ "; }
+.pl-roster[open] summary::before { content: "▾ "; }
+
+/* Phones */
+@media (max-width: 640px) {
+  .pl-hud--top-left { top: 8px; left: 8px; min-width: 0; padding: 0.4rem 0.6rem; max-width: 55vw; }
+  .pl-hud--top-right { top: 8px; right: 8px; }
+  .pl-menu-button__name { display: none; }
+  .pl-menu {
+    inset: auto 0 0 0; width: 100%; max-height: 85vh; overflow: auto;
+    border-radius: 16px 16px 0 0; padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .pl-portal { font-size: 12px; padding: 2px 8px; }
+}
+
+/* Chat toggle sits beside the menu button (framework/chat/chat.css styles it) */
+.pl-hud--top-right { display: flex; align-items: center; gap: 0.25rem; }
+
+/* Signs: a plaster panel under a terracotta rail. */
+.pl-sign {
+  background: var(--pl-panel); color: var(--pl-text); border: 1px solid var(--pl-border); border-top: 10px solid #ba5626;
+  border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
+}
+.pl-sign .mt-sign__byline, .pl-sign .mt-sign__note-empty, .pl-sign .mt-sign__hint { color: var(--pl-muted); }
+.pl-sign .mt-sign__error { color: #b3261e; }
+@media (prefers-color-scheme: dark) { .pl-sign .mt-sign__error { color: #ff8a80; } }
+.pl-sign .mt-sign__box { background: transparent; color: var(--pl-text); border-color: var(--pl-border); }
+.pl-sign .mt-sign__box:focus-visible, .pl-sign summary:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+
+/* The call bar and the HUD's buttons (framework media.css, ui.css) wear this world's panel, like the HUD's panels (as specific as media.css's dark tokens, and later). */
+:root:not([data-theme="light"]) { --mt-call-panel: var(--pl-panel); --mt-call-text: var(--pl-text); --mt-call-muted: var(--pl-muted); --mt-call-border: var(--pl-border); --mt-call-accent: var(--pl-accent); }
+
+/* The HUD's place and era ("Jetavana · the time of the Buddha"), the place in the chosen script. */
+.pl-hud__place { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.pl-hud__era { font-weight: 400; color: var(--pl-muted); }
+.pl-hud__map { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--pl-muted); }
+[lang$="-Deva"] { font-family: "Noto Sans", system-ui, sans-serif; line-height: 1.6; }
+
+/* Placeholder characters (pali_character_preview): a figure on a round. */
+.pl-preview { flex: none; border-radius: 50%; background: #f3e9d2; }
+.pl-picker__option .pl-preview { border-radius: 10px; }
+.pl-menu-button .pl-preview { width: 32px; height: 32px; }
+
+/*
+ * Talking with someone (pali/ui/ConversationPanel): a modal dialog on the
+ * right, the world still visible beside it (a light backdrop), in the sign's
+ * plaster and terracotta. NPC words are buttons that look like words, with a
+ * dotted underline; their gloss opens in a popover.
+ */
+.pl-talk {
+  position: fixed; inset: 1rem 1rem 1rem auto; margin: 0; width: min(26rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+  padding: 0.9rem 1rem; box-sizing: border-box; color: var(--pl-text); background: var(--pl-panel);
+  border: 1px solid var(--pl-border); border-top: 10px solid #ba5626; border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
+}
+.pl-talk[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto; gap: 0.6rem; }
+.pl-talk__note { margin: 0; font-size: 0.8rem; color: var(--pl-muted); }
+.pl-talk::backdrop { background: rgba(0, 0, 0, 0.15); }
+@media (max-width: 640px) { .pl-talk { inset: auto 0.5rem 0.5rem 0.5rem; width: auto; max-height: 70dvh; } }
+.pl-talk__header { display: flex; align-items: center; gap: 0.7rem; }
+.pl-talk__portrait { width: 56px; height: 56px; border-radius: 12px; background: #f3e9d2; }
+.pl-talk__title { margin: 0; flex: 1; font-size: 1.3rem; }
+.pl-talk__title:focus { outline: none; }
+.pl-talk__languages { display: flex; gap: 1rem; margin: 0; padding: 0; border: 0; }
+.pl-talk__language { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; }
+.pl-talk__language input { accent-color: var(--pl-accent); width: 1.1rem; height: 1.1rem; }
+.pl-talk__language:has(input:focus-visible) { outline: 3px solid var(--pl-accent); outline-offset: 2px; border-radius: 4px; }
+.pl-talk__log { list-style: none; margin: 0; padding: 0 0.2rem 0 0; overflow-y: auto; min-height: 6rem; display: grid; align-content: start; gap: 0.55rem; }
+.pl-talk__line { margin: 0; font-size: 1.1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.pl-talk__line--learner { color: var(--pl-muted); }
+.pl-talk__who { font-weight: 700; }
+.pl-talk__line--learner .pl-talk__who { font-weight: 600; }
+.pl-talk__gesture, .pl-talk__status { color: var(--pl-muted); }
+.pl-talk__gesture { font-size: 0.95rem; }
+.pl-talk__typing { margin: 0; font-size: 1.1rem; line-height: 1.6; }
+.pl-talk__typing[hidden] { display: none; }
+.pl-talk__cursor::after { content: "…"; color: var(--pl-muted); }
+.pl-talk__thinking { display: inline-flex; gap: 0.25em; vertical-align: middle; }
+.pl-talk__thinking span {
+  width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--pl-muted);
+  animation: pl-thinking 1.2s ease-in-out infinite;
+}
+.pl-talk__thinking span:nth-child(2) { animation-delay: 0.2s; }
+.pl-talk__thinking span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pl-thinking { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-0.2em); } }
+@media (prefers-reduced-motion: reduce) { .pl-talk__thinking span { animation: none; opacity: 0.7; } }
+.pl-talk__status { margin: 0; min-height: 1.2em; font-size: 0.9rem; }
+.pl-talk__form { display: grid; grid-template-columns: 1fr auto auto; gap: 0.3rem 0.5rem; align-items: center; }
+.pl-talk__form:has(.pl-talk__mic[hidden]) { grid-template-columns: 1fr auto; }
+/* Voice (phase 7): the microphone shows it's listening by more than colour (its icon turns to a stop square). */
+.pl-talk__mic { box-shadow: inset 0 0 0 2px var(--pl-muted); }
+.pl-talk__mic[aria-pressed="true"] { background: var(--pl-accent); color: var(--pl-accent-on, #fff); box-shadow: none; }
+.pl-talk__voice[aria-pressed="false"] { color: var(--pl-muted); }
+.pl-talk__option { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+.pl-talk__option input { accent-color: var(--pl-accent); width: 1.1rem; height: 1.1rem; }
+.pl-talk__replay { width: 32px; height: 32px; vertical-align: middle; }
+.pl-talk__replay .pl-icon { width: 18px; height: 18px; }
+@media (pointer: coarse) { .pl-talk__replay { width: 44px; height: 44px; } }
+.pl-talk__label { grid-column: 1 / -1; font-weight: 600; font-size: 0.9rem; }
+.pl-talk__input {
+  font: inherit; font-size: 1.05rem; padding: 0.45rem 0.6rem; border-radius: 8px; color: var(--pl-text);
+  background: transparent; border: 2px solid var(--pl-muted); min-width: 0;
+}
+.pl-talk__input:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 1px; }
+.pl-talk__say { padding: 0.45rem 1rem; }
+.pl-talk .pl-icon-button:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+
+.pl-word {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 0.25em;
+}
+.pl-word:hover, .pl-word[aria-expanded="true"] { color: var(--pl-accent-text); text-decoration-style: solid; }
+.pl-word:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 1px; border-radius: 3px; }
+
+.pl-gloss {
+  position: fixed; inset: auto; margin: 0; max-width: 18rem; padding: 0.6rem 0.8rem; color: var(--pl-text);
+  background: #fbf6ec; border: 1px solid var(--pl-border); border-left: 6px solid #ba5626; border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+@media (prefers-color-scheme: dark) { .pl-gloss { background: #221b16; } }
+.pl-gloss:focus { outline: none; }
+.pl-gloss:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+.pl-gloss__word { margin: 0 0 0.3rem; font-size: 1.25rem; font-weight: 700; }
+.pl-gloss__facts { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.7rem; margin: 0; }
+.pl-gloss__facts dt { color: var(--pl-muted); font-size: 0.85rem; align-self: baseline; }
+.pl-gloss__facts dd { margin: 0; }
+
+/*
+ * Sheets (pali/ui/MeditateDialog, WordsDialog): modal dialogs in the
+ * centre, in the sign's plaster and terracotta.
+ */
+.pl-sheet {
+  width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem 1.2rem; box-sizing: border-box;
+  color: var(--pl-text); background: var(--pl-panel); border: 1px solid var(--pl-border); border-top: 10px solid #ba5626;
+  border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
+}
+.pl-sheet::backdrop { background: rgba(0, 0, 0, 0.2); }
+.pl-sheet__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pl-sheet__title { margin: 0; font-size: 1.3rem; }
+.pl-sheet__text { color: var(--pl-muted); }
+.pl-sheet .pl-icon-button:focus-visible, .pl-sheet .pl-button:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+.pl-button--quiet { background: transparent; color: var(--pl-text); box-shadow: inset 0 0 0 2px var(--pl-muted); }
+.pl-button--quiet:hover { background: var(--pl-border); }
+.pl-button--quiet:focus-visible { outline-color: var(--pl-accent); }
+.pl-meditate { width: min(24rem, calc(100vw - 2rem)); }
+.pl-meditate__choices { display: grid; gap: 0.5rem; }
+
+.pl-words[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.5rem; }
+.pl-words__body { overflow-y: auto; }
+.pl-words__language h3 { margin: 0.8rem 0 0.1rem; font-size: 1.1rem; }
+.pl-words__count { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--pl-muted); }
+.pl-words__table { width: 100%; border-collapse: collapse; }
+.pl-words__table th, .pl-words__table td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--pl-border); vertical-align: baseline; }
+.pl-words__table thead th { font-size: 0.8rem; color: var(--pl-muted); font-weight: 600; }
+.pl-words__table tbody th { font-size: 1.1rem; font-weight: 600; }
+.pl-words__new { display: inline-block; width: 0.45rem; height: 0.45rem; margin-left: 0.35rem; border-radius: 50%; background: var(--pl-accent-text); vertical-align: middle; }
+
+/* The menu's Bag: each thing's picture and word. */
+.pl-bag { list-style: none; margin: 0; padding: 0.2rem 0.6rem; display: grid; gap: 0.3rem; }
+.pl-bag__item { display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; }
+.pl-bag__item img { border-radius: 8px; background: #f3e9d2; }
+.pl-bag__word { font-weight: 600; }
+.pl-bag__empty { margin: 0.4rem 0.9rem; color: var(--pl-muted); }
+.pl-bag__empty[hidden] { display: none; }
+
+/* A quest step, said: in the conversation (a line of the log), or as a note at the top of the world (the action prompt is at the bottom). */
+.pl-talk__line--note { display: flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; color: var(--pl-muted); }
+.pl-talk__thing { border-radius: 6px; background: #f3e9d2; }
+.pl-note {
+  position: absolute; left: 50%; top: 4rem; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem;
+  max-width: calc(100% - 2rem); padding: 0.5rem 0.9rem; border-radius: 12px; background: var(--pl-panel); color: var(--pl-text);
+  border: 1px solid var(--pl-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); font-weight: 600;
+}
+.pl-note[hidden] { display: none; }
+.pl-note img { border-radius: 8px; background: #f3e9d2; }
+
+/* Between times: the world fades to light, and back. */
+.pl-fade { position: absolute; inset: 0; z-index: 4; background: #fffaf0; pointer-events: none; transition: opacity 1.5s ease; }
+@media (prefers-reduced-motion: reduce) { .pl-fade { transition: none; } }

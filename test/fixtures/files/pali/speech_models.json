@@ -1,0 +1,210 @@
+{
+ "data": [
+  {
+   "id": "hexgrad/kokoro-82m",
+   "name": "hexgrad: Kokoro 82M",
+   "created": 1776983167,
+   "input_modalities": [
+    {
+     "type": "text"
+    }
+   ],
+   "output_modalities": [
+    {
+     "type": "speech",
+     "supported_parameters": {
+      "voice": {
+       "type": "enum",
+       "values": [
+        "af_alloy",
+        "af_aoede",
+        "af_bella"
+       ]
+      },
+      "response_format": {
+       "type": "enum",
+       "values": [
+        "mp3",
+        "pcm"
+       ]
+      },
+      "speed": {
+       "type": "range",
+       "min": 0.25,
+       "max": 4
+      },
+      "timestamp_granularities": {
+       "type": "enum",
+       "values": [
+        "word"
+       ]
+      },
+      "stream_format": {
+       "type": "enum",
+       "values": [
+        "audio"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "google/gemini-3.8-flash-tts",
+   "name": "Google: Gemini 3.8 Flash TTS",
+   "created": 1790200266,
+   "input_modalities": [
+    {
+     "type": "text",
+     "turns": "optional"
+    }
+   ],
+   "output_modalities": [
+    {
+     "type": "speech",
+     "supported_parameters": {
+      "voice": {
+       "type": "enum",
+       "values": [
+        "Zephyr",
+        "Puck",
+        "Charon"
+       ]
+      },
+      "response_format": {
+       "type": "enum",
+       "values": [
+        "pcm",
+        "wav"
+       ]
+      },
+      "instructions": {
+       "type": "unknown"
+      },
+      "stream_format": {
+       "type": "enum",
+       "values": [
+        "audio",
+        "sse"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "heygen/heygen-voice-1",
+   "name": "HeyGen: HeyGen Voice",
+   "created": 1791929559,
+   "input_modalities": [
+    {
+     "type": "text",
+     "max_characters": 10000
+    },
+    {
+     "type": "audio",
+     "supported_inputs": {
+      "references": {
+       "type": "integer",
+       "min": 1,
+       "max": 1
+      }
+     }
+    },
+    {
+     "type": "image",
+     "supported_inputs": {
+      "references": {
+       "type": "integer",
+       "min": 1,
+       "max": 1
+      },
+      "audio": "required"
+     }
+    }
+   ],
+   "output_modalities": [
+    {
+     "type": "speech",
+     "supported_parameters": {
+      "voice": {
+       "type": "enum",
+       "values": [
+        "nadine",
+        "tabitha",
+        "bram"
+       ],
+       "references": "excluded"
+      },
+      "response_format": {
+       "type": "enum",
+       "values": [
+        "pcm"
+       ]
+      },
+      "timestamp_granularities": {
+       "type": "enum",
+       "values": [
+        "word",
+        "character"
+       ]
+      },
+      "stream_format": {
+       "type": "enum",
+       "values": [
+        "audio"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "elevenlabs/eleven-v4-turbo",
+   "name": "ElevenLabs: Eleven v4 Turbo",
+   "created": 1791386280,
+   "input_modalities": [
+    {
+     "type": "text",
+     "max_characters": 100000
+    }
+   ],
+   "output_modalities": [
+    {
+     "type": "speech",
+     "supported_parameters": {
+      "voice": {
+       "type": "enum",
+       "values": [
+        "george",
+        "sarah",
+        "adam"
+       ]
+      },
+      "response_format": {
+       "type": "enum",
+       "values": [
+        "mp3",
+        "pcm"
+       ]
+      },
+      "timestamp_granularities": {
+       "type": "enum",
+       "values": [
+        "word",
+        "character"
+       ]
+      },
+      "stream_format": {
+       "type": "enum",
+       "values": [
+        "audio",
+        "sse"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

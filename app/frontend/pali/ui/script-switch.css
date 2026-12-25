@@ -1,0 +1,6 @@
+/* The script switch (ScriptSwitch), in the world's menu and on the Settings page (outside the world's own styles). */
+.pl-script-switch { margin: 0.6rem 0 0; padding: 0.5rem 0.7rem 0.6rem; border: 1px solid var(--pl-border, rgba(0, 0, 0, 0.18)); border-radius: 8px; }
+.pl-script-switch legend { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0 0.3rem; font-weight: 600; }
+.pl-script-switch label { display: flex; align-items: center; gap: 0.45rem; min-height: 32px; cursor: pointer; }
+.pl-script-switch input { width: 1.1rem; height: 1.1rem; accent-color: var(--pl-accent, #8a3a12); }
+.pl-script-switch input:focus-visible { outline: 3px solid var(--pl-accent, #8a3a12); outline-offset: 2px; }

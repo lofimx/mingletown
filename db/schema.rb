@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -522,6 +522,269 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
     t.index ["username_key", "map_id", "x", "z"], name: "index_kt_treasure_rolls_on_username_key_and_map_id_and_x_and_z", unique: true
   end
 
+  create_table "pl_audio", force: :cascade do |t|
+    t.string "digest", null: false
+    t.string "model", null: false
+    t.string "voice", default: "", null: false
+    t.string "language", null: false
+    t.string "content_type", null: false
+    t.binary "data", null: false
+    t.datetime "created_at", null: false
+    t.index ["digest"], name: "index_pl_audio_on_digest", unique: true
+  end
+
+  create_table "pl_call_threads", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "map_slug", null: false
+    t.jsonb "participants", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_pl_call_threads_on_token", unique: true
+  end
+
+  create_table "pl_chat_messages", force: :cascade do |t|
+    t.string "room_key", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.text "body", null: false
+    t.jsonb "mentions", default: [], null: false
+    t.datetime "created_at", null: false
+    t.index ["room_key", "id"], name: "index_pl_chat_messages_on_room_key_and_id"
+  end
+
+  create_table "pl_chat_reads", force: :cascade do |t|
+    t.string "reader_key", null: false
+    t.string "room_key", null: false
+    t.bigint "last_read_id", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reader_key", "room_key"], name: "index_pl_chat_reads_on_reader_key_and_room_key", unique: true
+  end
+
+  create_table "pl_conversations", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "persona", null: false
+    t.text "summary", default: "", null: false
+    t.bigint "summarised_through_id"
+    t.decimal "summary_cost", precision: 12, scale: 6, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "persona"], name: "index_pl_conversations_on_player_id_and_persona", unique: true
+  end
+
+  create_table "pl_dm_locks", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.string "lock_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_pl_dm_locks_on_username_key", unique: true
+  end
+
+  create_table "pl_hearings", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "language", null: false
+    t.string "engine", null: false
+    t.float "seconds"
+    t.decimal "cost", precision: 12, scale: 8, default: "0.0", null: false
+    t.integer "ms"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_pl_hearings_on_created_at"
+    t.index ["player_id", "created_at"], name: "index_pl_hearings_on_player_id_and_created_at"
+    t.index ["player_id"], name: "index_pl_hearings_on_player_id"
+  end
+
+  create_table "pl_inventory_items", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "item", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "item"], name: "index_pl_inventory_items_on_player_id_and_item", unique: true
+  end
+
+  create_table "pl_maps", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.string "video_mode", default: "explicit", null: false
+    t.integer "capacity"
+    t.jsonb "map_data", default: {}, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "slug"], name: "index_pl_maps_on_space_id_and_slug", unique: true
+  end
+
+  create_table "pl_moderators", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["username_key"], name: "index_pl_moderators_on_username_key", unique: true
+  end
+
+  create_table "pl_opened_containers", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "opened_at", null: false
+    t.index ["map_id", "x", "z"], name: "index_pl_opened_containers_on_map_id_and_x_and_z", unique: true
+  end
+
+  create_table "pl_players", force: :cascade do |t|
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "character"
+    t.bigint "map_id"
+    t.float "x"
+    t.float "z"
+    t.float "facing", default: 0.0, null: false
+    t.integer "coins", default: 0, null: false
+    t.jsonb "treasure_turns", default: {}, null: false
+    t.datetime "combat_on_at"
+    t.integer "hearts", default: 5, null: false
+    t.datetime "last_hit_at"
+    t.datetime "last_attack_at"
+    t.string "wielding"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_pl_players_on_map_id"
+    t.index ["username_key"], name: "index_pl_players_on_username_key", unique: true
+  end
+
+  create_table "pl_quest_states", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "quest", null: false
+    t.integer "step", default: 0, null: false
+    t.datetime "done_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "quest"], name: "index_pl_quest_states_on_player_id_and_quest", unique: true
+  end
+
+  create_table "pl_sign_notes", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.text "text", default: "", null: false
+    t.string "author", null: false
+    t.string "author_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["map_id", "x", "z", "id"], name: "index_pl_sign_notes_on_map_id_and_x_and_z_and_id"
+  end
+
+  create_table "pl_space_passes", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username_key", null: false
+    t.integer "password_version", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_pl_space_passes_on_space_id_and_username_key", unique: true
+  end
+
+  create_table "pl_space_roles", force: :cascade do |t|
+    t.bigint "space_id", null: false
+    t.string "username", null: false
+    t.string "username_key", null: false
+    t.string "role", null: false
+    t.string "bound_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["space_id", "username_key"], name: "index_pl_space_roles_on_space_id_and_username_key", unique: true
+    t.index ["username_key"], name: "index_pl_space_roles_on_username_key"
+  end
+
+  create_table "pl_spaces", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "visibility", default: "public", null: false
+    t.string "access", default: "members", null: false
+    t.string "password_digest"
+    t.integer "password_version", default: 0, null: false
+    t.bigint "home_map_id"
+    t.string "created_by"
+    t.string "created_by_key"
+    t.boolean "town", default: false, null: false
+    t.boolean "combat_allowed", default: false, null: false
+    t.datetime "deleted_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_key"], name: "index_pl_spaces_on_created_by_key"
+    t.index ["slug"], name: "index_pl_spaces_on_slug", unique: true
+    t.index ["town"], name: "index_pl_spaces_on_town", unique: true, where: "town"
+  end
+
+  create_table "pl_speech_clips", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "language", null: false
+    t.text "transcript", null: false
+    t.string "speaker", null: false
+    t.datetime "consented_at", null: false
+    t.float "seconds", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "fluency", default: "learner", null: false
+    t.text "meant"
+    t.index ["language", "created_at"], name: "index_pl_speech_clips_on_language_and_created_at"
+    t.index ["user_id"], name: "index_pl_speech_clips_on_user_id"
+  end
+
+  create_table "pl_speech_ratings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "language", null: false
+    t.text "text", null: false
+    t.string "engine", null: false
+    t.string "voice", default: "", null: false
+    t.string "feed", null: false
+    t.integer "score", null: false
+    t.datetime "created_at", null: false
+    t.index ["language", "engine", "voice"], name: "index_pl_speech_ratings_on_language_and_engine_and_voice"
+    t.index ["user_id"], name: "index_pl_speech_ratings_on_user_id"
+  end
+
+  create_table "pl_treasure_rolls", force: :cascade do |t|
+    t.string "username_key", null: false
+    t.bigint "map_id", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.datetime "rolled_at", null: false
+    t.index ["username_key", "map_id", "x", "z"], name: "index_pl_treasure_rolls_on_username_key_and_map_id_and_x_and_z", unique: true
+  end
+
+  create_table "pl_utterances", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.string "speaker", null: false
+    t.string "language", null: false
+    t.text "text", null: false
+    t.jsonb "tokens", default: [], null: false
+    t.string "gesture"
+    t.jsonb "events", default: [], null: false
+    t.string "status", default: "ok", null: false
+    t.string "model"
+    t.integer "prompt_tokens"
+    t.integer "completion_tokens"
+    t.decimal "cost", precision: 12, scale: 6
+    t.integer "ms"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_pl_utterances_on_conversation_id"
+    t.index ["created_at"], name: "index_pl_utterances_on_created_at"
+  end
+
+  create_table "pl_vocab", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "language", null: false
+    t.string "lemma", null: false
+    t.string "gloss"
+    t.integer "seen", default: 0, null: false
+    t.integer "glossed", default: 0, null: false
+    t.integer "produced", default: 0, null: false
+    t.string "source"
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.index ["player_id", "language", "lemma"], name: "index_pl_vocab_on_player_id_and_language_and_lemma", unique: true
+  end
+
   create_table "presences", force: :cascade do |t|
     t.string "username", null: false
     t.string "username_key", null: false
@@ -573,4 +836,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
   add_foreign_key "kt_space_passes", "kt_spaces", column: "space_id"
   add_foreign_key "kt_space_roles", "kt_spaces", column: "space_id"
   add_foreign_key "kt_treasure_rolls", "kt_maps", column: "map_id"
+  add_foreign_key "pl_conversations", "pl_players", column: "player_id"
+  add_foreign_key "pl_hearings", "pl_players", column: "player_id"
+  add_foreign_key "pl_inventory_items", "pl_players", column: "player_id", on_delete: :cascade
+  add_foreign_key "pl_maps", "pl_spaces", column: "space_id"
+  add_foreign_key "pl_opened_containers", "pl_maps", column: "map_id"
+  add_foreign_key "pl_players", "pl_maps", column: "map_id", on_delete: :nullify
+  add_foreign_key "pl_quest_states", "pl_players", column: "player_id"
+  add_foreign_key "pl_sign_notes", "pl_maps", column: "map_id"
+  add_foreign_key "pl_space_passes", "pl_spaces", column: "space_id"
+  add_foreign_key "pl_space_roles", "pl_spaces", column: "space_id"
+  add_foreign_key "pl_speech_clips", "users"
+  add_foreign_key "pl_speech_ratings", "users"
+  add_foreign_key "pl_treasure_rolls", "pl_maps", column: "map_id"
+  add_foreign_key "pl_utterances", "pl_conversations", column: "conversation_id"
+  add_foreign_key "pl_vocab", "pl_players", column: "player_id"
 end

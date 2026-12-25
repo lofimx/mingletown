@@ -1,0 +1,841 @@
+{
+ "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language of its eras (Pali and Sanskrit in IAST, Hindi in ISO 15919). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): each one's English name, its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
+ "models": {
+  "ground/grass": {
+   "name": "grass",
+   "ground": true,
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "words": {
+    "pi": "tiṇa",
+    "sa": "tṛṇa",
+    "hi": "ghāsa"
+   }
+  },
+  "ground/earth": {
+   "name": "earth",
+   "ground": true,
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "words": {
+    "pi": "bhūmi",
+    "sa": "bhūmi",
+    "hi": "miṭṭī"
+   }
+  },
+  "ground/path": {
+   "name": "path",
+   "ground": true,
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "words": {
+    "pi": "magga",
+    "sa": "mārga",
+    "hi": "rāstā"
+   }
+  },
+  "ground/courtyard": {
+   "name": "brick courtyard",
+   "ground": true,
+   "eras": [
+    "ancient"
+   ],
+   "words": {
+    "pi": "aṅgaṇa",
+    "sa": "aṅgaṇa"
+   }
+  },
+  "ground/meadow": {
+   "name": "hill meadow",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "pi": "tiṇabhūmi",
+    "hi": "carāgāha"
+   }
+  },
+  "ground/paving": {
+   "name": "paving",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "pi": "silātala",
+    "hi": "farśa"
+   }
+  },
+  "ground/terrace": {
+   "name": "stone terrace",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "pi": "āḷinda",
+    "hi": "cabūtarā"
+   }
+  },
+  "block": {
+   "name": "wall",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": true
+  },
+  "npc": {
+   "name": "person",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": true,
+   "use": "npc"
+  },
+  "tree": {
+   "name": "tree",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "rukkha",
+    "sa": "vṛkṣa",
+    "hi": "peṛa"
+   }
+  },
+  "bush": {
+   "name": "bush",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "gaccha",
+    "sa": "gulma",
+    "hi": "jhāṛī"
+   }
+  },
+  "flowers": {
+   "name": "flowers",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "puppha",
+    "sa": "puṣpa",
+    "hi": "phūla"
+   }
+  },
+  "rock": {
+   "name": "rock",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "pāsāṇa",
+    "sa": "pāṣāṇa",
+    "hi": "patthara"
+   }
+  },
+  "sign": {
+   "name": "sign",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "blocks": true,
+   "use": "sign",
+   "words": {
+    "pi": "phalaka",
+    "sa": "phalaka",
+    "hi": "tak͟htī"
+   }
+  },
+  "house": {
+   "name": "house",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "ghara",
+    "sa": "gṛha"
+   }
+  },
+  "well": {
+   "name": "well",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "udapāna",
+    "sa": "kūpa"
+   }
+  },
+  "water-pot": {
+   "name": "water pot",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "kumbha",
+    "sa": "kumbha"
+   }
+  },
+  "clay-bowl": {
+   "name": "clay bowl",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "pāti",
+    "sa": "pātrī"
+   }
+  },
+  "potter-wheel": {
+   "name": "potter's wheel",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "kulālacakka",
+    "sa": "kulālacakra"
+   }
+  },
+  "fire": {
+   "name": "fire",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "aggi",
+    "sa": "agni"
+   }
+  },
+  "field": {
+   "name": "field",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "khetta",
+    "sa": "kṣetra"
+   }
+  },
+  "ox-cart": {
+   "name": "ox cart",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "sakaṭa",
+    "sa": "śakaṭa"
+   }
+  },
+  "stool": {
+   "name": "stool",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "pīṭha",
+    "sa": "pīṭha"
+   }
+  },
+  "mat": {
+   "name": "mat",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "kaṭasāraka",
+    "sa": "kaṭa"
+   },
+   "use": "meditate",
+   "verb": "meditate on",
+   "sit": "back"
+  },
+  "basket": {
+   "name": "basket",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "piṭaka",
+    "sa": "piṭaka"
+   }
+  },
+  "lamp": {
+   "name": "lamp",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "padīpa",
+    "sa": "pradīpa"
+   }
+  },
+  "fence": {
+   "name": "fence",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "vati",
+    "sa": "vṛti"
+   }
+  },
+  "mud-wall": {
+   "name": "wall",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "kuṭṭa",
+    "sa": "kuḍya"
+   }
+  },
+  "city-gate": {
+   "name": "the city gate",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "nagaradvāra",
+    "sa": "nagaradvāra"
+   }
+  },
+  "kuti": {
+   "name": "hut",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "kuṭi",
+    "sa": "kuṭī"
+   }
+  },
+  "assembly-hall": {
+   "name": "assembly hall",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "upaṭṭhānasālā",
+    "sa": "upasthānaśālā"
+   }
+  },
+  "bodhi-tree": {
+   "name": "bodhi tree",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "bodhirukkha",
+    "sa": "bodhivṛkṣa"
+   },
+   "use": "meditate",
+   "verb": "meditate under"
+  },
+  "railing": {
+   "name": "railing",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "vedikā",
+    "sa": "vedikā"
+   }
+  },
+  "meditation-hall-ancient": {
+   "name": "meditation hall",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "padhānasālā",
+    "sa": "dhyānaśālā"
+   },
+   "hall": [
+    7,
+    5
+   ]
+  },
+  "teachers-seat": {
+   "name": "teacher's seat",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "āsana",
+    "sa": "āsana"
+   }
+  },
+  "pagoda": {
+   "name": "meditation pagoda",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "padhānaghara",
+    "sa": "dhyānagṛha"
+   }
+  },
+  "cell": {
+   "name": "meditation cell",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "suññāgāra",
+    "sa": "śūnyāgāra"
+   },
+   "use": "meditate",
+   "verb": "meditate in",
+   "sit": "front"
+  },
+  "robes-line": {
+   "name": "robes drying",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "cīvararajju",
+    "sa": "cīvararajju"
+   }
+  },
+  "gong": {
+   "name": "wooden gong",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "gaṇḍī",
+    "sa": "gaṇḍī"
+   }
+  },
+  "pagoda-modern": {
+   "name": "meditation pagoda",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "cetiya",
+    "hi": "pagoḍā"
+   }
+  },
+  "cell-modern": {
+   "name": "meditation cell",
+   "eras": [
+    "modern"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "suññāgāra",
+    "hi": "śūnyāgāra"
+   },
+   "use": "meditate",
+   "verb": "meditate in",
+   "sit": "front"
+  },
+  "meditation-hall": {
+   "name": "meditation hall",
+   "eras": [
+    "modern"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "dhammasālā",
+    "hi": "dhyāna kakṣa"
+   },
+   "hall": [
+    7,
+    5
+   ]
+  },
+  "teachers-seat-modern": {
+   "name": "teacher's seat",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "āsana",
+    "hi": "āsana"
+   }
+  },
+  "dining-hall": {
+   "name": "dining hall",
+   "eras": [
+    "modern"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "bhattagga",
+    "hi": "bhojanālaya"
+   },
+   "hall": [
+    7,
+    5
+   ]
+  },
+  "residence": {
+   "name": "residence",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "āvāsa",
+    "hi": "nivāsa"
+   }
+  },
+  "centre-gate": {
+   "name": "the gate",
+   "eras": [
+    "modern"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "dvāra",
+    "hi": "phāṭaka"
+   }
+  },
+  "terrace-wall": {
+   "name": "terrace wall",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "pākāra",
+    "hi": "dīvāra"
+   }
+  },
+  "prayer-flags": {
+   "name": "prayer flags",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "dhaja",
+    "hi": "jhaṃḍe"
+   }
+  },
+  "jeep": {
+   "name": "jeep",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "yāna",
+    "hi": "jīpa"
+   }
+  },
+  "pine": {
+   "name": "pine tree",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "sarala",
+    "hi": "cīṛa"
+   }
+  },
+  "cushion": {
+   "name": "cushion",
+   "eras": [
+    "modern"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "nisīdana",
+    "hi": "gaddī"
+   },
+   "use": "meditate",
+   "verb": "meditate on",
+   "sit": "back"
+  },
+  "bench": {
+   "name": "bench",
+   "eras": [
+    "modern"
+   ],
+   "blocks": true,
+   "words": {
+    "pi": "phalakapīṭha",
+    "hi": "beṃca"
+   }
+  },
+  "kiln": {
+   "name": "kiln",
+   "eras": [
+    "ancient"
+   ],
+   "words": {
+    "pi": "āvāpa",
+    "sa": "āpāka"
+   }
+  },
+  "alms-bowl": {
+   "name": "alms bowl",
+   "eras": [
+    "ancient"
+   ],
+   "words": {
+    "pi": "patta",
+    "sa": "pātra"
+   },
+   "blocks": false
+  },
+  "animals/goat": {
+   "name": "goat",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "use": "take",
+   "words": {
+    "pi": "ajā",
+    "sa": "ajā",
+    "hi": "bakarī"
+   }
+  },
+  "dining-table": {
+   "name": "dining table",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "pi": "bhojanaphalaka",
+    "hi": "meza"
+   }
+  },
+  "kitchen": {
+   "name": "kitchen",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "pi": "mahānasa",
+    "hi": "rasoī"
+   }
+  },
+  "drying-rack": {
+   "name": "drying rack",
+   "eras": [
+    "ancient"
+   ],
+   "words": {
+    "pi": "ādhāraka",
+    "sa": "ādhāra"
+   }
+  },
+  "river": {
+   "name": "river",
+   "eras": [
+    "ancient"
+   ],
+   "words": {
+    "pi": "nadī",
+    "sa": "nadī"
+   }
+  },
+  "office": {
+   "name": "office",
+   "eras": [
+    "modern"
+   ],
+   "blocks": false,
+   "hall": [
+    5,
+    5
+   ],
+   "words": {
+    "hi": "kāryālaya",
+    "pi": "lekhasālā"
+   }
+  },
+  "office-desk": {
+   "name": "desk",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "hi": "meza",
+    "pi": "lekhaphalaka"
+   }
+  },
+  "phone-locker": {
+   "name": "phone cupboard",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "hi": "alamārī",
+    "pi": "mañjūsā"
+   }
+  },
+  "gas-cylinders": {
+   "name": "gas cylinders",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "hi": "gaisa",
+    "pi": "aggibhājana"
+   }
+  },
+  "vegetables": {
+   "name": "vegetables",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "hi": "sabzī",
+    "pi": "sāka"
+   }
+  },
+  "tea-table": {
+   "name": "tea",
+   "eras": [
+    "modern"
+   ],
+   "words": {
+    "hi": "cāya",
+    "pi": "pānaka"
+   }
+  },
+  "animals/ox": {
+   "name": "ox",
+   "eras": [
+    "ancient"
+   ],
+   "words": {
+    "pi": "goṇa",
+    "sa": "vṛṣabha"
+   }
+  },
+  "animals/dog": {
+   "name": "dog",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "words": {
+    "pi": "kukkura",
+    "sa": "kukkura",
+    "hi": "kuttā"
+   }
+  },
+  "animals/crow": {
+   "name": "crow",
+   "eras": [
+    "ancient",
+    "modern"
+   ],
+   "words": {
+    "pi": "kāka",
+    "sa": "kāka",
+    "hi": "kauā"
+   }
+  }
+ },
+ "items": {
+  "goat": {
+   "name": "Kāḷī the goat",
+   "model": "animals/goat",
+   "follows": true,
+   "words": {
+    "pi": "ajā",
+    "sa": "ajā",
+    "hi": "bakarī"
+   },
+   "carried": {
+    "ancient": "Kāḷī, Nandā's black goat, on a rope",
+    "modern": "a black goat on a rope"
+   },
+   "verb": "lead",
+   "quest": true
+  },
+  "bowl": {
+   "name": "clay bowl",
+   "model": "clay-bowl",
+   "words": {
+    "pi": "pāti",
+    "sa": "pātrī",
+    "hi": "kaṭorā"
+   },
+   "carried": {
+    "ancient": "a clay bowl from Bhaddā the potter's wheel",
+    "modern": "a plain clay bowl that looks very old: worn smooth, hand-thrown, fired in a village kiln long ago"
+   },
+   "verb": "take",
+   "quest": true
+  }
+ },
+ "characters": {
+  "indigo": {
+   "name": "Indigo"
+  },
+  "ochre": {
+   "name": "Ochre"
+  },
+  "clay": {
+   "name": "Clay"
+  },
+  "leaf": {
+   "name": "Leaf"
+  },
+  "sky": {
+   "name": "Sky"
+  },
+  "rose": {
+   "name": "Rose"
+  }
+ }
+}

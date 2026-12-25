@@ -1,0 +1,83 @@
+import { AmbientLight, AnimationMixer, DirectionalLight, Group, HemisphereLight, type Object3D } from "three";
+import { IsoView } from "../../framework/three/IsoView";
+import type { ModelLibrary } from "../../framework/three/ModelLibrary";
+import type { EraKey, MapData } from "../core/MapData";
+
+/** The sky and light of each era: a warm Gangetic haze, and clear Himalayan air. */
+const SKY: Record<EraKey, { background: string; sun: string; ground: string }> = {
+  ancient: { background: "#EBD9B0", sun: "#FFE9C4", ground: "#9A8A5E" },
+  modern: { background: "#CFE3F2", sun: "#FFFFFF", ground: "#7F9A7A" },
+};
+
+/** Models with nothing to draw: "block" fills the rest of a big building's cells; an "npc" is drawn as a Figure. */
+const UNDRAWN = new Set(["block", "npc"]);
+
+/** Pali's world: the iso view (framework/three), its era's light, and a map's models. */
+export class PaliView extends IsoView {
+  /** The roofs of halls you can walk into, by their anchor cell ("x,z"). */
+  private readonly roofs = new Map<string, Object3D>();
+  /** Every placed object, by cell ("x,z"; the top one), to show or hide. */
+  private readonly objects = new Map<string, Object3D>();
+  /** Objects that move on their own (an animal grazing: a graze or idle clip), with their mixers. */
+  private readonly living: AnimationMixer[] = [];
+
+  constructor(container: HTMLElement, era: EraKey) {
+    super(container, { prefix: "pl", background: SKY[era].background });
+    const sky = SKY[era];
+    this.scene.add(new HemisphereLight("#ffffff", sky.ground, 1.5));
+    this.scene.add(new AmbientLight("#ffffff", 0.35));
+    const sun = new DirectionalLight(sky.sun, 2.2);
+    sun.position.set(8, 14, 4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18 });
+    sun.target.position.set(12, 0, 9);
+    this.scene.add(sun, sun.target);
+  }
+
+  /** Places every ground tile and object of the map, each model loaded once. A model that fails to load is left out. */
+  async addMap(map: MapData, library: ModelLibrary): Promise<void> {
+    const group = new Group();
+    group.name = "map";
+    const placed = [...map.ground, ...map.objects].filter((p) => !UNDRAWN.has(p.model));
+    await library.preload([...new Set(placed.map((p) => p.model))]).catch(() => undefined);
+    await Promise.all(placed.map(async (p) => {
+      try {
+        const { object, animations } = await library.instance(p.model);
+        object.position.set(p.x, 0, p.z);
+        object.rotation.y = (p.rot * Math.PI) / 2;
+        const roof = object.getObjectByName("roof");
+        if (roof) this.roofs.set(`${p.x},${p.z}`, roof);
+        if ("blocks" in p) this.objects.set(`${p.x},${p.z}`, object); // objects, not ground tiles
+        const life = animations.find((a) => a.name === "graze") ?? animations.find((a) => a.name === "idle");
+        if (life) {
+          const mixer = new AnimationMixer(object);
+          mixer.clipAction(life).play();
+          this.living.push(mixer);
+        }
+        group.add(object);
+      } catch (error) {
+        console.warn(`Pali: no model ${p.model}`, error);
+      }
+    }));
+    this.scene.add(group);
+  }
+
+  /** Shows or hides the object on a cell (something taken: it's in your bag, or following you). */
+  setObjectShown(x: number, z: number, shown: boolean): void {
+    const object = this.objects.get(`${x},${z}`);
+    if (object) object.visible = shown;
+  }
+
+  /** Each frame: what moves on its own moves (still under reduced motion). */
+  tick(dt: number, still: boolean): void {
+    if (still) return;
+    for (const mixer of this.living) mixer.update(dt);
+  }
+
+  /** Cuts away the roof of the hall anchored at this cell, so you can see inside; every other roof is put back. */
+  openRoof(anchor: { x: number; z: number } | undefined): void {
+    const open = anchor && `${anchor.x},${anchor.z}`;
+    for (const [key, roof] of this.roofs) roof.visible = key !== open;
+  }
+}

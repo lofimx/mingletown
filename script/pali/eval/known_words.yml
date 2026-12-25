@@ -1,0 +1,30 @@
+# Words (lemmas) a learner knows at each level, by language: a level knows its
+# own words and every lower level's. The last few words of a level are its
+# "recent" words. Draft lists for the eval, to be reviewed by the graders.
+# Lemma forms follow the world prompt: noun/adjective stems, verbs in the 3rd
+# person singular present (Pali, Sanskrit) or the infinitive (Hindi).
+pi:
+  1: [ ahaṃ, tvaṃ, ima, ta, kiṃ, ka, kahaṃ, idha, tattha, āma, na, sādhu, hoti, atthi,
+       gacchati, āgacchati, passati, deti, pibati, nāma, gāma, geha, udaka, ghaṭa, aja, ajā, rukkha,
+       khetta, mātā, dārikā, dāraka, sahāya ]
+  2: [ magga, kattha, kasmā, kadā, ajja, jānāti, icchati, karoti, bhuñjati, vadati, tiṭṭhati, nisīdati,
+       ānayati, pāti, cakka, puppha, bhatta, khīra, goṇa, udapāna, bhikkhu, bhante, bhagavant,
+       ārāma, deva, vassati, mahant, khuddaka, sundara, bahu, ekaka ]
+  3: [ kati, kittaka, kahāpaṇa, mūla, dhañña, vīhi, kumbhakāra, kassaka, ayyaka, gāvī, sakaṭa, padīpa,
+       aggi, piṭaka, cetiya, bhāvanā, sīla, dāna, kusala, sukha, dukkha, labhati, rakkhati, pucchati, cinteti ]
+sa:
+  1: [ aham, tvam, idam, tad, kim, kutra, atra, tatra, ām, na, sādhu, bhavati, asti, gacchati, āgacchati,
+       paśyati, dadāti, pibati, nāman, grāma, gṛha, jala, ghaṭa, aja, ajā, vṛkṣa, kṣetra, mātṛ, bālikā,
+       bālaka, mitra ]
+  2: [ mārga, kasmāt, kadā, adya, jānāti, icchati, karoti, khādati, vadati, tiṣṭhati, upaviśati, ānayati,
+       pātra, cakra, puṣpa, anna, kṣīra, vṛṣabha, kūpa, bhikṣu, bhadanta, bhagavat, ārāma, varṣati,
+       mahat, alpa, sundara, bahu, eka ]
+  3: [ kati, kiyat, kārṣāpaṇa, mūlya, dhānya, vrīhi, kumbhakāra, kṛṣaka, pitāmaha, go, śakaṭa, pradīpa,
+       agni, piṭaka, caitya, dhyāna, śīla, dāna, kuśala, sukha, duḥkha, labhate, rakṣati, pṛcchati, cintayati ]
+hi:
+  1: [ मैं, तुम, आप, यह, वह, क्या, कौन, कहाँ, यहाँ, वहाँ, हाँ, नहीं, अच्छा, होना, जाना, आना, देखना, देना,
+       लेना, पीना, नाम, घर, पानी, चाय, खाना, गाँव, कटोरा, दोस्त, माँ, जी, नमस्ते, धन्यवाद ]
+  2: [ रास्ता, क्यों, कब, आज, जानना, चाहना, करना, बोलना, बैठना, लाना, बर्तन, रसोई, दाल, चावल, दूध,
+       सड़क, गाड़ी, बारिश, पहाड़, ध्यान, केंद्र, बड़ा, छोटा, सुंदर, बहुत, थोड़ा, कितना, सुबह, शाम ]
+  3: [ रुपया, दाम, दूर, पास, बाज़ार, सब्ज़ी, खेत, फ़ोन, नियम, चुप, शांति, सेवा, दान, पगोडा, कमरा,
+       पूछना, रखना, सोचना, समझना, मिलना, पुराना, नया, टूटना, बनाना, उठना ]

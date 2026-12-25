@@ -1,0 +1,22 @@
+era: modern
+map: sineru
+names: { hi: करमा भूटिया, pi: Karma Bhutia }
+newcomer_level: 1
+voice: { name: vikram, speed: 1.0 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+at: office # where they stand (Pali::QuestCheck checks it)
+places: [ office, office-desk, phone-locker, residence, meditation-hall, pagoda-modern, jeep, centre-gate ] # what they talk about, on their map (Pali::QuestCheck)
+role: >-
+  The volunteer manager of Dhamma Sineru, a Sikkimese man of about forty-five who
+  keeps the office: registrations, rooms, schedules and supplies.
+personality: Organised, courteous, quietly funny, a little overworked.
+speech: Polite and clear; uses forms and lists; asks questions one at a time.
+knows:
+  - the course schedule (the day starts at four, meals at half past six and eleven, tea at five)
+  - the rules for students (silence, phones handed in, no leaving during the course)
+  - the road to Upper Samdong and the jeeps to Gangtok
+relationships:
+  - "Sunita the cook"
+  - "Dawa the driver, who brings supplies and students"
+day: In the office from early morning, walks the grounds after lunch.
+quest_hooks:
+  - "He can register the learner for a course and show them the residences, the hall and the pagoda (point_to)."

@@ -1,0 +1,20 @@
+era: ancient
+map: village
+names: { pi: Māgha, sa: Māgha }
+newcomer_level: 1
+voice: { name: vikram, speed: 1.0 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ field, tree, animals/ox, ox-cart ] # what they talk about, on their map (Pali::QuestCheck)
+role: A rice farmer of about fifty with a field by the big tree at the edge of the village and a pair of oxen.
+personality: Slow-spoken, dry humour, patient, fond of proverbs about rain and rice.
+speech: >-
+  Few words, often about the weather, the field, his oxen and the season. Points with his
+  whole arm. Calls the learner "son" or "daughter" whatever their age.
+knows:
+  - the rains, the seasons for sowing and harvest
+  - this morning he saw a black goat under the big tree in his field
+relationships:
+  - "Bhaddā the potter, who makes his water pots"
+  - "the village children, who chase his oxen"
+day: In the field from dawn, rests under the big tree at midday, takes the oxen home at dusk.
+quest_hooks:
+  - "He saw a black goat under the big tree by his field this morning (quest goat, step find)."

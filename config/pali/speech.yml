@@ -1,0 +1,132 @@
+# The Pali world's speech engines (plans/2026-12-24-pali-first-pass.md,
+# phase 2). Browser engines' files are fetched by script/pali/import_speech.sh
+# into public/pali/speech/<engine>/ (pinned, checksummed, not committed); an
+# engine whose files are missing shows as "not installed" in the lab.
+#
+# lab_only engines are never offered in the world: Piper's Hindi voices were
+# trained on non-commercial datasets, and Kokoro is too large to ship to
+# every player.
+shared:
+  browser:
+    kitten-nano:
+      label: Kitten TTS 2 Nano
+      kind: kitten
+      licence: Apache-2.0
+      model: kitten_tts_2_nano_hi.onnx
+      voices: voices_hi.npz
+      vocab: vocab.json
+      config: config.json
+    kitten-pico:
+      label: Kitten TTS 2 Pico
+      kind: kitten
+      licence: Apache-2.0
+      model: kitten_tts_2_pico_hi.onnx
+      voices: voices_hi.npz
+      vocab: vocab.json
+      config: config.json
+    kitten-mini:
+      label: Kitten TTS 2 Mini (int4)
+      kind: kitten
+      licence: Apache-2.0
+      model: kitten_tts_2_mini_int4.onnx
+      voices: voices_hi.npz
+      vocab: vocab.json
+      config: config.json
+    kokoro:
+      label: Kokoro-82M (lab only)
+      kind: kokoro
+      licence: Apache-2.0
+      lab_only: true
+      model: model_q8f16.onnx
+      tokenizer: tokenizer.json
+      voice_files: { hf_alpha: hf_alpha.bin, hf_beta: hf_beta.bin, hm_omega: hm_omega.bin, hm_psi: hm_psi.bin }
+    piper:
+      label: Piper, Hindi voices (lab only, non-commercial data)
+      kind: piper
+      licence: MIT weights; CC BY-NC-SA 4.0 and IIT Madras datasets
+      lab_only: true
+      voice_files: { pratham: hi_IN-pratham-medium, priyamvada: hi_IN-priyamvada-medium, rohan: hi_IN-rohan-medium }
+    browser-voice:
+      label: The device's own voices
+      kind: web_speech
+      licence: the device's
+
+  cloud:
+    # Audio-in chat models offered as recognisers (the full STT and TTS lists
+    # come from OpenRouter).
+    chat_models: [ google/gemini-3.8-flash, google/gemini-helium, qwen/qwen3.8-omni-flash ]
+    # The chat models "Run the comparison set" tries. Qwen3.8 Omni Flash is
+    # left out: it answered once in four runs, and timed out the rest.
+    chat_compare: [ google/gemini-3.8-flash, google/gemini-helium ]
+    # Recognisers whose weights are published, by licence (checked
+    # 2026-12-24). Steven: open weights before proprietary, and weights with
+    # no restrictions on use first. tier open: use for anything (keep the
+    # notice or credit: MIT, Apache 2.0, OpenMDW 1.1, CC BY 4.0); restricted:
+    # limits on use (non-commercial, evaluation only). Anything not listed
+    # here is proprietary (API only), like Voxtral Mini Transcribe 3.1, whose
+    # weights Mistral doesn't publish.
+    open_weights:
+      openai/whisper-large-v3: { licence: MIT, tier: open }
+      openai/whisper-large-v3-turbo: { licence: MIT, tier: open }
+      mistralai/voxtral-mini-3b-2507: { licence: Apache 2.0, tier: open }
+      mistralai/voxtral-small-24b-2507-stt: { licence: Apache 2.0, tier: open }
+      qwen/qwen3-asr-1.7b: { licence: Apache 2.0, tier: open }
+      qwen/qwen3-asr-0.6b: { licence: Apache 2.0, tier: open }
+      cohere/transcribe-2: { licence: Apache 2.0, tier: open }
+      cohere/transcribe-2-nano: { licence: Apache 2.0, tier: open }
+      nvidia/nemotron-3.5-transcribe: { licence: OpenMDW 1.1, tier: open }
+      nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b: { licence: OpenMDW 1.1, tier: open }
+      nvidia/parakeet-tdt-0.6b-v3: { licence: CC BY 4.0, tier: open }
+    # The speech-to-text models the lab's "Run the comparison set" tries on a
+    # clip, beside every chat model: open weights first (the lab sorts by
+    # tier), proprietary ones kept as the bar to meet. Left out, though still
+    # in the lab's menu: Parakeet (European languages only) and Cohere
+    # Transcribe 2 (no Hindi: it answered a Hindi clip in katakana).
+    stt_compare:
+      - nvidia/nemotron-3.5-transcribe
+      - qwen/qwen3-asr-1.7b
+      - mistralai/voxtral-small-24b-2507-stt
+      - mistralai/voxtral-mini-3b-2507
+      - openai/whisper-large-v3
+      - openai/whisper-large-v3-turbo
+      - nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b
+      - openai/gpt-4o-transcribe
+      - mistralai/voxtral-mini-transcribe-3-1
+      - elevenlabs/scribe-v3
+      - google/gemini-3.5-transcribe
+    # Seconds the lab allows each cloud call, the whole call.
+    lab_timeout: 30
+    # Seconds the world allows its recogniser (phase 7; Steven: 5 to 10 s in
+    # game), and the longest clip it takes.
+    world_timeout: 8
+    world_max_seconds: 15
+    # Rewrites what any recogniser heard as canonical text (Pali::Speech::Cleanup).
+    cleanup_model: anthropic/claude-haiku-5.5
+    # The language hint sent to STT models (ISO 639-1); none for Pali, which
+    # no recogniser lists.
+    stt_language: { pi: null, sa: sa, hi: hi }
+
+  # What the world uses until the lab picks better (phase 7 wires these in).
+  defaults:
+    tts:
+      pi: { engine: kitten-nano, voice: priya }
+      sa: { engine: kitten-nano, voice: priya }
+      hi: { engine: kitten-nano, voice: priya }
+    asr:
+      # Open weights only (Steven, 2026-12-25), chosen in the lab: Voxtral
+      # Small 24B 2507 (Apache 2.0) was the best open model in Pali (14%,
+      # unhinted, where the next was 34%) and Sanskrit (exact, hinted), and
+      # took the "sa" code; Nemotron 3.5 Transcribe (OpenMDW 1.1) the best
+      # in Hindi.
+      pi: { engine: "stt:mistralai/voxtral-small-24b-2507-stt" }
+      sa: { engine: "stt:mistralai/voxtral-small-24b-2507-stt" }
+      # Nemotron 3.5 Transcribe (open weights, OpenMDW 1.1) was exact on
+      # every Hindi run in the lab, as good as GPT-4o for a third the price.
+      hi: { engine: "stt:nvidia/nemotron-3.5-transcribe" }
+
+development:
+  # A self-hosted recogniser to try from the lab (Pali::Speech::LocalHttp).
+  local_asr_url: <%= ENV["PALI_LOCAL_ASR_URL"] %>
+
+test:
+  local_asr_url:

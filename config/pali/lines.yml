@@ -1,0 +1,55 @@
+# Lines NPCs say without a model call, tokenised as Pali::Reply's `say` is
+# (each word with its lemma, gloss and grammar), in each language.
+#   tired:   after a player's daily messages, or once the month's spending
+#            ceiling is reached ("Enough for today. We'll talk again tomorrow.")
+#   puzzled: when a reply can't be had (the model broke the rules twice, or
+#            OpenRouter failed): "What? Say it again."
+tired:
+  gesture: yawns
+  pi:
+    - [ Ajja, ajja, today, indecl. ]
+    - [ alaṃ, alaṃ, enough, indecl. ]
+    - [ "." ]
+    - [ Sve, sve, tomorrow, indecl. ]
+    - [ puna, puna, again, indecl. ]
+    - [ kathessāma, katheti, we will talk, 1 pl. fut. ]
+    - [ "." ]
+  sa:
+    - [ Alam, alam, enough, indecl. ]
+    - [ adya, adya, today, indecl. ]
+    - [ "." ]
+    - [ Śvaḥ, śvas, tomorrow, indecl. ]
+    - [ punar, punar, again, indecl. ]
+    - [ vadiṣyāvaḥ, vadati, we two will speak, 1 du. fut. ]
+    - [ "." ]
+  hi:
+    - [ आज, आज, today, adv. ]
+    - [ इतना, इतना, this much, m. sg. dir. ]
+    - [ ही, ही, only, emph. ]
+    - [ "।" ]
+    - [ कल, कल, tomorrow, adv. ]
+    - [ फिर, फिर, again, adv. ]
+    - [ बात, बात, talk, f. sg. dir. ]
+    - [ करेंगे, करना, will do, 1 pl. fut. m. ]
+    - [ "।" ]
+puzzled:
+  gesture: looks puzzled
+  pi:
+    - [ Kiṃ, kiṃ, what, indecl. ]
+    - [ "?" ]
+    - [ Puna, puna, again, indecl. ]
+    - [ vadehi, vadati, say, 2 sg. imp. ]
+    - [ "." ]
+  sa:
+    - [ Kim, kim, what, indecl. ]
+    - [ "?" ]
+    - [ Punar, punar, again, indecl. ]
+    - [ vada, vadati, say, 2 sg. imp. ]
+    - [ "." ]
+  hi:
+    - [ क्या, क्या, what, pron. ]
+    - [ "?" ]
+    - [ फिर, फिर, again, adv. ]
+    - [ से, से, (with फिर) again, postp. ]
+    - [ कहिए, कहना, please say, pol. imp. ]
+    - [ "।" ]

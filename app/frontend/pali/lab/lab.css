@@ -1,0 +1,28 @@
+/* The speech lab: a plain admin page on the shell's styles (pl- prefix). */
+.pl-lab { max-width: 100%; }
+.pl-lab textarea, .pl-lab input[type=text], .pl-lab input[type=number], .pl-lab select {
+  font: inherit; padding: 0.4rem 0.5rem; border: 1px solid var(--mt-border); border-radius: 6px;
+  background: var(--mt-bg, Canvas); color: inherit; max-width: 100%; box-sizing: border-box;
+}
+.pl-lab textarea { width: 100%; display: block; margin: 0.25rem 0 0.5rem; }
+.pl-lab-grid { display: grid; grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr); gap: 0.5rem 0.75rem; align-items: center; margin: 0.5rem 0; padding: 0; }
+.pl-lab-grid select, .pl-lab-grid input { width: 100%; }
+@media (max-width: 40rem) { .pl-lab-grid { grid-template-columns: minmax(0, 1fr); } }
+.pl-lab-candidates { padding-left: 1.25rem; }
+.pl-lab-candidates li { margin-bottom: 1rem; }
+.pl-lab-choices { border: 1px solid var(--mt-border); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.pl-lab-choices label { min-height: 24px; display: inline-flex; align-items: center; gap: 0.3rem; }
+.pl-lab-check { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.5rem 0; }
+.pl-lab-check input { margin-top: 0.3rem; }
+.pl-lab-radios { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.5rem 0; padding: 0.4rem 0.8rem; border: 1px solid currentColor; border-radius: 6px; }
+.pl-lab-radios legend { font-weight: 600; padding: 0 0.3rem; }
+.pl-lab-forms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; }
+.pl-lab-forms dt { font-weight: 600; }
+.pl-lab-forms dd { margin: 0; overflow-wrap: anywhere; }
+.pl-lab-ipa { font-family: "Noto Sans", "Charis SIL", "Doulos SIL", sans-serif; }
+.pl-lab audio { display: block; margin: 0.5rem 0; max-width: 100%; }
+.pl-lab-scroll { overflow-x: auto; margin: 0.5rem 0 1rem; } /* focusable (tabindex), so the keyboard can scroll it */
+.pl-lab-table { width: 100%; border-collapse: collapse; }
+.pl-lab-table th, .pl-lab-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--mt-border); vertical-align: top; }
+.pl-lab-table audio { margin: 0; min-width: 12rem; }
+.pl-lab-listening { margin: 0.25rem 0 0.75rem; }

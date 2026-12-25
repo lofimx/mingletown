@@ -1,0 +1,73 @@
+# OpenRouter chat completions for the NPCs, the judge and the speech lab's
+# audio-in models and clean-up (over Pali::OpenRouter).
+class Pali::Llm
+  Completion = Data.define(:content, :model, :prompt_tokens, :completion_tokens, :cached_tokens, :cost, :ms)
+  Error = Pali::OpenRouter::Error
+
+  # A client from the configured key, or nil when OpenRouter isn't configured.
+  def self.configured(timeout: 60)
+    client = Pali::OpenRouter.configured(timeout:)
+    new(client:) if client
+  end
+
+  def self.request_body(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
+    body = { model:, messages:, usage: { include: true } }
+    if schema
+      body[:response_format] = { type: "json_schema", json_schema: { name: schema_name, strict: true, schema: } }
+      body[:provider] = { require_parameters: true } # only providers that honour response_format
+    end
+    body.merge(options.compact)
+  end
+
+  def self.parse_response(status, body, ms:)
+    data = JSON.parse(body) rescue nil
+    unless status == 200 && data.is_a?(Hash)
+      message = data.is_a?(Hash) ? data.dig("error", "message") : body.to_s[0, 200]
+      raise Error.new("#{status}: #{message}", retryable: Pali::OpenRouter::RETRYABLE.include?(status) || data.nil?)
+    end
+
+    content = data.dig("choices", 0, "message", "content")
+    raise Error.new("200 without content (#{data.dig("choices", 0, "finish_reason")})", retryable: true) if content.blank?
+
+    usage = data["usage"].to_h
+    Completion.new(content:, model: data["model"], prompt_tokens: usage["prompt_tokens"], completion_tokens: usage["completion_tokens"],
+                   cached_tokens: usage.dig("prompt_tokens_details", "cached_tokens"), cost: usage["cost"], ms:)
+  end
+
+  def initialize(client:)
+    @client = client
+  end
+
+  def complete(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
+    response = @client.post("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, **options))
+    self.class.parse_response(response.status, response.body, ms: response.ms)
+  end
+
+  # Like #complete, but streamed: yields each piece of the content as it
+  # arrives, then returns the whole Completion (usage comes in the last event).
+  def stream(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
+    sse = Pali::Sse.new
+    content = +""
+    usage = {}
+    served_by = model
+    response = @client.stream("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, stream: true, **options)) do |chunk|
+      sse.feed(chunk).each do |data|
+        event = JSON.parse(data) rescue next
+        raise Error.new("stream: #{event.dig("error", "message")}", retryable: true) if event["error"]
+
+        served_by = event["model"] || served_by
+        usage = event["usage"] if event["usage"]
+        piece = event.dig("choices", 0, "delta", "content")
+        next if piece.blank?
+
+        content << piece
+        yield piece
+      end
+    end
+    self.class.parse_response(response.status, response.body, ms: response.ms) unless response.ok? # raises
+    raise Error.new("200 without content (stream)", retryable: true) if content.blank?
+
+    Completion.new(content:, model: served_by, prompt_tokens: usage["prompt_tokens"], completion_tokens: usage["completion_tokens"],
+                   cached_tokens: usage.dig("prompt_tokens_details", "cached_tokens"), cost: usage["cost"], ms: response.ms)
+  end
+end

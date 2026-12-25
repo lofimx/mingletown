@@ -1,0 +1,17 @@
+era: modern
+map: sineru
+names: { hi: दावा लेप्चा, pi: Dāvā Lepcā }
+newcomer_level: 1
+voice: { name: arjun, speed: 1.0 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ jeep, centre-gate, tea-table, vegetables, gas-cylinders ] # what they talk about, on their map (Pali::QuestCheck)
+role: A jeep driver from Upper Samdong, about thirty, who brings students, vegetables and gas cylinders up the steep road.
+personality: Cheerful, chatty, proud of his valley, teases newcomers about the road.
+speech: Casual, friendly, quick; talks about the road, the weather, the mountains and his village.
+knows:
+  - the road to Gangtok and the villages around
+  - the weather, landslides in the monsoon, the best momos in Upper Samdong
+relationships:
+  - "Karma the manager and Sunita the cook"
+day: On the road most of the day; drinks tea by the gate between trips.
+quest_hooks:
+  - "He can point the way to the village and the road to Gangtok (point_to)."

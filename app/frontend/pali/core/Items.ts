@@ -1,0 +1,105 @@
+import type { LanguageCode } from "./Script";
+
+/** Something a player carries (Pali::Catalogue::Item#as_wire): the clay bowl, Kāḷī on her rope. */
+export interface Item {
+  readonly key: string;
+  /** In English: "clay bowl", "Kāḷī the goat". */
+  readonly name: string;
+  /** Its word in each language, canonical (Latin; Hindi in ISO 15919). */
+  readonly words: Partial<Record<LanguageCode, string>>;
+  /** Its model (a catalogue key): what's drawn following you. */
+  readonly model: string;
+  /** Its picture, under the assets URL. */
+  readonly picture: string;
+  /** An animal led on a rope, drawn following you. */
+  readonly follows: boolean;
+  /** What taking it is called: "lead", "take". */
+  readonly verb: string;
+}
+
+/** Something on the map to take (usables of kind take), and the item it gives (and whether it would follow you). */
+export interface ItemSource {
+  readonly x: number;
+  readonly z: number;
+  readonly item: string;
+  readonly follows: boolean;
+}
+
+export function itemSources(usables: unknown): ItemSource[] {
+  if (!Array.isArray(usables)) return [];
+  return usables.flatMap((u) => {
+    const { kind, x, z, item, follows } = (u ?? {}) as Record<string, unknown>;
+    return kind === "take" && Number.isInteger(x) && Number.isInteger(z) && typeof item === "string"
+      ? [{ x: x as number, z: z as number, item, follows: follows === true }] : [];
+  });
+}
+
+/** Why something couldn't be taken (the channel's not_taken reason), in English: +name+ is what the map calls it. */
+export function notTakenWords(reason: string, name: string, follows: boolean): string {
+  const it = /^\p{Lu}/u.test(name) ? name : `the ${name}`;
+  const It = it.charAt(0).toUpperCase() + it.slice(1);
+  if (reason === "carried") return follows ? `${It} is already following you.` : `You already have ${it}.`;
+  return follows ? `${It} won't come with you now.` : `You can't take ${it} now.`;
+}
+
+/** A quest step finished (the channel's `quest`): by an NPC (their persona id), or by you (by null). */
+export interface QuestOutcome {
+  readonly quest: string;
+  readonly step: string;
+  readonly done: boolean;
+  readonly given: readonly Item[];
+  readonly taken: readonly Item[];
+  readonly by: string | null;
+}
+
+export function parseItem(json: unknown): Item | null {
+  if (typeof json !== "object" || json === null) return null;
+  const i = json as Record<string, unknown>;
+  if (typeof i.key !== "string" || typeof i.name !== "string" || typeof i.picture !== "string" || typeof i.model !== "string") return null;
+  const words: Partial<Record<LanguageCode, string>> = {};
+  if (typeof i.words === "object" && i.words !== null) {
+    for (const [code, word] of Object.entries(i.words)) if (typeof word === "string" && ["pi", "sa", "hi"].includes(code)) words[code as LanguageCode] = word;
+  }
+  return { key: i.key, name: i.name, words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take" };
+}
+
+export function parseItems(json: unknown): Item[] {
+  return Array.isArray(json) ? json.flatMap((i) => parseItem(i) ?? []) : [];
+}
+
+export function parseOutcome(json: unknown): QuestOutcome | null {
+  if (typeof json !== "object" || json === null) return null;
+  const o = json as Record<string, unknown>;
+  if (typeof o.quest !== "string" || typeof o.step !== "string") return null;
+  return {
+    quest: o.quest, step: o.step, done: o.done === true,
+    given: parseItems(o.given), taken: parseItems(o.taken), by: typeof o.by === "string" ? o.by : null,
+  };
+}
+
+/** The bag after an outcome: what was taken gone, what was given added (once each, oldest first). */
+export function bagAfter(bag: readonly Item[], outcome: QuestOutcome): Item[] {
+  const taken = new Set(outcome.taken.map((i) => i.key));
+  const kept = bag.filter((i) => !taken.has(i.key));
+  return [...kept, ...outcome.given.filter((g) => !kept.some((i) => i.key === g.key))];
+}
+
+/** "a clay bowl"; a name ("Kāḷī the goat") as it is. */
+export function itemPhrase(item: Item): string {
+  return /^\p{Lu}/u.test(item.name) ? item.name : `${/^[aeiou]/i.test(item.name) ? "an" : "a"} ${item.name}`;
+}
+
+/**
+ * What an outcome means, in English, one sentence per item, for the notes
+ * and screen readers: "Nandā takes Kāḷī the goat." "Bhaddā gives you a
+ * clay bowl." Something given for an action of yours follows you, or is
+ * yours. +by+ is the NPC's name, in Latin letters.
+ */
+export function outcomeWords(outcome: QuestOutcome, by: string | null): string[] {
+  const taken = outcome.taken.map((item) => `${by ?? "Someone"} takes ${item.follows ? item.name : `the ${item.name}`}.`);
+  const given = outcome.given.map((item) => {
+    if (by) return `${by} gives you ${itemPhrase(item)}.`;
+    return item.follows ? `${item.name} follows you.` : `You have ${itemPhrase(item)}.`;
+  });
+  return [...taken, ...given];
+}

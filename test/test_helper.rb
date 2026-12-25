@@ -2,6 +2,8 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 require_relative "support/shop_layout_assertions"
+require_relative "support/fake_open_router"
+require_relative "support/scripted_llm"
 
 # Build the frontend once, in the parent process, before parallel workers fork.
 # Otherwise several workers render pages at once, each tries to auto-build Vite,
@@ -45,6 +47,14 @@ module ActiveSupport
     def lobby = doom_office.maps.find_by!(slug: "lobby")
 
     def open_plan = doom_office.maps.find_by!(slug: "open-plan")
+
+    # Pali's own space and its three maps (two eras).
+    def pali_space
+      Pali::SeedMap.seed! unless Pali::Space.exists?(town: true)
+      Pali::Space.town
+    end
+
+    def pali_map(slug) = pali_space.maps.find_by!(slug: slug)
 
     def claimed(name, password: "hunter2hunter2") = User.create!(username: name, password: password)
 

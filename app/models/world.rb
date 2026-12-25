@@ -29,7 +29,12 @@ World = Data.define(:slug, :name, :tagline, :path, :settings_partial, :new_space
           path: "/doom", settings_partial: "doom/settings/section",
           new_space_path: "/doom/spaces/new", admin_path: "/doom/admin/spaces",
           session_end: ->(presence_token) { Doom::SpaceRole.expire_session!(presence_token) },
-          seed: -> { Doom::SeedMap.seed! }, landing: nil)
+          seed: -> { Doom::SeedMap.seed! }, landing: nil),
+      new(slug: "pali", name: "Pali",
+          tagline: "Learn Pali (and Sanskrit and Hindi) by living it: a village and a monastery in the time of the Buddha, and a meditation centre today.",
+          path: "/pali", settings_partial: "pali/settings/section", new_space_path: nil, admin_path: nil,
+          session_end: ->(presence_token) { Pali::SpaceRole.expire_session!(presence_token) },
+          seed: -> { Pali::SeedMap.seed! }, landing: nil)
     ]
   end
 

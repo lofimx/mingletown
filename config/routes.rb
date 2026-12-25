@@ -24,6 +24,32 @@ Rails.application.routes.draw do
   resources :spaces, only: [ :new ] # "Create a space": choose a world first
   get "admin" => "admin#show", as: :admin
 
+  # Pali world (language learning; not yet a World): so far its speech lab.
+  scope "/pali", module: :pali, as: :pali do
+    root "spaces#index"
+    resource :character, only: [ :new, :create ]
+    resources :names, only: [ :index ]
+    resources :hearings, only: :create # push-to-talk (Pali::Listening)
+    resources :spaces, only: [ :show ], param: :slug do
+      resources :maps, only: [ :show ], param: :slug
+    end
+
+    namespace :admin do
+      get "speech" => "speech#show", as: :speech
+      resources :conversations, only: [ :index, :show ]
+      scope "speech", module: :speech, as: :speech do
+        resources :models, only: :index
+        resources :speeches, only: :create
+        resources :transcriptions, only: :create
+        resources :ratings, only: [ :index, :create ]
+        resources :clips, only: [ :index, :create, :destroy ] do
+          get :audio, on: :member
+          get :export, on: :collection
+        end
+      end
+    end
+  end
+
   # Doom world (first person, from WADs): everything lives under /doom
   scope "/doom", module: :doom, as: :doom do
     root "spaces#index"

@@ -48,4 +48,7 @@ Rails.application.configure do
 
   # Never call Cloudflare from tests: /api/ice_servers falls back to STUN.
   config.x.cloudflare_turn = nil
+
+  # Never call OpenRouter from tests (Pali::Llm.configured is nil).
+  config.x.openrouter = nil
 end

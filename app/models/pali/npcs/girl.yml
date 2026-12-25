@@ -1,0 +1,14 @@
+era: ancient
+map: village
+names: { pi: Somā, sa: Somā }
+newcomer_level: 1
+voice: { name: ananya, speed: 1.1 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ flowers, tree ] # what they talk about, on their map (Pali::QuestCheck)
+role: A village girl of about nine who helps her mother make garlands.
+personality: Shy at first, then gentle and helpful; likes flowers and songs.
+speech: Quiet, short sentences; names colours and flowers; sometimes sings a line of a children's rhyme.
+knows:
+  - flowers, colours and the names of trees
+relationships:
+  - "Nandā and Tissa, her friends"
+day: Picks flowers in the morning, makes garlands with her mother, plays in the afternoon.

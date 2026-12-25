@@ -1,0 +1,121 @@
+<% era = @map.era %>
+<% place = @map.map_data["place"] %>
+<%= tag.main id: "pl-game", class: "pl-game pl-game--#{era.key}",
+      data: {
+        username: current_username.display,
+        map_id: @map.id,
+        map_slug: @map.slug,
+        map_name: @map.name,
+        map_url: pali_space_map_path(space, @map, format: :json),
+        assets_url: "/pali/assets",
+        space_url: pali_space_path(space),
+        space_name: space.name,
+        video_mode: @map.video_mode,
+        era: era.key,
+        period: era.period,
+        player: player.as_wire.to_json,
+        bag: player.bag.map { Pali::Catalogue.item(it).as_wire }.to_json,
+        meditated: @meditated ? "true" : nil,
+        speech: Pali::Speech::Config.current.to_world.to_json,
+        hearings_url: (pali_hearings_path if Pali::OpenRouter.api_key.present?),
+        hearing_seconds: Pali::Speech::Config.current.world_max_seconds,
+        ready: "false"
+      } do %>
+  <div class="pl-hud pl-hud--top-left">
+    <%# The place in the chosen script (pali/ui/ScriptSwitch redraws [data-script-text]), and when. %>
+    <p class="pl-hud__place" data-testid="place">
+      <% if place %>
+        <%= tag.span place["text"], lang: "#{place['lang']}-Latn", data: { script_text: place["text"], script_lang: place["lang"] } %>
+      <% else %>
+        <span data-map-name><%= @map.name %></span>
+      <% end %>
+      <span class="pl-hud__era" data-testid="era">· <%= era.period %></span>
+    </p>
+    <% if place && place["text"] != @map.name %><p class="pl-hud__map" data-map-name><%= @map.name %></p><% end %>
+    <details class="pl-roster" open>
+      <summary class="pl-roster__count" data-testid="roster-count">Connecting…</summary>
+      <ul class="pl-roster__list" id="pl-roster" aria-label="Players on this map"></ul>
+    </details>
+  </div>
+
+  <div class="pl-hud pl-hud--top-right">
+    <button type="button" class="pl-menu-button" popovertarget="pl-menu" aria-label="Menu"
+            title="Menu" data-testid="menu-button">
+      <%= pl_character_preview(player.character, era: era, size: 32) %>
+      <span class="pl-menu-button__name"><%= current_username %></span>
+      <%= pl_icon(:menu) %>
+    </button>
+  </div>
+
+  <nav id="pl-menu" class="pl-menu" popover aria-label="Pali menu" data-captures-keys>
+    <%# Drill-in pages (framework/ui/MenuPages): the main page, then "Go to". %>
+    <div class="pl-menu__page" data-menu-page="main">
+      <div class="pl-menu__header">
+        <%= pl_character_preview(player.character, era: era) %>
+        <div>
+          <div class="pl-menu__name"><%= current_username %></div>
+          <div class="pl-menu__sub"><%= Pali::Character.label(player.character) %> · <span data-map-name><%= @map.name %></span></div>
+        </div>
+        <button type="button" class="pl-icon-button" popovertarget="pl-menu" popovertargetaction="hide" aria-label="Close menu">
+          <%= pl_icon(:close) %>
+        </button>
+      </div>
+      <ul class="pl-menu__items">
+        <li data-places-item <%= "hidden" if @map.visible_portals.empty? && @map.travels.empty? %>>
+          <button type="button" class="pl-menu__item" data-submenu="places" aria-controls="pl-menu-places">
+            <%= pl_icon(:door) %><span>Go to</span><span class="pl-menu__chevron" aria-hidden="true">›</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="pl-menu__item" data-words-open>
+            <%= pl_icon(:words) %><span>Words I know</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="pl-menu__item" data-submenu="bag" aria-controls="pl-menu-bag">
+            <%= pl_icon(:bag) %><span>Bag</span><span class="pl-menu__chevron" aria-hidden="true">›</span>
+          </button>
+        </li>
+        <li><%= link_to new_pali_character_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:character) %><span>Change character</span><% end %></li>
+        <li><%= link_to settings_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:settings) %><span>Account settings</span><% end %></li>
+        <li><%= link_to worlds_path, class: "pl-menu__item pl-menu__item--exit" do %><%= pl_icon(:exit) %><span>Change world</span><% end %></li>
+      </ul>
+      <%= render "pali/shared/script_switch", name: "pl-menu-script", icon: true %>
+    </div>
+
+    <div class="pl-menu__page" id="pl-menu-places" data-menu-page="places" hidden>
+      <div class="pl-menu__subhead">
+        <button type="button" class="pl-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+        <h2 class="pl-menu__title" id="pl-menu-places-title">Go to</h2>
+      </div>
+      <ul class="pl-menu__items" aria-labelledby="pl-menu-places-title" data-places>
+        <% @map.visible_portals.each do |portal| %>
+          <li>
+            <button type="button" class="pl-menu__item" data-portal-to="<%= portal["to"] %>">
+              <%= pl_icon(:door) %><span>Go to <%= portal["label"] %></span>
+            </button>
+          </li>
+        <% end %>
+        <%# Another time: walks you to the nearest cell, where you sit to meditate. %>
+        <% @map.travels.each do |travel| %>
+          <li>
+            <button type="button" class="pl-menu__item" data-travel-to="<%= travel["to"] %>">
+              <%= pl_icon(:meditate) %><span>Go to <%= travel["label"] %> (meditate in a cell)</span>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <%# What you carry (pali/PaliGame fills it, and keeps it up to date): each thing's picture and word. %>
+    <div class="pl-menu__page" id="pl-menu-bag" data-menu-page="bag" hidden>
+      <div class="pl-menu__subhead">
+        <button type="button" class="pl-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
+        <h2 class="pl-menu__title" id="pl-menu-bag-title">Bag</h2>
+      </div>
+      <ul class="pl-bag" aria-labelledby="pl-menu-bag-title" data-bag></ul>
+      <p class="pl-bag__empty" data-bag-empty>Nothing yet.</p>
+    </div>
+  </nav>
+  <div class="pl-overlay" id="pl-overlay" hidden></div>
+<% end %>

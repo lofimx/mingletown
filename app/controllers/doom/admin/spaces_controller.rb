@@ -25,9 +25,7 @@ module Doom
 
       private
 
-      def require_overseer
-        head :not_found unless current_user&.admin? || world_moderator?
-      end
+      def require_overseer = require_admin(moderator: world_moderator?)
     end
   end
 end

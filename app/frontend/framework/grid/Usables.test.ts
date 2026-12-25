@@ -24,6 +24,8 @@ describe("actionWords", () => {
     expect(actionWords({ kind: "chest", name: "Big chest" })).toBe("open the big chest");
     expect(actionWords({ kind: "small", name: "Seed sack" })).toBe("look in the seed sack");
     expect(actionWords({ kind: "sign", name: "Signpost" })).toBe("read the signpost");
+    expect(actionWords({ kind: "meditate", name: "meditation cell", verb: "meditate in" })).toBe("meditate in the meditation cell");
+    expect(actionWords({ kind: "lead", name: "Kāḷī the goat", verb: "lead" })).toBe("lead Kāḷī the goat");
     expect(actionWords({ kind: "weapon", name: "Long sword" })).toBe("take the long sword");
     expect(actionWords({ kind: "rack", name: "Weapon rack" })).toBe("search the weapon rack");
     expect(actionWords({ kind: "shop", name: "Blacksmith" })).toBe("shop with the blacksmith");

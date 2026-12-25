@@ -1,0 +1,32 @@
+<% content_for :title, "Conversations · Pali" %>
+
+<section class="mt-card">
+  <h1>Pali conversations</h1>
+  <p>
+    Spent on NPC replies and memories: <%= number_to_currency(@spent_today, precision: 4) %> today,
+    <%= number_to_currency(@spent_this_month, precision: 4) %> this month (UTC) of the
+    <%= number_to_currency(@ceiling) %> ceiling.
+  </p>
+  <% if @conversations.empty? %>
+    <p>No one has talked to anyone yet.</p>
+  <% else %>
+    <table class="pl-admin-table">
+      <thead><tr><th scope="col">Player</th><th scope="col">With</th><th scope="col">Lines</th><th scope="col">Last</th></tr></thead>
+      <tbody>
+        <% @conversations.each do |conversation| %>
+          <tr>
+            <td><%= conversation.player.username %></td>
+            <td><%= link_to "#{conversation.npc.name(Pali::Language.fetch('pi'))} (#{conversation.persona})", pali_admin_conversation_path(conversation) %></td>
+            <td><%= @counts.fetch(conversation.id, 0) %></td>
+            <td><%= time_tag conversation.updated_at, "#{time_ago_in_words(conversation.updated_at)} ago" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <nav aria-label="Pages">
+    <% if @page > 1 %><%= link_to "Newer", pali_admin_conversations_path(page: @page - 1) %><% end %>
+    <% if @more %><%= link_to "Older", pali_admin_conversations_path(page: @page + 1) %><% end %>
+  </nav>
+  <p><%= link_to "Speech lab", pali_admin_speech_path %> · <%= link_to "Admin", admin_path %></p>
+</section>

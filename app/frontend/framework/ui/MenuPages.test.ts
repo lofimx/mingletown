@@ -29,6 +29,12 @@ describe("MenuPages", () => {
     expect(pages.current).toBe("places");
   });
 
+  it("a page with nothing to choose (a list to read) focuses its Back button", () => {
+    page("places").querySelector("ul")!.innerHTML = "<li>A clay bowl</li>";
+    (document.querySelector("[data-submenu=places]") as HTMLButtonElement).click();
+    expect(focusedText()).toBe("Back");
+  });
+
   it("Back returns to the main page with focus on the item that opened it", () => {
     (document.querySelector("[data-submenu=places]") as HTMLButtonElement).click();
     (document.querySelector("[data-submenu-back]") as HTMLButtonElement).click();

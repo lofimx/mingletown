@@ -1,6 +1,6 @@
 import type { Object3D } from "three";
 import { Announcer } from "../../framework/ui/Announcer";
-import { ModelLibrary } from "../render/ModelLibrary";
+import { ModelLibrary } from "../../framework/three/ModelLibrary";
 import { WorldView } from "../render/WorldView";
 import { cellsBetween } from "../../framework/editor/Brush";
 import { describeCell } from "./core/CellDescription";

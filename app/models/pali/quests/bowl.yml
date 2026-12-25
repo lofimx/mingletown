@@ -1,0 +1,30 @@
+# The cook's bowl (Dhamma Sineru, today): Sunītā's old kitchen bowls keep
+# breaking, and she asks for a good one. The learner can bring her the clay
+# bowl Bhaddā gave them, twenty-five centuries ago (items travel with you).
+# The format is goat.yml's.
+era: modern
+name: The cook's bowl
+starts: [ cook ]
+done: >-
+  The learner brought you a wonderfully old clay bowl, which you now use in the kitchen every day. You're
+  grateful to them, and still wonder where it came from.
+steps:
+  - id: ask
+    optional: true
+    npcs: [ cook ]
+    at: dining-hall # her kitchen, at the back of the dining hall
+    tell: >-
+      You are in your kitchen, at the back of the dining hall. Your old kitchen bowls keep breaking. Tell the learner, simply, that you need a good bowl, and
+      ask if they can find one. Once they've understood (they answer about a bowl, agree, or offer
+      one), add the event step_done with quest "bowl" and step "ask".
+    events: [ step_done ]
+    judge: The learner understood that the cook needs a bowl (they answered about a bowl, agreed to help, or offered one).
+  - id: bring
+    npcs: [ cook ]
+    at: dining-hall
+    takes: bowl
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner is holding out a clay bowl that looks very, very old, yet whole and well made. Take
+      it with wonder: say how old it looks and how fine it is, thank them, and add the event
+      step_done with quest "bowl" and step "bring".

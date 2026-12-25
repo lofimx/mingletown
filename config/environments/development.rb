@@ -83,4 +83,7 @@ Rails.application.configure do
 
   # Cloudflare TURN for WebRTC (CloudflareTurn); without it, calls use STUN only.
   config.x.cloudflare_turn = Rails.application.credentials.cloudflare
+
+  # OpenRouter for the Pali world's NPCs (Pali::Llm); tests leave it unset.
+  config.x.openrouter = Rails.application.credentials.openrouter
 end

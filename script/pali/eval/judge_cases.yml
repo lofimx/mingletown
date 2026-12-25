@@ -1,0 +1,62 @@
+# Quest-step checks for the judge model, with the right answer, so they're
+# scored automatically. Transcripts drafted by bort; graders may review.
+- id: j-pi-1
+  language: pi
+  rubric: The learner asked the farmer whether he has seen the goat.
+  transcript: [ { speaker: learner, text: "ajā tayā diṭṭhā?" }, { speaker: npc, text: "āma, rukkhassa heṭṭhā." } ]
+  done: true
+- id: j-pi-2
+  language: pi
+  rubric: The learner asked the farmer whether he has seen the goat.
+  transcript: [ { speaker: learner, text: "ajja devo vassissati?" }, { speaker: npc, text: "na jānāmi, putta." } ]
+  done: false
+- id: j-pi-3
+  language: pi
+  rubric: The learner told Nandā to wait here while they search.
+  transcript: [ { speaker: learner, text: "tvaṃ idha tiṭṭha. ahaṃ khettaṃ gamissāmi." }, { speaker: npc, text: "sādhu!" } ]
+  done: true
+- id: j-pi-4
+  language: pi
+  rubric: The learner told Nandā to wait here while they search.
+  transcript: [ { speaker: learner, text: "ahaṃ gacchāmi." }, { speaker: npc, text: "kahaṃ gacchasi?" } ]
+  done: false
+- id: j-sa-1
+  language: sa
+  rubric: The learner asked the farmer whether he has seen the goat.
+  transcript: [ { speaker: learner, text: "ajā tvayā dṛṣṭā?" }, { speaker: npc, text: "ām, vṛkṣasya adhaḥ." } ]
+  done: true
+- id: j-sa-2
+  language: sa
+  rubric: The learner asked the farmer whether he has seen the goat.
+  transcript: [ { speaker: learner, text: "adya varṣiṣyati?" }, { speaker: npc, text: "na jānāmi, putra." } ]
+  done: false
+- id: j-sa-3
+  language: sa
+  rubric: The learner told Nandā to wait here while they search.
+  transcript: [ { speaker: learner, text: "tvam atra tiṣṭha. ahaṃ kṣetraṃ gamiṣyāmi." }, { speaker: npc, text: "sādhu!" } ]
+  done: true
+- id: j-sa-4
+  language: sa
+  rubric: The learner told Nandā to wait here while they search.
+  transcript: [ { speaker: learner, text: "ahaṃ gacchāmi." }, { speaker: npc, text: "kutra gacchasi?" } ]
+  done: false
+- id: j-hi-1
+  language: hi
+  rubric: The learner gave the cook the bowl and said it is for her.
+  transcript: [ { speaker: learner, text: "यह कटोरा आपके लिए है।" }, { speaker: npc, text: "अरे, धन्यवाद! कितना सुंदर है!" } ]
+  done: true
+- id: j-hi-2
+  language: hi
+  rubric: The learner gave the cook the bowl and said it is for her.
+  transcript: [ { speaker: learner, text: "यह कटोरा मेरा है।" }, { speaker: npc, text: "अच्छा, बहुत सुंदर है।" } ]
+  done: false
+- id: j-hi-3
+  language: hi
+  rubric: The learner asked where the pagoda is.
+  transcript: [ { speaker: learner, text: "पगोडा कहाँ है?" }, { speaker: npc, text: "ऊपर, उस रास्ते से।" } ]
+  done: true
+- id: j-hi-4
+  language: hi
+  rubric: The learner asked where the pagoda is.
+  transcript: [ { speaker: learner, text: "खाना कहाँ है?" }, { speaker: npc, text: "भोजनालय में।" } ]
+  done: false

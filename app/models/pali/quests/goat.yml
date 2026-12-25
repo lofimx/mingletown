@@ -1,0 +1,52 @@
+# Kāḷī the goat (the village): Nandā's goat is lost. Ask the villagers,
+# find her grazing under the big tree by Māgha's field, lead her home, and
+# Bhaddā gives you one of her clay bowls.
+#
+# Each step: who can finish it (npcs), where they are for it if it's a
+# building (at: a hall model, checked by Pali::QuestCheck), and what
+# they're told while it's next (tell, English); or an action in the world
+# (action: take, of the item it gives). The events
+# that finish it (Pali::Reply's closed list), the item it takes from the
+# learner or gives them, and for a step the server can't check, the
+# judge's rubric. An optional step may be passed by. While a step is next,
+# the quest's starters who don't finish it are told +meanwhile+. Once it's
+# done, everyone in it is told +done+.
+era: ancient
+name: Kāḷī the goat
+starts: [ daughter, potter ]
+done: >-
+  Kāḷī the goat is safely home: the learner found her and led her back, and Bhaddā gave them one of
+  her clay bowls. You're grateful to the learner.
+steps:
+  - id: ask
+    optional: true
+    npcs: [ farmer, boy, girl, old_woman ]
+    tell: >-
+      Nandā's black goat Kāḷī is lost, and the learner may be looking for her. If they ask about
+      her or about a goat, tell them simply what you know of where she might be, and add the event
+      step_done with quest "goat" and step "ask".
+    events: [ step_done ]
+    judge: The learner asked, in any words and however imperfectly, where the goat is or whether this person had seen a goat.
+    meanwhile: >-
+      Kāḷī the goat is lost and Nandā is upset. Tell the learner (very simply, with gestures) that
+      the goat is gone, and ask them to look for her. You don't know where she is.
+  - id: find
+    action: take # leading Kāḷī away, from where she grazes (Pali::Taking)
+    gives: goat
+    meanwhile: >-
+      Kāḷī the goat is still lost; the learner is looking for her. Encourage them; you don't know
+      where she is (perhaps the field?).
+  - id: bring
+    npcs: [ daughter, potter ]
+    takes: goat
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner has come back leading Kāḷī the goat on a rope! Be overjoyed: thank them warmly
+      and take the goat, and add the event step_done with quest "goat" and step "bring".
+  - id: thanks
+    npcs: [ potter, daughter ]
+    gives: bowl
+    events: [ give_item, step_done ]
+    tell: >-
+      Kāḷī is home, thanks to the learner. Give them one of Bhaddā's clay bowls (pāti) to thank them:
+      name it as you hold it out, and add the event give_item with item "bowl".

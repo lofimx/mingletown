@@ -1,0 +1,125 @@
+module Pali
+  # Runs the quests (Pali::Quest) for one player. The LLM never decides
+  # quest state alone: an NPC's reply may propose events (Pali::Reply's
+  # closed list), and one is accepted only when a step that could be done
+  # next allows it, from that NPC, and the facts check out: the item it
+  # takes is in the learner's bag, and a step the server can't check is put
+  # to the judge model with its rubric (Pali::Judge). Reach was checked
+  # when the learner spoke. Actions in the world (taking a thing: Pali::Taking) finish
+  # their steps the same way. Each finished step gives or takes its item.
+  #
+  # It also writes the NPC's "Right now" (Pali::Prompt's scene): their part
+  # in the learner's quests, and what the learner carries.
+  class Quests
+    # A finished step, for the learner's notes: items by key; by is the
+    # persona who finished it (nil for an action).
+    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by) do
+      def as_wire = { quest:, step:, done:, given: given.map { Catalogue.item(it).as_wire }, taken: taken.map { Catalogue.item(it).as_wire }, by: }
+    end
+
+    JUDGE_LINES = 8 # of the conversation, for the judge
+
+    def initialize(player, llm: nil, config: TalkConfig.current)
+      @player = player
+      @llm = llm
+      @config = config
+      @states = QuestState.where(player:).index_by(&:quest) # fresh, not the player's cached association
+    end
+
+    # +persona+'s part in the learner's quests and what the learner
+    # carries, in English, for their prompt; nil if there's nothing.
+    def scene(persona)
+      lines = Quest.all.select { it.era == persona.era }.flat_map { part(it, persona) }
+      carried = @player.bag.map { Catalogue.item(it).carried_in(persona.era) }
+      lines << "The learner is carrying: #{carried.join('; ')}." if carried.any?
+      lines.join("\n\n").presence
+    end
+
+    # Accepts, in order, what +answer+ (an NPC's utterance) proposes; the
+    # steps it finished.
+    def apply(answer)
+      persona = answer.conversation.npc
+      answer.events.filter_map { |event| accept(event, persona, answer) }
+    end
+
+    # An action in the world (+action+ "take", of +item+): the step it
+    # finishes, or nil if no quest wants it now.
+    def act(action, item:)
+      Quest.all.each do |quest|
+        next if done?(quest)
+
+        step = quest.open_steps(at(quest)).find { it.action == action && it.gives == item } or next
+        return finish(quest, step, by: nil)
+      end
+      nil
+    end
+
+    def done?(quest) = @states[quest.id]&.done? || false
+
+    private
+
+    def at(quest) = @states[quest.id]&.step || 0
+
+    def part(quest, persona)
+      return (quest.people.include?(persona.id) && quest.done_tell ? [ quest.done_tell ] : []) if done?(quest)
+
+      open = quest.open_steps(at(quest))
+      mine = open.select { told?(it, persona) }
+      if mine.any?
+        following = quest.steps[quest.index(mine.last) + 1]
+        then_too = following && told?(following, persona)
+        return [ *mine.map(&:tell), ("Then: #{following.tell}" if then_too) ].compact
+      end
+      quest.starts.include?(persona.id) ? [ open.find(&:meanwhile)&.meanwhile ].compact : []
+    end
+
+    # Whether +persona+ is told to do +step+: it's theirs, and what it takes is here.
+    def told?(step, persona) = step.npcs.include?(persona.id) && step.tell.present? && (step.takes.nil? || @player.carries?(step.takes))
+
+    def accept(event, persona, answer)
+      Quest.all.each do |quest|
+        next if done?(quest) || quest.era != persona.era
+
+        step = quest.open_steps(at(quest)).find { it.finished_by?(event, persona.id, quest.id) } or next
+        return nil unless facts?(step, answer)
+
+        return finish(quest, step, by: persona.id)
+      end
+      Rails.logger.info("Pali quests: #{persona.id}'s #{event.to_json} wasn't accepted (no step wants it now)")
+      nil
+    end
+
+    def facts?(step, answer)
+      return false if step.takes && !@player.carries?(step.takes)
+
+      step.judge.nil? || judged?(step, answer)
+    end
+
+    def judged?(step, answer)
+      return false unless @llm
+
+      lines = answer.conversation.utterances.where(language: answer.language).where(id: ..answer.id).last(JUDGE_LINES)
+      messages = Judge.messages(language: Language.fetch(answer.language), rubric: step.judge, transcript: lines.map { { speaker: it.speaker, text: it.text } })
+      call = @llm.complete(model: @config.judge_model, messages:, schema: Judge::SCHEMA, schema_name: "verdict",
+                           **ModelParameters.filter(@config.judge_model, @config.judge_options))
+      answer.update_columns(cost: answer.cost.to_d + call.cost.to_d) if call.cost
+      verdict = Judge.parse(call.content)
+      Rails.logger.info("Pali quests: the judge on #{step.id}: #{verdict ? "#{verdict.done} (#{verdict.reason})" : "no verdict"}")
+      verdict&.done == true
+    rescue Llm::Error => e
+      Rails.logger.warn("Pali quests: the judge failed on #{step.id}: #{e.message}")
+      false
+    end
+
+    def finish(quest, step, by:)
+      QuestState.transaction do
+        state = @states[quest.id] ||= QuestState.create_or_find_by!(player: @player, quest: quest.id)
+        taken = step.takes && @player.hand_over(step.takes) ? [ step.takes ] : []
+        given = step.gives && @player.keep(step.gives) ? [ step.gives ] : []
+        next_step = quest.index(step) + 1
+        state.update!(step: next_step, done_at: (Time.current if next_step == quest.size))
+        Outcome.new(quest: quest.id, step: step.id, done: state.done?, given:, taken:, by:)
+      end
+    end
+  end
+end

@@ -1,0 +1,58 @@
+# A quest (app/models/pali/quests/<id>.yml): steps, each finished by an NPC
+# (an event from Pali::Reply's closed list, which the server checks) or by
+# an action in the world. See goat.yml for the format. Pure: Pali::Quests
+# runs them.
+class Pali::Quest
+  DIR = Rails.root.join("app/models/pali/quests")
+
+  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :judge, :optional) do
+    def self.from(data)
+      new(id: data.fetch("id"), npcs: Array(data["npcs"]).freeze, at: data["at"], tell: data["tell"], meanwhile: data["meanwhile"],
+          events: Array(data["events"]).freeze, action: data["action"], takes: data["takes"], gives: data["gives"],
+          judge: data["judge"], optional: data["optional"] == true)
+    end
+
+    # Whether +event+ ({"type", "quest", "step", "item"}) from +persona+
+    # would finish this step of +quest+: named outright, or by its item.
+    def finished_by?(event, persona, quest)
+      return false unless npcs.include?(persona) && events.include?(event["type"])
+      return true if event["quest"] == quest && event["step"] == id
+
+      case event["type"]
+      when "ask_for" then takes.present? && event["item"] == takes
+      when "give_item" then gives.present? && event["item"] == gives
+      else false
+      end
+    end
+  end
+
+  attr_reader :id, :era, :name, :starts, :steps, :done_tell
+
+  def self.all
+    @all ||= Dir[DIR.join("*.yml")].sort.map { new(File.basename(it, ".yml"), YAML.load_file(it)) }.freeze
+  end
+
+  def self.fetch(id) = all.find { it.id == id.to_s } || raise(KeyError, "no quest #{id.inspect}")
+
+  def initialize(id, data)
+    @id = id
+    @era = Pali::Era.fetch(data.fetch("era"))
+    @name = data.fetch("name")
+    @starts = Array(data["starts"]).freeze
+    @steps = data.fetch("steps").map { Step.from(it) }.freeze
+    @done_tell = data["done"]
+  end
+
+  # Everyone with a part in it: its starters and the NPCs of its steps.
+  def people = (starts + steps.flat_map(&:npcs)).uniq
+
+  # The steps that could be done next, from step +at+: it, and past it
+  # while they're optional.
+  def open_steps(at)
+    steps.drop(at).slice_after { !it.optional }.first || []
+  end
+
+  def index(step) = steps.index(step)
+
+  def size = steps.size
+end

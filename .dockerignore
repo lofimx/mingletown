@@ -29,6 +29,8 @@
 /app/assets/builds/*
 !/app/assets/builds/.keep
 /public/assets
+# The Pali speech engines a developer fetched (the image fetches its own: Dockerfile).
+/public/pali/speech
 
 # Ignore CI service files.
 /.github

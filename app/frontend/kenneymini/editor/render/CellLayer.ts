@@ -1,5 +1,5 @@
 import { Group } from "three";
-import type { ModelLibrary } from "../../render/ModelLibrary";
+import type { ModelLibrary } from "../../../framework/three/ModelLibrary";
 import { placeAt } from "../../render/WorldView";
 import { cellKey, type Cell, type EditableMap } from "../core/EditableMap";
 

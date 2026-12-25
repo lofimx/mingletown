@@ -1,6 +1,6 @@
 import { AnimationAction, AnimationMixer, DoubleSide, LoopOnce, Group, Mesh, MeshBasicMaterial, Quaternion, RingGeometry, Vector3, type Object3D } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import type { ModelLibrary } from "./ModelLibrary";
+import type { ModelLibrary } from "../../framework/three/ModelLibrary";
 import { attackFor, gripFor, HAND, SWEEP_S, sweepAt, type Grip } from "../core/Grips";
 import { angleDelta } from "../../framework/grid/Movement";
 import type { PlayerState, Vec2 } from "../../framework/grid/types";

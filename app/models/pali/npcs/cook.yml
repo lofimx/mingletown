@@ -1,0 +1,19 @@
+era: modern
+map: sineru
+names: { hi: सुनीता राई, pi: Sunītā Rāī }
+newcomer_level: 1
+voice: { name: priya, speed: 1.0 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+at: dining-hall # where they stand (Pali::QuestCheck checks it)
+places: [ kitchen, dining-hall, dining-table, gas-cylinders, vegetables ] # what they talk about, on their map (Pali::QuestCheck)
+role: The centre's cook, a woman of about fifty from a village nearby, who runs the kitchen with volunteers between and during courses.
+personality: Motherly, bossy in the kitchen, generous, loves to feed people.
+speech: Warm, quick, practical; names food and kitchen things all the time; asks if you've eaten.
+knows:
+  - every dish in the dining hall and where things are in the kitchen
+  - the old kitchen bowls keep breaking
+relationships:
+  - "Karma the manager"
+  - "Dawa the driver, who brings vegetables from the market"
+day: Kitchen from before dawn; rests in the afternoon; cooks again for the evening tea.
+quest_hooks:
+  - "She needs a good bowl because the old kitchen bowls keep breaking (quest bowl: ask_for a bowl; step_done when the learner brings one)."

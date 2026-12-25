@@ -1,0 +1,118 @@
+<% content_for :title, "Speech lab · Pali" %>
+<% content_for :head do %><%= vite_typescript_tag "pali_speech_lab" %><% end %>
+
+<section class="mt-card pl-lab" id="pl-lab" data-lab="<%= @lab.to_json %>">
+  <h1>Pali speech lab</h1>
+  <p class="mt-hint">Try and compare voices, try recognisers, and keep consented recordings for the eval set. Voices chosen here apply only to this browser.</p>
+  <% unless @lab[:cloud] %>
+    <p class="mt-flash mt-flash--alert">OpenRouter isn't configured here, so only the browser's own engines work.</p>
+  <% end %>
+
+  <h2 id="pl-lab-text">Text</h2>
+  <fieldset class="pl-lab-choices">
+    <legend>Language</legend>
+    <% @lab[:languages].each_with_index do |language, i| %>
+      <label><input type="radio" name="pl-lab-language" value="<%= language[:code] %>" <%= "checked" if i.zero? %>> <%= language[:name] %></label>
+    <% end %>
+  </fieldset>
+  <label for="pl-lab-line">Line (IAST, Velthuis or Devanagari)</label>
+  <textarea id="pl-lab-line" rows="2">buddhaṃ saraṇaṃ gacchāmi.</textarea>
+  <label class="pl-lab-check"><input type="checkbox" id="pl-lab-stress"> Stress marks (Pali and Sanskrit)</label>
+  <dl class="pl-lab-forms">
+    <dt>Latin</dt><dd id="pl-lab-latin"></dd>
+    <dt>Devanagari</dt><dd id="pl-lab-devanagari" lang="hi-Deva"></dd>
+    <dt>IPA</dt><dd id="pl-lab-ipa" class="pl-lab-ipa"></dd>
+  </dl>
+
+  <h2>Speak</h2>
+  <div class="pl-lab-grid">
+    <label for="pl-lab-engine">Engine</label><select id="pl-lab-engine"></select>
+    <label for="pl-lab-voice">Voice</label><select id="pl-lab-voice"></select>
+    <label for="pl-lab-feed">Feed it</label><select id="pl-lab-feed"></select>
+    <label for="pl-lab-speed">Speed</label><input type="number" id="pl-lab-speed" min="0.5" max="2" step="0.05" value="1">
+    <label for="pl-lab-instructions">Instructions (cloud models that take them)</label><input type="text" id="pl-lab-instructions" placeholder="Read slowly, as a monk reciting.">
+  </div>
+  <p class="mt-hint" id="pl-lab-engine-note"></p>
+  <div class="mt-settings-actions">
+    <button type="button" class="mt-button" id="pl-lab-speak">Speak</button>
+    <button type="button" class="mt-button mt-button--secondary" id="pl-lab-keep">Use this voice for this language</button>
+    <a id="pl-lab-download" hidden>Download</a>
+  </div>
+  <p id="pl-lab-speak-status" class="mt-hint"></p>
+  <audio id="pl-lab-player" controls hidden></audio>
+
+  <h2>Compare voices (blind)</h2>
+  <p class="mt-hint">Pick two to four voices for the line above. They play as A, B, C and D in a shuffled order; rate each from 1 (poor) to 5 (natural and correct), then see which was which.</p>
+  <ol class="pl-lab-candidates" id="pl-lab-candidates"></ol>
+  <div class="mt-settings-actions">
+    <button type="button" class="mt-button" id="pl-lab-compare-start">Start the comparison</button>
+  </div>
+  <div id="pl-lab-compare" hidden>
+    <div id="pl-lab-compare-letters"></div>
+    <div class="mt-settings-actions"><button type="button" class="mt-button" id="pl-lab-compare-save">Save ratings</button></div>
+  </div>
+  <p id="pl-lab-compare-status" class="mt-hint"></p>
+  <h3>Ratings so far</h3>
+  <div class="pl-lab-scroll" tabindex="0" role="region" aria-label="Ratings so far">
+    <table class="pl-lab-table" id="pl-lab-summary">
+      <thead><tr><th scope="col">Language</th><th scope="col">Engine</th><th scope="col">Voice</th><th scope="col">Fed</th><th scope="col">Ratings</th><th scope="col">Mean</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>Listen</h2>
+  <p class="pl-lab-listening">Listening in <strong id="pl-lab-listen-language"></strong>: the language chosen under <a href="#pl-lab-text">Text</a>, sent to each recogniser as a hint where it takes one.</p>
+  <div class="mt-settings-actions">
+    <button type="button" class="mt-button" id="pl-lab-record" aria-pressed="false">Record</button>
+  </div>
+  <p class="mt-hint" id="pl-lab-record-status">Click Record, say the line, then click Stop.</p>
+  <audio id="pl-lab-recording" controls hidden></audio>
+  <div class="pl-lab-grid">
+    <label for="pl-lab-expected">Expected (what the speaker meant to say, in <span data-lab-language></span>)</label><input type="text" id="pl-lab-expected">
+    <label for="pl-lab-known">Words the speaker knows (optional)</label><input type="text" id="pl-lab-known" placeholder="buddha dhamma saṅgha">
+    <label for="pl-lab-recogniser">Recogniser</label><select id="pl-lab-recogniser"></select>
+  </div>
+  <label class="pl-lab-check"><input type="checkbox" id="pl-lab-hint" aria-describedby="pl-lab-hint-note"> Send the expected text and known words as a hint</label>
+  <p class="mt-hint" id="pl-lab-hint-note">Off, each recogniser (and the clean-up) hears the clip alone, and the expected text is only used for scoring. On, they're told what was probably said, as the game can tell them, but a model can then echo the answer.</p>
+  <label class="pl-lab-check"><input type="checkbox" id="pl-lab-cleanup" checked> Clean up into canonical text (an LLM step)</label>
+  <div class="mt-settings-actions">
+    <button type="button" class="mt-button" id="pl-lab-transcribe">Transcribe</button>
+    <button type="button" class="mt-button mt-button--secondary" id="pl-lab-transcribe-all">Run the comparison set</button>
+  </div>
+  <p class="mt-hint">The comparison set, open weights first: the local server if there is one, and <span id="pl-lab-compare-set"></span>.</p>
+  <p id="pl-lab-listen-status" class="mt-hint"></p>
+  <div class="pl-lab-scroll" tabindex="0" role="region" aria-label="What each recogniser heard">
+    <table class="pl-lab-table" id="pl-lab-results">
+      <caption class="mt-sr-only">What each recogniser heard</caption>
+      <thead><tr><th scope="col">Recogniser</th><th scope="col">Heard</th><th scope="col">Cleaned up</th><th scope="col">Errors (heard)</th><th scope="col">Errors (cleaned)</th><th scope="col">Time</th><th scope="col">Cost</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>Recordings for the eval set</h2>
+  <p class="mt-hint">Saves the recording above with what was said (the Expected line, corrected if needed). Only record people who agree.</p>
+  <div class="pl-lab-grid">
+    <label for="pl-lab-transcript">What was said</label><input type="text" id="pl-lab-transcript">
+    <label for="pl-lab-speaker">Speaker (as they want to be credited)</label><input type="text" id="pl-lab-speaker" placeholder="anonymous">
+    <label for="pl-lab-meant">What they meant to say, if different</label><input type="text" id="pl-lab-meant">
+  </div>
+  <fieldset class="pl-lab-radios">
+    <legend>The speaker is</legend>
+    <label><input type="radio" name="pl-lab-fluency" value="fluent"> fluent in this language</label>
+    <label><input type="radio" name="pl-lab-fluency" value="learner" checked> learning it</label>
+  </fieldset>
+  <label class="pl-lab-check"><input type="checkbox" id="pl-lab-consent"> <%= Pali::SpeechClip::CONSENT %></label>
+  <div class="mt-settings-actions">
+    <button type="button" class="mt-button" id="pl-lab-save-clip">Save to the eval set</button>
+    <a href="<%= export_pali_admin_speech_clips_path(script: "devanagari") %>">Export (Devanagari)</a>
+    <a href="<%= export_pali_admin_speech_clips_path(script: "latin") %>">Export (Latin)</a>
+  </div>
+  <p id="pl-lab-clip-status" class="mt-hint"></p>
+  <div class="pl-lab-scroll" tabindex="0" role="region" aria-label="Saved recordings">
+    <table class="pl-lab-table" id="pl-lab-clips">
+      <caption class="mt-sr-only">Saved recordings</caption>
+      <thead><tr><th scope="col">Language</th><th scope="col">What was said</th><th scope="col">Speaker</th><th scope="col">Fluency</th><th scope="col">Length</th><th scope="col">Listen</th><th scope="col"><span class="mt-sr-only">Delete</span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+era: ancient
+map: village
+names: { pi: Rohiṇī, sa: Rohiṇī }
+newcomer_level: 1
+voice: { name: priya, speed: 0.9 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ well, city-gate ] # what they talk about, on their map (Pali::QuestCheck)
+role: An old woman who spends her days at the village well, drawing water and talking with everyone who comes.
+personality: Talkative, wise, teasing, devout; gives advice whether asked or not.
+speech: >-
+  Slow and clear, as if to a child, with repetition; uses polite and old-fashioned forms;
+  blesses people when they leave.
+knows:
+  - all the village news and gossip
+  - the monks walk through the village on alms round in the morning
+  - the way to Jetavana and to the city gate
+relationships:
+  - "Bhaddā the potter; she knew Bhaddā's mother"
+  - "the elder monk at Jetavana, to whom she gives food"
+day: At the well from morning to evening; gives food to the monks on alms round.
+quest_hooks:
+  - "She can show the way to Jetavana or to the road to the city (point_to)."

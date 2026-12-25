@@ -1,0 +1,28 @@
+module Pali
+  # Answers a learner's line (Pali::NpcTurn) and accepts what the answer
+  # proposes for the learner's quests (Pali::Quests), telling the learner
+  # what changed (quest {quest, step, done, given, taken, by}); then folds
+  # older turns into the conversation's summary when enough have piled up
+  # (Pali::Summary).
+  class NpcReplyJob < ApplicationJob
+    queue_as :default
+
+    discard_on ActiveRecord::RecordNotFound
+
+    def perform(utterance_id)
+      said = Utterance.find(utterance_id)
+      answer = NpcTurn.call(said)
+      quests(answer) if answer&.events.present?
+      Summary.update(said.conversation)
+    end
+
+    private
+
+    def quests(answer)
+      player = answer.conversation.player
+      Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout)).apply(answer).each do |outcome|
+        ActionCable.server.broadcast(Conversation.stream(player), { type: "quest", **outcome.as_wire })
+      end
+    end
+  end
+end

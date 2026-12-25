@@ -17,6 +17,8 @@ export interface MapUsable extends Usable {
   readonly dynamic: boolean;
   /** A weapon lying about: its kind (Framework::Weapons), or null. */
   readonly weapon: string | null;
+  /** What the button says it does, if the world says ("meditate in", "lead"); else the kind's verb. */
+  readonly verb?: string;
 }
 
 /** The server's `usables` list; anything malformed is left out. */
@@ -24,7 +26,7 @@ export function parseUsables(json: unknown): MapUsable[] {
   if (!Array.isArray(json)) return [];
   return json.flatMap((u) => {
     if (typeof u !== "object" || u === null) return [];
-    const { x, z, kind, name, opened, text, dynamic, weapon } = u as Record<string, unknown>;
+    const { x, z, kind, name, opened, text, dynamic, weapon, verb } = u as Record<string, unknown>;
     if (!Number.isInteger(x) || !Number.isInteger(z) || typeof kind !== "string") return [];
     return [{
       x: x as number,
@@ -35,6 +37,7 @@ export function parseUsables(json: unknown): MapUsable[] {
       text: typeof text === "string" ? text : "",
       dynamic: dynamic === true,
       weapon: typeof weapon === "string" ? weapon : null,
+      ...(typeof verb === "string" && verb !== "" ? { verb } : {}),
     }];
   });
 }
@@ -44,8 +47,10 @@ const VERBS: Readonly<Record<string, string>> = {
 };
 
 /** What the action button does to something, in words, for the prompt: "open the chest". */
-export function actionWords(usable: Pick<MapUsable, "kind" | "name">): string {
+export function actionWords(usable: Pick<MapUsable, "kind" | "name" | "verb">): string {
   if (usable.kind === "npc") return `talk to ${usable.name}`; // a name, not a thing
+  // A world that gives its own verb names things as it means them: a capital is a name ("lead Kāḷī the goat").
+  if (usable.verb) return `${usable.verb} ${/^\p{Lu}/u.test(usable.name) ? usable.name : `the ${usable.name}`}`;
   return `${VERBS[usable.kind] ?? "use"} the ${usable.name.toLowerCase()}`;
 }
 

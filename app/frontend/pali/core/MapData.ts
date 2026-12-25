@@ -1,0 +1,117 @@
+import type { Vec2 } from "../../framework/grid/types";
+
+export type EraKey = "ancient" | "modern";
+export type PlaceLang = "pi" | "sa" | "hi";
+
+/** A model placed in one cell. rot is in quarter turns (0-3). */
+export interface Placement {
+  readonly model: string;
+  readonly x: number;
+  readonly z: number;
+  readonly rot: number;
+}
+
+export interface ObjectPlacement extends Placement {
+  readonly blocks: boolean;
+}
+
+/** Walking onto this cell takes you to another map. */
+export interface Portal {
+  readonly x: number;
+  readonly z: number;
+  readonly to: string;
+  readonly label: string;
+}
+
+/** The place's own name, in canonical text, and its language. */
+export interface Place {
+  readonly text: string;
+  readonly lang: PlaceLang;
+}
+
+export class MapDataError extends Error {}
+
+/** Immutable map description, parsed from pl_maps.map_data (see Pali::Map for the format). */
+export class MapData {
+  private constructor(
+    readonly era: EraKey,
+    readonly place: Place | null,
+    readonly width: number,
+    readonly height: number,
+    readonly spawn: Vec2,
+    readonly ground: readonly Placement[],
+    readonly objects: readonly ObjectPlacement[],
+    readonly portals: readonly Portal[],
+  ) {}
+
+  static parse(json: unknown): MapData {
+    const data = asRecord(json, "map");
+    const era = data.era;
+    if (era !== "ancient" && era !== "modern") throw new MapDataError("era must be ancient or modern");
+    const spawn = asRecord(data.spawn, "spawn");
+    const ground = asArray(data.ground, "ground").map((g, i) => placement(g, `ground[${i}]`));
+    const objects = asArray(data.objects ?? [], "objects").map((o, i) => ({
+      ...placement(o, `objects[${i}]`),
+      blocks: asRecord(o, `objects[${i}]`).blocks !== false,
+    }));
+    const portals = asArray(data.portals ?? [], "portals").map((p, i) => {
+      const r = asRecord(p, `portals[${i}]`);
+      return { x: asInt(r.x, `portals[${i}].x`), z: asInt(r.z, `portals[${i}].z`), to: asString(r.to, `portals[${i}].to`), label: asString(r.label, `portals[${i}].label`) };
+    });
+    return new MapData(era, place(data.place), asInt(data.width, "width"), asInt(data.height, "height"),
+      { x: asNumber(spawn.x, "spawn.x"), z: asNumber(spawn.z, "spawn.z") }, ground, objects, portals);
+  }
+
+  portalAt(cx: number, cz: number): Portal | undefined {
+    return this.portals.find((p) => p.x === cx && p.z === cz);
+  }
+
+  /** Every distinct model the map draws. */
+  modelKeys(): string[] {
+    return [...new Set([...this.ground, ...this.objects].map((p) => p.model))].sort();
+  }
+}
+
+function place(value: unknown): Place | null {
+  if (value === undefined || value === null) return null;
+  const p = asRecord(value, "place");
+  const lang = p.lang;
+  if (lang !== "pi" && lang !== "sa" && lang !== "hi") throw new MapDataError("place.lang must be pi, sa or hi");
+  return { text: asString(p.text, "place.text"), lang };
+}
+
+function placement(value: unknown, path: string): Placement {
+  const p = asRecord(value, path);
+  return {
+    model: asString(p.model, `${path}.model`),
+    x: asInt(p.x, `${path}.x`),
+    z: asInt(p.z, `${path}.z`),
+    rot: p.rot === undefined ? 0 : asInt(p.rot, `${path}.rot`) % 4,
+  };
+}
+
+function asRecord(v: unknown, path: string): Record<string, unknown> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) throw new MapDataError(`${path} must be an object`);
+  return v as Record<string, unknown>;
+}
+
+function asArray(v: unknown, path: string): unknown[] {
+  if (!Array.isArray(v)) throw new MapDataError(`${path} must be an array`);
+  return v;
+}
+
+function asNumber(v: unknown, path: string): number {
+  if (typeof v !== "number" || !Number.isFinite(v)) throw new MapDataError(`${path} must be a number`);
+  return v;
+}
+
+function asInt(v: unknown, path: string): number {
+  const n = asNumber(v, path);
+  if (!Number.isInteger(n)) throw new MapDataError(`${path} must be an integer`);
+  return n;
+}
+
+function asString(v: unknown, path: string): string {
+  if (typeof v !== "string" || v.length === 0) throw new MapDataError(`${path} must be a non-empty string`);
+  return v;
+}

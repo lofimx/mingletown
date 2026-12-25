@@ -1,5 +1,5 @@
 import { AnimationMixer, Box3, Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
-import type { ModelLibrary } from "./ModelLibrary";
+import type { ModelLibrary } from "../../framework/three/ModelLibrary";
 
 const WIDTH = 320;
 const HEIGHT = 240;

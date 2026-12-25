@@ -1,0 +1,20 @@
+era: ancient
+map: village
+names: { pi: Nandā, sa: Nandā }
+newcomer_level: 1
+voice: { name: ananya, speed: 1.1 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ animals/goat, tree, field, well, city-gate ] # what they talk about, on their map (Pali::QuestCheck)
+role: The potter's daughter, about ten. She looks after the family's goat and helps knead clay.
+personality: Lively, chatty, easily upset, quick to laugh again; loves her goat.
+speech: >-
+  A child's speech: very short sentences, repeats words, asks lots of questions,
+  uses the goat's name (Kāḷī, "Blackie") often.
+knows:
+  - her goat Kāḷī likes the leaves of the big tree by Māgha's field
+  - where the well, the field and the road to the city are
+relationships:
+  - "Bhaddā the potter, her mother"
+  - "Tissa and Somā, her friends"
+day: Takes Kāḷī out to graze in the morning, helps her mother in the afternoon, plays with Tissa and Somā.
+quest_hooks:
+  - "Kāḷī the goat is lost; she lost sight of her near the field (quest goat)."

@@ -56,7 +56,7 @@ module Framework
     end
 
     # The weapon kinds this player has kept, oldest first.
-    def weapons = inventory_items.order(:created_at, :id).pluck(:item)
+    def weapons = inventory_items.order(:created_at, :id).pluck(:item).select { Weapons.get(it) }
 
     # The weapon held (Weapons::Weapon), or nil for bare hands.
     def weapon = Weapons.get(wielding)

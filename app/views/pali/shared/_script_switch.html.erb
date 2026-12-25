@@ -1,0 +1,6 @@
+<%# Devanagari or Latin (IAST) for Pali, Sanskrit and Hindi words, per browser (pali/ui/ScriptSwitch; localStorage pali.script). %>
+<fieldset class="pl-script-switch" data-script-switch <%= tag.attributes("aria-describedby": local_assigns[:hint]) %>>
+  <legend><%= pl_icon(:script) if local_assigns[:icon] %><span>Script</span></legend>
+  <label><input type="radio" name="<%= name %>" value="latn" checked> <span>Latin (IAST): <span lang="pi-Latn">Pāli</span></span></label>
+  <label><input type="radio" name="<%= name %>" value="deva"> <span>Devanagari: <span lang="pi-Deva">पालि</span></span></label>
+</fieldset>

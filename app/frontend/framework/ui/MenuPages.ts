@@ -35,9 +35,10 @@ export class MenuPages {
     this.opener = null;
   }
 
-  /** Focuses the first visible item on the current page. */
+  /** Focuses the first visible item on the current page (its Back button, if it has no items: a list to read). */
   focusFirst(): void {
-    this.firstItem()?.focus();
+    const page = this.root.querySelector<HTMLElement>(`[data-menu-page="${this.current}"]`);
+    (this.firstItem() ?? page?.querySelector<HTMLElement>("[data-submenu-back]"))?.focus();
   }
 
   private firstItem(): HTMLElement | undefined {

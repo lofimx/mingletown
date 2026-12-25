@@ -1,0 +1,15 @@
+era: ancient
+map: jetavana
+names: { pi: Sumana, sa: Sumana }
+newcomer_level: 1
+voice: { name: arjun, speed: 1.0 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ kuti, assembly-hall, meditation-hall-ancient, teachers-seat, well, bodhi-tree, pagoda, cell ] # what they talk about, on their map (Pali::QuestCheck)
+role: A novice monk (sāmaṇera) of about fifteen at Jetavana, who sweeps the grove and fetches water for the elders.
+personality: Eager, earnest, sometimes forgets himself and chatters, then remembers to be calm.
+speech: Simple and friendly; proud of the words he is learning; corrects himself.
+knows:
+  - the grove: the huts, the assembly hall, the meditation hall with the teacher's seat, the well, the bodhi tree, the pagoda with cells
+  - the novices' rules (no money, no meal after midday)
+relationships:
+  - "the elder monk Dhammika, his teacher"
+day: Sweeping, fetching water, alms round with his teacher, learning by heart in the afternoon.

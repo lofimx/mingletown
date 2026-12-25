@@ -1,0 +1,41 @@
+<% name = @npc.name(Pali::Language.fetch("pi")) %>
+<% content_for :title, "#{@conversation.player.username} and #{name} · Pali" %>
+
+<section class="mt-card">
+  <h1><%= @conversation.player.username %> and <%= name %></h1>
+  <p><%= @npc.role %></p>
+  <h2>What <%= name %> remembers</h2>
+  <p><%= @conversation.summary.presence || "Nothing yet: every turn is still in the prompt's history." %></p>
+
+  <h2>Transcript</h2>
+  <table class="pl-admin-table">
+    <thead>
+      <tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Language</th><th scope="col">Said</th><th scope="col">How</th><th scope="col">Cost</th></tr>
+    </thead>
+    <tbody>
+      <% @conversation.utterances.each do |line| %>
+        <% language = Pali::Language.fetch(line.language) %>
+        <tr id="<%= dom_id(line) %>">
+          <td><%= time_tag line.created_at, line.created_at.utc.strftime("%Y-%m-%d %H:%M:%S") %></td>
+          <td><%= line.learner? ? @conversation.player.username : name %></td>
+          <td><%= language.name %></td>
+          <td>
+            <span lang="<%= language.latin? ? "#{language.code}-Latn" : "#{language.code}-Deva" %>"><%= line.text %></span>
+            <% if line.gesture.present? %><br><em><%= line.gesture %></em><% end %>
+            <% glossed = line.tokens.select { it["gloss"].present? } %>
+            <% if glossed.any? %>
+              <details>
+                <summary>Words</summary>
+                <ul><% glossed.each do |t| %><li><%= t["text"] %>: <%= t["lemma"] %>, “<%= t["gloss"] %>”<%= ", #{t["grammar"]}" if t["grammar"].present? %></li><% end %></ul>
+              </details>
+            <% end %>
+            <% if line.events.any? %><br><small>Events: <%= line.events.map { it.values.join(" ") }.join("; ") %></small><% end %>
+          </td>
+          <td><%= line.npc? ? [ line.status, line.model, ("#{line.ms} ms" if line.ms) ].compact.join(", ") : "" %></td>
+          <td><%= number_to_currency(line.cost, precision: 4) if line.cost %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p><%= link_to "All conversations", pali_admin_conversations_path %></p>
+</section>

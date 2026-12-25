@@ -54,6 +54,24 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "Pick a name first."
   end
 
+  # Admin pages are hidden (404) from everyone but site admins. Where a
+  # world's moderators may come in too, +moderator+ says whether this person
+  # is one (nil: admins only). The log says why, since the 404 itself doesn't.
+  def require_admin(moderator: nil)
+    return if current_user&.admin? || moderator
+
+    logger.info "Admin page hidden (404): #{admin_refusal(moderator.nil?)}"
+    head :not_found
+  end
+
+  def admin_refusal(admins_only)
+    role = admins_only ? "an admin" : "an admin or this world's moderator"
+    if current_user then "#{current_user.username} is logged in and claimed, but isn't #{role}"
+    elsif current_username then "#{current_username} is logged in but hasn't claimed the name (no password), so can't be #{role}"
+    else "no one is logged in"
+    end
+  end
+
   # Where someone was going when they were sent to log in or to a space's
   # password form: a page visit (GET, HTML) only, kept until it's used.
   def remember_destination

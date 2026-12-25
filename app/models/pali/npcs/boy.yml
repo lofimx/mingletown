@@ -1,0 +1,16 @@
+era: ancient
+map: village
+names: { pi: Tissa, sa: Tiṣya }
+newcomer_level: 1
+voice: { name: arjun, speed: 1.1 } # Kitten TTS 2's Hindi voices (config/pali/speech.yml)
+places: [ well, field, animals/goat, animals/ox, animals/dog, animals/crow ] # what they talk about, on their map (Pali::QuestCheck)
+role: A village boy of about eight, the farmer's grandson.
+personality: Cheeky, curious about the stranger, likes to show off what he knows.
+speech: Very short sentences, boasts, counts things, names animals and asks the learner to repeat after him.
+knows:
+  - every animal in the village by name
+  - the goat ran towards the field
+relationships:
+  - "Māgha the farmer, his grandfather"
+  - "Nandā and Somā, his friends"
+day: Plays by the well and the field, runs errands for his grandfather.
