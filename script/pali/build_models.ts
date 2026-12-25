@@ -3,7 +3,7 @@
 // rig repainted, with extras and gestures), the animals, Kenney props
 // repainted, and the objects generated in code.
 //
-//   node script/pali/build_models.ts [characters|animals|objects ...]   (default: all)
+//   node script/pali/build_models.ts [characters|animals|creatures|objects ...]   (default: all)
 //
 // The Kenney sources come from script/pali/import_kenney.sh. Afterwards,
 // `node script/pali/render_models.ts previews` renders the character
@@ -15,6 +15,7 @@ import { bodyOf, nodesOf } from "./models/geometry.ts";
 import { GESTURES } from "./models/clips.ts";
 import { NPCS, PLAYERS, painter, playerCharacter, type CharacterDef } from "./models/characters.ts";
 import { ANIMALS } from "./models/animals.ts";
+import { CREATURES, HERDS, MONSTERS, REPAINTED_MONSTERS } from "./models/creatures.ts";
 import { writeModel, writeRepainted, writeRig } from "./models/glb.ts";
 import { GENERATED, REPAINTED } from "./models/objects/index.ts";
 import { byTable } from "./models/remap.ts";
@@ -46,7 +47,7 @@ async function character(key: string, def: CharacterDef): Promise<void> {
 async function characters(): Promise<number> {
   let n = 0;
   for (const [id, look] of Object.entries(PLAYERS)) {
-    for (const era of ["ancient", "modern"] as const) {
+    for (const era of ["ancient", "modern", "dream"] as const) {
       await character(`characters/${id}-${era}`, playerCharacter(look, era));
       n++;
     }
@@ -66,6 +67,21 @@ async function animals(): Promise<number> {
   return Object.keys(ANIMALS).length;
 }
 
+/** The dream realm's people, herds and monsters. */
+async function creatures(): Promise<number> {
+  const rigs = [["characters/npc", CREATURES], ["animals", HERDS], ["monsters", MONSTERS]] as const;
+  for (const [dir, all] of rigs) {
+    for (const [name, make] of Object.entries(all)) {
+      const { rig, clips } = make();
+      await writeRig(join(ASSETS, `${dir}/${name}.glb`), ASSETS, rig, clips);
+    }
+  }
+  for (const [name, { source, colours, extras, scale }] of Object.entries(REPAINTED_MONSTERS)) {
+    await writeRepainted(join(ASSETS, `monsters/${name}.glb`), ASSETS, { source: join(KENNEY, `${source}.glb`), name, paint: byTable(colours, name), extras, scale });
+  }
+  return rigs.reduce((n, [, all]) => n + Object.keys(all).length, 0) + Object.keys(REPAINTED_MONSTERS).length;
+}
+
 async function objects(): Promise<number> {
   for (const [key, make] of Object.entries(GENERATED)) {
     const made = make();
@@ -77,7 +93,7 @@ async function objects(): Promise<number> {
   return Object.keys(GENERATED).length + Object.keys(REPAINTED).length;
 }
 
-const STEPS: Record<string, () => Promise<number>> = { characters, animals, objects };
+const STEPS: Record<string, () => Promise<number>> = { characters, animals, creatures, objects };
 
 const wanted = process.argv.slice(2);
 await atlas();

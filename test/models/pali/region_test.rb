@@ -34,7 +34,7 @@ class Pali::RegionTest < ActiveSupport::TestCase
     assert_equal "India", Pali::Region.fetch(Pali::Region::DEFAULT).name
   end
 
-  test "each has a centre with a map, whose hall leads to the others" do
-    assert_equal Pali::Region.all.to_h { [ it.centre, it.key ] }, Pali::SeedMap::CENTRES.transform_values { it[:region] }
+  test "each waking one has a centre with a map, whose hall leads to the others" do
+    assert_equal Pali::Region.waking.to_h { [ it.centre, it.key ] }, Pali::SeedMap::CENTRES.transform_values { it[:region] }
   end
 end

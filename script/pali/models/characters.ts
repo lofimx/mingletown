@@ -127,6 +127,16 @@ function beret(colour: Colour): Part[] {
   return [move(turnZ(box(0.4, 0.08, 0.33, colour, 0.035), 0.1), 0.02, 0.24, 0), move(box(0.03, 0.03, 0.03, colour, 0.006), 0, 0.32, 0)];
 }
 
+/** A nightcap: a soft white band, and a long tip that flops over with its bobble. */
+function nightcap(colour: Colour): Part[] {
+  return [move(box(0.44, 0.08, 0.35, "white", 0.03), 0, 0.2, 0), move(turnZ(box(0.4, 0.12, 0.31, colour, 0.045), -0.08), 0, 0.27, 0), move(turnZ(box(0.24, 0.16, 0.2, colour, 0.045), -0.9), 0.06, 0.4, 0), move(dome(0.055, 0.09, "white", 7, 3), 0.25, 0.36, 0)];
+}
+
+/** A pyjama jacket: its hem, a white placket with buttons, and a pocket. */
+function pyjamas(colour: Colour): Part[] {
+  return [move(box(0.33, 0.09, 0.29, colour, 0.02), 0, -0.07, -0.012), move(box(0.035, 0.2, 0.015, "white", 0.003), 0, -0.05, 0.14), ...[0, 0.06, 0.12].map((y) => move(box(0.018, 0.018, 0.01, "steel-dark", 0.003), 0, y - 0.03, 0.15)), move(box(0.07, 0.06, 0.012, "white", 0.003), 0.09, 0.03, 0.138)];
+}
+
 export interface CharacterDef {
   readonly base: Base;
   readonly outfit: Outfit;
@@ -212,11 +222,15 @@ const FEMALE: ReadonlySet<Base> = new Set(["female-b", "female-c", "female-d", "
 /**
  * A player's clothes in an era. Ancient: a sari, or a dhoti with an upper
  * cloth over a bare chest, barefoot. Modern: a kurta over trousers, or a
- * kameez over salwar with a dupatta, with sandals.
+ * kameez over salwar with a dupatta, with sandals. In a dream: pyjamas,
+ * slippers and a nightcap.
  */
-export function playerCharacter(look: PlayerLook, era: "ancient" | "modern"): CharacterDef {
+export function playerCharacter(look: PlayerLook, era: "ancient" | "modern" | "dream"): CharacterDef {
   const female = FEMALE.has(look.base);
   const common: Outfit = { skin: look.skin, hair: look.hair, beard: look.hair, collar: look.wrap, accent: look.wrap, cap: look.cloth };
+  if (era === "dream") {
+    return { base: look.base, outfit: { ...common, top: look.cloth, bottom: look.cloth, belt: "white", collar: "white", accent: "white", cap: look.cloth, shoes: "white", soles: "white", "shoes@head": look.skin }, extras: { head: nightcap(look.cloth), torso: pyjamas(look.cloth) } };
+  }
   if (era === "ancient") {
     return female
       ? { base: look.base, outfit: { ...common, top: look.cloth, bottom: look.cloth, belt: look.wrap, ...barefoot(look.skin) }, extras: { torso: [drape(look.wrap)] } }

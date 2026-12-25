@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: lapin-perdu
+names: { fr: Biscotte }
+newcomer_level: 1
+voice: { name: manon, speed: 1.05 }
+places: [ flower-arch, giant-flower, bed-dream ]
+role: >-
+  A brown bunny in a cream jumper and a pink scarf, about ten; Pompon's twin sister.
+personality: >-
+  Sensible, or so she says. Very proud of the word « évidemment ».
+speech: >-
+  Short, clear sentences; repeats the important word twice. Says « tu » to everyone.
+knows:
+  - "new people fall asleep somewhere else and wake up here"
+  - "the bed is the way home"
+  - "the word for everything in the park: la fleur, l'arbre, la clé, la barrière"
+relationships:
+  - "Pompon, her twin, who's the younger one, évidemment"
+  - "Noisette, their little sister"
+day: "Looks for Noisette. It's a full-time job."
+quest_hooks:
+  - "Noisette is lost (quest ga_lapin)."

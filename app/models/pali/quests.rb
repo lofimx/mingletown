@@ -13,8 +13,14 @@ module Pali
   class Quests
     # A finished step, for the learner's notes: items by key; by is the
     # persona who finished it (nil for an action).
-    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by) do
-      def as_wire = { quest:, step:, done:, given: given.map { Catalogue.item(it).as_wire }, taken: taken.map { Catalogue.item(it).as_wire }, by: }
+    # coins are what it paid; trophies what to show for a finished quest (Quest#trophies).
+    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by, :coins, :trophies) do
+      def initialize(coins: 0, trophies: [], **) = super
+
+      def as_wire
+        items = ->(keys) { keys.map { Catalogue.item(it).as_wire } }
+        { quest:, step:, done:, given: items.(given), taken: items.(taken), by:, coins:, **(done ? { name: Quest.fetch(quest).name, trophies: items.(trophies) } : {}) }
+      end
     end
 
     JUDGE_LINES = 8 # of the conversation, for the judge
@@ -30,7 +36,7 @@ module Pali
     # carries, in English, for their prompt; nil if there's nothing.
     def scene(persona)
       lines = Quest.all.select { it.era == persona.era && it.region == persona.region }.flat_map { part(it, persona) }
-      carried = @player.bag.map { Catalogue.item(it).carried_in(persona.era) }
+      carried = @player.bag(persona.era).map { Catalogue.item(it).carried_in(persona.era) }
       lines << "The learner is carrying: #{carried.join('; ')}." if carried.any?
       lines.join("\n\n").presence
     end
@@ -74,7 +80,7 @@ module Pali
     end
 
     # Whether +persona+ is told to do +step+: it's theirs, and what it takes is here.
-    def told?(step, persona) = step.npcs.include?(persona.id) && step.tell.present? && (step.takes.nil? || @player.carries?(step.takes))
+    def told?(step, persona) = step.npcs.include?(persona.id) && step.tell.present? && @player.carries_all?(step.takes)
 
     def accept(event, persona, answer)
       Quest.all.each do |quest|
@@ -90,7 +96,7 @@ module Pali
     end
 
     def facts?(step, answer)
-      return false if step.takes && !@player.carries?(step.takes)
+      return false unless @player.carries_all?(step.takes)
 
       step.judge.nil? || judged?(step, answer)
     end
@@ -114,11 +120,12 @@ module Pali
     def finish(quest, step, by:)
       QuestState.transaction do
         state = @states[quest.id] ||= QuestState.create_or_find_by!(player: @player, quest: quest.id)
-        taken = step.takes && @player.hand_over(step.takes) ? [ step.takes ] : []
+        taken = step.takes.select { @player.hand_over(it) }
         given = step.gives && @player.keep(step.gives) ? [ step.gives ] : []
+        Player.update_counters(@player.id, coins: step.coins) if step.coins.positive?
         next_step = quest.index(step) + 1
         state.update!(step: next_step, done_at: (Time.current if next_step == quest.size))
-        Outcome.new(quest: quest.id, step: step.id, done: state.done?, given:, taken:, by:)
+        Outcome.new(quest: quest.id, step: step.id, done: state.done?, given:, taken:, by:, coins: step.coins, trophies: state.done? ? quest.trophies : [])
       end
     end
   end

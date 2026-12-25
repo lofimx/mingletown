@@ -1,0 +1,33 @@
+# The picnic (Lapin-Perdu, the square): three things to eat and drink, from three
+# neighbours, in any order. The packed basket opens the village's gate, for good.
+era: dream
+region: gallia
+name: "The picnic"
+starts: [ ga_mirabelle ]
+done: >-
+  The learner brought the baguette, the cheese and the tea. Mirabelle packed them a basket of their
+  own for the road, and is having her picnic at last.
+steps:
+  - id: ask
+    npcs: [ ga_mirabelle ]
+    events: [ step_done ]
+    tell: >-
+      You're having a picnic (un pique-nique) and there's nothing to eat! Ask the learner to bring
+      you three things: une baguette, du fromage, du thé. Point at who has each: Monsieur Levain,
+      Madame Tomme, Églantine. Once they agree or repeat any of the three, add the event step_done
+      with quest "ga_pique_nique" and step "ask".
+    judge: >-
+      The learner agreed, or mentioned the bread, the cheese, the tea or the picnic, in any words.
+  - id: bring
+    npcs: [ ga_mirabelle ]
+    takes: [ baguette, fromage, the ]
+    gives: panier
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has brought you all three things: the baguette, the cheese and the tea! Name each
+      one happily, miam!, pack them a basket (un panier) of their own for the road, say that nobody
+      may leave the village without a picnic, and add the event give_item with item "panier".
+    meanwhile: >-
+      You're waiting for three things: une baguette (Monsieur Levain, who's asleep), du fromage
+      (Madame Tomme), du thé (Églantine). If the learner is carrying some of them, thank them and
+      say what's still missing. You take them when you have all three.

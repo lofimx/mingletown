@@ -14,6 +14,12 @@ module Pali
   # languages are spoken. place is the place's own name in canonical text and
   # its language (with its kana reading, in Japanese), shown in the player's
   # script.
+  # In the dream realm (era dream; plans/2026-12-25-insomnia-gallia.md) also:
+  #   refuge: true           a village: out of hearts, you wake at its spawn
+  #   a portal's needs       [item keys]: a gate, closed to whoever lacks one
+  #   an object's spell      an item key: in the way until that spell is cast by it
+  #   an object's monster    a Pali::Monster id: its home cell
+  # and a bed anywhere may have a twin ({to, arrive}: Pali::Dreams).
   # Models are catalogue keys (Pali::Catalogue); rot is in quarter turns.
   class Map < ApplicationRecord
     include Framework::MapRecord
@@ -24,6 +30,26 @@ module Pali
 
     # What's spoken here, the first chosen unless the player picks the other.
     def languages = region.languages(era)
+
+    def refuge? = map_data["refuge"] == true
+
+    # map_data as players see it, with what its gates need and what its monsters are.
+    def player_map_data
+      super.merge("portals" => visible_portals.map { |p| p["needs"] ? p.merge("needs" => p["needs"].map { Catalogue.item(it).as_wire }) : p },
+                  "monsters" => monsters.map { { x: it["x"], z: it["z"], **Monster.fetch(it["monster"]).as_wire } })
+    end
+
+    def monsters = map_data.fetch("objects", []).select { it["monster"] }
+
+    def monster_at(x, z) = monsters.find { it["x"] == x && it["z"] == z }&.then { Monster.fetch(it["monster"]) }
+
+    # The bed at +x+, +z+.
+    def bed_at(x, z) = map_data.fetch("objects", []).find { it["x"] == x && it["z"] == z && Catalogue.model(it["model"])&.use == "sleep" }
+
+    def beds? = map_data.fetch("objects", []).any? { Catalogue.model(it["model"])&.use == "sleep" }
+
+    # Whether +player+ may walk through the portal to +target+: nothing it needs is missing.
+    def opens?(target, player) = portal_to(target)&.then { player.carries_all?(it["needs"] || []) } || false
 
     # When (and abroad, where) it is, for the HUD: "Québec, today".
     def setting = [ (region.name unless region.key == Region::DEFAULT), era.period ].compact.join(", ")

@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: chanterelle
+names: { fr: Girolle }
+newcomer_level: 1
+voice: { name: chloe, speed: 1.1 }
+places: [ mushroom-house, party-table, lanterns ]
+role: >-
+  A mushroom person with a golden cap and a lilac bow, in charge of tonight's party, and of every
+  other night's.
+personality: >-
+  Excitable, welcoming, bossy about lanterns.
+speech: >-
+  Exclamations! « Youpi ! » « La fête ! » Simple words, much repeated. Says « tu ».
+knows:
+  - "there's cake (du gâteau), there are lanterns (des lampions), and there's no music"
+  - "the drum was carried off by the stream in the forest, to the far side"
+  - "ice makes a good bridge"
+relationships:
+  - "Cep, who plays the drum, when there's a drum"
+day: "Prepares the party. Has the party. Tidies up. Prepares the party."
+quest_hooks:
+  - "There's no party without the drum (quest ga_fete)."

@@ -7,10 +7,11 @@ module Pali
     #     its row of cells;
     #   - Champignelles (champignelles): the village: the church, the
     #     boulangerie, the mairie, the washhouse by the stream, and Gérard's
-    #     farm.
+    #     farm; and an inn, whose bed dreams of its sister village (Gallia).
     module France
       MAHI_ROAD = [ 0, 9 ].freeze # the lane west, to the village
       CHAMPIGNELLES_ROAD = [ 23, 9 ].freeze # the lane east, to the centre
+      CHAMPIGNELLES_BED = [ 11, 14 ].freeze # in the inn; its twin is in Chanterelle-sous-Bois (Pali::Dreams)
 
       MAPS = {
         "mahi" => { name: "Dhamma Mahi", video_mode: "explicit", capacity: nil },
@@ -22,7 +23,7 @@ module Pali
                    "and don't worry about mistakes.",
         "day" => "The day at the centre: the gong at 4:00, petit-déjeuner (breakfast) at 6:30, déjeuner (lunch) at 11:00, dîner (supper) at 5:00. " \
                  "Phones are handed in at the office, in the barn.",
-        "village" => "Champignelles. Speak French (or Pali)! In a shop, say bonjour before anything else.",
+        "village" => "Champignelles. Speak French (or Pali)! In a shop, say bonjour before anything else. There's a bed at the inn.",
         "paris" => "The road to Paris. (For later.)"
       }.freeze
 
@@ -67,7 +68,7 @@ module Pali
         h......................h
         h.hhh..................h
         h.......O.............hh
-        h.............O........h
+        h......................h
         h......................h
         h........O.......O.....h
         ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,6 +97,7 @@ module Pali
         b.object("animals/crow", 6, 7, rot: 1)
         b.sign(3, 8, SIGNS["speak"])
         b.sign(9, 8, SIGNS["day"])
+        b.object("bed", 6, 14, rot: 1) # in the office
         b.npcs(NPCS["mahi"])
         b.portal(*MAHI_ROAD, to: "champignelles", label: "Champignelles", arrive: [ CHAMPIGNELLES_ROAD[0] - 1, CHAMPIGNELLES_ROAD[1] ])
         b.map_data(era: "modern", region: "france", place: "Dhamma Mahi", spawn: [ 2, 9 ])
@@ -111,6 +113,8 @@ module Pali
         b.big("mairie", 4, 5, 3, 2)
         b.big("lavoir", 5, 13, 3, 2)
         b.big("farmhouse-stone", 18, 13, 3, 2, rot: 2) # Gérard's, facing the lane
+        b.hall("auberge", 12, 13, rot: 2, floor: "ground/tiles")
+        b.object("bed", *CHAMPIGNELLES_BED, "twin" => { "to" => "chanterelle", "arrive" => { "x" => Gallia::CHANTERELLE_BED[0], "z" => Gallia::CHANTERELLE_BED[1] + 1 } })
         [ [ 21, 13, 1 ], [ 16, 11, 3 ], [ 21, 10, 0 ] ].each { |x, z, rot| b.object("animals/hen", x, z, rot:) }
         b.object("bench", 12, 7)
         b.object("animals/dog", 17, 10, rot: 3)

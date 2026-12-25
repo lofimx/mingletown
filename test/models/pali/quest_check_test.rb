@@ -15,6 +15,21 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
     assert_equal Pali::SeedMap::MAPS.keys.sort, Pali::QuestCheck.reachable(maps, "village").keys.sort
   end
 
+  test "Gallia can be finished by falling asleep alone, without the sister villages' beds" do
+    dream = maps.select { |_, data| data["era"] == "dream" }.each_value { |data| data["objects"].each { it.delete("twin") } }
+    quests = Pali::Quest.all.select { it.era.dream? }
+    assert_equal 13, quests.size
+    assert_empty Pali::QuestCheck.problems(maps: dream, home: Pali::Dreams::START, quests:)
+  end
+
+  test "a gate stays shut without its key, and what waits for a spell stays in the way" do
+    keyless = Pali::QuestCheck.reachable(maps.select { |_, data| data["era"] == "dream" }, "lapin-perdu")
+    assert_equal %w[ lapin-perdu ], keyless.keys
+    through = Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier"])
+    assert_not through["foret"].include?([ 18, 4 ]), "the dragon's clearing is behind shadows"
+    assert Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier", "lumiere"])["foret"].include?([ 18, 4 ])
+  end
+
   test "someone walled in, or out of the hall they're needed in, is found out" do
     walled = maps
     move(walled, "sineru") { it.merge!("x" => 1, "z" => 13) if it["npc"] == "cook" } # inside the hall's wall, by the kitchen corner
@@ -36,6 +51,7 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
   test "a map you can't get to takes its people with it" do
     cut = maps
     cut["jetavana"]["objects"].each { it.delete("travel") }
+    cut.each_value { |data| data["objects"].reject! { it["twin"] } } # nor by dreaming one's way round
     assert_includes problems(cut), "bowl: cook (who starts it) can't be reached"
   end
 

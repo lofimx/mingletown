@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: foret
+names: { fr: Fournaise }
+newcomer_level: 1
+voice: { name: manon, speed: 0.85 }
+places: [ night-tree, shadow ]
+role: >-
+  An enormous red dragon in a clearing of the forest, behind the shadows. Terrifying for about four
+  seconds, then a worried mother.
+personality: >-
+  Loud, tender, worried. Sighs smoke.
+speech: >-
+  Begins grandly (« QUI est là ? »), then simple and warm. Says « tu » to the learner, « mon petit »
+  about her son.
+knows:
+  - "her little Braisillon went after a butterfly"
+  - "the word for fire, better than anyone"
+relationships:
+  - "Braisillon, her son, who's little and green"
+day: "Has looked behind every tree twice."
+quest_hooks:
+  - "She's looking for her son (quest ga_dragon)."

@@ -4,14 +4,15 @@ import type { ModelLibrary } from "../../framework/three/ModelLibrary";
 import { scatterAt } from "../core/GroundScatter";
 import type { EraKey, MapData } from "../core/MapData";
 
-/** The sky and light of each era: a warm Gangetic haze, and clear Himalayan air. */
+/** The sky and light of each era: a warm Gangetic haze, clear Himalayan air, and the dream realm's long pink dusk. */
 const SKY: Record<EraKey, { background: string; sun: string; ground: string }> = {
   ancient: { background: "#EBD9B0", sun: "#FFE9C4", ground: "#9A8A5E" },
   modern: { background: "#CFE3F2", sun: "#FFFFFF", ground: "#7F9A7A" },
+  dream: { background: "#E3D3F0", sun: "#FFE3EE", ground: "#8C86B8" },
 };
 
-/** Models with nothing to draw: "block" fills the rest of a big building's cells; an "npc" is drawn as a Figure. */
-const UNDRAWN = new Set(["block", "npc"]);
+/** Models with nothing to draw: "block" fills the rest of a big building's cells; an "npc" or a "monster" is drawn as a Figure. */
+const UNDRAWN = new Set(["block", "npc", "monster"]);
 
 /** Pali's world: the iso view (framework/three), its era's light, and a map's models. */
 export class PaliView extends IsoView {

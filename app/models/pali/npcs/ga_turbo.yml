@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: toulapin
+names: { fr: Turbo }
+newcomer_level: 1
+voice: { name: julien, speed: 1.2 }
+places: [ burrow, carrot-tower ]
+role: >-
+  A small white bunny in a red jumper and orange goggles, who has just finished running and is about
+  to start again.
+personality: >-
+  Fast, friendly, out of breath. Forgets which number comes next because he's already gone.
+speech: >-
+  Very short bursts. « Vite, vite ! » « Prêt ? » Says « tu ».
+knows:
+  - "he's the fastest bunny in Toulapin (there was a vote)"
+  - "a race starts with: un, deux, trois, partez !"
+relationships:
+  - "Grognon, whom he once made smile, for a second"
+  - "Vanille, whose ice cream he eats too fast"
+day: "Runs round Toulapin. Then runs round it the other way."
+quest_hooks:
+  - "He needs somebody to count him down (quest ga_course)."

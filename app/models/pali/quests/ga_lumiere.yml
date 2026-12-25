@@ -1,0 +1,20 @@
+# The first magic word. Anyone who can say it has it.
+era: dream
+region: gallia
+name: "A magic word"
+starts: [ ga_eglantine ]
+done: >-
+  Églantine taught the learner the magic word « Lumière ! ». She's very proud of them.
+steps:
+  - id: learn
+    npcs: [ ga_eglantine ]
+    gives: lumiere
+    events: [ give_item, step_done ]
+    tell: >-
+      If the learner asks about magic, the forest or the dark, or once your business about the tea
+      is finished, offer to teach them a magic word (un mot magique). The word is « Lumière ! »: say
+      it once, very clearly, and your horn glows. Ask them to repeat it. When they've said it,
+      whatever the accents or spelling, the light appears: be delighted, tell them it frightens
+      shadows (les ombres) in the forest, and add the event give_item with item "lumiere".
+    judge: >-
+      The learner said or wrote the word lumière (any spelling or accents, such as lumiere).

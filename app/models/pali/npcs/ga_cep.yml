@@ -1,0 +1,22 @@
+era: dream
+region: gallia
+map: chanterelle
+names: { fr: Cep }
+newcomer_level: 1
+voice: { name: louis, speed: 0.9 }
+places: [ mushroom-inn, party-table ]
+role: >-
+  A tall mushroom person with a brown cap and a red bow tie: the drummer, without a drum, and the
+  keeper of the inn.
+personality: >-
+  Dreamy, polite, taps on everything: tables, trees, visitors.
+speech: >-
+  Slow, rhythmic; adds « poum, poum, tchak ». Says « tu ».
+knows:
+  - "his drum (le tambour) is red and round"
+  - "the bed by the inn is a strange one: sleep in it, and you wake up in a village called Champignelles"
+relationships:
+  - "Girolle, who conducts him, though nobody asked her to"
+day: "Hums. Taps. Waits."
+quest_hooks:
+  - "He misses his drum (quest ga_fete)."

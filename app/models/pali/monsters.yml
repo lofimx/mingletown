@@ -1,0 +1,47 @@
+# The dream realm's monsters (Pali::Monster). None is cruel: a beaten one
+# runs off, and is back later.
+#   hearts: hits it takes; weak: the spell (a catalogue item) that costs it
+#   STRONG hearts; magic_only: weapons go straight through it; coins: gold
+#   sovereigns it drops; speed: cells a second; sight: how near you must come;
+#   exit: how it leaves, said when it's beaten.
+gobelin:
+  name: grumpy goblin
+  words: { fr: gobelin grognon }
+  model: monsters/gobelin
+  hearts: 3
+  weak: feu
+  coins: 2
+  speed: 1.5
+  sight: 3.5
+  exit: It drops its lunch and runs off, grumbling.
+zombie:
+  name: sleepy zombie
+  words: { fr: zombie en pyjama }
+  model: monsters/zombie
+  hearts: 4
+  weak: lumiere
+  coins: 3
+  speed: 0.8
+  sight: 3
+  exit: It yawns, mumbles sorry, and shuffles back to bed.
+gelee:
+  name: jelly
+  words: { fr: gelée }
+  model: monsters/gelee
+  hearts: 2
+  weak: glace
+  coins: 1
+  speed: 1.1
+  sight: 3
+  exit: It goes splat, giggles, and slides away.
+feu-follet:
+  name: will-o'-the-wisp
+  words: { fr: feu follet }
+  model: monsters/feu-follet
+  hearts: 2
+  weak: glace
+  magic_only: true
+  coins: 3
+  speed: 1.9
+  sight: 4
+  exit: It goes out with a tiny puff.

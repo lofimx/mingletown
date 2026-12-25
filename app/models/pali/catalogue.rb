@@ -11,7 +11,7 @@ module Pali
   module Catalogue
     FILE = Rails.root.join("app/frontend/pali/core/catalogue.json")
     ASSETS = Rails.root.join("public/pali/assets")
-    UNDRAWN = %w[ block npc ].freeze
+    UNDRAWN = %w[ block npc monster ].freeze
 
     Model = Data.define(:key, :name, :ground, :blocks, :use, :eras, :regions, :words, :hall, :verb, :sit) do
       def in?(era) = eras.include?(era.key)
@@ -30,7 +30,7 @@ module Pali
       def hall? = !hall.nil?
 
       # Drawn from a model file. Not "block" (the rest of a big building's
-      # cells) or "npc" (someone to talk to: drawn as their character).
+      # cells), "npc" (someone to talk to: drawn as their character) or "monster" (Pali::Monster).
       def drawn? = !UNDRAWN.include?(key)
     end
 
@@ -40,15 +40,20 @@ module Pali
     # carried in each era, whether it follows you (an animal on a rope),
     # what taking it is called (verb), and whether it's a quest item (only
     # taken while a quest wants it: Pali::Taking).
-    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest) do
+    # In the dream realm an item may be a weapon (weapon: a Framework::Weapons
+    # kind, used in fights) or a spell (spell: true; its word casts it: Pali::Spells).
+    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest, :weapon, :spell) do
       def word(language, region = nil) = Catalogue.word(words, language, region)
 
       def carried_in(era) = carried.fetch(era.key)
 
+      # Whether it's to be had in +era+ at all.
+      def in?(era) = carried.key?(era.key)
+
       def picture = "items/#{key}.png"
 
       # For the client: what the bag and notes show.
-      def as_wire = { key:, name:, phrase:, words:, model:, picture:, follows:, verb: }.compact
+      def as_wire = { key:, name:, phrase:, words:, model:, picture:, follows:, verb:, weapon:, spell: (true if spell) }.compact
     end
 
     def self.models = load.fetch(:models)
@@ -69,7 +74,9 @@ module Pali
     end
 
     def self.load
-      @load = nil if Rails.env.development?
+      changed = Rails.env.development? && FILE.mtime # there, an edited file is read again
+      @load = nil if changed != @read_at
+      @read_at = changed
       @load ||= begin
         json = JSON.parse(FILE.read)
         models = json.fetch("models").to_h do |key, m|
@@ -79,7 +86,8 @@ module Pali
         end
         items = json.fetch("items").to_h do |key, i|
           [ key, Item.new(key:, name: i.fetch("name"), phrase: i["phrase"], model: i.fetch("model"), words: i.fetch("words").freeze, carried: i.fetch("carried").freeze,
-                          follows: i["follows"] == true, verb: i.fetch("verb", "take"), quest: i["quest"] == true) ]
+                          follows: i["follows"] == true, verb: i.fetch("verb", "take"), quest: i["quest"] == true,
+                          weapon: i["weapon"], spell: i["spell"] == true) ]
         end
         { models: models.freeze, items: items.freeze, characters: json.fetch("characters").freeze }
       end

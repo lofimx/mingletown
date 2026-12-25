@@ -20,7 +20,7 @@ class Pali::MapValidatorTest < ActiveSupport::TestCase
   end
 
   test "needs an era" do
-    assert_includes check(map(era: "medieval")).errors, "The era must be ancient or modern."
+    assert_includes check(map(era: "medieval")).errors, "The era must be ancient or modern or dream."
   end
 
   test "refuses unknown models, and ground and objects in each other's places" do

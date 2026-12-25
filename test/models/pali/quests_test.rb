@@ -27,7 +27,7 @@ class Pali::QuestsTest < ActiveSupport::TestCase
         at = "#{quest.id}/#{step.id}"
         assert(step.action || step.npcs.any?, "#{at} is finished by someone or something")
         assert_empty step.events - Pali::Reply::EVENTS.keys, at
-        [ step.takes, step.gives ].compact.each { assert Pali::Catalogue.item(it), "#{at}: #{it}" }
+        [ *step.takes, step.gives ].compact.each { assert Pali::Catalogue.item(it), "#{at}: #{it}" }
         assert step.tell, "#{at} tells its NPCs what to do" if step.npcs.any?
       end
       assert_not quest.steps.last.optional, quest.id

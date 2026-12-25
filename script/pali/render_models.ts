@@ -134,7 +134,7 @@ async function main(): Promise<void> {
       // A key may name a clip and a time: "characters/npc/potter@bow@0.6".
       const items = list.map((entry) => {
         const [key, clip, time] = entry.split("@");
-        const animated = key.startsWith("characters/") || key.startsWith("animals/");
+        const animated = ["characters/", "animals/", "monsters/"].some((dir) => key.startsWith(dir));
         return { url: asset(key), label: entry, clip: clip ?? (animated ? "idle" : null), time: time ? Number(time) : 0.25 };
       });
             const size = Number(process.env.SHEET_SIZE ?? 160), columns = Number(process.env.SHEET_COLUMNS ?? 8);

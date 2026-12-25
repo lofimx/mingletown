@@ -60,3 +60,43 @@
   rubric: The learner asked where the pagoda is.
   transcript: [ { speaker: learner, text: "खाना कहाँ है?" }, { speaker: npc, text: "भोजनालय में।" } ]
   done: false
+- id: j-fr-1
+  language: fr
+  rubric: The learner said, in any words, that they found Noisette or where she is (« là », « oui », « fleurs » are enough).
+  transcript: [ { speaker: npc, text: "Où est Noisette ?" }, { speaker: learner, text: "derriere les fleur" } ]
+  done: true
+- id: j-fr-2
+  language: fr
+  rubric: The learner said, in any words, that they found Noisette or where she is (« là », « oui », « fleurs » are enough).
+  transcript: [ { speaker: npc, text: "Où est Noisette ?" }, { speaker: learner, text: "je ne sais pas" } ]
+  done: false
+- id: j-fr-3
+  language: fr
+  rubric: The learner said or wrote the word lumière (any spelling or accents, such as lumiere).
+  transcript: [ { speaker: npc, text: "À toi !" }, { speaker: learner, text: "lumièr" } ]
+  done: true
+- id: j-fr-4
+  language: fr
+  rubric: The learner said or wrote the word lumière (any spelling or accents, such as lumiere).
+  transcript: [ { speaker: npc, text: "À toi !" }, { speaker: learner, text: "bonjour" } ]
+  done: false
+- id: j-fr-5
+  language: fr
+  rubric: The learner counted, or said at least two numbers in French, in words or figures.
+  transcript: [ { speaker: npc, text: "Tu comptes ? Un, deux…" }, { speaker: learner, text: "un de trois" } ]
+  done: true
+- id: j-fr-6
+  language: fr
+  rubric: The learner counted, or said at least two numbers in French, in words or figures.
+  transcript: [ { speaker: npc, text: "Tu comptes ? Un, deux…" }, { speaker: learner, text: "one two three" } ]
+  done: false
+- id: j-fr-7
+  language: fr
+  rubric: The learner agreed to help, or asked or said anything about the star, in any words.
+  transcript: [ { speaker: npc, text: "Mon étoile est volée !" }, { speaker: learner, text: "Tu as mangé du fromage ?" } ]
+  done: false
+- id: j-fr-8
+  language: fr
+  rubric: The learner agreed to help, or asked or said anything about the star, in any words.
+  transcript: [ { speaker: npc, text: "Mon étoile est volée !" }, { speaker: learner, text: "ok" } ]
+  done: true

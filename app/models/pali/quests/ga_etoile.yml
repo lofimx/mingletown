@@ -1,0 +1,44 @@
+# The sheriff's star (Oreillac): it was never stolen.
+era: dream
+region: gallia
+name: "The sheriff's star"
+starts: [ ga_galopin ]
+done: >-
+  The learner solved the first case in the history of Oreillac. The star has never shone so
+  brightly. The sheriff has bought flowers.
+steps:
+  - id: ask
+    npcs: [ ga_galopin ]
+    events: [ step_done ]
+    tell: >-
+      Your star (mon étoile) is gone! Stolen (volée), surely. Tell the learner, gravely and simply,
+      and ask them to help with the investigation (l'enquête): perhaps the mayor has seen something.
+      Once they agree, or ask anything about it, add the event step_done with quest "ga_etoile" and
+      step "ask".
+    judge: >-
+      The learner agreed to help, or asked or said anything about the star, in any words.
+  - id: star
+    npcs: [ ga_aurore ]
+    gives: etoile
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner is looking for the sheriff's star. When they ask about it, look left, look right,
+      « Chut ! », and confess: you have it! You were polishing it, as a surprise for your
+      anniversary: twenty years. It shines (elle brille) now. Ask them to take it back to him, and
+      add the event give_item with item "etoile".
+    judge: >-
+      The learner asked or said something about the star or the sheriff, in any words.
+    meanwhile: >-
+      The investigation goes on. You suspect everybody except your wife, the mayor, who's far too
+      busy; the learner might ask her whether she's seen anything.
+  - id: bring
+    npcs: [ ga_galopin ]
+    takes: [ etoile ]
+    gives: epee
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has found your star! Ask who had it. When you understand (Aurore! for the
+      anniversary!), be very moved. Make the learner your deputy, give them a light sword (une
+      épée), and add the event give_item with item "epee".
+    meanwhile: >-
+      Your star is still missing. The learner may have news.

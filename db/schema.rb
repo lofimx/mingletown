@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -590,6 +590,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000005) do
     t.index ["player_id", "persona"], name: "index_pl_conversations_on_player_id_and_persona", unique: true
   end
 
+  create_table "pl_deeds", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "map_slug", null: false
+    t.integer "x", null: false
+    t.integer "z", null: false
+    t.string "kind", null: false
+    t.integer "wounds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "map_slug", "x", "z"], name: "index_pl_deeds_on_player_id_and_map_slug_and_x_and_z", unique: true
+  end
+
   create_table "pl_dm_locks", force: :cascade do |t|
     t.string "username_key", null: false
     t.string "lock_digest", null: false
@@ -665,6 +677,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000005) do
     t.string "wielding"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "waking_spot"
+    t.jsonb "dream_spot"
+    t.string "refuge"
     t.index ["map_id"], name: "index_pl_players_on_map_id"
     t.index ["username_key"], name: "index_pl_players_on_username_key", unique: true
   end
@@ -857,6 +872,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000005) do
   add_foreign_key "kt_space_roles", "kt_spaces", column: "space_id"
   add_foreign_key "kt_treasure_rolls", "kt_maps", column: "map_id"
   add_foreign_key "pl_conversations", "pl_players", column: "player_id"
+  add_foreign_key "pl_deeds", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_hearings", "pl_players", column: "player_id"
   add_foreign_key "pl_inventory_items", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_maps", "pl_spaces", column: "space_id"

@@ -1,0 +1,30 @@
+# Grognon's carrot (Toulapin and the forest): it's behind brambles, which only fire
+# clears.
+era: dream
+region: gallia
+name: "The grumpiest bunny"
+starts: [ ga_grognon ]
+done: >-
+  The learner brought back Grognon's enormous carrot. He smiled. He asks them not to tell anyone.
+steps:
+  - id: ask
+    npcs: [ ga_grognon ]
+    events: [ step_done ]
+    tell: >-
+      You're cross. These carrots are too small (trop petites !). Yours was ENORMOUS (énorme), and
+      it's in the forest, behind the brambles (derrière les ronces). Grumble about it. If the
+      learner asks, agrees to help or is simply nice about it, admit you'd like it back, and add the
+      event step_done with quest "ga_carotte" and step "ask".
+    judge: >-
+      The learner asked about the carrot, was kind about it, or offered to help, in any words.
+  - id: bring
+    npcs: [ ga_grognon ]
+    takes: [ carotte ]
+    gives: arc
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has brought your enormous carrot! Try to stay grumpy. Fail. Give them your old bow
+      (un arc), which you say you never use, and add the event give_item with item "arc".
+    meanwhile: >-
+      Your enormous carrot is still in the forest, behind the brambles. Brambles don't like fire (le
+      feu). There's a big red dragon in the forest who knows about fire, but nobody ever asks her.

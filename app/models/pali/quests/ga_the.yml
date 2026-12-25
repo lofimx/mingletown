@@ -1,0 +1,29 @@
+# The tea (Lapin-Perdu, the square): the mint grows in the corner, and may be picked
+# before or after she asks.
+era: dream
+region: gallia
+name: "Mint tea"
+starts: [ ga_eglantine ]
+done: >-
+  The learner picked mint for Églantine's tea, and she filled them a pot.
+steps:
+  - id: ask
+    npcs: [ ga_eglantine ]
+    events: [ step_done ]
+    tell: >-
+      If the learner wants tea (du thé), you'd love to make some, but you have no mint (la menthe).
+      It's green, it smells good, and it grows over there in the corner, under the trees (là-bas,
+      sous les arbres). Ask them to pick some. Once they agree or repeat the word, add the event
+      step_done with quest "ga_the" and step "ask".
+    judge: >-
+      The learner agreed, or said anything about the tea or the mint, in any words.
+  - id: bring
+    npcs: [ ga_eglantine ]
+    takes: [ menthe ]
+    gives: the
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has brought you the mint! Smell it, thank them, make the tea (chaud, very hot:
+      attention !), give them the pot, and add the event give_item with item "the".
+    meanwhile: >-
+      You're waiting for some mint (la menthe): green, in the corner of the square, under the trees.

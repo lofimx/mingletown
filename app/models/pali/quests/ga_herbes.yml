@@ -1,0 +1,32 @@
+# The magic herbs (the four winds): three colours, picked in any order, before or after he
+# asks.
+era: dream
+region: gallia
+name: "Three magic herbs"
+starts: [ ga_zephyr ]
+done: >-
+  The learner found the three herbs, and the herd has stopped sneezing. Zéphyr gave them one of his
+  own feathers.
+steps:
+  - id: ask
+    npcs: [ ga_zephyr ]
+    events: [ step_done ]
+    tell: >-
+      Your herd is ill (malade): atchoum! You need three herbs (trois herbes): une bleue, une rouge,
+      une argentée. All three grow round this crossroads. Ask the learner to find them. Once they
+      agree or repeat a colour, add the event step_done with quest "ga_herbes" and step "ask".
+    judge: >-
+      The learner agreed, or mentioned the herbs or a colour, in any words.
+  - id: bring
+    npcs: [ ga_zephyr ]
+    takes: [ herbe-bleue, herbe-rouge, herbe-argent ]
+    gives: plume
+    coins: 5
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has brought all three herbs: the blue, the red and the silver! Name the colours,
+      thank them nobly, sneeze one last time, give them a feather (une plume) from your own wing,
+      and add the event give_item with item "plume".
+    meanwhile: >-
+      You need three herbs: la bleue, la rouge, l'argentée. If the learner is carrying some, say
+      which colours are still missing. You take them all together.

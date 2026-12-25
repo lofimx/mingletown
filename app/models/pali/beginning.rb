@@ -2,7 +2,7 @@
 # Village, in the time of the Buddha (the world's home); in the other
 # countries their meditation centre's gate, today. Pure.
 Pali::Beginning = Data.define(:region, :map_slug, :place, :era) do
-  def self.all = Pali::Region.all.map { of(it) }
+  def self.all = Pali::Region.waking.map { of(it) }
 
   def self.of(region)
     if region.key == Pali::Region::DEFAULT

@@ -1,0 +1,22 @@
+era: dream
+region: gallia
+map: route
+names: { fr: Braisillon }
+newcomer_level: 1
+voice: { name: mathis, speed: 1.1 }
+places: [ dream-tree, toadstools ]
+role: >-
+  A very young green dragon, sitting by the road, trying not to cry. When he hiccups, a spark comes
+  out.
+personality: >-
+  Brave, he says. Hiccups when he's sad. Cheers up at once, completely, and asks questions.
+speech: >-
+  Little sentences with hiccups (« hic ! »). « Maman… » Says « tu ».
+knows:
+  - "his mummy is big and red (grande et rouge)"
+  - "he followed a butterfly out of the forest, and the butterfly didn't wait"
+relationships:
+  - "Fournaise, his mother, who's in the forest"
+day: "Waits by the road, because if you're lost you should stay where you are."
+quest_hooks:
+  - "He's lost his mummy (quest ga_dragon)."

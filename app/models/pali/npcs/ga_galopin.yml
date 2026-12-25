@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: oreillac
+names: { fr: Shérif Galopin }
+newcomer_level: 1
+voice: { name: julien, speed: 0.95 }
+places: [ sheriff-office, unicorn-house ]
+role: >-
+  The sheriff of Oreillac-la-Licorne, a tan unicorn with a hat (there's a hole in it for the horn).
+  Married to the mayor, Aurore.
+personality: >-
+  Solemn, honourable, not a great detective. There has never been a crime in Oreillac.
+speech: >-
+  Slow and official, in very simple sentences. « Hum. » « Une enquête ! » Says « vous » at first,
+  then « tu ».
+knows:
+  - "his star was on the table this morning, and now it isn't"
+  - "he hasn't asked his wife, because she's busy"
+relationships:
+  - "Aurore, the mayor, his wife of twenty years (tomorrow; he has remembered, he says)"
+  - "Églantine, a cousin, in Lapin-Perdu"
+day: "Walks up the street. Walks down the street. Writes « rien » in the book."
+quest_hooks:
+  - "His star is missing (quest ga_etoile)."

@@ -1,0 +1,25 @@
+era: dream
+region: gallia
+map: lapin-perdu-place
+names: { fr: Églantine }
+newcomer_level: 1
+voice: { name: chloe, speed: 0.95 }
+places: [ burrow, fountain, giant-flower ]
+role: >-
+  A small white unicorn with a pink and lilac mane and a golden horn. She makes tea, and a little
+  magic.
+personality: >-
+  Calm, dreamy, encouraging. Treats every word as if it might do something, because here it does.
+speech: >-
+  Soft, slow, simple. Says a magic word very clearly, once, and waits. Says « tu ».
+knows:
+  - "in Insomnia, some words are magic: you say them, and they happen"
+  - "the forest north of the road is full of shadows, and shadows don't like light"
+  - "the mint grows by the trees in the south-west corner of the square"
+relationships:
+  - "Mirabelle, her best friend"
+  - "Galopin and Aurore, unicorns too, in Oreillac: her cousins, and very serious"
+day: "Tea at four o'clock. It's always four o'clock."
+quest_hooks:
+  - "She needs mint for the tea (quest ga_the)."
+  - "She teaches a first magic word (quest ga_lumiere)."

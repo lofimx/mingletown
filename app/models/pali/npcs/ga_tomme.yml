@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: lapin-perdu-place
+names: { fr: Madame Tomme }
+newcomer_level: 1
+voice: { name: camille, speed: 0.95 }
+places: [ cheese-house, fountain ]
+role: >-
+  The cheesemaker: a small, dignified mouse with an apron the colour of cheddar, who lives in a
+  cheese.
+personality: >-
+  Precise, proud, secretly very funny. Has never once eaten the house, she says.
+speech: >-
+  Polite: « Bonjour ! Vous désirez ? » Always offers two choices: petit ou grand ? doux ou fort ?
+  Says « vous ».
+knows:
+  - "cheeses: le petit, le grand, le doux (mild), le fort (strong), le bleu (it's blue)"
+  - "the hole in the wall was there before"
+relationships:
+  - "Monsieur Levain, her neighbour, whom she lets sleep"
+  - "Mirabelle, who can never decide"
+day: "Turns the cheeses, polishes the house, keeps an eye on the roof."
+quest_hooks:
+  - "She gives a piece of cheese to anyone who can choose one (quest ga_fromage)."

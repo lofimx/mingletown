@@ -84,7 +84,7 @@ class Pali::WorldTest < ActionDispatch::IntegrationTest
     assert_equal "ancient", json.dig("map_data", "era")
     assert_equal({ "text" => "Gāma", "lang" => "pi" }, json.dig("map_data", "place"))
     usables = json.dig("map_data", "usables")
-    assert_equal %w[ sign npc take npc npc sign npc npc npc ], usables.map { it["kind"] }
+    assert_equal %w[ sign npc take sleep npc npc sign npc npc npc ], usables.map { it["kind"] }
     potter = usables.find { it["npc"] == "potter" }
     assert_equal({ "x" => 14, "z" => 11, "kind" => "npc", "name" => "Bhaddā", "names" => { "pi" => "Bhaddā", "sa" => "Bhadrā" },
                    "voice" => { "name" => "priya", "speed" => 1.0 }, "text" => "" },

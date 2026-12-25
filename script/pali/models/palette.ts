@@ -45,6 +45,13 @@ export const COLOURS = {
   paddy: "#C2A66B", "paddy-earth": "#8A7350", "lawn-dry": "#BDB074", cedar: "#25452F", bamboo: "#7DA04B", "bamboo-leaf": "#5F8C46", persimmon: "#E8772E",
   camellia: "#C62F45", "camellia-leaf": "#2C5439", "wall-cream": "#F2E9D2", mint: "#8FBFA6", "roof-green": "#2F5B48", "wood-slat": "#7C5636",
   "wood-floor": "#C99B66", kawara: "#5E656D", vermilion: "#D8432B", "shop-stripe": "#3E8E8A", "bib-red": "#C8322F", "rice-white": "#F7F6EF", nori: "#23322A",
+  // Insomnia: lilac dusk, mint meadows, candy paths, a teal forest; magical creatures; monsters.
+  "dream-grass": "#A9CFA8", "dream-grass-dark": "#86B592", "dream-path": "#EBD3C4", "dream-pebble": "#D9B3C4", moss: "#5E8F86", "moss-dark": "#47736F", lilac: "#B79BD9", "lilac-dark": "#8E6FBA",
+  "blossom": "#E7A9CC", "dusk-blue": "#8FA9DE", "teal-leaf": "#3E7F7C", "teal-dark": "#2C5F63", "night-trunk": "#5B4668", "bunny-white": "#F6F1EC", "bunny-brown": "#B0805A", "bunny-grey": "#9A98A3",
+  "bunny-gold": "#E5BE84", "ear-pink": "#F0B3B8", carrot: "#EE8434", "carrot-top": "#5FA04E", "unicorn-white": "#FBF7FF", "mane-pink": "#EE9CC4", "mane-blue": "#8DB7EE", "horn-gold": "#F2CE6B",
+  "unicorn-tan": "#C99A6B", "dragon-green": "#63B27B", "dragon-belly": "#F1E3A6", "dragon-red": "#C4574F", "dragon-wing": "#F0A35E", "mushroom-red": "#D94B45", "mushroom-stem": "#F5E9D6", "mushroom-gold": "#E9A84C",
+  "shadow-1": "#2E2647", "shadow-2": "#463A68", ice: "#CDEBF7", "stream-blue": "#6FB9DD", thorn: "#6D3F54", "goblin-green": "#8DB255", "zombie-green": "#A8C7A0", "jelly-pink": "#EC7FA9", "wisp-blue": "#7FD5F2",
+  "wisp-pale": "#E3F8FF", cheese: "#F4CF5E", "cheese-dark": "#DDB040", ruby: "#D42A4C", mouse: "#C9B7AB", "cloud-white": "#F4F2FB", feather: "#DCE8FF", "herb-blue": "#5F86E0", "herb-silver": "#C5D2DC", "herb-red": "#D8566A",
 } as const satisfies Record<string, string>;
 
 export type Colour = keyof typeof COLOURS;

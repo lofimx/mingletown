@@ -23,8 +23,8 @@ trap 'rm -rf "$WORK"' EXIT
 
 # pack: the models Pali uses from it
 declare -A MODELS=(
-  [characters]="character-male-a character-male-b character-male-c character-male-d character-male-e character-male-f character-female-a character-female-b character-female-c character-female-d character-female-e character-female-f"
-  [dungeon]="pot stones"
+  [characters]="character-male-a character-male-b character-male-c character-male-d character-male-e character-male-f character-female-a character-female-b character-female-c character-female-d character-female-e character-female-f character-zombie"
+  [dungeon]="pot stones character-orc"
   [forest]="tree plant fence"
   [skate]="bench"
 )

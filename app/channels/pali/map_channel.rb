@@ -23,15 +23,21 @@ module Pali
   #       for the languages spoken here, newest first
   # The reply job sends quest {quest, step, done, given, taken, by} on the
   # player's own stream when an NPC's events finish a step.
+  #
+  # Sleeping, spells and monsters: Pali::DreamActions.
   class MapChannel < ApplicationCable::Channel
     include Framework::MapChannelActions
+    include DreamActions
 
     HISTORY = 20 # lines the panel shows on opening
     WORDS = 500 # per language, in the "Words I know" list
 
     def subscribed
       super
-      stream_from Conversation.stream(@player) if joined?
+      return unless joined?
+
+      stream_from Conversation.stream(@player)
+      transmit({ type: "deeds", deeds: Deed.wire(@player, @map) }) if dreaming?
     end
 
     def talk(data)
@@ -112,7 +118,9 @@ module Pali
 
     def take(usable)
       item = Catalogue.item(usable["item"]) or return
-      result = Taking.call(@player.reload, item)
+      x, z = usable.values_at("x", "z")
+      result = Taking.call(@player.reload, item, taken: dreaming? && Deed.at(@player, @map, x, z).present?)
+      Deed.note(@player, @map, x, z, "taken") if dreaming? && !result.refused
       if result.outcome then transmit({ type: "quest", **result.outcome.as_wire })
       elsif result.kept then transmit({ type: "took", item: item.as_wire })
       else transmit({ type: "not_taken", item: item.key, reason: result.refused })

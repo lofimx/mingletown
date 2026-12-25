@@ -346,3 +346,42 @@ ruby rt { font-size: 0.55em; color: inherit; }
 /* Between times: the world fades to light, and back. */
 .pl-fade { position: absolute; inset: 0; z-index: 4; background: #fffaf0; pointer-events: none; transition: opacity 1.5s ease; }
 @media (prefers-reduced-motion: reduce) { .pl-fade { transition: none; } }
+
+/* The dream realm: closed gates, the spell book, sparkles; and finished quests, anywhere. */
+.pl-portal--closed { background: #5c5350; }
+.mt-attack-button.pl-magic { left: 12px; }
+.mt-attack-button:not(.pl-magic):not([hidden]) ~ .pl-magic, .pl-game:has(.mt-attack-button:not(.pl-magic):not([hidden])) .pl-magic { left: calc(12px + 48px + 0.8rem + 10px); }
+.mt-attack-button.pl-magic::before { background: #6a3aa0; }
+.pl-spells__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.6rem; }
+.pl-spells__spell {
+  display: grid; justify-items: center; gap: 0.3rem; width: 100%; padding: 0.6rem; font: inherit; font-weight: 700; font-size: 1.1rem; cursor: pointer;
+  color: var(--pl-text); background: transparent; border: 2px solid var(--pl-border); border-radius: 12px;
+}
+.pl-spells__spell:hover { background: var(--pl-border); }
+.pl-spells__spell:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+.pl-bag__coin { width: 40px; height: 40px; padding: 8px; }
+
+.pl-sleep { margin-bottom: 1.5rem; } /* low, so you see yourself in bed above it */
+.pl-quest {
+  position: fixed; inset: 18dvh auto auto 50%; transform: translateX(-50%); margin: 0; width: min(24rem, calc(100vw - 2rem)); padding: 1.1rem 1.3rem;
+  text-align: center; color: var(--pl-text); background: var(--pl-panel); border: 3px solid #d9a21b; border-radius: 18px; cursor: pointer;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); backdrop-filter: blur(6px);
+}
+.pl-quest[hidden] { display: none; }
+.pl-quest__things { display: flex; justify-content: center; gap: 0.6rem; min-height: 96px; }
+.pl-quest__things img { object-fit: contain; }
+.pl-quest__star { font-size: 84px; line-height: 96px; color: #d9a21b; }
+.pl-quest__title { margin: 0.4rem 0 0; font-size: 1.35rem; font-weight: 800; }
+.pl-quest__words { margin: 0.2rem 0 0; font-size: 1.05rem; }
+.pl-sparkle { position: relative; width: 0; height: 0; color: #7a4bb5; font-size: 26px; text-shadow: 0 0 4px #fff; }
+.pl-sparkle[data-kind="feu"] { color: #d2541c; }
+.pl-sparkle[data-kind="glace"] { color: #2b7fb8; }
+.pl-sparkle[data-kind="lumiere"], .pl-sparkle[data-kind="beaten"] { color: #b98600; }
+.pl-sparkle span { position: absolute; left: -0.5em; top: -0.6em; transform: rotate(var(--turn)) translateY(-34px); animation: pl-sparkle-fade 1.2s forwards; }
+@keyframes pl-sparkle-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pl-quest:popover-open { animation: pl-quest-in 0.35s cubic-bezier(0.2, 1.5, 0.5, 1); }
+  @keyframes pl-quest-in { from { transform: translateX(-50%) scale(0.6); opacity: 0; } }
+  .pl-sparkle span { animation-name: pl-sparkle; }
+  @keyframes pl-sparkle { from { transform: rotate(var(--turn)) translateY(0); } to { transform: rotate(var(--turn)) translateY(-54px); opacity: 0; } }
+}

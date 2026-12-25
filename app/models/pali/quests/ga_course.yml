@@ -1,0 +1,20 @@
+# The race (Toulapin): un, deux, trois, partez.
+era: dream
+region: gallia
+name: "Ready, steady…"
+starts: [ ga_turbo ]
+done: >-
+  The learner counted Turbo down, and he broke his record. It was his own record.
+steps:
+  - id: count
+    npcs: [ ga_turbo ]
+    coins: 3
+    events: [ step_done ]
+    tell: >-
+      You're about to race, but nobody is counting! Ask the learner to count for you: un, deux,
+      trois… Say the numbers yourself first if they look lost. When they've counted to three, or got
+      close, shout « Partez ! », run once round the learner, come back out of breath, give them your
+      prize money (three gold coins), and add the event step_done with quest "ga_course" and step
+      "count".
+    judge: >-
+      The learner counted, or said at least two numbers in French, in words or figures.

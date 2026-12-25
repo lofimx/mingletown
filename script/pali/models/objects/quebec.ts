@@ -96,6 +96,9 @@ export const diningHall = (): Building => walkIn({ wall: "sage", band: "white", 
 /** The office, 5 × 5 cells: a small sage-green wing of its own. */
 export const office = (): Building => walkIn({ wall: "sage", band: "white", roof: "roof-pale", frame: "white", size: [2, 2], rise: 0.7, boards: "sage-dark", over: [SNOWY(4, 4, 1.2)] });
 
+/** The village inn, 5 × 5 cells, walked into: cream boards and blue trim under a snowy roof. */
+export const inn = (): Building => walkIn({ wall: "wall-cream", band: "deep-blue", roof: "roof-silver", frame: "deep-blue", size: [2, 2], rise: 0.9, boards: "white", over: [SNOWY(4, 4, 1.4)] });
+
 /** A residence, 2 × 1 cells (half a cell towards +x): two storeys of sage-green boards. */
 export function residence(): Part[] {
   const ox = 0.5;

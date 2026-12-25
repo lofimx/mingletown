@@ -11,7 +11,7 @@ export interface Animal {
   readonly clips: readonly Clip[];
 }
 
-interface Quadruped {
+export interface Quadruped {
   readonly name: string;
   readonly body: readonly [number, number, number]; // width, height, length
   readonly legLength: number;
@@ -30,7 +30,7 @@ interface Quadruped {
 
 const LEGS = ["leg-front-left", "leg-front-right", "leg-back-left", "leg-back-right"];
 
-function quadruped(q: Quadruped): Animal {
+export function quadruped(q: Quadruped): Animal {
   const [w, h, l] = q.body;
   const leg = (name: string, x: number, z: number): RigNode => ({
     name,
@@ -59,7 +59,7 @@ function quadruped(q: Quadruped): Animal {
 }
 
 /** Two eyes on the front of a head of half-width hw, at height y and depth z. */
-function eyes(hw: number, y: number, z: number, size = 0.025): Part[] {
+export function eyes(hw: number, y: number, z: number, size = 0.025): Part[] {
   return [-1, 1].map((s) => move(box(size, size, 0.012, "eye", 0.004), s * hw * 0.55, y, z));
 }
 

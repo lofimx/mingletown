@@ -151,6 +151,55 @@ export function animalClips(a: AnimalShape): Clip[] {
   return [idle, walk, graze];
 }
 
+/** What a creature moves to gesture: its head and body, and what serves as its arms (a bunny's; a unicorn's front legs). */
+export interface CreatureShape {
+  readonly head: string;
+  readonly body: string;
+  readonly left: string;
+  readonly right: string;
+  /** Four-legged: only one front leg is raised, and not far. */
+  readonly fours?: boolean;
+}
+
+/** The gestures of the dream realm's creatures, by the names Kenney's people have: they answer with the same stage directions. */
+export function creatureGestures({ head, body, left, right, fours = false }: CreatureShape): Clip[] {
+  const up = fours ? -0.7 : -1.5;
+  const pose = (name: string, rise: number, hold: number, end: number, poses: Readonly<Record<string, Euler>>): Clip =>
+    ({ name, tracks: Object.entries(poses).map(([node, p]) => turn(node, [[0, STILL], [rise, p], [hold, p], [end, STILL]])) });
+  const waves = (axis: 0 | 1, size: number): Track => turn(head, [0, 0.15, 0.4, 0.65, 0.9, 1.1].map((t, i, all) => {
+    const e: [number, number, number] = [0, 0, 0];
+    e[axis] = i === 0 || i === all.length - 1 ? 0 : i % 2 ? size : -size * 0.6;
+    return [t, e] as const;
+  }));
+  return [
+    pose("point", 0.3, 1.1, 1.4, { [right]: [up, 0, 0], [head]: [0.05, -0.15, 0] }),
+    pose("bow", 0.45, 1.2, 1.6, fours ? { [head]: [0.8, 0, 0], [left]: [-0.6, 0, 0] } : { [body]: [0.4, 0, 0], [head]: [0.3, 0, 0] }),
+    pose("give", 0.35, 1.0, 1.4, fours ? { [head]: [0.45, 0, 0] } : { [left]: [-1.3, 0, 0], [right]: [-1.3, 0, 0], [head]: [0.12, 0, 0] }),
+    { name: "beckon", tracks: [turn(right, [0, 0.3, 0.55, 0.8, 1.05, 1.3, 1.6].map((t, i, all) => [t, [i === 0 || i === all.length - 1 ? 0 : i % 2 ? up : up * 1.5, 0, 0]] as const)), waves(1, 0.12)] },
+    { name: "emote-yes", tracks: [waves(0, 0.3)] },
+    { name: "emote-no", tracks: [waves(1, 0.45)] },
+  ];
+}
+
+/** Two-legged creatures: standing (a bob, a look round, ears or a hat swaying with the head) and walking in little hops. */
+export function hopClips(a: { body: string; head: string; legs: readonly string[]; arms: readonly string[]; bodyY: number; pace: number; hop: number }): Clip[] {
+  const lift = (duration: number, by: (p: number) => number) => shift(a.body, cycle(duration, 8, (p) => [0, a.bodyY + by(p), 0] as [number, number, number]));
+  return [
+    { name: "idle", tracks: [
+      turn(a.head, cycle(3.2, 16, (p) => [Math.sin(p * Math.PI * 4) * 0.04, Math.sin(p * Math.PI * 2) * 0.18, Math.sin(p * Math.PI * 2) * 0.05] as Euler)),
+      lift(1.6, (p) => Math.sin(p * Math.PI * 2) * 0.006),
+    ] },
+    { name: "walk", tracks: [
+      lift(a.pace, (p) => Math.abs(Math.sin(p * Math.PI)) * a.hop),
+      ...a.legs.map((leg, i) => turn(leg, cycle(a.pace, 8, (p) => [Math.sin((p + i * 0.5) * Math.PI * 2) * 0.55, 0, 0] as Euler))),
+      ...a.arms.map((arm, i) => turn(arm, cycle(a.pace, 8, (p) => [Math.sin((p + 0.5 + i * 0.5) * Math.PI * 2) * 0.5, 0, 0] as Euler))),
+    ] },
+  ];
+}
+
+/** A blow: the body draws back, then lunges (monsters without Kenney's rig). */
+export const lunge = (body: string): Clip => ({ name: "attack-melee-right", tracks: [turn(body, [[0, STILL], [0.7, [-0.45, 0, 0]], [0.9, [0.6, 0, 0]], [1.2, STILL]])] });
+
 /** A bird's clips: idle (looking round, a peck), and a two-footed hop for walking. */
 export function birdClips(a: { body: string; head: string; legs: readonly string[]; bodyY: number }): Clip[] {
   return [

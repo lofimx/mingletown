@@ -1,14 +1,15 @@
 # A quest (app/models/pali/quests/<id>.yml): steps, each finished by an NPC
 # (an event from Pali::Reply's closed list, which the server checks) or by
 # an action in the world. See goat.yml for the format. Pure: Pali::Quests
-# runs them.
+# runs them. A step may take several items (takes: a list), all at once, and
+# give coins as well as an item.
 class Pali::Quest
   DIR = Rails.root.join("app/models/pali/quests")
 
-  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :judge, :optional) do
+  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :coins, :judge, :optional) do
     def self.from(data)
       new(id: data.fetch("id"), npcs: Array(data["npcs"]).freeze, at: data["at"], tell: data["tell"], meanwhile: data["meanwhile"],
-          events: Array(data["events"]).freeze, action: data["action"], takes: data["takes"], gives: data["gives"],
+          events: Array(data["events"]).freeze, action: data["action"], takes: Array(data["takes"]).freeze, gives: data["gives"], coins: data.fetch("coins", 0),
           judge: data["judge"], optional: data["optional"] == true)
     end
 
@@ -19,7 +20,7 @@ class Pali::Quest
       return true if event["quest"] == quest && event["step"] == id
 
       case event["type"]
-      when "ask_for" then takes.present? && event["item"] == takes
+      when "ask_for" then takes.include?(event["item"])
       when "give_item" then gives.present? && event["item"] == gives
       else false
       end
@@ -54,6 +55,13 @@ class Pali::Quest
   end
 
   def index(step) = steps.index(step)
+
+  # What finishing it is remembered by, as item keys: what it gave to keep,
+  # else what it was all about; perhaps nothing.
+  def trophies
+    given, taken = steps.filter_map(&:gives), steps.flat_map(&:takes)
+    (given - taken).presence || taken
+  end
 
   def size = steps.size
 end

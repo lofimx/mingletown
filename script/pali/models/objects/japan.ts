@@ -45,6 +45,9 @@ export const meditationHall = (): Building => walkIn({ wall: "wall-cream", band:
 /** The dining hall: the old building, a dark green hipped roof on cream walls. */
 export const diningHall = (): Building => walkIn({ wall: "wall-cream", band: "roof-green", roof: "roof-green", frame: "sal-light", rise: 0.75, hipped: true });
 
+/** A guest house, 5 × 5 cells, walked into: cream walls and dark slats under blue-black tiles. */
+export const guestHouse = (): Building => walkIn({ wall: "wall-cream", band: "wood-slat", roof: "navy", frame: "wood-slat", size: [2, 2], rise: 0.85, hipped: true });
+
 /** One of a row of meditation cells in a long low cream building: a small room open at its front, with a cushion. */
 export function cell(): Part[] {
   return [block(1, 0.05, 0.94, "concrete", 0, 0, 0, 0.01), block(1, 0.6, 0.1, "wall-cream", 0, 0.05, -0.42, 0.01), ...[-0.46, 0.46].map((x) => block(0.08, 0.6, 0.94, "wall-cream", x, 0.05, 0, 0.01)), hull([[-0.5, 0.65, 0.5], [0.5, 0.65, 0.5], [-0.5, 0.65, -0.5], [0.5, 0.65, -0.5], [-0.5, 0.86, -0.5], [0.5, 0.86, -0.5]], "mint"),

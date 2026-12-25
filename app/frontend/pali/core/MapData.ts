@@ -1,10 +1,12 @@
 import type { Vec2 } from "../../framework/grid/types";
+import { parseItems, type Item } from "./Items";
 import { isLanguage, type LanguageCode } from "./Languages";
 
-export type EraKey = "ancient" | "modern";
+export type EraKey = "ancient" | "modern" | "dream";
+const ERAS: readonly string[] = ["ancient", "modern", "dream"];
 /** Where in the world (Pali::Region). */
-export type RegionKey = "india" | "quebec" | "france" | "japan";
-export const REGION_NAMES: Readonly<Record<RegionKey, string>> = { india: "India", quebec: "Québec", france: "France", japan: "Japan" };
+export type RegionKey = "india" | "quebec" | "france" | "japan" | "gallia";
+export const REGION_NAMES: Readonly<Record<RegionKey, string>> = { india: "India", quebec: "Québec", france: "France", japan: "Japan", gallia: "Gallia" };
 export const REGIONS = Object.keys(REGION_NAMES) as readonly RegionKey[];
 
 /** A model placed in one cell. rot is in quarter turns (0-3). */
@@ -17,6 +19,8 @@ export interface Placement {
 
 export interface ObjectPlacement extends Placement {
   readonly blocks: boolean;
+  /** In the way until this spell (an item key) is cast by it: core/Spells. */
+  readonly spell?: string;
 }
 
 /** Walking onto this cell takes you to another map. */
@@ -25,6 +29,13 @@ export interface Portal {
   readonly z: number;
   readonly to: string;
   readonly label: string;
+  /** A gate: what you must carry to go through. */
+  readonly needs: readonly Item[];
+}
+
+/** What +bag+ lacks to go through +portal+. */
+export function missingFor(portal: Portal, bag: readonly Item[]): Item[] {
+  return portal.needs.filter((n) => !bag.some((i) => i.key === n.key));
 }
 
 /** The place's own name, in canonical text, and its language (with its kana, in Japanese). */
@@ -52,8 +63,8 @@ export class MapData {
 
   static parse(json: unknown): MapData {
     const data = asRecord(json, "map");
-    const era = data.era;
-    if (era !== "ancient" && era !== "modern") throw new MapDataError("era must be ancient or modern");
+    if (!ERAS.includes(data.era as string)) throw new MapDataError(`era must be one of ${ERAS.join(", ")}`);
+    const era = data.era as EraKey;
     const region = (data.region ?? "india") as RegionKey;
     if (!REGIONS.includes(region)) throw new MapDataError(`region must be one of ${REGIONS.join(", ")}`);
     const spawn = asRecord(data.spawn, "spawn");
@@ -61,10 +72,11 @@ export class MapData {
     const objects = asArray(data.objects ?? [], "objects").map((o, i) => ({
       ...placement(o, `objects[${i}]`),
       blocks: asRecord(o, `objects[${i}]`).blocks !== false,
+      ...(typeof (o as Record<string, unknown>).spell === "string" ? { spell: (o as Record<string, unknown>).spell as string } : {}),
     }));
     const portals = asArray(data.portals ?? [], "portals").map((p, i) => {
       const r = asRecord(p, `portals[${i}]`);
-      return { x: asInt(r.x, `portals[${i}].x`), z: asInt(r.z, `portals[${i}].z`), to: asString(r.to, `portals[${i}].to`), label: asString(r.label, `portals[${i}].label`) };
+      return { x: asInt(r.x, `portals[${i}].x`), z: asInt(r.z, `portals[${i}].z`), to: asString(r.to, `portals[${i}].to`), label: asString(r.label, `portals[${i}].label`), needs: parseItems(r.needs) };
     });
     return new MapData(era, region, place(data.place), asInt(data.width, "width"), asInt(data.height, "height"),
       { x: asNumber(spawn.x, "spawn.x"), z: asNumber(spawn.z, "spawn.z") }, ground, objects, portals);

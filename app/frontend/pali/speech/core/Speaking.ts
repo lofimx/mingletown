@@ -121,6 +121,7 @@ export function worldChoice(speech: WorldSpeech, code: LanguageCode, webSpeech: 
 /** The welcome played on arrival, in the first language spoken there. */
 export function welcome(era: EraKey, region: RegionKey): Said {
   switch (region) {
+    case "gallia":
     case "quebec":
     case "france": return { text: "Bienvenue!", code: "fr" };
     case "japan": return { text: "ようこそ！", code: "ja", tokens: [{ text: "ようこそ", reading: "ようこそ", grammar: "interj." }, { text: "！", reading: null, grammar: null }] };

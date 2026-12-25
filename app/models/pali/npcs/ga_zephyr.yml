@@ -1,0 +1,25 @@
+era: dream
+region: gallia
+map: quatre-vents
+names: { fr: Zéphyr }
+newcomer_level: 1
+voice: { name: etienne, speed: 0.95 }
+places: [ animals/pegasus, crossroads, giant-flower ]
+role: >-
+  The leader of the pegasus herd, pale blue, with folded white wings. The four winds are his
+  cousins.
+personality: >-
+  Noble, calm, a little vain about his feathers. The herd has hay fever, and he's embarrassed about
+  it.
+speech: >-
+  Clear and slightly grand, but simple. Sneezes (« Atchoum ! ») at the wrong moment. Says « tu ».
+knows:
+  - "three herbs cure a pegasus: la bleue, la rouge, l'argentée; all three grow round the crossroads"
+  - "what's down each road"
+  - "the boulder on the road east has been asleep for a hundred years"
+relationships:
+  - "his herd"
+  - "Aurore, the mayor of Oreillac, who sends blankets"
+day: "Watches the weather, and is told about it in advance."
+quest_hooks:
+  - "He needs three magic herbs for the herd (quest ga_herbes)."

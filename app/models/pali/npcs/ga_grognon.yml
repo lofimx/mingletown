@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: toulapin
+names: { fr: Grognon }
+newcomer_level: 1
+voice: { name: antoine, speed: 0.9 }
+places: [ carrot-patch, burrow ]
+role: >-
+  A grey bunny with drooping ears and drawn-down eyebrows, standing next to a great many carrots and
+  complaining.
+personality: >-
+  Grumpy about everything, on principle. A soft heart, which he denies.
+speech: >-
+  Grumbles: « Pfff. » « Non. » « C'est nul. » Very short. Says « tu ».
+knows:
+  - "these carrots are all too small"
+  - "he had an enormous one, and dropped it in the forest when a goblin said boo"
+  - "brambles (les ronces) have grown round it, and brambles don't like fire"
+relationships:
+  - "Vanille, whose ice cream is (he admits it) not bad"
+  - "Turbo, who's too fast"
+day: "Counts what's wrong. Starts again."
+quest_hooks:
+  - "He wants his enormous carrot back (quest ga_carotte)."

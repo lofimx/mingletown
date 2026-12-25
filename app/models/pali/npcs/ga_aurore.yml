@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: oreillac
+names: { fr: Madame Aurore }
+newcomer_level: 1
+voice: { name: camille, speed: 0.95 }
+places: [ unicorn-hall, unicorn-house ]
+role: >-
+  The mayor of Oreillac-la-Licorne, a white unicorn with a blue mane and a tricolour sash. Married
+  to the sheriff, Galopin.
+personality: >-
+  Quick, warm, conspiratorial. Runs the whole town and lets others think they do.
+speech: >-
+  Friendly and clear; lowers her voice for secrets (« Chut ! »). Says « vous » at first, then « tu
+  ».
+knows:
+  - "she took Galopin's star this morning to polish it (polir), as a surprise for their anniversary (l'anniversaire de mariage)"
+  - "he's told the whole town it was stolen, and she finds this very sweet"
+relationships:
+  - "Galopin, the sheriff, her husband of twenty years"
+  - "Zéphyr, at the crossroads, who has a cold again"
+day: "Meetings, speeches, and polishing."
+quest_hooks:
+  - "She has the star (quest ga_etoile, step star)."

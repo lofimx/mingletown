@@ -1,4 +1,4 @@
-import { AnimationMixer, DoubleSide, Group, LoopOnce, Mesh, MeshBasicMaterial, RingGeometry, type AnimationAction } from "three";
+import { AnimationMixer, Box3, DoubleSide, Group, LoopOnce, Mesh, MeshBasicMaterial, RingGeometry, type AnimationAction } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { angleDelta } from "../../framework/grid/Movement";
 import type { PlayerState, Vec2 } from "../../framework/grid/types";
@@ -6,6 +6,8 @@ import type { ModelLibrary } from "../../framework/three/ModelLibrary";
 
 const TURN_RATE = 12; // radians/sec toward target facing
 const REMOTE_FOLLOW = 10; // remote players close 1/10 s of their gap per frame-second
+const LABEL_AT = 0.95; // over a person's head
+const ABOVE = 0.16; // of a label over a head
 const FADE = 0.2; // seconds to blend between standing and walking
 
 /**
@@ -28,6 +30,7 @@ export class Figure {
   /** Seated (to meditate) until they walk or get up. */
   private sitting = false;
   private readonly label: HTMLElement;
+  private readonly labelObject: CSS2DObject;
 
   constructor(readonly username: string, state: PlayerState, private readonly remote: boolean) {
     this.root.position.set(state.x, 0, state.z);
@@ -45,15 +48,18 @@ export class Figure {
     label.className = remote ? "pl-label" : "pl-label pl-label--self";
     label.textContent = state.username;
     this.label = label;
-    const labelObject = new CSS2DObject(label);
-    labelObject.position.set(0, 0.95, 0);
-    this.root.add(labelObject);
+    this.labelObject = new CSS2DObject(label);
+    this.labelObject.position.set(0, LABEL_AT, 0);
+    this.root.add(this.labelObject);
   }
 
   /** Loads the body (the label and ring show meanwhile, and stay if it can't be loaded). */
   async load(library: ModelLibrary, model: string): Promise<void> {
     try {
       const { object, animations } = await library.instance(model);
+      // Someone much taller or shorter than a person (a unicorn, a bunny) wears their name over their own head.
+      const top = new Box3().setFromObject(object).max.y;
+      if (Number.isFinite(top) && Math.abs(top + ABOVE - LABEL_AT) > 0.12) this.labelObject.position.y = Math.max(0.55, top + ABOVE);
       this.root.add(object);
       this.mixer = new AnimationMixer(object);
       this.mixer.addEventListener("finished", (e) => {
@@ -74,7 +80,7 @@ export class Figure {
   setState(x: number, z: number, facing: number): void {
     this.target = { x, z };
     this.targetFacing = facing;
-    if (!this.remote) this.root.position.set(x, 0, z);
+    if (!this.remote) this.root.position.set(x, this.root.position.y, z);
   }
 
   setMoving(moving: boolean): void {
@@ -100,14 +106,23 @@ export class Figure {
 
   /** Sits down (Kenney's sit clip, held), or stands up again; walking also stands you up. */
   setSitting(on: boolean): void {
+    this.hold(on, "sit", 0);
+  }
+
+  /** Lies down in a bed +height+ off the ground (the clip that lies on its back, held), or gets up. */
+  setLying(on: boolean, height = 0): void {
+    this.hold(on, "die", height);
+  }
+
+  private hold(on: boolean, clip: string, height: number): void {
     this.sitting = on;
-    const sit = this.clips.get("sit");
-    if (on && sit) {
-      sit.setLoop(LoopOnce, 1);
-      sit.clampWhenFinished = true; // stay seated
-      this.gesturing = null;
-      this.play("sit", true);
-    }
+    this.root.position.y = on ? height : 0;
+    const action = this.clips.get(clip);
+    if (!on || !action) return;
+    action.setLoop(LoopOnce, 1);
+    action.clampWhenFinished = true; // stay so
+    this.gesturing = null;
+    this.play(clip, true);
   }
 
   get seated(): boolean {
@@ -147,7 +162,7 @@ export class Figure {
     const d = angleDelta(this.root.rotation.y, this.targetFacing);
     this.root.rotation.y += Math.sign(d) * Math.min(Math.abs(d), TURN_RATE * dt);
     if (this.moving) this.gesturing = null;
-    if (this.moving) this.sitting = false;
+    if (this.moving && this.sitting) this.hold(false, "", 0);
     if (!this.gesturing && !this.sitting) this.play(this.moving && !still ? "walk" : "idle");
     this.mixer?.update(dt);
   }

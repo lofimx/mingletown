@@ -23,7 +23,7 @@ module Pali
                    "tell people your name, and don't worry about mistakes. The menu can write Japanese in rōmaji.",
         "day" => "The day at the centre: the bell at 4:00, breakfast (chōshoku) at 6:30, lunch (chūshoku) at 11:00, tea at 5:00. " \
                  "Outdoor shoes stay on the shelf by each door.",
-        "village" => "Mutsuzawa. Speak Japanese (or Pali)! The centre is up the lane to the north.",
+        "village" => "Mutsuzawa. Speak Japanese (or Pali)! The centre is up the lane to the north. There's a futon at the guest house, by the lane.",
         "mobara" => "The bus to Mobara station, for Tokyo. (For later.)"
       }.freeze
 
@@ -49,7 +49,7 @@ module Pali
         CC.....................C
         C.......f..............C
         C.......f...........g..C
-        C..c....c.............cC
+        C.......c.............cC
         CCCCCCCCCCCC.CCCCCCCCCCC
       ART
       ADICCA_LEGEND = { "C" => "cedar", "f" => "slat-fence", "c" => "camellia", "g" => "getabako" }.freeze
@@ -89,10 +89,12 @@ module Pali
         b.hall("dining-hall-adicca", 19, 12, rot: 0, back: "kitchen", rows: "dining-table", floor: "ground/wood-floor")
         [ [ 4, 3 ], [ 20, 3 ] ].each { |x, z| b.big("dormitory", x, z, 3, 1) }
         [ [ 4, 7 ], [ 20, 6 ] ].each { |x, z| b.big("round-garden", x, z, 3, 3) }
-        [ [ 2, 11 ], [ 4, 11 ], [ 2, 14 ], [ 4, 14 ], [ 19, 9 ], [ 21, 9 ] ].each { |x, z| b.object("servers-cottage", x, z) }
+        [ [ 2, 10 ], [ 4, 10 ], [ 19, 9 ], [ 21, 9 ] ].each { |x, z| b.object("servers-cottage", x, z) }
         b.object("car-small", 14, 12, rot: 1)
         b.sign(11, 15, SIGNS["speak"])
         b.sign(13, 12, SIGNS["day"])
+        b.hall("guest-house-jp", 4, 14, rot: 1, floor: "ground/wood-floor")
+        b.object("futon", 3, 15)
         b.npcs(NPCS["adicca"])
         b.portal(*ADICCA_ROAD, to: "mutsuzawa", label: "Mutsuzawa", arrive: [ MUTSUZAWA_ROAD[0], MUTSUZAWA_ROAD[1] + 1 ])
         b.map_data(era: "modern", region: "japan", place: "Dhamma Adicca", spawn: [ 12, 15 ])
@@ -109,7 +111,9 @@ module Pali
         (13..18).each { |x| b.ground("ground/gravel-jp", x, 8) } # the konbini's forecourt
         b.art(MUTSUZAWA, MUTSUZAWA_LEGEND)
         b.big("konbini", 15, 6, 3, 2)
-        [ [ 2, 4 ], [ 7, 5 ] ].each { |x, z| b.big("house-jp", x, z, 2, 2) }
+        b.big("house-jp", 2, 4, 2, 2)
+        b.hall("guest-house-jp", 8, 4, rot: 0, floor: "ground/wood-floor")
+        b.object("futon", 7, 3)
         b.big("house-jp", 5, 14, 2, 2, rot: 2)
         b.object("torii", 21, 6)
         b.object("kei-truck", 10, 7, rot: 1)

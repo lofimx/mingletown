@@ -8,7 +8,10 @@
 #   - something it's done to in the world (take) lies within reach;
 #   - what it takes can be had: an earlier step or another quest gives it,
 #     or something on a map does.
-# The quest's starters must be reachable too. Returns the problems, in
+# In the dream realm the way itself depends on quests: gates need items and
+# some things in the way need spells. So it's walked in rounds (explore):
+# what can be reached and done so far gives items, which open more, until
+# nothing changes. The quest's starters must be reachable too. Returns the problems, in
 # English (none: every quest can be finished).
 #
 # What NPCs talk about is checked the same way (#persona_problems): each
@@ -21,12 +24,12 @@ module Pali::QuestCheck
   module_function
 
   def problems(maps:, home:, quests: Pali::Quest.all)
-    walkable = reachable(maps, home)
+    walkable = explore(maps, home, quests)
     quests.flat_map { quest_problems(it, maps, walkable, quests) }
   end
 
   def persona_problems(maps:, home:, personas: Pali::Persona.all)
-    walkable = reachable(maps, home)
+    walkable = explore(maps, home)
     personas.flat_map do |persona|
       data = maps[persona.map] or next [ "#{persona.id}: no map #{persona.map}" ]
       found = stands?(persona.id, persona.at, { persona.map => data }, walkable) ? [] : [ "#{persona.id} can't be reached#{" inside the #{persona.at}" if persona.at}" ]
@@ -39,30 +42,66 @@ module Pali::QuestCheck
     (data["objects"] + data["ground"]).any? { |o| o["model"] == model && cells.any? { |x, z| [ (x - o["x"]).abs, (z - o["z"]).abs ].max <= 2 } }
   end
 
-  # Every cell a player can stand on, by map, starting from +home+'s spawn.
-  def reachable(maps, home)
+  # Every cell a player can come to stand on, by map, starting from +home+'s
+  # spawn, doing whatever quests they can as they go.
+  def explore(maps, home, quests = Pali::Quest.all)
+    items = Set[]
+    loop do
+      walkable = reachable(maps, home, items)
+      more = items | had(maps, walkable, quests, items)
+      return walkable if more == items
+
+      items = more
+    end
+  end
+
+  # The items to be had from +walkable+, holding +items+ (or having held them).
+  def had(maps, walkable, quests, items)
+    lying = maps.flat_map { |slug, data| data["objects"].select { it["item"] && in_reach?(walkable[slug], it, "take") }.map { it["item"] } }
+    given = quests.flat_map do |quest|
+      done = quest.steps.take_while do |step|
+        step.optional || ((step.takes - items.to_a).empty? && (step.action ? lying.include?(step.gives) : step.npcs.any? { stands?(it, step.at, maps, walkable) }))
+      end
+      done.filter_map(&:gives)
+    end
+    (lying + given).to_set
+  end
+
+  # Every cell a player can stand on, by map, starting from +home+'s spawn, with +items+.
+  def reachable(maps, home, items = Set[])
     seen = Hash.new { |h, k| h[k] = Set.new }
+    open = maps.transform_values { open_cells(it, items) }
+    ways = maps.transform_values { ways_on(maps, it) }
     queue = [ [ home, maps.fetch(home)["spawn"].values_at("x", "z") ] ]
     while (slug, cell = queue.shift)
       data = maps[slug] or next
-      next unless open_cells(data).include?(cell) && seen[slug].add?(cell)
+      next unless open[slug].include?(cell) && seen[slug].add?(cell)
 
       x, z = cell
       STEPS.each { |dx, dz| queue << [ slug, [ x + dx, z + dz ] ] }
-      data["portals"].each { |p| queue << [ p["to"], p["arrive"].values_at("x", "z") ] if [ p["x"], p["z"] ] == cell }
-      data["objects"].each do |o|
-        ways = Pali::Travel.ways(o)
-        next if ways.empty? || !Framework::Reach.within?({ "x" => x, "z" => z }, o["x"], o["z"])
-
-        ways.each { |t| queue << [ t["to"], t["arrive"].values_at("x", "z") ] }
-      end
+      data["portals"].each { |p| queue << [ p["to"], p["arrive"].values_at("x", "z") ] if [ p["x"], p["z"] ] == cell && (Array(p["needs"]) - items.to_a).empty? }
+      ways[slug].each { |o, to| to.each { |t| queue << [ t["to"], t["arrive"].values_at("x", "z") ] } if Framework::Reach.within?({ "x" => x, "z" => z }, o["x"], o["z"]) }
     end
     seen
   end
 
-  def open_cells(data)
-    @open ||= {}.compare_by_identity
-    @open[data] ||= data["ground"].map { [ it["x"], it["z"] ] }.to_set - data["objects"].select { it["blocks"] }.map { [ it["x"], it["z"] ] }
+  # The objects that take you elsewhere (places to meditate, beds), each with where to.
+  def ways_on(maps, data)
+    data["objects"].map { [ it, Pali::Travel.ways(it) + asleep(maps, data, it) ] }.reject { it[1].empty? }
+  end
+
+  # Where a bed leads the first time: to its twin, else into the dream realm's beginning.
+  def asleep(maps, data, object)
+    return [] unless Pali::Catalogue.model(object["model"])&.use == "sleep"
+    return [ object["twin"] ] if object["twin"]
+
+    start = maps[Pali::Dreams::START]
+    data["era"] == "dream" || start.nil? ? [] : [ { "to" => Pali::Dreams::START, "arrive" => start["spawn"] } ]
+  end
+
+  # The cells with ground and nothing in the way; a spell among +items+ clears what waits for it.
+  def open_cells(data, items = Set[])
+    data["ground"].map { [ it["x"], it["z"] ] }.to_set - data["objects"].select { it["blocks"] && !items.include?(it["spell"]) }.map { [ it["x"], it["z"] ] }
   end
 
   def quest_problems(quest, maps, walkable, quests)
@@ -75,7 +114,7 @@ module Pali::QuestCheck
         found << "#{at}: none of #{step.npcs.join(', ')} can be reached#{" inside the #{step.at}" if step.at}"
       end
       found << "#{at}: nothing to #{step.action} gives #{step.gives}" if step.action && !source?(step.gives, era_maps, walkable)
-      found << "#{at}: nothing gives #{step.takes} to bring" if step.takes && !obtainable?(step.takes, quest, i, quests, maps, walkable)
+      step.takes.reject { obtainable?(it, quest, i, quests, maps, walkable) }.each { found << "#{at}: nothing gives #{it} to bring" }
     end
     found
   end

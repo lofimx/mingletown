@@ -5,7 +5,7 @@ class Pali::CatalogueTest < ActiveSupport::TestCase
     Pali::Catalogue.models.each_value do |m|
       assert m.name.present?, m.key
       assert_not_empty m.eras, m.key
-      assert (m.eras - %w[ ancient modern ]).empty?, m.key
+      assert (m.eras - %w[ ancient modern dream ]).empty?, m.key
       next unless m.drawn?
 
       assert Pali::Catalogue::ASSETS.join("#{m.key}.glb").file?, "#{m.key}: run script/pali/build_models.ts"
@@ -18,8 +18,8 @@ class Pali::CatalogueTest < ActiveSupport::TestCase
     end
   end
 
-  test "every item has its word in every language" do
-    Pali::Catalogue.items.each_value { assert_words it.key, it.words, Pali::Language.all }
+  test "every item has its word in every language, and a dream one in those of the dream" do
+    Pali::Catalogue.items.each_value { assert_words it.key, it.words, it.carried.keys == [ "dream" ] ? [ Pali::Language.fetch("fr") ] : Pali::Language.all }
   end
 
   # +words+: one in each of +languages+ (and the reading of a Japanese one); French may differ by country.

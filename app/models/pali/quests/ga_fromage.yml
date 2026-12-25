@@ -1,0 +1,20 @@
+# The cheese (Lapin-Perdu, the square): choosing between two adjectives.
+era: dream
+region: gallia
+name: "Which cheese?"
+starts: [ ga_tomme ]
+done: >-
+  The learner chose a cheese, and chose well. Madame Tomme approves of them.
+steps:
+  - id: choose
+    npcs: [ ga_tomme ]
+    gives: fromage
+    events: [ give_item, step_done ]
+    tell: >-
+      If the learner wants cheese, make them choose, one simple question at a time, showing the
+      cheeses as you name them: petit ou grand ? doux ou fort ? Once they've chosen (one word is
+      enough), congratulate them on their excellent taste, give them a piece, and add the event
+      give_item with item "fromage".
+    judge: >-
+      The learner chose a cheese with at least one word: petit, grand, doux, fort, bleu, « celui-là
+      », or similar.

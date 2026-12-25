@@ -61,9 +61,9 @@ describe("characters", () => {
     }
   });
 
-  it("has a character for every persona", async () => {
+  it("has a character for every human persona (creatures.test.ts has the rest)", async () => {
     const { readdirSync } = await import("node:fs");
-    const personas = readdirSync("app/models/pali/npcs").map((f) => f.replace(/\.yml$/, "")).sort();
+    const personas = readdirSync("app/models/pali/npcs").map((f) => f.replace(/\.yml$/, "")).filter((id) => !id.startsWith("ga_")).sort();
     expect(Object.keys(NPCS).sort()).toEqual(personas);
   });
 });

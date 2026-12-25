@@ -25,19 +25,25 @@ import { keysToWorldDirection } from "../framework/three/core/ScreenDirection";
 import { Announcer } from "../framework/ui/Announcer";
 import { ConnectionNotice } from "../framework/ui/ConnectionNotice";
 import type { RosterPanel } from "../framework/ui/RosterPanel";
+import { icon } from "../framework/ui/icons";
 import { SignDialog } from "../framework/ui/SignDialog";
 import { CallSession, type VideoMode } from "../framework/video/CallSession";
 import { arrival } from "./core/Arrival";
 import catalogue from "./core/catalogue.json";
 import { hallAt, hallSizes, hallsIn, type Hall } from "./core/Halls";
 import { ModelLibrary } from "../framework/three/ModelLibrary";
+import { Dreamland, nearestOf } from "./Dreamland";
 import { gestureClip, type Line } from "./core/Conversation";
-import type { LanguageCode } from "./core/Languages";
+import { LANGUAGE_NAMES, type LanguageCode } from "./core/Languages";
 import { VOICE_KEY, voiceOn, welcome, type WorldSpeech } from "./speech/core/Speaking";
+import { FanfarePlayer } from "./speech/FanfarePlayer";
 import { Ears, WorldVoice } from "./speech/WorldVoice";
-import { bagAfter, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
-import { MapData, type EraKey } from "./core/MapData";
+import { bagAfter, found, itemPhrase, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
+import { fanfare } from "./core/Fanfare";
+import { MapData, missingFor, type EraKey, type Portal } from "./core/MapData";
 import { meditationPlaces, nearestWay, type MeditateChoice, type MeditationPlace } from "./core/Meditation";
+import { parseMonsters } from "./core/Monsters";
+import { obstacleWords, spellsIn } from "./core/Spells";
 import type { Scripts } from "./core/ScriptChoice";
 import { parseWords } from "./core/Words";
 import { catalogueWord, plainName, written, type Writing } from "./core/Writing";
@@ -48,8 +54,18 @@ import { VoiceChoice } from "./ui/VoiceChoice";
 import { ConversationPanel, nameIn, npcOf, type Npc } from "./ui/ConversationPanel";
 import { drawWritten } from "./ui/drawWritten";
 import { MeditateDialog } from "./ui/MeditateDialog";
+import { celebrated, QuestCard } from "./ui/QuestCard";
+import { SleepDialog, type SleepChoice } from "./ui/SleepDialog";
+import { SpellBook } from "./ui/SpellBook";
 import { SCRIPT_EVENT, ScriptSwitch } from "./ui/ScriptSwitch";
 import { WordsDialog } from "./ui/WordsDialog";
+
+/** How the page greets you after sleeping (GameConfig.slept). */
+const ARRIVALS = {
+  asleep: "You're dreaming.",
+  awake: "You wake up.",
+  fainted: "Out of hearts! You wake up in the village, with everything you had.",
+} as const;
 
 const HALL_SIZES = hallSizes(catalogue.models);
 
@@ -76,6 +92,10 @@ export interface GameConfig {
   readonly bag: unknown;
   /** They arrived by meditating (they open their eyes here). */
   readonly meditated: boolean;
+  /** They arrived by falling asleep, by waking up from a dream, or by running out of hearts in one. */
+  readonly slept: "asleep" | "awake" | "fainted" | null;
+  /** Gold coins they have. */
+  readonly coins: number;
   /** The browser voices NPCs may speak with (Pali::Speech::Config#to_world, parsed). */
   readonly speech: WorldSpeech;
   /** Where push-to-talk sends what it hears, and the longest clip; none if listening isn't available. */
@@ -83,6 +103,7 @@ export interface GameConfig {
 }
 
 const NOTE_MS = 5000;
+const BED_HEIGHT = 0.24; // what lies in a bed lies this high (script/pali/models)
 const FADE_MS = 1500; // the slow fade between times (none under reduced motion)
 
 
@@ -96,7 +117,9 @@ const HEARTBEAT_MS = 15_000;
  * meditate (MeditateDialog), and at a place that opens onto another time,
  * open your eyes there; take things (Kāḷī, led on her rope, follows you:
  * Follower); see what you carry (the menu's Bag) and the words you've met
- * (WordsDialog). Quest steps are told as notes, in the conversation if it's
+ * (WordsDialog). You can fall asleep in a bed (SleepDialog), into the dream
+ * realm and out of it; its gates, fights and magic are Dreamland's. A
+ * finished quest gets a fanfare and its card (QuestCard). Quest steps are told as notes, in the conversation if it's
  * open.
  */
 export class PaliGame {
@@ -149,6 +172,16 @@ export class PaliGame {
   private words!: WordsDialog;
   /** Where you sit, while the meditation dialog is open. */
   private seat: MapUsable | null = null;
+  private sleeping!: SleepDialog;
+  private bed: MapUsable | null = null;
+  /** The dream realm's monsters and magic (null in the waking world). */
+  private dream: Dreamland | null = null;
+  private spells: SpellBook | null = null;
+  /** What's gone from this map for you: cells ("x,z") cleared by a spell, or whose thing you took. */
+  private readonly gone = new Set<string>();
+  private quests!: QuestCard;
+  private readonly fanfares = new FanfarePlayer();
+  private coins: number;
   private note!: HTMLElement;
   private noteTimer = 0;
 
@@ -159,6 +192,7 @@ export class PaliGame {
     private readonly overlay: HTMLElement,
   ) {
     this.facing = config.player.facing;
+    this.coins = config.coins;
     this.writing = { ...config.writing, ...ScriptSwitch.current() };
     this.library = new ModelLibrary(config.assetsUrl);
     this.speaker.follow(this.media);
@@ -183,6 +217,9 @@ export class PaliGame {
     this.sources = itemSources(mapData.usables);
     this.meditation = new MeditateDialog(this.root);
     this.meditation.onChoose = (choice) => this.meditated(choice);
+    this.sleeping = new SleepDialog(this.root, this.map.era === "dream");
+    this.sleeping.onChoose = (choice) => this.slept(choice);
+    this.quests = new QuestCard(this.root, this.config.assetsUrl);
     this.words = new WordsDialog(this.root, this.writing, () => this.performAction("words", {}));
     this.words.dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
     this.note = document.createElement("div");
@@ -195,12 +232,14 @@ export class PaliGame {
     document.addEventListener(SCRIPT_EVENT, (e) => this.rewrite((e as CustomEvent<Scripts>).detail));
     this.keyboard.onAction = (action) => {
       if (action === "use") this.actions.use();
+      else this.dream?.attack();
     };
     this.describeCanvas();
     await this.view.addMap(this.map, this.library);
     this.view.add(this.callLines.root);
     this.addPortalLabels();
     this.addNpcs(mapData.usables);
+    if (this.map.era === "dream") this.dreamUp(mapData.monsters);
 
     const start = this.walk.canOccupy(this.config.player.x, this.config.player.z) ? this.config.player : { ...this.config.player, ...this.map.spawn };
     this.self = this.figureFor(start, false);
@@ -212,7 +251,8 @@ export class PaliGame {
     this.syncFollower();
     this.view.render();
     this.hideOverlay();
-    if (this.config.meditated) this.fade(false); // opening your eyes
+    if (this.config.meditated || this.config.slept) this.fade(false); // opening your eyes
+    if (this.config.slept === "fainted") this.showNote([ARRIVALS.fainted], []);
 
     // Start keyboard users in the world. The camera and mic are asked for when a call starts (MediaGate).
     this.view.canvas.focus({ preventScroll: true });
@@ -226,13 +266,15 @@ export class PaliGame {
 
   /** A short welcome in the first language spoken here: it loads the voice before the first reply, and plays if voices are on (pali/speech/WorldVoice). */
   private welcome(): void {
-    let on = true;
+    void this.voice.welcome(welcome(this.map.era, this.map.region), this.voicesOn()).then((how) => { this.root.dataset.welcome = how; });
+  }
+
+  private voicesOn(): boolean {
     try {
-      on = voiceOn(window.localStorage.getItem(VOICE_KEY));
+      return voiceOn(window.localStorage.getItem(VOICE_KEY));
     } catch {
-      // Storage refused: voices are on.
+      return true; // storage refused
     }
-    void this.voice.welcome(welcome(this.map.era, this.map.region), on).then((how) => { this.root.dataset.welcome = how; });
   }
 
   private figureFor(p: PlayerState, remote: boolean): Figure {
@@ -294,6 +336,7 @@ export class PaliGame {
     if (msg.type === "conversation" && Number.isInteger(msg.level)) { // Japanese: how much of it they read by now
       this.rewrite({ reader: { level: msg.level as number, known: new Set(Array.isArray(msg.known) ? msg.known.map(String) : []) } });
     }
+    if (this.dream?.receive(msg)) return;
     if (this.talk.receive(msg) || this.actions.receive(msg) || this.signs.receive(msg)) return;
     switch (msg.type) {
       case "roster":
@@ -323,7 +366,7 @@ export class PaliGame {
       }
       case "took": { // into the bag, for no quest
         const item = parseItem(msg.item);
-        if (item) this.questStep({ quest: "", step: "", done: false, given: [item], taken: [], by: null });
+        if (item) this.questStep(found(item));
         return;
       }
       case "not_taken": {
@@ -333,7 +376,7 @@ export class PaliGame {
         return;
       }
       case "travel":
-        if (typeof msg.to === "string") this.timeTravel(msg.to);
+        if (typeof msg.to === "string") this.timeTravel(msg.to, typeof msg.sleep === "string" ? msg.sleep : null);
         return;
       case "words":
         this.words.show(parseWords(msg));
@@ -361,7 +404,8 @@ export class PaliGame {
     const map = this.config.mapName;
     if (!this.rosterLoaded) {
       this.rosterLoaded = true;
-      this.announcer.say(`${this.config.meditated ? "You open your eyes. " : ""}${arrival(this.placeName(), this.config.period, others(next))}`);
+      const how = this.config.meditated ? "You open your eyes. " : this.config.slept ? `${ARRIVALS[this.config.slept]} ` : "";
+      this.announcer.say(`${how}${arrival(this.placeName(), this.config.period, others(next))}`);
       return;
     }
     const { joined, left } = this.roster.changesTo(next);
@@ -413,6 +457,7 @@ export class PaliGame {
     this.follower?.update(this.self.position, this.facing, dt, still);
     for (const figure of this.figures.values()) figure.update(dt, still);
     for (const { figure } of this.npcs.values()) figure.update(dt, still);
+    if (!this.leaving) this.dream?.update(dt, still);
     this.self.update(dt, still);
     this.call.tick(this.self.position, this.roster);
     this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
@@ -472,7 +517,15 @@ export class PaliGame {
 
     const [watch, portal] = this.portals.observe(to, this.map);
     this.portals = watch;
-    if (portal) this.travel(portal.to);
+    if (portal) this.goThrough(portal);
+  }
+
+  /** Through a portal, unless it's a gate and you lack something it needs: then you're told what. */
+  private goThrough(portal: Portal): void {
+    const missing = missingFor(portal, this.bag);
+    if (missing.length === 0) return this.travel(portal.to);
+    this.path = PathFollower.idle;
+    this.showNote([`The way to ${portal.label} is closed. You need ${missing.map(itemPhrase).join(" and ")}.`], missing.map((i) => i.picture));
   }
 
   /**
@@ -485,11 +538,21 @@ export class PaliGame {
     if (action === "use") { // sitting to meditate needs no server
       const usable = this.actions.at(data.x as number, data.z as number);
       if (usable?.kind === "meditate") return this.sitAt(usable);
+      if (usable?.kind === "sleep") return this.lieDown(usable);
+      if (usable?.kind === "enchanted") return this.enchanted(usable);
     }
     if (!this.subscription) return;
     if (!this.connection.online) return this.connection.refuse();
     const at = this.self.position;
     this.subscription.perform(action, { ...data, at: { x: at.x, z: at.z, facing: this.facing } });
+  }
+
+  /** Turns to look at a point, near or far. */
+  private lookAt(at: Vec2): void {
+    const from = this.self.position;
+    if (Math.hypot(at.x - from.x, at.z - from.z) < 0.01) return;
+    this.facing = facingFor({ x: at.x - from.x, z: at.z - from.z });
+    this.self.setState(from.x, from.z, this.facing);
   }
 
   /** Turns to face a neighbouring cell (to use what's on it). */
@@ -513,9 +576,12 @@ export class PaliGame {
       const portal = target.closest<HTMLButtonElement>("[data-portal-to]");
       const time = target.closest<HTMLButtonElement>("[data-travel-to]");
       const words = target.closest("[data-words-open]");
-      if (!portal && !time && !words) return;
+      const bed = target.closest("[data-sleep]");
+      if (!portal && !time && !words && !bed) return;
       menu.hidePopover();
-      if (portal) this.travel(portal.dataset.portalTo!);
+      const way = portal && this.map.portals.find((p) => p.to === portal.dataset.portalTo);
+      if (way) this.goThrough(way);
+      else if (bed) this.goUse(nearestOf(this.actions.all(), "sleep", this.self.position));
       else if (time) this.goSit(time.dataset.travelTo!);
       else this.words.open();
     });
@@ -524,7 +590,11 @@ export class PaliGame {
   /** Walks to the nearest place that opens onto +to+'s time, and sits there. */
   private goSit(to: string): void {
     const place = nearestWay(this.places, to, this.self.position);
-    const usable = place && this.actions.at(place.x, place.z);
+    this.goUse(place && this.actions.at(place.x, place.z));
+  }
+
+  /** Walks to +usable+ and uses it. */
+  private goUse(usable: MapUsable | null | undefined): void {
     if (!usable) return;
     if (inReach(this.self.position, usable)) return this.actions.useAt(usable);
     this.announcer.say(`Walking to the ${usable.name}.`);
@@ -564,11 +634,70 @@ export class PaliGame {
     this.view.canvas.focus({ preventScroll: true });
   }
 
+  /** Lies down in the bed at +usable+, and asks whether to fall asleep. */
+  private lieDown(usable: MapUsable): void {
+    this.path = PathFollower.idle;
+    this.pendingUse = null;
+    const placed = this.map.objects.find((o) => o.x === usable.x && o.z === usable.z);
+    if (placed && this.walk.canOccupy(usable.x, usable.z)) {
+      this.facing = (placed.rot * Math.PI) / 2;
+      this.self.setState(usable.x, usable.z, this.facing);
+      this.self.setLying(true, placed.model.startsWith("bed") ? BED_HEIGHT : 0.08);
+    } else this.faceTowards(usable);
+    this.bed = usable;
+    this.sleeping.open();
+  }
+
+  private slept(choice: SleepChoice): void {
+    const bed = this.bed;
+    this.bed = null;
+    if (choice === "sleep" && bed) {
+      this.announcer.say("Your eyes close…");
+      this.performAction("sleep", { x: bed.x, z: bed.z });
+    } else {
+      this.self.setLying(false);
+      this.announcer.say("You get up.");
+    }
+    this.view.canvas.focus({ preventScroll: true });
+  }
+
+  /** The dream realm's monsters, magic and hearts. */
+  private dreamUp(monsters: unknown): void {
+    const language = this.config.languages[0];
+    this.spells = new SpellBook(this.root, this.config.assetsUrl, language, LANGUAGE_NAMES[language], (item) => item.words[language] ?? item.name, this.ears());
+    this.spells.dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
+    const game = this;
+    this.dream = new Dreamland(this.root, this.announcer, this.view, this.spells, {
+      get figure() { return game.self; },
+      get bag() { return game.bag; },
+      get walk() { return game.walk; },
+      face: (at) => this.lookAt(at),
+      perform: (action, data) => this.performAction(action, data),
+      note: (sentences) => this.showNote(sentences, []),
+      remove: (x, z) => this.removeFromMap(x, z),
+    }, parseMonsters(monsters), this.library, language);
+  }
+
+  /** Something in the way that a spell clears: what it is, and the spell book if you know any. */
+  private enchanted(usable: MapUsable): void {
+    const wants = this.map.objects.find((o) => o.x === usable.x && o.z === usable.z)?.spell;
+    const spell = this.bag.find((i) => i.key === wants);
+    this.dream?.approach(obstacleWords(`the ${usable.name}`, spell, spell?.words[this.config.languages[0]] ?? null), spellsIn(this.bag).length > 0);
+  }
+
+  /** A spell cleared what was on a cell, or you took what lay there: it's gone, for you, and no longer in the way. */
+  private removeFromMap(x: number, z: number): void {
+    this.gone.add(`${x},${z}`);
+    this.view.setObjectShown(x, z, false);
+    this.walk = Walkability.fromMap({ width: this.map.width, height: this.map.height, ground: this.map.ground, objects: this.map.objects.filter((o) => !this.gone.has(`${o.x},${o.z}`)) });
+    this.actions.setUsables(this.actions.all().filter((u) => u.x !== x || u.z !== z));
+  }
+
   /** The server agreed: a slow fade (none under reduced motion), and you open your eyes on +to+. */
-  private timeTravel(to: string): void {
+  private timeTravel(to: string, sleep: string | null = null): void {
     if (this.leaving) return;
     this.leaving = true;
-    this.fade(true, () => window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(to)}?from=${encodeURIComponent(this.config.mapSlug)}`));
+    this.fade(true, () => window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(to)}?${sleep ? `sleep=${encodeURIComponent(sleep)}` : `from=${encodeURIComponent(this.config.mapSlug)}`}`));
   }
 
   /** Fades the world to light (+out+) and then calls +done+, or back in from light; at once under reduced motion. */
@@ -597,14 +726,27 @@ export class PaliGame {
   /** A quest step finished (or something taken): the bag changes, and you're told (in the conversation, if it's open). */
   private questStep(outcome: QuestOutcome): void {
     this.bag = bagAfter(this.bag, outcome);
+    this.coins += outcome.coins;
+    if (this.map.era === "dream" && !outcome.by) { // you took it: it's gone from the map for good
+      for (const source of this.sources.filter((s) => outcome.given.some((i) => i.key === s.item))) this.removeFromMap(source.x, source.z);
+    }
     this.renderBag();
     this.syncFollower();
     const npc = outcome.by ? this.npcs.get(outcome.by)?.npc : undefined;
     const by = npc ? this.plainNameOf(npc) : null;
     const sentences = outcomeWords(outcome, by);
     const pictures = [...outcome.taken, ...outcome.given].map((i) => i.picture);
+    if (outcome.done && outcome.name) sentences.push(celebrated(outcome.name, outcome.trophies, outcome.coins));
     if (this.talk.isOpen) this.talk.note(sentences, pictures);
     else this.showNote(sentences, pictures);
+    if (outcome.done && outcome.name) this.celebrate(outcome.name, outcome);
+  }
+
+  /** A quest finished: a fanfare in the music of the language spoken here (if voices are on), and its card. */
+  private celebrate(name: string, { trophies, coins }: QuestOutcome): void {
+    this.quests.show(name, trophies, coins);
+    if (this.voicesOn()) void this.fanfares.play(fanfare(this.config.languages[0]));
+    if (!this.reducedMotion.matches) this.self.gesture("emote-yes");
   }
 
   /** A note at the bottom of the screen for a few seconds, and said. */
@@ -649,7 +791,19 @@ export class PaliGame {
       li.append(Object.assign(document.createElement("span"), { className: "mt-sr-only", textContent: ` (${item.name})` }));
       return li;
     }));
-    if (empty) empty.hidden = this.bag.length > 0;
+    if (this.coins > 0) {
+      const li = Object.assign(document.createElement("li"), { className: "pl-bag__item", title: "gold coins" });
+      li.dataset.coins = String(this.coins);
+      li.append(icon("coin", "pl-bag__coin"), Object.assign(document.createElement("span"), { className: "pl-bag__word", textContent: String(this.coins) }),
+        Object.assign(document.createElement("span"), { className: "mt-sr-only", textContent: this.coins === 1 ? " gold coin" : " gold coins" }));
+      list.prepend(li);
+    }
+    if (empty) empty.hidden = this.bag.length > 0 || this.coins > 0;
+    this.spells?.setSpells(spellsIn(this.bag));
+    for (const button of this.root.querySelectorAll<HTMLElement>(".pl-portal")) {
+      const gate = this.map.portals.find((p) => p.to === button.dataset.portal && p.needs.length > 0);
+      if (gate) this.drawGate(button, gate);
+    }
   }
 
   /** What you carry that follows you, follows you; and what you took isn't where you took it from. */
@@ -663,7 +817,7 @@ export class PaliGame {
       this.follower.dispose();
       this.follower = null;
     }
-    for (const source of this.sources) this.view.setObjectShown(source.x, source.z, !this.bag.some((i) => i.key === source.item));
+    for (const source of this.sources) this.view.setObjectShown(source.x, source.z, !this.gone.has(`${source.x},${source.z}`) && !this.bag.some((i) => i.key === source.item));
   }
 
   /**
@@ -678,7 +832,7 @@ export class PaliGame {
     canvas.dataset.actionKeys = "";
     const keys = this.keyboard.letters ? "arrow keys or W A S D" : "arrow keys";
     const use = keyLabel("use", this.keyboard.letters);
-    canvas.setAttribute("aria-label", `${this.config.mapName}. Use the ${keys} to walk, and ${use} to read signs, talk and meditate. The menu lists places to go, what you carry and the words you know.`);
+    canvas.setAttribute("aria-label", `${this.config.mapName}. Use the ${keys} to walk, and ${use} to read signs, talk and meditate${this.map.era === "dream" ? `, and ${keyLabel("attack", this.keyboard.letters)} to fight` : ""}. The menu lists places to go, what you carry and the words you know.`);
   }
 
   /** Walks through a portal: the server places us at the portal's arrival point. */
@@ -751,9 +905,19 @@ export class PaliGame {
       button.dataset.portal = portal.to;
       button.textContent = `→ ${portal.label}`;
       button.title = `Walk to ${portal.label}`;
+      if (portal.needs.length > 0) this.drawGate(button, portal);
       button.addEventListener("click", () => this.walkTo({ x: portal.x, z: portal.z }));
       return this.view.addLabel(button, { x: portal.x, z: portal.z });
     });
+  }
+
+  /** A gate's label: a padlock while you lack something it needs. */
+  private drawGate(button: HTMLElement, gate: Portal): void {
+    const missing = missingFor(gate, this.bag);
+    button.classList.toggle("pl-portal--closed", missing.length > 0);
+    button.textContent = `${missing.length > 0 ? "🔒" : "→"} ${gate.label}`;
+    button.title = missing.length > 0 ? `${gate.label}: closed. You need ${missing.map(itemPhrase).join(" and ")}` : `Walk to ${gate.label}`;
+    button.setAttribute("aria-label", button.title);
   }
 
   private listenForPointer(): void {

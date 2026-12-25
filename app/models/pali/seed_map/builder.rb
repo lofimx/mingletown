@@ -54,14 +54,15 @@ module Pali
 
       def sign(x, z, text) = object("sign", x, z, "sign" => { "text" => text, "dynamic" => false })
 
-      def portal(x, z, to:, label:, arrive:)
-        @portals << { "x" => x, "z" => z, "to" => to, "label" => label, "arrive" => { "x" => arrive[0], "z" => arrive[1] } }
+      # A gate, with +needs+ (item keys).
+      def portal(x, z, to:, label:, arrive:, needs: nil)
+        @portals << { "x" => x, "z" => z, "to" => to, "label" => label, "arrive" => { "x" => arrive[0], "z" => arrive[1] }, **(needs ? { "needs" => needs } : {}) }
       end
 
       # +place+: its name in Pali, or as the map keeps it ({"text", "lang", "reading"}).
-      def map_data(era:, place:, spawn:, region: Region::DEFAULT)
+      def map_data(era:, place:, spawn:, region: Region::DEFAULT, refuge: false)
         place = { "text" => place, "lang" => "pi" } if place.is_a?(String)
-        { "version" => 1, "era" => era, "region" => region, "place" => place, "width" => WIDTH, "height" => HEIGHT,
+        { "version" => 1, "era" => era, "region" => region, "place" => place, **(refuge ? { "refuge" => true } : {}), "width" => WIDTH, "height" => HEIGHT,
           "spawn" => { "x" => spawn[0], "z" => spawn[1] }, "ground" => @ground.values, "objects" => @objects, "portals" => @portals }
       end
     end

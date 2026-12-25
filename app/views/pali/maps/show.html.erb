@@ -19,8 +19,10 @@
         japanese_level: (Pali::Learner.for(player, japanese).level if japanese),
         period: @map.setting,
         player: player.as_wire.to_json,
-        bag: player.bag.map { Pali::Catalogue.item(it).as_wire }.to_json,
+        bag: player.bag(era).map { Pali::Catalogue.item(it).as_wire }.to_json,
+        coins: player.coins,
         meditated: @meditated ? "true" : nil,
+        slept: @slept,
         speech: Pali::Speech::Config.current.to_world.to_json,
         hearings_url: (pali_hearings_path if Pali::OpenRouter.api_key.present?),
         hearing_seconds: Pali::Speech::Config.current.world_max_seconds,
@@ -82,6 +84,13 @@
             <%= pl_icon(:bag) %><span>Bag</span><span class="pl-menu__chevron" aria-hidden="true">›</span>
           </button>
         </li>
+        <% if @map.beds? %>
+          <li>
+            <button type="button" class="pl-menu__item" data-sleep>
+              <%= pl_icon(:sleep) %><span><%= era.dream? ? "Wake up (in a bed)" : "Fall asleep (in a bed)" %></span>
+            </button>
+          </li>
+        <% end %>
         <li><%= link_to pali_space_beginning_path(space, back: request.path), class: "pl-menu__item" do %><%= pl_icon(:begin) %><span>Begin somewhere else</span><% end %></li>
         <li><%= link_to new_pali_character_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:character) %><span>Change character</span><% end %></li>
         <li><%= link_to settings_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:settings) %><span>Account settings</span><% end %></li>

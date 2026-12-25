@@ -16,10 +16,11 @@ module Pali
       @errors << "The region must be one of #{Region::ALL.map(&:key).join(', ')}." unless @region
       @errors << "#{@region.name} has no places in #{@era.name}." if @era && @region && !@region.era?(@era)
       place = place_name
+      refuge = { "refuge" => true } if @data["refuge"] == true
       result = super
       return result unless result.ok?
 
-      Result.new(errors: [], map_data: result.map_data.merge("era" => @era.key, "region" => @region.key, **({ "place" => place } if place)))
+      Result.new(errors: [], map_data: result.map_data.merge("era" => @era.key, "region" => @region.key, **({ "place" => place } if place), **refuge.to_h))
     end
 
     private
@@ -62,6 +63,9 @@ module Pali
       return npc(placed, p["npc"]) if model.use == "npc"
       return with_item(placed, p["item"]) if model.use == "take"
       return travel(placed, p["travel"]) if model.use == "meditate" && p.key?("travel")
+      return twin(placed, p["twin"]) if model.use == "sleep" && p.key?("twin")
+      return monster(placed, p["monster"]) if model.key == "monster"
+      return enchanted(placed, p["spell"]) if p.key?("spell")
 
       with_sign(placed, p)
     end
@@ -97,6 +101,45 @@ module Pali
       return error("The travel at #{at} has an unknown flag.") unless t["flag"].nil? || Region::ALL.any? { it.key == t["flag"] }
 
       { "to" => t["to"].to_s, "label" => label, "flag" => t["flag"], "arrive" => { "x" => ax, "z" => az } }
+    end
+
+    # The bed this one is always the other end of.
+    def twin(placed, t)
+      at = "#{placed['x']}, #{placed['z']}"
+      return error("The bed at #{at} has a twin that isn't an object.") unless t.is_a?(Hash)
+
+      size = @destinations[t["to"].to_s] or return error("The bed at #{at} has its twin on a map that doesn't exist.")
+      a = t["arrive"].is_a?(Hash) ? t["arrive"] : {}
+      ax, az = int(a["x"], "arrival x"), int(a["z"], "arrival z")
+      return error("The bed at #{at} needs an arrival point inside #{t['to']}.") unless ax&.between?(0, size["width"] - 1) && az&.between?(0, size["height"] - 1)
+
+      placed.merge("twin" => { "to" => t["to"].to_s, "arrive" => { "x" => ax, "z" => az } })
+    end
+
+    def monster(placed, id)
+      at = "#{placed['x']}, #{placed['z']}"
+      return error("The monster at #{at} must be one of #{Monster.all.map(&:id).join(', ')}.") unless Monster.all.any? { it.id == id }
+      return error("There are no monsters in #{@era.name} (at #{at}).") if @era && !@era.dream?
+
+      placed.merge("blocks" => false, "monster" => id)
+    end
+
+    # In the way until a spell (a Catalogue item) is cast by it.
+    def enchanted(placed, spell)
+      return error("What's at #{placed['x']}, #{placed['z']} needs a spell that doesn't exist.") unless Catalogue.item(spell)&.spell
+
+      placed.merge("blocks" => true, "spell" => spell)
+    end
+
+    # A gate is a portal that needs items.
+    def portal(p, floors, blocked)
+      portal = super or return nil
+      return portal unless p.key?("needs")
+
+      needs = Array(p["needs"])
+      return error("The gate at #{portal['x']}, #{portal['z']} needs something that doesn't exist.") if needs.empty? || needs.any? { Catalogue.item(it).nil? }
+
+      portal.merge("needs" => needs)
     end
 
     # Someone to talk to: a persona of this map's era and region, always in the way.

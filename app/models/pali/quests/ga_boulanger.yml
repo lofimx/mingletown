@@ -1,0 +1,29 @@
+# The sleeping baker (Lapin-Perdu, the square): wake him, politely or not, then ask for a
+# baguette.
+era: dream
+region: gallia
+name: "The sleeping baker"
+starts: [ ga_levain ]
+done: >-
+  The learner woke Monsieur Levain and got a warm baguette. He's gone back to sleep, smiling.
+steps:
+  - id: wake
+    npcs: [ ga_levain ]
+    events: [ step_done ]
+    tell: >-
+      You are ASLEEP. Answer only with snores and one or two words from your dream (« Zzz…
+      croissant… zzz… »), until the learner says bonjour, tells you to wake up (réveille-toi,
+      réveillez-vous, debout), says your name, or shouts. Then jump, blink, say « Oh ! Bonjour ! »,
+      and add the event step_done with quest "ga_boulanger" and step "wake".
+    judge: >-
+      The learner greeted the baker, called his name, shouted, or told him to wake up, in any words.
+  - id: buy
+    npcs: [ ga_levain ]
+    gives: baguette
+    events: [ give_item, step_done ]
+    tell: >-
+      You're awake, and very happy about it. Ask the learner what they'd like (Vous désirez ?). When
+      they ask for bread or a baguette, however simply, give them a warm one, refuse any money (it's
+      a dream!), and add the event give_item with item "baguette".
+    judge: >-
+      The learner asked for bread or a baguette, in any words (one word is enough).

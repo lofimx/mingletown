@@ -1,0 +1,21 @@
+# Ice cream (Toulapin): glace is ice cream, and ice.
+era: dream
+region: gallia
+name: "Ice cream magic"
+starts: [ ga_vanille ]
+done: >-
+  The learner ordered an ice cream politely, and Vanille told them her secret: « Glace ! » is a
+  magic word.
+steps:
+  - id: order
+    npcs: [ ga_vanille ]
+    gives: glace
+    events: [ give_item, step_done ]
+    tell: >-
+      Offer the learner an ice cream (une glace) and ask which flavour: vanille, fraise, chocolat,
+      menthe, carotte. When they've named one, hand it to them, then lean in and tell your secret:
+      une glace is something you eat, but « Glace ! » is a magic word: the water becomes hard (l'eau
+      devient dure), and you can walk on it. Have them hear it clearly, and add the event give_item
+      with item "glace".
+    judge: >-
+      The learner chose a flavour or asked for an ice cream, in any words.

@@ -111,6 +111,9 @@ export function mairie(): Part[] {
     beam([0, 0.9, front], [0, 1.22, front + 0.34], 0.02, "timber"), ...(["mid-blue", "white", "flag-red"] as Colour[]).map((c, i) => block(0.012, 0.2, 0.09, c, 0, 0.93 + i * 0.075, front + 0.12 + i * 0.085, 0.002)), block(0.44, 0.24, 0.3, "render", 0, 1.86, oz, 0.01), move(hipRoof(0.54, 0.4, 0.2, "slate"), 0, 2.1, oz)];
 }
 
+/** The inn, 5 × 5 cells, walked into: stone under brown tiles, with a bed upstairs in name only. */
+export const inn = (): Building => walkIn({ wall: "stone-burgundy", band: "awning", roof: "tile-brown", frame: "awning", size: [2, 2], rise: 1.1, hipped: true });
+
 /** An old washhouse, 3 × 2 cells (half a cell towards +z): a tiled roof on posts over a stone basin of water. */
 export function lavoir(): Part[] {
   const oz = 0.5;

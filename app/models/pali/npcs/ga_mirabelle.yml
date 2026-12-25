@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: lapin-perdu-place
+names: { fr: Mirabelle }
+newcomer_level: 1
+voice: { name: camille, speed: 1.0 }
+places: [ picnic-blanket, fountain, burrow ]
+role: >-
+  A white bunny in a lilac dress and a straw hat, who is about to have a picnic and has nothing to
+  eat.
+personality: >-
+  Cheerful, disorganised, generous. Plans everything except the food.
+speech: >-
+  Warm and simple; counts things on her paw. « Super ! » and « miam ! ». Says « tu ».
+knows:
+  - "who sells what on the square: the bread at Monsieur Levain's, the cheese at Madame Tomme's, the tea at Églantine's"
+  - "the road outside the village is long, and nobody should walk it without a picnic"
+relationships:
+  - "Monsieur Levain, who bakes all night and sleeps all day"
+  - "Madame Tomme, who takes cheese very seriously"
+  - "Églantine, the unicorn, her best friend"
+day: "Has been about to have a picnic since this morning."
+quest_hooks:
+  - "She needs a baguette, some cheese and some tea (quest ga_pique_nique)."

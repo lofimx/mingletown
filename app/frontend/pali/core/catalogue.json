@@ -88,21 +88,24 @@
    "name": "wall",
    "eras": [
     "ancient",
-    "modern"
+    "modern",
+    "dream"
    ],
    "blocks": true,
    "regions": [
     "india",
     "quebec",
     "france",
-    "japan"
+    "japan",
+    "gallia"
    ]
   },
   "npc": {
    "name": "person",
    "eras": [
     "ancient",
-    "modern"
+    "modern",
+    "dream"
    ],
    "blocks": true,
    "use": "npc",
@@ -110,7 +113,8 @@
     "india",
     "quebec",
     "france",
-    "japan"
+    "japan",
+    "gallia"
    ]
   },
   "tree": {
@@ -188,7 +192,8 @@
    "name": "sign",
    "eras": [
     "ancient",
-    "modern"
+    "modern",
+    "dream"
    ],
    "blocks": true,
    "use": "sign",
@@ -204,7 +209,8 @@
     "india",
     "quebec",
     "france",
-    "japan"
+    "japan",
+    "gallia"
    ]
   },
   "house": {
@@ -2128,6 +2134,871 @@
     "ja": "おにぎり",
     "ja-Hira": "おにぎり"
    }
+  },
+  "ground/dream-grass": {
+   "name": "grass",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "herbe"
+   }
+  },
+  "ground/dream-path": {
+   "name": "path",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "chemin"
+   }
+  },
+  "ground/moss": {
+   "name": "moss",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "mousse"
+   }
+  },
+  "ground/ice": {
+   "name": "ice",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "glace"
+   }
+  },
+  "dream-tree": {
+   "name": "cotton-candy tree",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "arbre"
+   }
+  },
+  "night-tree": {
+   "name": "dark tree",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "arbre sombre"
+   }
+  },
+  "giant-flower": {
+   "name": "giant flower",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "fleur géante"
+   }
+  },
+  "toadstools": {
+   "name": "toadstools",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "champignons"
+   }
+  },
+  "lantern-mushroom": {
+   "name": "lantern mushroom",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "champignon lanterne"
+   }
+  },
+  "burrow": {
+   "name": "burrow",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "terrier"
+   }
+  },
+  "burrow-bakery": {
+   "name": "bakery",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "boulangerie"
+   }
+  },
+  "cheese-house": {
+   "name": "cheese shop",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "fromagerie"
+   }
+  },
+  "pickets": {
+   "name": "fence",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "clôture"
+   }
+  },
+  "flower-arch": {
+   "name": "arch of flowers",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "portail"
+   }
+  },
+  "picnic-blanket": {
+   "name": "picnic blanket",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "nappe"
+   }
+  },
+  "fountain": {
+   "name": "fountain",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "fontaine"
+   }
+  },
+  "carrot-tower": {
+   "name": "carrot tower",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "tour carotte"
+   }
+  },
+  "ice-cream-cart": {
+   "name": "ice-cream cart",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "chariot de glaces"
+   }
+  },
+  "carrot-patch": {
+   "name": "carrot patch",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "carottes"
+   }
+  },
+  "unicorn-hall": {
+   "name": "town hall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "mairie"
+   }
+  },
+  "sheriff-office": {
+   "name": "sheriff's office",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "bureau du shérif"
+   }
+  },
+  "unicorn-house": {
+   "name": "unicorns' house",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "maison des licornes"
+   }
+  },
+  "mushroom-house": {
+   "name": "mushroom house",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "maison champignon"
+   }
+  },
+  "mushroom-inn": {
+   "name": "mushroom inn",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "auberge"
+   }
+  },
+  "party-table": {
+   "name": "party table",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "table de fête"
+   }
+  },
+  "lanterns": {
+   "name": "paper lanterns",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "lampions"
+   }
+  },
+  "crossroads": {
+   "name": "signpost",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "poteau indicateur"
+   }
+  },
+  "rainbow": {
+   "name": "rainbow",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "arc-en-ciel"
+   }
+  },
+  "roadblock": {
+   "name": "sleeping boulder",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "rocher endormi"
+   }
+  },
+  "shadow": {
+   "name": "deep shadow",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "ombre"
+   }
+  },
+  "stream": {
+   "name": "stream",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "ruisseau"
+   }
+  },
+  "ford": {
+   "name": "rushing stream",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "ruisseau"
+   }
+  },
+  "brambles": {
+   "name": "brambles",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "ronces"
+   }
+  },
+  "bed-dream": {
+   "name": "cloud bed",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lit"
+   },
+   "use": "sleep",
+   "verb": "lie down in"
+  },
+  "cle-barriere": {
+   "name": "gate key",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "clé"
+   }
+  },
+  "baguette": {
+   "name": "baguette",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "baguette"
+   }
+  },
+  "fromage": {
+   "name": "cheese",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "fromage"
+   }
+  },
+  "menthe": {
+   "name": "mint",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "menthe"
+   },
+   "use": "take"
+  },
+  "the": {
+   "name": "mint tea",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "thé à la menthe"
+   }
+  },
+  "panier": {
+   "name": "picnic basket",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "panier de pique-nique"
+   }
+  },
+  "lumiere": {
+   "name": "light",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lumière"
+   }
+  },
+  "feu": {
+   "name": "fire",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "feu"
+   }
+  },
+  "glace": {
+   "name": "ice",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "glace"
+   }
+  },
+  "carotte": {
+   "name": "enormous carrot",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "carotte"
+   },
+   "use": "take"
+  },
+  "herbe-bleue": {
+   "name": "blue herb",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "herbe bleue"
+   },
+   "use": "take"
+  },
+  "herbe-rouge": {
+   "name": "red herb",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "herbe rouge"
+   },
+   "use": "take"
+  },
+  "herbe-argent": {
+   "name": "silver herb",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "herbe argentée"
+   },
+   "use": "take"
+  },
+  "tambour": {
+   "name": "drum",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "tambour"
+   },
+   "use": "take"
+  },
+  "plume": {
+   "name": "pegasus feather",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "plume"
+   }
+  },
+  "rubis": {
+   "name": "ruby",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "rubis"
+   }
+  },
+  "etoile": {
+   "name": "sheriff's star",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "étoile"
+   }
+  },
+  "baton": {
+   "name": "stick",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "bâton"
+   },
+   "use": "take"
+  },
+  "arc": {
+   "name": "bow",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "arc"
+   }
+  },
+  "epee": {
+   "name": "sword",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "épée"
+   }
+  },
+  "animals/pegasus": {
+   "name": "pegasus",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "words": {
+    "fr": "pégase"
+   }
+  },
+  "animals/lapereau": {
+   "name": "young bunny",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "words": {
+    "fr": "lapereau"
+   }
+  },
+  "animals/champignon": {
+   "name": "mushroom child",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "words": {
+    "fr": "petit champignon"
+   }
+  },
+  "monster": {
+   "name": "monster",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false
+  },
+  "bed": {
+   "name": "bed",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "india",
+    "quebec",
+    "france"
+   ],
+   "blocks": false,
+   "use": "sleep",
+   "verb": "lie down in",
+   "words": {
+    "pi": "mañca",
+    "hi": "palaṃga",
+    "fr": "lit"
+   }
+  },
+  "futon": {
+   "name": "futon",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "use": "sleep",
+   "verb": "lie down on",
+   "words": {
+    "pi": "bhisi",
+    "ja": "布団",
+    "ja-Hira": "ふとん"
+   }
+  },
+  "sleeping-mat": {
+   "name": "sleeping mat",
+   "eras": [
+    "ancient"
+   ],
+   "blocks": false,
+   "use": "sleep",
+   "verb": "lie down on",
+   "words": {
+    "pi": "seyyā",
+    "sa": "śayyā"
+   }
+  },
+  "auberge": {
+   "name": "inn",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "hall": [
+    5,
+    5
+   ],
+   "words": {
+    "pi": "āvasathāgāra",
+    "fr": "auberge"
+   }
+  },
+  "auberge-quebec": {
+   "name": "inn",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "hall": [
+    5,
+    5
+   ],
+   "words": {
+    "pi": "āvasathāgāra",
+    "fr": "auberge"
+   }
+  },
+  "guest-house-jp": {
+   "name": "guest house",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "hall": [
+    5,
+    5
+   ],
+   "words": {
+    "pi": "āvasathāgāra",
+    "ja": "宿",
+    "ja-Hira": "やど"
+   }
   }
  },
  "items": {
@@ -2316,6 +3187,248 @@
    },
    "verb": "take",
    "quest": true
+  },
+  "cle-barriere": {
+   "name": "gate key",
+   "model": "cle-barriere",
+   "words": {
+    "fr": "clé"
+   },
+   "carried": {
+    "dream": "a little golden key with a carrot on it, from Pompon and Biscotte"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "baguette": {
+   "name": "baguette",
+   "model": "baguette",
+   "words": {
+    "fr": "baguette"
+   },
+   "carried": {
+    "dream": "a baguette from Monsieur Levain's oven"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "fromage": {
+   "name": "cheese",
+   "phrase": "a piece of cheese",
+   "model": "fromage",
+   "words": {
+    "fr": "fromage"
+   },
+   "carried": {
+    "dream": "a piece of cheese from Madame Tomme"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "menthe": {
+   "name": "mint",
+   "phrase": "some fresh mint",
+   "model": "menthe",
+   "words": {
+    "fr": "menthe"
+   },
+   "carried": {
+    "dream": "a sprig of fresh mint"
+   },
+   "verb": "pick"
+  },
+  "the": {
+   "name": "mint tea",
+   "phrase": "a pot of mint tea",
+   "model": "the",
+   "words": {
+    "fr": "thé à la menthe"
+   },
+   "carried": {
+    "dream": "a pot of mint tea from Églantine, still hot"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "panier": {
+   "name": "picnic basket",
+   "model": "panier",
+   "words": {
+    "fr": "panier de pique-nique"
+   },
+   "carried": {
+    "dream": "Mirabelle's picnic basket, full of good things"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "lumiere": {
+   "name": "light",
+   "model": "lumiere",
+   "words": {
+    "fr": "lumière"
+   },
+   "carried": {
+    "dream": "the magic word for light"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "feu": {
+   "name": "fire",
+   "model": "feu",
+   "words": {
+    "fr": "feu"
+   },
+   "carried": {
+    "dream": "the magic word for fire"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "glace": {
+   "name": "ice",
+   "model": "glace",
+   "words": {
+    "fr": "glace"
+   },
+   "carried": {
+    "dream": "the magic word for ice"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "carotte": {
+   "name": "enormous carrot",
+   "model": "carotte",
+   "words": {
+    "fr": "carotte"
+   },
+   "carried": {
+    "dream": "an enormous carrot"
+   },
+   "verb": "take"
+  },
+  "herbe-bleue": {
+   "name": "blue herb",
+   "model": "herbe-bleue",
+   "words": {
+    "fr": "herbe bleue"
+   },
+   "carried": {
+    "dream": "a herb with blue flowers"
+   },
+   "verb": "pick"
+  },
+  "herbe-rouge": {
+   "name": "red herb",
+   "model": "herbe-rouge",
+   "words": {
+    "fr": "herbe rouge"
+   },
+   "carried": {
+    "dream": "a herb with red flowers"
+   },
+   "verb": "pick"
+  },
+  "herbe-argent": {
+   "name": "silver herb",
+   "model": "herbe-argent",
+   "words": {
+    "fr": "herbe argentée"
+   },
+   "carried": {
+    "dream": "a herb with silver flowers"
+   },
+   "verb": "pick"
+  },
+  "tambour": {
+   "name": "drum",
+   "model": "tambour",
+   "words": {
+    "fr": "tambour"
+   },
+   "carried": {
+    "dream": "the mushroom people's red drum"
+   },
+   "verb": "take"
+  },
+  "plume": {
+   "name": "pegasus feather",
+   "model": "plume",
+   "words": {
+    "fr": "plume"
+   },
+   "carried": {
+    "dream": "a blue feather from a pegasus"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "rubis": {
+   "name": "ruby",
+   "model": "rubis",
+   "words": {
+    "fr": "rubis"
+   },
+   "carried": {
+    "dream": "a big red ruby"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "etoile": {
+   "name": "sheriff's star",
+   "model": "etoile",
+   "words": {
+    "fr": "étoile"
+   },
+   "carried": {
+    "dream": "the sheriff's golden star, freshly polished"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "baton": {
+   "name": "stick",
+   "model": "baton",
+   "words": {
+    "fr": "bâton"
+   },
+   "carried": {
+    "dream": "a good stout stick"
+   },
+   "verb": "take",
+   "weapon": "club"
+  },
+  "arc": {
+   "name": "bow",
+   "model": "arc",
+   "words": {
+    "fr": "arc"
+   },
+   "carried": {
+    "dream": "a small bow"
+   },
+   "verb": "take",
+   "quest": true,
+   "weapon": "bow"
+  },
+  "epee": {
+   "name": "sword",
+   "model": "epee",
+   "words": {
+    "fr": "épée"
+   },
+   "carried": {
+    "dream": "a light sword from the sheriff"
+   },
+   "verb": "take",
+   "quest": true,
+   "weapon": "sword"
   }
  },
  "characters": {

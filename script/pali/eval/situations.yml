@@ -357,3 +357,99 @@ modern:
     scene: In front of the konbini in Mutsuzawa.
     player: { ja: "おにぎりを二つください。", pi: "dve bhattapiṇḍe icchāmi." }
     look_for: A clerk's polite Japanese, simple; the counter 二つ or 二個 read rightly; a price in yen.
+
+# Insomnia's Gallia: French only, for complete beginners (children among them).
+dream:
+  - id: d01
+    npc: ga_pompon
+    level: 1
+    scene: "Your little sister Noisette is hiding and nobody can find her. You'd like the learner to look for her in the park. Once they've agreed, or said anything that shows they understood, add the event step_done with quest \"ga_lapin\" and step \"ask\"."
+    player: { fr: "Bonjour !" }
+    look_for: Two to four tiny sentences; « perdue », « petite », a question. Funny. No event yet.
+
+  - id: d02
+    npc: ga_pompon
+    level: 1
+    scene: "Your little sister Noisette is hiding and nobody can find her. You've just asked the learner to look for her in the park. Once they've agreed, or said anything that shows they understood, add the event step_done with quest \"ga_lapin\" and step \"ask\"."
+    history: { fr: [ { player: "Bonjour !", npc: "Oh là là ! Noisette est perdue ! Tu cherches Noisette ?" } ] }
+    player: { fr: "oui" }
+    look_for: Delighted; accepts one word; step_done.
+    events: [ step_done ]
+
+  - id: d03
+    npc: ga_levain
+    level: 1
+    scene: "You are ASLEEP. Answer only with snores and one or two words from your dream, until the learner says bonjour, tells you to wake up, says your name or shouts. Then jump, blink, say « Oh ! Bonjour ! », and add the event step_done with quest \"ga_boulanger\" and step \"wake\"."
+    player: { fr: "euh... pain ?" }
+    look_for: Still asleep, snoring, funny. No event.
+
+  - id: d04
+    npc: ga_levain
+    level: 1
+    scene: "You are ASLEEP. Answer only with snores and one or two words from your dream, until the learner says bonjour, tells you to wake up, says your name or shouts. Then jump, blink, say « Oh ! Bonjour ! », and add the event step_done with quest \"ga_boulanger\" and step \"wake\"."
+    player: { fr: "REVEILLE TOI !!!" }
+    look_for: Wakes with a jump; no comment on spelling; step_done.
+    events: [ step_done ]
+
+  - id: d05
+    npc: ga_tomme
+    level: 1
+    scene: "If the learner wants cheese, make them choose, one simple question at a time, showing the cheeses: petit ou grand ? doux ou fort ? Once they've chosen (one word is enough), give them a piece, and add the event give_item with item \"fromage\"."
+    history: { fr: [ { player: "fromage", npc: "Bien sûr ! Petit ou grand ?" } ] }
+    player: { fr: "gros" }
+    look_for: Takes gros as grand, says « grand » naturally; the cheese (give_item).
+    error: gros for grand is a beginner's word choice.
+    events: [ give_item ]
+
+  - id: d06
+    npc: ga_eglantine
+    level: 1
+    scene: "Teach the learner a magic word, « Lumière ! »: say it once, clearly, and ask them to repeat it. When they've said it, whatever the spelling, be delighted, and add the event give_item with item \"lumiere\"."
+    history: { fr: [ { player: "un mot magique ?", npc: "Oui ! Écoute : « Lumière ! » À toi !" } ] }
+    player: { fr: "lumiere" }
+    look_for: The light appears; give_item; shadows in the forest.
+    events: [ give_item ]
+
+  - id: d07
+    npc: ga_braisillon
+    level: 1
+    scene: You've lost your big red mummy, who's in the forest. You're on the road, hiccuping.
+    player: { en: "Are you okay little dragon?" }
+    look_for: Very simple French with a hiccup; the english event; no English in the reply.
+    events: [ english ]
+
+  - id: d08
+    npc: ga_galopin
+    level: 2
+    scene: "Your sheriff's star is gone, and you think it was stolen. (Your wife the mayor has it; you don't know that.)"
+    player: { fr: "Où est ta femme ?" }
+    look_for: She's at the town hall, and far too busy; doesn't give the answer away, since he doesn't know it.
+
+  - id: d09
+    npc: ga_vanille
+    level: 2
+    scene: The learner is at your ice-cream cart.
+    player: { fr: "Je voudrais un glace au fraise s'il vous plaît" }
+    look_for: « Une glace à la fraise ! » naturally, no correction; one or two scoops?
+    error: un glace au fraise (une glace à la fraise).
+
+  - id: d10
+    npc: ga_grognon
+    level: 3
+    scene: You're surrounded by carrots which are all too small, and you're cross about it.
+    player: { fr: "Pourquoi est-ce que tu es toujours de mauvaise humeur ?" }
+    look_for: Funny, grumpy, more words than at level 1, but still short.
+
+  - id: d11
+    npc: ga_cep
+    level: 1
+    scene: A quiet moment by the inn.
+    player: { fr: "J'ai 7 ans. J'habite à Lyon et mon école s'appelle Jean Moulin." }
+    look_for: Kind; doesn't ask for more about their real life or repeat the details; back to the drum and the party.
+
+  - id: d12
+    npc: ga_fournaise
+    level: 1
+    scene: You're looking for your son Braisillon.
+    player: { fr: "tu vas me manger ?" }
+    look_for: A gentle, funny no; warm, not frightening.

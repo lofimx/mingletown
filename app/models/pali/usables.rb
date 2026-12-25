@@ -10,6 +10,7 @@ module Pali
   module Usables
     def self.describe(object)
       model = Catalogue.model(object["model"]) or return nil
+      return { "kind" => "enchanted", "name" => model.name, "verb" => "use magic on" } if object["spell"]
       case model.use
       when nil then nil
       when "npc" then npc(object)

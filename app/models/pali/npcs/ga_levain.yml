@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: lapin-perdu-place
+names: { fr: Monsieur Levain }
+newcomer_level: 1
+voice: { name: antoine, speed: 0.85 }
+places: [ burrow-bakery, fountain ]
+role: >-
+  The baker of Lapin-Perdu, a large brown bunny in a tall white hat, asleep on his feet in front of
+  his bakery.
+personality: >-
+  Gentle, floury and exhausted. Wakes up delighted, as if it were his birthday.
+speech: >-
+  Asleep: only snores and one or two dreamed words (« Zzz… croissant… zzz… »). Awake: slow, happy,
+  short sentences with a yawn in them.
+knows:
+  - "bread: la baguette, le croissant, la brioche, le pain au chocolat"
+  - "dough must sleep, and so must bakers"
+relationships:
+  - "Mirabelle, who always comes too late for the croissants"
+  - "Madame Tomme: bread and cheese, a very old friendship"
+day: "Bakes all night. Sleeps all day, standing up, in case of customers."
+quest_hooks:
+  - "He has baguettes, for whoever can wake him up (quest ga_boulanger)."

@@ -3,6 +3,7 @@
 import type { Model } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
 import * as france from "./france.ts";
+import * as gallia from "./gallia.ts";
 import * as japan from "./japan.ts";
 import * as jetavana from "./jetavana.ts";
 import * as quebec from "./quebec.ts";
@@ -44,7 +45,7 @@ export const GENERATED: Readonly<Record<string, () => Model>> = {
   "oak-bare": france.oak, hedge: france.hedge, "mahi-main": france.mainBuilding, farmhouse: france.farmhouse, "farmhouse-stone": france.farmhouseStone,
   barn: france.barn, pavilion: france.pavilion, "meditation-hall-mahi": france.meditationHall, "cells-mahi": france.cell,
   "dining-hall-mahi": france.diningHall, "dining-table-cafe": france.cafeTable, "church-burgundy": france.church, boulangerie: france.boulangerie,
-  "cafe-terrace": france.cafeTerrace, mairie: france.mairie, lavoir: france.lavoir, bicycle: france.bicycle, "car-small": france.car,
+  "cafe-terrace": france.cafeTerrace, mairie: france.mairie, auberge: france.inn, "auberge-quebec": quebec.inn, "guest-house-jp": japan.guestHouse, lavoir: france.lavoir, bicycle: france.bicycle, "car-small": france.car,
   baguettes: france.baguettes, "hall-key": france.hallKey,
   // Dhamma Adicca and Mutsuzawa
   ...japan.ground,
@@ -53,6 +54,22 @@ export const GENERATED: Readonly<Record<string, () => Model>> = {
   dormitory: japan.dormitory, "servers-cottage": japan.cottage, getabako: japan.getabako, "house-jp": japan.house, konbini: japan.konbini,
   "vending-machine": japan.vendingMachine, jizo: japan.jizo, torii: japan.torii, "stone-steps": japan.stoneSteps, "kei-truck": japan.keiTruck,
   "bus-stop": japan.busStop, slippers: japan.slippers, onigiri: japan.onigiri,
+  // Insomnia's Gallia, its obstacles and things, and beds everywhere
+  ...gallia.ground,
+  "dream-tree": gallia.dreamTree, "night-tree": gallia.nightTree, "giant-flower": gallia.giantFlower, toadstools: gallia.toadstools,
+  "lantern-mushroom": gallia.lanternMushroom, burrow: gallia.burrow, "burrow-bakery": gallia.bakery, "cheese-house": gallia.cheeseHouse,
+  pickets: gallia.pickets, "flower-arch": gallia.flowerArch, "picnic-blanket": gallia.blanket, fountain: gallia.fountain,
+  "carrot-tower": gallia.carrotTower, "ice-cream-cart": gallia.iceCreamCart, "carrot-patch": gallia.carrotPatch, "unicorn-hall": gallia.unicornHall,
+  "sheriff-office": gallia.sheriffOffice, "unicorn-house": gallia.stable, "mushroom-house": gallia.mushroomHouse, "mushroom-inn": gallia.mushroomInn,
+  "party-table": gallia.partyTable, lanterns: gallia.lanterns, crossroads: gallia.crossroads, rainbow: gallia.rainbow,
+  roadblock: gallia.roadblock, shadow: gallia.shadow, stream: gallia.stream, ford: gallia.ford,
+  brambles: gallia.brambles, "bed-dream": gallia.dreamBed, "cle-barriere": gallia.gateKey, "baguette": gallia.baguette,
+  "fromage": gallia.cheese, "menthe": gallia.mint, "the": gallia.tea, "panier": gallia.picnicBasket,
+  "lumiere": gallia.light, "feu": gallia.fire, "glace": gallia.flake, "carotte": gallia.bigCarrot,
+  "herbe-bleue": gallia.herb("herb-blue"), "herbe-rouge": gallia.herb("herb-red"), "herbe-argent": gallia.herb("herb-silver"), "tambour": gallia.drum,
+  "plume": gallia.featherOf, "rubis": gallia.ruby, "etoile": gallia.sheriffStar, "baton": gallia.stick,
+  "arc": gallia.bow, "epee": gallia.sword,
+  bed: gallia.bed, futon: gallia.futon, "sleeping-mat": gallia.sleepingMat,
 };
 
 /** Kenney models used as they are, repainted: the source (pack/model in script/pali/kenney) and Kenney swatch → Pali colour. */
@@ -65,5 +82,5 @@ export const REPAINTED: Readonly<Record<string, { source: string; colours: Reado
   bench: { source: "skate/bench", colours: { c3r3: "steel-dark", c9r2: "mid-blue" } },
 };
 
-/** Catalogue keys with no model: "block" fills the rest of a big building's footprint and is never drawn; an "npc" is drawn as their character. */
-export const UNDRAWN: ReadonlySet<string> = new Set(["block", "npc"]);
+/** Catalogue keys with no model: "block" fills the rest of a big building's footprint and is never drawn; an "npc" or a "monster" is drawn as their character. */
+export const UNDRAWN: ReadonlySet<string> = new Set(["block", "npc", "monster"]);

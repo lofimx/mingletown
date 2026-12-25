@@ -24,7 +24,7 @@ module Pali
                    "tell people your name, and don't worry about mistakes.",
         "day" => "The day at the centre: the gong at 4:00, déjeuner (breakfast) at 6:30, dîner (lunch) at 11:00, souper (supper) at 5:00. " \
                  "Phones are handed in at the office.",
-        "village" => "Montebello. Speak French (or Pali)! The centre is five kilometres north, up the main road.",
+        "village" => "Montebello. Speak French (or Pali)! The centre is five kilometres north, up the main road. There's a bed at the inn, across the road.",
         "suttama" => "Dhamma Suttama, 5 km",
         "montreal" => "The road to Montréal. (For later.)"
       }.freeze
@@ -71,10 +71,10 @@ module Pali
         ........................
         ........................
         ..................S.....
-        s.nn..nnn..nnn..nn..nnnW
+        s.nn..nnn.n......n..nnnW
         W......o.........m.....s
         W.........m........b...W
-        W.b.....c.....b.....m..W
+        W.b.....c...........m..W
         ~~~~~~~~~~~~~~~~~~~~~~~~
         ~~~~~~~~~~~~~~~~~~~~~~~~
         WsWWsWWsWWsWWWWsWWWsWWsW
@@ -103,6 +103,7 @@ module Pali
         b.object("animals/crow", 13, 12, rot: 3)
         b.sign(10, 12, SIGNS["speak"])
         b.sign(12, 12, SIGNS["day"])
+        b.object("bed", 5, 14) # in the office, for whoever the snow keeps
         b.npcs(NPCS["suttama"])
         b.portal(*SUTTAMA_ROAD, to: "montebello", label: "Montebello", arrive: [ MONTEBELLO_ROAD[0], MONTEBELLO_ROAD[1] + 1 ])
         b.map_data(era: "modern", region: "quebec", place: "Dhamma Suttama", spawn: [ 11, 15 ])
@@ -116,7 +117,9 @@ module Pali
         b.art(MONTEBELLO, MONTEBELLO_LEGEND)
         b.big("church-quebec", 11, 4, 3, 3)
         [ [ 2, 4 ], [ 6, 3 ], [ 21, 3 ] ].each { |x, z| b.big("house-quebec", x, z, 2, 2) }
-        [ [ 4, 13 ], [ 15, 13 ] ].each { |x, z| b.big("house-quebec", x, z, 2, 2, rot: 2) } # across the road, facing it
+        b.big("house-quebec", 4, 13, 2, 2, rot: 2) # across the road, facing it
+        b.hall("auberge-quebec", 14, 12, rot: 2, floor: "ground/wood-floor") # and the inn, by the river
+        b.object("bed", 13, 13)
         b.big("depanneur", 15, 6, 3, 2)
         b.big("casse-croute", 21, 7, 2, 1)
         b.object("car-small", 9, 7, rot: 1)

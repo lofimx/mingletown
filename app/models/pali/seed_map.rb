@@ -24,7 +24,7 @@ module Pali
       "village" => { name: "Village", video_mode: "explicit", capacity: nil },
       "jetavana" => { name: "Jetavana", video_mode: "explicit", capacity: nil },
       "sineru" => { name: "Dhamma Sineru", video_mode: "explicit", capacity: nil },
-      **Quebec::MAPS, **France::MAPS, **Japan::MAPS
+      **Quebec::MAPS, **France::MAPS, **Japan::MAPS, **Gallia::MAPS
     }.freeze
 
     SIGNS = {
@@ -67,7 +67,7 @@ module Pali
     end
 
     # The map +slug+'s map_data.
-    def self.draw(slug) = [ self, Quebec, France, Japan ].find { it.respond_to?(slug) }.public_send(slug)
+    def self.draw(slug) = [ self, Quebec, France, Japan, Gallia ].find { it.respond_to?(slug.underscore) }.public_send(slug.underscore)
 
     # The 16 meditation cells round a pagoda, numbered clockwise from the
     # north-west, each open towards the pagoda: [number, x, z, rot]. The
@@ -170,6 +170,7 @@ module Pali
       [ [ 14, 3 ], [ 14, 4 ] ].each { |x, z| b.object("animals/ox", x, z, rot: 1) } # Māgha's pair, by his field
       b.object("animals/dog", 10, 7, rot: 2)
       b.object("animals/crow", 6, 9, rot: 1)
+      b.object("sleeping-mat", 4, 6) # by the old woman's house, in the shade (Pali::Dreams)
       b.npcs(NPCS["village"])
       b.portal(*VILLAGE_ROAD, to: "jetavana", label: "Jetavana", arrive: [ JETAVANA_ROAD[0] + 1, JETAVANA_ROAD[1] ])
       b.map_data(era: "ancient", place: "Gāma", spawn: [ 12, 8 ])
@@ -187,6 +188,7 @@ module Pali
       [ [ 7, 3, 0 ], [ 8, 3, 0 ], [ 9, 3, 0 ], [ 7, 5, 0 ], [ 9, 5, 0 ], [ 7, 4, 1 ], [ 9, 4, 1 ] ].each { |x, z, rot| b.object("railing", x, z, rot: rot) }
       pagoda(b, "pagoda", "cell", to: "sineru", label: "Dhamma Sineru, today")
       b.sign(2, 7, SIGNS["jetavana"])
+      b.object("sleeping-mat", 3, 14)
       b.npcs(NPCS["jetavana"])
       b.portal(*JETAVANA_ROAD, to: "village", label: "the village", arrive: [ VILLAGE_ROAD[0] - 1, VILLAGE_ROAD[1] ])
       b.map_data(era: "ancient", place: "Jetavana", spawn: [ 2, 8 ])
@@ -215,6 +217,7 @@ module Pali
       pagoda(b, "pagoda-modern", "cell-modern", to: "jetavana", label: "Jetavana, in the time of the Buddha")
       b.sign(12, 16, SIGNS["sineru"])
       b.sign(2, 16, SIGNS["samdong"]) # beside the jeep, at the road's end
+      b.object("bed", 20, 2) # in the office, for whoever arrives late
       b.npcs(NPCS["sineru"])
       b.map_data(era: "modern", place: "Dhamma Sineru", spawn: [ 13, 15 ])
     end

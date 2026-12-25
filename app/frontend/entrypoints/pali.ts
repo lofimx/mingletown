@@ -62,6 +62,8 @@ if (root) {
       player: JSON.parse(data.player!),
       bag: JSON.parse(data.bag ?? "[]"),
       meditated: data.meditated === "true",
+      slept: data.slept === "asleep" || data.slept === "awake" || data.slept === "fainted" ? data.slept : null,
+      coins: Number(data.coins) || 0,
       speech: parseWorldSpeech(JSON.parse(data.speech ?? "{}")),
       hearing: data.hearingsUrl ? { url: data.hearingsUrl, maxSeconds: Number(data.hearingSeconds) || 15 } : null,
     },

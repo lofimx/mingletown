@@ -4,6 +4,8 @@ import { bagAfter, itemPhrase, itemSources, notTakenWords, outcomeWords, parseIt
 const BOWL: Item = { key: "bowl", name: "clay bowl", words: { pi: "pāti", sa: "pātrī", hi: "kaṭorā" }, model: "clay-bowl", picture: "items/bowl.png", follows: false, verb: "take" };
 const GOAT: Item = { key: "goat", name: "Kāḷī the goat", words: { pi: "ajā" }, model: "animals/goat", picture: "items/goat.png", follows: true, verb: "lead" };
 
+const PLAIN = { coins: 0, name: null, trophies: [] };
+
 describe("items", () => {
   it("parses items, dropping the malformed", () => {
     expect(parseItems([{ ...BOWL, words: { ...BOWL.words, en: 7 } }, { key: "x" }, null, "goat"])).toEqual([BOWL]);
@@ -12,13 +14,17 @@ describe("items", () => {
 
   it("parses a quest outcome", () => {
     expect(parseOutcome({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter" }))
-      .toEqual({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter" });
+      .toEqual({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter", coins: 0, name: null, trophies: [] });
     expect(parseOutcome({ quest: "goat" })).toBeNull();
     expect(parseOutcome({ quest: "goat", step: "find", given: [GOAT] })?.by).toBeNull();
   });
 
+  it("a finished quest brings its name, its trophies and coins", () => {
+    expect(parseOutcome({ quest: "g", step: "s", done: true, name: "Goat", trophies: [BOWL], coins: 3 })).toMatchObject({ done: true, name: "Goat", trophies: [BOWL], coins: 3 });
+  });
+
   it("the bag loses what's taken and gains what's given, once", () => {
-    const outcome = { quest: "goat", step: "thanks", done: true, given: [BOWL], taken: [GOAT], by: "potter" };
+    const outcome = { quest: "goat", step: "thanks", done: true, given: [BOWL], taken: [GOAT], by: "potter", ...PLAIN };
     expect(bagAfter([GOAT], outcome)).toEqual([BOWL]);
     expect(bagAfter([BOWL], { ...outcome, taken: [] })).toEqual([BOWL]);
   });
@@ -31,12 +37,12 @@ describe("items", () => {
   });
 
   it("says what happened", () => {
-    expect(outcomeWords({ quest: "goat", step: "find", done: false, given: [GOAT], taken: [], by: null }, null)).toEqual(["Kāḷī the goat follows you."]);
-    expect(outcomeWords({ quest: "goat", step: "bring", done: false, given: [BOWL], taken: [GOAT], by: "daughter" }, "Nandā"))
+    expect(outcomeWords({ quest: "goat", step: "find", done: false, given: [GOAT], taken: [], by: null, ...PLAIN }, null)).toEqual(["Kāḷī the goat follows you."]);
+    expect(outcomeWords({ quest: "goat", step: "bring", done: false, given: [BOWL], taken: [GOAT], by: "daughter", ...PLAIN }, "Nandā"))
       .toEqual(["Nandā takes Kāḷī the goat.", "Nandā gives you a clay bowl."]);
-    expect(outcomeWords({ quest: "bowl", step: "bring", done: true, given: [], taken: [BOWL], by: "cook" }, "Sunītā Rāī"))
+    expect(outcomeWords({ quest: "bowl", step: "bring", done: true, given: [], taken: [BOWL], by: "cook", ...PLAIN }, "Sunītā Rāī"))
       .toEqual(["Sunītā Rāī takes the clay bowl."]);
-    expect(outcomeWords({ quest: "x", step: "y", done: false, given: [BOWL], taken: [], by: null }, null)).toEqual(["You have a clay bowl."]);
+    expect(outcomeWords({ quest: "x", step: "y", done: false, given: [BOWL], taken: [], by: null, ...PLAIN }, null)).toEqual(["You have a clay bowl."]);
   });
 
   it("finds the things on the map to take", () => {

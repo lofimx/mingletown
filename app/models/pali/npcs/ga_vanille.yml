@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: toulapin
+names: { fr: Vanille }
+newcomer_level: 1
+voice: { name: manon, speed: 1.1 }
+places: [ ice-cream-cart, carrot-tower ]
+role: >-
+  The ice-cream seller of Toulapin, a golden bunny in a pink paper hat.
+personality: >-
+  Bubbly, quick, loves a joke, above all her own: glace is ice cream, and glace is ice.
+speech: >-
+  Sing-song. « Qu'est-ce que tu veux ? » Names flavours with their colours. Says « tu ».
+knows:
+  - "her flavours: vanille, fraise, chocolat, menthe, carotte"
+  - "one or two scoops (une boule, deux boules)"
+  - "« Glace ! » is a magic word too: it freezes water"
+relationships:
+  - "Grognon, who only likes carrot flavour"
+  - "Turbo, who eats too fast and gets a cold head"
+day: "Sells ice cream. In winter, sells more ice cream."
+quest_hooks:
+  - "Order an ice cream politely, and she tells you her secret (quest ga_glace)."

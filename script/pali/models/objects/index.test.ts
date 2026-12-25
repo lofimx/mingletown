@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import catalogue from "../../../../app/frontend/pali/core/catalogue.json";
 import { ANIMALS } from "../animals.ts";
+import { HERDS } from "../creatures.ts";
 import { bodyOf, bounds, nodesOf, normalOf, partsOf, type Part, type Vec3 } from "../geometry.ts";
 import { GENERATED, REPAINTED, UNDRAWN } from "./index.ts";
 
@@ -14,7 +15,7 @@ describe("the object models", () => {
   });
 
   it("animals in the catalogue are built as animals (rigged, with their clips)", () => {
-    for (const key of keys.filter((k) => k.startsWith("animals/"))) expect(Object.keys(ANIMALS)).toContain(key.slice("animals/".length));
+    for (const key of keys.filter((k) => k.startsWith("animals/"))) expect([...Object.keys(ANIMALS), ...Object.keys(HERDS)]).toContain(key.slice("animals/".length));
   });
 
   it.each(Object.keys(GENERATED))("%s stands on its cell (ground tiles lie just below it, with a little on top)", (key) => {

@@ -1,0 +1,33 @@
+# The party (Chanterelle and the forest): the drum is across the stream, which only ice
+# bridges.
+era: dream
+region: gallia
+name: "No party without a drum"
+starts: [ ga_girolle, ga_cep ]
+done: >-
+  The learner brought back the drum, and the party has begun. It hasn't stopped since.
+steps:
+  - id: ask
+    npcs: [ ga_girolle, ga_cep ]
+    events: [ step_done ]
+    tell: >-
+      There's a party tonight (une fête !), but no music: the red drum (le tambour rouge) is in the
+      forest, on the other side of the stream (de l'autre côté du ruisseau). Tell the learner
+      simply, and ask for help. Once they agree or repeat any of it, add the event step_done with
+      quest "ga_fete" and step "ask".
+    judge: >-
+      The learner agreed, or mentioned the drum, the party or the music, in any words.
+  - id: bring
+    npcs: [ ga_girolle, ga_cep ]
+    takes: [ tambour ]
+    gives: rubis
+    coins: 5
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The drum is back! Poum, poum, tchak! Dance, invite the learner to the party, give them a big
+      ruby (un rubis) from the treasure under the mushrooms, tell them trolls love rubies, and add
+      the event give_item with item "rubis".
+    meanwhile: >-
+      No drum, no party. It's across the stream in the forest. With ice (la glace) one could walk
+      over the water; Vanille, in Toulapin, knows about ice. And mind the little blue flame, which
+      doesn't like sticks: it only listens to magic words.

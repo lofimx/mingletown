@@ -8,7 +8,7 @@ class Pali::PersonaTest < ActiveSupport::TestCase
   test "every NPC has a voice of the world's engine, at a sensible speed" do
     Pali::Persona.all.each do |persona|
       assert_includes VOICES.fetch(persona.region.local.code), persona.voice["name"], persona.id
-      assert_includes PALI_VOICES, persona.voice["pali"], "#{persona.id}'s voice for Pali" unless persona.region.key == "india"
+      assert_includes PALI_VOICES, persona.voice["pali"], "#{persona.id}'s voice for Pali" if persona.region.key != "india" && persona.era.key != "dream" # (Gallia speaks only French)
       assert_includes 0.8..1.2, persona.voice["speed"], persona.id
     end
   end
