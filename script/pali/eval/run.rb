@@ -74,7 +74,7 @@ if options[:dry_run]
   exit
 end
 
-llm = Pali::Llm.configured(timeout: config.fetch("timeout")) or abort "OpenRouter isn't configured (config.x.openrouter)"
+llm = Pali::Llm.configured(timeout: config.fetch("timeout"), account: Pali::CloudUsage::Account.new(service: "eval")) or abort "OpenRouter isn't configured (config.x.openrouter)"
 Pali::Persona.all # load before the threads start
 [ Pali::Reply, Pali::Judge, Pali::Prompt, Pali::Learner ].each(&:name)
 

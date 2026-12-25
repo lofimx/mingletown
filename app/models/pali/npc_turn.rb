@@ -1,7 +1,8 @@
 module Pali
   # The NPC's answer to one learner line (an Utterance), run by
-  # Pali::NpcReplyJob. Past a limit (Pali::Usage) the NPC says its tired line
-  # with no call. Otherwise the reply streams in from the model, each word
+  # Pali::NpcReplyJob. Past the day's limit (Pali::Usage) the NPC says its
+  # tired line with no call; and too when OpenRouter says our money is spent.
+  # Otherwise the reply streams in from the model, each word
   # sent to the player as soon as it's written; a reply that breaks the
   # rules (or a failed call) is taken back and asked for once more, then
   # replaced by the puzzled line. Everything said is stored, and the words
@@ -18,7 +19,7 @@ module Pali
 
     def self.call(said, **) = new(said, **).call
 
-    def initialize(said, llm: Llm.configured(timeout: TalkConfig.current.timeout), config: TalkConfig.current, broadcast: nil)
+    def initialize(said, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: said.conversation.player.cloud_account("npc")), config: TalkConfig.current, broadcast: nil)
       @said = said
       @conversation = said.conversation
       @language = Language.fetch(said.language)
@@ -30,7 +31,7 @@ module Pali
 
     def call
       return if answered?
-      return finish(FixedLine.reply(:tired, @language), "tired", []) if Usage.tired(@conversation.player, config: @config)
+      return finish(tired, "tired", []) if Usage.tired?(@conversation.player, config: @config)
 
       send_out(type: "npc_started")
       reply, status, calls = converse
@@ -55,6 +56,7 @@ module Pali
         messages += [ { role: "assistant", content: calls.last.content }, { role: "user", content: format(RETRY, reply.errors.join("; ")) } ]
       rescue Llm::Error => e
         Rails.logger.warn("Pali NPC #{@persona.id}: #{e.message}")
+        return [ tired, "tired", calls ] if e.spent?
         return [ puzzled, "fallback", calls ] if e.timed_out? # the learner has waited long enough
       end
       send_out(type: "npc_cleared")
@@ -63,7 +65,7 @@ module Pali
       reply.valid? ? [ reply, "retried", calls ] : [ puzzled, "fallback", calls ]
     rescue Llm::Error => e
       Rails.logger.warn("Pali NPC #{@persona.id} (retry): #{e.message}")
-      [ puzzled, "fallback", calls ]
+      e.spent? ? [ tired, "tired", calls ] : [ puzzled, "fallback", calls ]
     end
 
     def prompt
@@ -83,6 +85,8 @@ module Pali
     def model = @config.model_for(@language)
 
     def options = @options ||= ModelParameters.filter(model, @config.npc_options)
+
+    def tired = FixedLine.reply(:tired, @language)
 
     def puzzled = FixedLine.reply(:puzzled, @language)
 

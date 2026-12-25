@@ -78,7 +78,7 @@ class PaliConversationTest < ApplicationSystemTestCase
 
         assert_selector "[role=log] p", text: "You: Namo"
         assert_selector "[role=log] p", text: "Bhaddā: Namo, sahāya! Idha ajā. points at the yard"
-        assert_selector "[role=status]", exact_text: ""
+        assert_selector "[role=status]", exact_text: "", wait: 30 # once her voice has been made
       end
       assert_accessible within: "dialog[data-testid=conversation]"
 

@@ -90,13 +90,11 @@ class Pali::NpcTurnTest < ActiveSupport::TestCase
     assert_equal "tired", sent("npc_reply").last["status"]
   end
 
-  test "once the month's spending reaches the ceiling every NPC is tired" do
-    other = Pali::Conversation.with(Pali::Player.for(username("Sam")), Pali::Persona.fetch("farmer"))
-    other.utterances.create!(speaker: "npc", language: "pi", text: "Namo.", cost: 1.0)
-
-    llm = ScriptedLlm.new
+  test "when OpenRouter says our money is spent, the NPC is tired, and isn't asked again" do
+    llm = ScriptedLlm.new(Pali::Llm::Error.with_status(402, "Insufficient credits"))
     assert_equal "tired", turn(say("Namo"), llm).status
-    assert_empty llm.calls
+    assert_equal 1, llm.calls.size
+    assert_empty @player.vocab
   end
 
   test "a line already answered isn't answered again (the job ran twice)" do

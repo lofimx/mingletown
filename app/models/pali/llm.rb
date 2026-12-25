@@ -5,8 +5,8 @@ class Pali::Llm
   Error = Pali::OpenRouter::Error
 
   # A client from the configured key, or nil when OpenRouter isn't configured.
-  def self.configured(timeout: 60)
-    client = Pali::OpenRouter.configured(timeout:)
+  def self.configured(timeout: 60, account: nil)
+    client = Pali::OpenRouter.configured(timeout:, account:)
     new(client:) if client
   end
 
@@ -23,7 +23,7 @@ class Pali::Llm
     data = JSON.parse(body) rescue nil
     unless status == 200 && data.is_a?(Hash)
       message = data.is_a?(Hash) ? data.dig("error", "message") : body.to_s[0, 200]
-      raise Error.new("#{status}: #{message}", retryable: Pali::OpenRouter::RETRYABLE.include?(status) || data.nil?)
+      raise Error.with_status(status, message, retryable: Pali::OpenRouter::RETRYABLE.include?(status) || data.nil?)
     end
 
     content = data.dig("choices", 0, "message", "content")

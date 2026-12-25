@@ -8,7 +8,7 @@ module Pali
 
     module_function
 
-    def update(conversation, llm: Llm.configured(timeout: TalkConfig.current.summary_timeout), config: TalkConfig.current)
+    def update(conversation, llm: Llm.configured(timeout: TalkConfig.current.summary_timeout, account: conversation.player.cloud_account("summary")), config: TalkConfig.current)
       fold = due(conversation, config) or return
       return unless llm
 

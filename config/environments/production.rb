@@ -91,5 +91,5 @@ Rails.application.configure do
   config.x.cloudflare_turn = Rails.application.credentials.cloudflare
 
   # OpenRouter for the Pali world's NPCs (Pali::Llm); tests leave it unset.
-  config.x.openrouter = Rails.application.credentials.openrouter
+  config.x.openrouter = { api_key: Rails.application.credentials.dig(:openrouter, :api_key_prod) }
 end

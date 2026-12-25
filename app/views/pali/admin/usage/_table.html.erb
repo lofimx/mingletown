@@ -1,0 +1,23 @@
+<%# Usage lines (Pali::CloudUsage::Report::Line), the costliest first. %>
+<h2><%= title %></h2>
+<div role="region" aria-label="<%= title %>" tabindex="0" style="overflow-x: auto">
+  <table class="mt-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= title.delete_prefix("By ").capitalize %></th><th scope="col">Cost</th><th scope="col">Share</th><th scope="col">Calls</th><th scope="col">Failed</th>
+        <th scope="col">Tokens in</th><th scope="col">of them cached</th><th scope="col">Tokens out</th><th scope="col">Audio in</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% lines.each do |line| %>
+        <tr>
+          <th scope="row"><%= line.name %></th>
+          <td><%= number_to_currency(line.cost, precision: 4) %></td>
+          <td><%= line.share(total) %>%</td>
+          <% [ line.calls, line.failures, line.prompt_tokens, line.cached_tokens, line.completion_tokens ].each do |count| %><td><%= number_with_delimiter(count) %></td><% end %>
+          <td><%= number_with_delimiter(line.seconds.round) %> s</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

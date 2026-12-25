@@ -81,6 +81,9 @@ a { color: var(--mt-link); }
 
 /* Settings sections (Mingle Town's and each world's) */
 .mt-card h2 { margin-top: 1.75rem; }
+.mt-table { border-collapse: collapse; }
+.mt-table th, .mt-table td { padding: 0.35rem 0.75rem 0.35rem 0; text-align: right; border-bottom: 1px solid var(--mt-border); font-variant-numeric: tabular-nums; }
+.mt-table th:first-child { text-align: left; }
 .mt-card h3 { margin: 1rem 0 0.5rem; font-size: 1rem; }
 .mt-settings-section { margin-top: 2rem; padding-top: 0.5rem; border-top: 1px solid var(--mt-border); }
 .mt-hint { color: var(--mt-muted); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }

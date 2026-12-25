@@ -4,6 +4,10 @@
 # development and production only, so tests never call OpenRouter; tests
 # pass a fake transport instead.
 #
+# Every POST is counted (Pali::CloudUsage) under the client's +account+: the
+# service it's for and the user who asked. That's here, where calls are
+# made, so a new kind of call can't go uncounted (at worst it's "other").
+#
 # No attribution headers (HTTP-Referer, X-Title) are sent: OpenRouter learns
 # nothing about the app beyond the key.
 class Pali::OpenRouter
@@ -14,6 +18,14 @@ class Pali::OpenRouter
   Response = Data.define(:status, :content_type, :body, :ms) do
     def ok? = status == 200
     def json = JSON.parse(body)
+    # What the call used (tokens or seconds, and cost), if the answer says.
+    def usage
+      data = (json if json?)
+      data["usage"] if data.is_a?(Hash) && data["usage"].is_a?(Hash)
+    rescue JSON::ParserError
+      nil
+    end
+
     def json? = content_type.to_s.start_with?("application/json")
 
     # The error message from an error response's JSON, else the start of the body.
@@ -24,17 +36,28 @@ class Pali::OpenRouter
   end
 
   class Error < StandardError
-    def initialize(message, retryable:)
+    def initialize(message, retryable:, spent: false)
       super(message)
       @retryable = retryable
+      @spent = spent
     end
 
     def retryable? = @retryable
 
+    # Whether OpenRouter refused because our credits or spending limit are used up.
+    def spent? = @spent
+
     def timed_out? = false
 
     def self.from(response)
-      new("#{response.status}: #{response.error_message}", retryable: RETRYABLE.include?(response.status))
+      with_status(response.status, response.error_message)
+    end
+
+    # 402 is credits (or, for a moment, too many calls at once); a used-up
+    # key or budget limit is a 403 that says so.
+    def self.with_status(status, message, retryable: RETRYABLE.include?(status))
+      spent = status == 402 || (status == 403 && message.to_s.match?(/limit exceeded/i))
+      new("#{status}: #{message}", retryable:, spent:)
     end
   end
 
@@ -105,21 +128,55 @@ class Pali::OpenRouter
   def self.api_key = Rails.configuration.x.openrouter.to_h[:api_key].presence
 
   # A client from the configured key, or nil when OpenRouter isn't configured.
-  def self.configured(timeout: 60)
-    new(api_key:, timeout:) if api_key
+  def self.configured(timeout: 60, account: nil)
+    new(api_key:, timeout:, account:) if api_key
   end
 
-  def initialize(api_key:, timeout: 60, transport: self.class.transport)
+  def initialize(api_key:, timeout: 60, account: nil, transport: self.class.transport)
     @api_key = api_key
     @timeout = timeout
+    @account = account || Pali::CloudUsage::Account.new(service: "other")
     @transport = transport
   end
 
-  def post(path, body) = request(:post, path, body.to_json)
+  def post(path, body)
+    counted(body) do |used|
+      request(:post, path, body.to_json).tap { used.(it.usage) }
+    end
+  end
 
   # A POST whose 200 body streams (server-sent events): each chunk is
   # yielded as it arrives. Returns the Response (an error's body, or "").
   def stream(path, body, &)
+    counted(body) do |used|
+      events = Pali::Sse.new
+      stream!(path, body) do |chunk|
+        events.feed(chunk).each { |data| used.(usage_in(data)) if data.include?('"usage"') } # in the last event
+        yield chunk
+      end
+    end
+  end
+
+  def get(path) = request(:get, path, nil)
+
+  private
+
+  # Counts the call the block makes, however it ends (cut short, refused).
+  # The block is given a way to say what it used, and returns the Response.
+  def counted(body)
+    usage = nil
+    response = yield ->(found) { usage = found || usage }
+  ensure
+    Pali::CloudUsage.add(@account, model: body[:model], usage:, failed: !response&.ok?)
+  end
+
+  def usage_in(data)
+    JSON.parse(data)["usage"]
+  rescue JSON::ParserError
+    nil
+  end
+
+  def stream!(path, body, &)
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     headers = { "Authorization" => "Bearer #{@api_key}", "Content-Type" => "application/json" }
     status, content_type, response_body = @transport.stream(BASE + path, headers:, body: body.to_json, timeout: @timeout, &)
@@ -129,10 +186,6 @@ class Pali::OpenRouter
   rescue *NETWORK_ERRORS => e
     raise Error.new("#{e.class}: #{e.message}", retryable: true)
   end
-
-  def get(path) = request(:get, path, nil)
-
-  private
 
   def request(method, path, body)
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)

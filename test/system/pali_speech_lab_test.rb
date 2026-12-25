@@ -140,6 +140,21 @@ class PaliSpeechLabTest < ApplicationSystemTestCase
     speaks "French", "kitten-mini", "Bonjour, il fait froid ce matin.", ipa: /ʒ/
   end
 
+  test "an admin sees what the cloud calls used" do
+    rae = Pali::CloudUsage::Account.new(service: "npc", username_key: "rae")
+    Pali::CloudUsage.add(rae, model: "anthropic/claude-haiku-5.5", usage: { "cost" => 0.0125, "prompt_tokens" => 12_000, "completion_tokens" => 900 })
+    Pali::CloudUsage.add(rae.with(service: "lab", username_key: "ada"), model: "vendor/voice")
+    Pali::CloudUsage.add(rae, model: "anthropic/claude-haiku-5.5", usage: { "cost" => 0.01 }, now: 40.days.ago)
+    log_in_as "Ada", password: "hunter2hunter2"
+    visit pali_admin_usage_path
+    assert_selector "h2", text: "By service"
+    assert_selector "th[scope=row]", text: "Speech lab"
+    assert_selector "nav[aria-label=Months] a", count: 2
+    assert_selector "#mt-loading", visible: :hidden
+    page.save_screenshot("#{ENV["SHOTS"]}/usage.png") if ENV["SHOTS"]
+    assert_accessible
+  end
+
   test "Pico, the world's French voice, speaks" do
     speaks "French", "kitten-pico", "Bonjour, il fait froid ce matin.", ipa: /ʒ/
   end

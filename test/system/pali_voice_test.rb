@@ -86,7 +86,7 @@ class PaliVoiceTest < ApplicationSystemTestCase
       visit world
       pali_player("Alice").update!(x: 5.0, z: 7.0, facing: Math::PI) # in the dining hall, before Jean-Robert
       visit current_path
-      assert_selector "#pl-game[data-welcome=played], #pl-game[data-welcome=waiting]", wait: 30
+      assert_selector "#pl-game[data-welcome=played], #pl-game[data-welcome=waiting]", wait: 60 # Mini makes it
       press :space
       within("dialog[data-testid=conversation][open]") do
         fill_in "Your reply, in French", with: "Bonjour!"

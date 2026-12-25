@@ -31,9 +31,8 @@ shared:
   summarise_every: 10   # older turns are folded into the summary this many at a time
   max_message: 300      # characters a learner may send at once
   daily_messages: 200   # per player per day (UTC); then the NPC is tired
-  monthly_ceiling: 50.0 # dollars across everyone per month (UTC); then every NPC is tired
+  # (Spending is limited on OpenRouter, by each key's monthly limit; past it every NPC is tired.)
   pending_seconds: 120  # a reply still not here after this long no longer holds up the next message
 
 test:
   daily_messages: 3
-  monthly_ceiling: 1.0

@@ -62,7 +62,7 @@ class Pali::HearingsTest < ActionDispatch::IntegrationTest
     assert_empty Pali::Hearing.all
   end
 
-  test "past the day's limit, or the month's ceiling, you're not heard (and can still type)" do
+  test "past the day's limit, or once OpenRouter says our money is spent, you're not heard (and can still type)" do
     player = enter
     3.times { Pali::Hearing.create!(player:, language: "pi", engine: "x", cost: 0) } # the test config allows 3 a day
     with_open_router(fake) do |open_router|
@@ -71,9 +71,8 @@ class Pali::HearingsTest < ActionDispatch::IntegrationTest
       assert_empty open_router.sent("audio/transcriptions")
     end
     Pali::Hearing.delete_all
-    Pali::Hearing.create!(player:, language: "pi", engine: "x", cost: 1.0) # the test config's month: a dollar
-    assert_equal :monthly, Pali::Usage.deaf(player)
-    with_open_router(fake) do
+    spent = FakeOpenRouter.new.on("audio/transcriptions/models", body: STT).on("audio/transcriptions", status: 403, body: { error: { message: "Key limit exceeded (monthly limit)." } })
+    with_open_router(spent) do
       post pali_hearings_path, params: { audio: wav_upload, language: "pi" }
       assert_equal "tired", response.parsed_body["error"]
     end

@@ -11,18 +11,20 @@ module Pali
 
     def create
       return render(json: { error: "unavailable" }, status: :forbidden) unless player.character_chosen?
-      return render(json: { error: "tired" }, status: :too_many_requests) if Usage.deaf(player)
+      return render(json: { error: "tired" }, status: :too_many_requests) if Usage.deaf?(player)
 
       audio = params.require(:audio).read
       info = Speech::Wav.info(audio)
       return render(json: { error: "format" }, status: :unprocessable_content) unless Speech::Wav.lab_format?(info)
       return render(json: { error: "too_long" }, status: :unprocessable_content) if info.seconds > speech_config.world_max_seconds
 
-      client = OpenRouter.configured(timeout: speech_config.world_timeout) or return render(json: { error: "unavailable" }, status: :service_unavailable)
+      client = OpenRouter.configured(timeout: speech_config.world_timeout, account: player.cloud_account("hearing")) or return render(json: { error: "unavailable" }, status: :service_unavailable)
       heard = Listening.new(client:, config: speech_config).hear(player:, language:, audio:, persona:)
       render json: { text: heard.text, canonical: heard.canonical }
     rescue OpenRouter::Error, Listening::NotHeard => e
       logger.warn("Pali hearing failed: #{e.message}")
+      return render(json: { error: "tired" }, status: :too_many_requests) if e.is_a?(OpenRouter::Error) && e.spent?
+
       render json: { error: "not_heard" }, status: :bad_gateway
     end
 

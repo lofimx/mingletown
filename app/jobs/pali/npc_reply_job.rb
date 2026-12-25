@@ -20,7 +20,7 @@ module Pali
 
     def quests(answer)
       player = answer.conversation.player
-      Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout)).apply(answer).each do |outcome|
+      Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer).each do |outcome|
         ActionCable.server.broadcast(Conversation.stream(player), { type: "quest", **outcome.as_wire })
       end
     end

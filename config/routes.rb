@@ -38,6 +38,7 @@ Rails.application.routes.draw do
     namespace :admin do
       get "speech" => "speech#show", as: :speech
       resources :conversations, only: [ :index, :show ]
+      get "usage" => "usage#show", as: :usage
       scope "speech", module: :speech, as: :speech do
         resources :models, only: :index
         resources :speeches, only: :create

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -559,6 +559,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["reader_key", "room_key"], name: "index_pl_chat_reads_on_reader_key_and_room_key", unique: true
+  end
+
+  create_table "pl_cloud_usage", force: :cascade do |t|
+    t.date "month", null: false
+    t.string "username_key", default: "", null: false
+    t.string "service", null: false
+    t.string "model", null: false
+    t.integer "calls", default: 0, null: false
+    t.integer "failures", default: 0, null: false
+    t.integer "unpriced", default: 0, null: false
+    t.bigint "prompt_tokens", default: 0, null: false
+    t.bigint "cached_tokens", default: 0, null: false
+    t.bigint "completion_tokens", default: 0, null: false
+    t.float "seconds", default: 0.0, null: false
+    t.decimal "cost", precision: 14, scale: 8, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["month", "username_key", "service", "model"], name: "index_pl_cloud_usage_on_what_it_counts", unique: true
   end
 
   create_table "pl_conversations", force: :cascade do |t|

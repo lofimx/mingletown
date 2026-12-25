@@ -1,0 +1,27 @@
+<% content_for :title, "Cloud usage · Pali" %>
+
+<section class="mt-card">
+  <h1>Pali cloud usage: <%= @month.strftime("%B %Y") %></h1>
+  <p>What this server (<%= Rails.env %>) used on OpenRouter, by month in UTC, as its limit resets. Other servers keep their own accounts.</p>
+  <% if @report.any? %>
+    <% total = @report.total %>
+    <p>
+      <strong><%= number_to_currency(total.cost, precision: 4) %></strong> for <%= pluralize(number_with_delimiter(total.calls), "call") %>.
+      <% if total.failures.positive? %><%= pluralize(number_with_delimiter(total.failures), "call") %> failed or were cut short: OpenRouter may still have charged for some.<% end %>
+      <% if total.unpriced.positive? %><%= pluralize(number_with_delimiter(total.unpriced), "call") %> came back without a cost (speech synthesis), so the real total is higher.<% end %>
+    </p>
+    <%= render "table", title: "By user", lines: @report.by_user, total: %>
+    <%= render "table", title: "By service", lines: @report.by_service, total: %>
+    <%= render "table", title: "By model", lines: @report.by_model, total: %>
+  <% else %>
+    <p>Nothing was used.</p>
+  <% end %>
+  <% if @months.many? %>
+    <nav aria-label="Months">
+      <% @months.each do |month| %>
+        <%= link_to month.strftime("%B %Y"), pali_admin_usage_path(month: month.strftime("%Y-%m")), "aria-current": ("page" if month == @month) %>
+      <% end %>
+    </nav>
+  <% end %>
+  <p><%= link_to "Conversations", pali_admin_conversations_path %> · <%= link_to "Speech lab", pali_admin_speech_path %> · <%= link_to "Admin", admin_path %></p>
+</section>

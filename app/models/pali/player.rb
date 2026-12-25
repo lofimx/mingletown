@@ -5,6 +5,9 @@ module Pali
   class Player < ApplicationRecord
     include Framework::PlayerRecord
 
+    # Who cloud calls made for them are counted under.
+    def cloud_account(service) = CloudUsage::Account.new(service:, username_key:)
+
     has_many :conversations, dependent: :destroy
     has_many :vocab, class_name: "Pali::Vocab", dependent: :delete_all
     has_many :quest_states, dependent: :delete_all

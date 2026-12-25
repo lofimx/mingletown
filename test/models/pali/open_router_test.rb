@@ -27,6 +27,10 @@ class Pali::OpenRouterTest < ActiveSupport::TestCase
     assert_equal "429: slow down", error.message
     assert error.retryable?
     assert_not Pali::OpenRouter::Error.from(response.with(status: 400)).retryable?
+    assert_not error.spent?
+    assert Pali::OpenRouter::Error.from(response.with(status: 402)).spent?
+    assert Pali::OpenRouter::Error.with_status(403, "Key limit exceeded (monthly limit).").spent?
+    assert_not Pali::OpenRouter::Error.with_status(403, "Blocked by a content filter").spent?
     assert_equal "502: <html>", Pali::OpenRouter::Error.from(response.with(status: 502, body: "<html>")).message
   end
 

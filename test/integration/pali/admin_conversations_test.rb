@@ -26,7 +26,7 @@ class Pali::AdminConversationsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "td", text: "Rae"
     assert_select "td a[href=?]", pali_admin_conversation_path(@conversation), text: "Bhaddā (potter)"
-    assert_select "p", text: /\$0.0021 today/
+    assert_select "a[href=?]", pali_admin_usage_path
 
     get pali_admin_conversation_path(@conversation)
     assert_response :success
