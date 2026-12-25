@@ -1,0 +1,562 @@
+{
+ "_about": "Made by script/pali/kana_phonemes_fixture.py from misaki 0.9.4: each word's phonemes, and misaki's own for the whole line (its spaces follow its own word splits).",
+ "lines": [
+  {
+   "tokens": [
+    {
+     "text": "こんにちは",
+     "reading": "こんにちは",
+     "grammar": "interj.",
+     "phonemes": "koɲɲiʨiβa"
+    },
+    {
+     "text": "。"
+    },
+    {
+     "text": "わたし",
+     "reading": "わたし",
+     "grammar": "pron.",
+     "phonemes": "βataɕi"
+    },
+    {
+     "text": "は",
+     "reading": "は",
+     "grammar": "particle",
+     "phonemes": "βa"
+    },
+    {
+     "text": "ゆき",
+     "reading": "ゆき",
+     "grammar": "name",
+     "phonemes": "jɯkʲi"
+    },
+    {
+     "text": "です",
+     "reading": "です",
+     "grammar": "copula, polite",
+     "phonemes": "desɨ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "koɲɲiʨiβa. βataɕi βa jɯkʲi desɨ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "はじめまして",
+     "reading": "はじめまして",
+     "grammar": "interj.",
+     "phonemes": "haʥimemaɕite"
+    },
+    {
+     "text": "、"
+    },
+    {
+     "text": "佐藤",
+     "reading": "さとう",
+     "grammar": "name",
+     "phonemes": "satoː"
+    },
+    {
+     "text": "です",
+     "reading": "です",
+     "grammar": "copula, polite",
+     "phonemes": "desɨ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "haʥimemaɕite, satoː desɨ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "学校",
+     "reading": "がっこう",
+     "grammar": "noun",
+     "phonemes": "ɡaʔkoː"
+    },
+    {
+     "text": "は",
+     "reading": "は",
+     "grammar": "particle",
+     "phonemes": "βa"
+    },
+    {
+     "text": "どこ",
+     "reading": "どこ",
+     "grammar": "pron.",
+     "phonemes": "doko"
+    },
+    {
+     "text": "です",
+     "reading": "です",
+     "grammar": "copula, polite",
+     "phonemes": "desɨ"
+    },
+    {
+     "text": "か",
+     "reading": "か",
+     "grammar": "particle",
+     "phonemes": "ka"
+    },
+    {
+     "text": "？"
+    }
+   ],
+   "misaki": "ɡaʔkoː βa doko desɨ ka?"
+  },
+  {
+   "tokens": [
+    {
+     "text": "おにぎり",
+     "reading": "おにぎり",
+     "grammar": "noun",
+     "phonemes": "oɲiɡʲiɾʲi"
+    },
+    {
+     "text": "を",
+     "reading": "を",
+     "grammar": "particle",
+     "phonemes": "o"
+    },
+    {
+     "text": "二つ",
+     "reading": "ふたつ",
+     "grammar": "counter",
+     "phonemes": "ɸɯtaʦɨ"
+    },
+    {
+     "text": "ください",
+     "reading": "ください",
+     "grammar": "verb, polite imperative",
+     "phonemes": "kɯdasai"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "oɲiɡʲiɾʲi o ɸɯtaʦɨ kɯdasai."
+  },
+  {
+   "tokens": [
+    {
+     "text": "コンビニ",
+     "reading": "コンビニ",
+     "grammar": "noun",
+     "phonemes": "kombʲiɲi"
+    },
+    {
+     "text": "へ",
+     "reading": "へ",
+     "grammar": "particle",
+     "phonemes": "e"
+    },
+    {
+     "text": "行きます",
+     "reading": "いきます",
+     "grammar": "verb, polite present",
+     "phonemes": "ikʲimasɨ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "kombʲiɲi e ikʲimasɨ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "ありがとう",
+     "reading": "ありがとう",
+     "grammar": "interj.",
+     "phonemes": "aɾʲiɡatoː"
+    },
+    {
+     "text": "ございます",
+     "reading": "ございます",
+     "grammar": "verb, polite present",
+     "phonemes": "ɡoʣaimasɨ"
+    },
+    {
+     "text": "！"
+    }
+   ],
+   "misaki": "aɾʲiɡatoː ɡoʣaimasɨ!"
+  },
+  {
+   "tokens": [
+    {
+     "text": "東京",
+     "reading": "とうきょう",
+     "grammar": "name",
+     "phonemes": "toːkʲoː"
+    },
+    {
+     "text": "に",
+     "reading": "に",
+     "grammar": "particle",
+     "phonemes": "ɲi"
+    },
+    {
+     "text": "住んで",
+     "reading": "すんで",
+     "grammar": "verb, te-form",
+     "phonemes": "sɨnde"
+    },
+    {
+     "text": "います",
+     "reading": "います",
+     "grammar": "verb, polite present",
+     "phonemes": "imasɨ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "toːkʲoː ɲi sɨnde imasɨ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "ちょっと",
+     "reading": "ちょっと",
+     "grammar": "adv.",
+     "phonemes": "ʨoʔto"
+    },
+    {
+     "text": "待って",
+     "reading": "まって",
+     "grammar": "verb, te-form",
+     "phonemes": "maʔte"
+    },
+    {
+     "text": "ください",
+     "reading": "ください",
+     "grammar": "verb, polite imperative",
+     "phonemes": "kɯdasai"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "ʨoʔto maʔte kɯdasai."
+  },
+  {
+   "tokens": [
+    {
+     "text": "お茶",
+     "reading": "おちゃ",
+     "grammar": "noun",
+     "phonemes": "oʨa"
+    },
+    {
+     "text": "を",
+     "reading": "を",
+     "grammar": "particle",
+     "phonemes": "o"
+    },
+    {
+     "text": "飲みます",
+     "reading": "のみます",
+     "grammar": "verb, polite present",
+     "phonemes": "nomʲimasɨ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "oʨa o nomʲi masɨ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "今日",
+     "reading": "きょう",
+     "grammar": "noun",
+     "phonemes": "kʲoː"
+    },
+    {
+     "text": "は",
+     "reading": "は",
+     "grammar": "particle",
+     "phonemes": "βa"
+    },
+    {
+     "text": "天気",
+     "reading": "てんき",
+     "grammar": "noun",
+     "phonemes": "teŋkʲi"
+    },
+    {
+     "text": "が",
+     "reading": "が",
+     "grammar": "particle",
+     "phonemes": "ɡa"
+    },
+    {
+     "text": "いい",
+     "reading": "いい",
+     "grammar": "i-adj.",
+     "phonemes": "iː"
+    },
+    {
+     "text": "です",
+     "reading": "です",
+     "grammar": "copula, polite",
+     "phonemes": "desɨ"
+    },
+    {
+     "text": "ね",
+     "reading": "ね",
+     "grammar": "particle",
+     "phonemes": "ne"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "kʲoː βa teŋkʲi ɡa iː desɨ ne."
+  },
+  {
+   "tokens": [
+    {
+     "text": "スリッパ",
+     "reading": "スリッパ",
+     "grammar": "noun",
+     "phonemes": "sɨɾʲiʔpa"
+    },
+    {
+     "text": "を",
+     "reading": "を",
+     "grammar": "particle",
+     "phonemes": "o"
+    },
+    {
+     "text": "どうぞ",
+     "reading": "どうぞ",
+     "grammar": "adv.",
+     "phonemes": "doːʣo"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "sɨɾʲiʔpa o doːʣo."
+  },
+  {
+   "tokens": [
+    {
+     "text": "そう",
+     "reading": "そう",
+     "grammar": "adv.",
+     "phonemes": "soː"
+    },
+    {
+     "text": "思う",
+     "reading": "おもう",
+     "grammar": "verb, plain present",
+     "phonemes": "omoɯ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "soː omoɯ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "先生",
+     "reading": "せんせい",
+     "grammar": "noun",
+     "phonemes": "seɴseː"
+    },
+    {
+     "text": "は",
+     "reading": "は",
+     "grammar": "particle",
+     "phonemes": "βa"
+    },
+    {
+     "text": "元気",
+     "reading": "げんき",
+     "grammar": "na-adj.",
+     "phonemes": "ɡeŋkʲi"
+    },
+    {
+     "text": "です",
+     "reading": "です",
+     "grammar": "copula, polite",
+     "phonemes": "desɨ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "seɴseː βa ɡeŋkʲi desɨ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "新幹線",
+     "reading": "しんかんせん",
+     "grammar": "noun",
+     "phonemes": "ɕiŋkaɴseɴ"
+    },
+    {
+     "text": "で",
+     "reading": "で",
+     "grammar": "particle",
+     "phonemes": "de"
+    },
+    {
+     "text": "行きました",
+     "reading": "いきました",
+     "grammar": "verb, polite past",
+     "phonemes": "ikʲimaɕita"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "ɕiŋkaɴseɴ de ikʲi maɕita."
+  },
+  {
+   "tokens": [
+    {
+     "text": "おかあさん",
+     "reading": "おかあさん",
+     "grammar": "noun",
+     "phonemes": "okaːsaɴ"
+    },
+    {
+     "text": "と",
+     "reading": "と",
+     "grammar": "particle",
+     "phonemes": "to"
+    },
+    {
+     "text": "おとうさん",
+     "reading": "おとうさん",
+     "grammar": "noun",
+     "phonemes": "otoːsaɴ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "okaːsaɴ to otoːsaɴ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "雑誌",
+     "reading": "ざっし",
+     "grammar": "noun",
+     "phonemes": "ʣaʔɕi"
+    },
+    {
+     "text": "を",
+     "reading": "を",
+     "grammar": "particle",
+     "phonemes": "o"
+    },
+    {
+     "text": "読む",
+     "reading": "よむ",
+     "grammar": "verb, plain present",
+     "phonemes": "jomɯ"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "ʣaʔɕi o jomɯ."
+  },
+  {
+   "tokens": [
+    {
+     "text": "大きい",
+     "reading": "おおきい",
+     "grammar": "i-adj.",
+     "phonemes": "oːkʲiː"
+    },
+    {
+     "text": "柿",
+     "reading": "かき",
+     "grammar": "noun",
+     "phonemes": "kakʲi"
+    },
+    {
+     "text": "ですね",
+     "reading": "ですね",
+     "grammar": "copula, polite",
+     "phonemes": "desɨne"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "oːkʲiː kakʲi desɨ ne."
+  },
+  {
+   "tokens": [
+    {
+     "text": "「"
+    },
+    {
+     "text": "ようこそ",
+     "reading": "ようこそ",
+     "grammar": "interj.",
+     "phonemes": "joːkoso"
+    },
+    {
+     "text": "」"
+    }
+   ],
+   "misaki": "“joːkoso”"
+  },
+  {
+   "tokens": [
+    {
+     "text": "牛乳",
+     "reading": "ぎゅうにゅう",
+     "grammar": "noun",
+     "phonemes": "ɡʲɨːɲɨː"
+    },
+    {
+     "text": "と",
+     "reading": "と",
+     "grammar": "particle",
+     "phonemes": "to"
+    },
+    {
+     "text": "コーヒー",
+     "reading": "コーヒー",
+     "grammar": "noun",
+     "phonemes": "koːçiː"
+    },
+    {
+     "text": "と",
+     "reading": "と",
+     "grammar": "particle",
+     "phonemes": "to"
+    },
+    {
+     "text": "パーティー",
+     "reading": "パーティー",
+     "grammar": "noun",
+     "phonemes": "paːtʲiː"
+    },
+    {
+     "text": "。"
+    }
+   ],
+   "misaki": "ɡʲɨːɲɨː to koːçiː to paːtʲiː."
+  }
+ ]
+}

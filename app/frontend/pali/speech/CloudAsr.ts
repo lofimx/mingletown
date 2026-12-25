@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../core/Script";
+import type { LanguageCode } from "../core/Languages";
 
 export interface Heard {
   text: string;

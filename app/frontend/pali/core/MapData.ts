@@ -1,7 +1,11 @@
 import type { Vec2 } from "../../framework/grid/types";
+import { isLanguage, type LanguageCode } from "./Languages";
 
 export type EraKey = "ancient" | "modern";
-export type PlaceLang = "pi" | "sa" | "hi";
+/** Where in the world (Pali::Region). */
+export type RegionKey = "india" | "quebec" | "france" | "japan";
+export const REGION_NAMES: Readonly<Record<RegionKey, string>> = { india: "India", quebec: "Québec", france: "France", japan: "Japan" };
+export const REGIONS = Object.keys(REGION_NAMES) as readonly RegionKey[];
 
 /** A model placed in one cell. rot is in quarter turns (0-3). */
 export interface Placement {
@@ -23,10 +27,11 @@ export interface Portal {
   readonly label: string;
 }
 
-/** The place's own name, in canonical text, and its language. */
+/** The place's own name, in canonical text, and its language (with its kana, in Japanese). */
 export interface Place {
   readonly text: string;
-  readonly lang: PlaceLang;
+  readonly reading: string | null;
+  readonly lang: LanguageCode;
 }
 
 export class MapDataError extends Error {}
@@ -35,6 +40,7 @@ export class MapDataError extends Error {}
 export class MapData {
   private constructor(
     readonly era: EraKey,
+    readonly region: RegionKey,
     readonly place: Place | null,
     readonly width: number,
     readonly height: number,
@@ -48,6 +54,8 @@ export class MapData {
     const data = asRecord(json, "map");
     const era = data.era;
     if (era !== "ancient" && era !== "modern") throw new MapDataError("era must be ancient or modern");
+    const region = (data.region ?? "india") as RegionKey;
+    if (!REGIONS.includes(region)) throw new MapDataError(`region must be one of ${REGIONS.join(", ")}`);
     const spawn = asRecord(data.spawn, "spawn");
     const ground = asArray(data.ground, "ground").map((g, i) => placement(g, `ground[${i}]`));
     const objects = asArray(data.objects ?? [], "objects").map((o, i) => ({
@@ -58,7 +66,7 @@ export class MapData {
       const r = asRecord(p, `portals[${i}]`);
       return { x: asInt(r.x, `portals[${i}].x`), z: asInt(r.z, `portals[${i}].z`), to: asString(r.to, `portals[${i}].to`), label: asString(r.label, `portals[${i}].label`) };
     });
-    return new MapData(era, place(data.place), asInt(data.width, "width"), asInt(data.height, "height"),
+    return new MapData(era, region, place(data.place), asInt(data.width, "width"), asInt(data.height, "height"),
       { x: asNumber(spawn.x, "spawn.x"), z: asNumber(spawn.z, "spawn.z") }, ground, objects, portals);
   }
 
@@ -76,8 +84,8 @@ function place(value: unknown): Place | null {
   if (value === undefined || value === null) return null;
   const p = asRecord(value, "place");
   const lang = p.lang;
-  if (lang !== "pi" && lang !== "sa" && lang !== "hi") throw new MapDataError("place.lang must be pi, sa or hi");
-  return { text: asString(p.text, "place.text"), lang };
+  if (!isLanguage(lang)) throw new MapDataError("place.lang must be a language spoken here");
+  return { text: asString(p.text, "place.text"), reading: typeof p.reading === "string" ? p.reading : null, lang };
 }
 
 function placement(value: unknown, path: string): Placement {

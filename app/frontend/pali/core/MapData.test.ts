@@ -12,11 +12,18 @@ describe("MapData", () => {
   it("parses a map, with its era and place", () => {
     const map = MapData.parse(base);
     expect(map.era).toBe("ancient");
-    expect(map.place).toEqual({ text: "Jetavana", lang: "pi" });
+    expect(map.place).toEqual({ text: "Jetavana", reading: null, lang: "pi" });
+    expect(map.region).toBe("india"); // unless it says otherwise
     expect(map.objects[0]).toEqual({ model: "tree", x: 2, z: 0, rot: 1, blocks: true });
     expect(map.objects[1].blocks).toBe(false);
     expect(map.portalAt(0, 1)?.to).toBe("sineru");
     expect(map.portalAt(1, 1)).toBeUndefined();
+  });
+
+  it("may be in another country, its name written there", () => {
+    const map = MapData.parse({ ...base, era: "modern", region: "japan", place: { text: "睦沢", lang: "ja", reading: "むつざわ" } });
+    expect([map.region, map.place?.reading]).toEqual(["japan", "むつざわ"]);
+    expect(() => MapData.parse({ ...base, region: "narnia" })).toThrow("region must be one of");
   });
 
   it("has no place when the map doesn't name one", () => {

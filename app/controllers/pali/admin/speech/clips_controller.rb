@@ -9,7 +9,7 @@ module Pali
         end
 
         def create
-          clip = Pali::SpeechClip.recorded(user: current_user, file: params.require(:audio), language: language.code,
+          clip = Pali::SpeechClip.recorded(user: current_user, file: params.require(:audio), language: language.code, accent: params[:accent],
                                            transcript: Pali::Script.normalise(params[:transcript].to_s.strip, language).presence,
                                            speaker: params[:speaker].to_s.strip.presence || "anonymous", consent: params[:consent] == "1",
                                            fluency: params[:fluency].presence || "learner",

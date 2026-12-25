@@ -63,6 +63,49 @@ class PaliVoiceTest < ApplicationSystemTestCase
     end
   end
 
+  test "in Québec, a reply is spoken in French, by the slower voice if you choose it in Settings, saying it's on its way" do
+    skip "Kitten's French isn't installed (script/pali/import_speech.sh kitten-mini)" unless Pali::Speech::Config.current.browser.find { it.id == "kitten-mini" }.installed?
+
+    french = { say: [ { text: "Bonjour", lemma: "bonjour", gloss: "hello", grammar: "interj." }, { text: "!", lemma: nil, gloss: nil, grammar: nil } ], heard: [], gesture: "waves", events: [] }.to_json
+    @fake.on("api/v1/chat/completions", content_type: "text/event-stream") { FakeOpenRouter.sse(french) }
+    with_open_router(@fake) do
+      enter_pali_as "Alice", begin_in: "Québec"
+      world = current_path
+      visit settings_path
+      within("[data-voice-choice]") do
+        assert find("input[value='']").checked?
+        find("input[value=kitten-mini]").choose
+      end
+      assert_accessible within: "[data-world-settings=pali]"
+      visit settings_path
+      assert_selector "[data-voice-choice] input[value=kitten-mini]:checked"
+      if ENV["SHOTS"]
+        execute_script("document.querySelector('#pl-voices').scrollIntoView()")
+        page.save_screenshot("#{ENV["SHOTS"]}/settings.png")
+      end
+      visit world
+      pali_player("Alice").update!(x: 5.0, z: 7.0, facing: Math::PI) # in the dining hall, before Jean-Robert
+      visit current_path
+      assert_selector "#pl-game[data-welcome=played], #pl-game[data-welcome=waiting]", wait: 30
+      press :space
+      within("dialog[data-testid=conversation][open]") do
+        fill_in "Your reply, in French", with: "Bonjour!"
+        click_on "Say"
+        assert_selector ".pl-talk__line--npc [lang=fr-CA]", text: "Bonjour!"
+      end
+      assert_selector "dialog[data-spoken='#{Pali::Utterance.where(speaker: 'npc').last.id}']", wait: 30
+      within("dialog[data-testid=conversation][open]") do # Mini takes some seconds: his words are there, his voice is coming
+        assert_selector "[data-testid=voice-coming]"
+        assert_selector "[role=status]", text: "Jean-Robert Pierre is about to speak…"
+        frames = evaluate_async_script("const done = arguments[arguments.length - 1]; let n = 0; const from = performance.now(); (function next() { n++; performance.now() - from < 1500 ? requestAnimationFrame(next) : done(n); })()")
+        assert_operator frames, :>=, 3, "the world goes on while the voice is made"
+        assert_selector "[data-testid=voice-coming]", wait: 0 # those frames were during it, not after
+        assert_no_selector "[data-testid=voice-coming]", wait: 60
+        assert_selector "[role=status]", exact_text: ""
+      end
+    end
+  end
+
   test "push-to-talk, reviewing: what you said goes into the box, to check and Say; typing still works" do
     with_open_router(@fake) do
       enter_pali_as "Alice"

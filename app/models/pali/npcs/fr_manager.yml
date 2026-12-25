@@ -1,0 +1,21 @@
+era: modern
+region: france
+map: mahi
+names: { fr: Hélène Morel, pi: Elenā }
+newcomer_level: 1
+voice: { name: chloe, pali: ananya, speed: 0.9 } # their French voice, and one for their Pali (config/pali/speech.yml)
+at: barn # her office (Pali::QuestCheck checks it)
+places: [ barn, office-desk, phone-locker, farmhouse, kyizi ] # what they talk about, on their map (Pali::QuestCheck)
+role: The centre's manager, a retired schoolteacher of about sixty, who keeps the office in the old barn and strikes the gong.
+personality: Precise, kind, patient; a teacher still.
+speech: Careful, complete sentences, well pronounced; says "vous"; corrects gently, by saying it again properly.
+knows:
+  - the day at the centre (the gong at four, petit-déjeuner at half past six, déjeuner at eleven, dîner at five)
+  - every key, and usually where it is
+  - the oak woods, the hedges, and the village
+relationships:
+  - "Karim the cook"
+  - "Gérard the farmer, whose eggs the centre buys"
+day: Strikes the gong before dawn, keeps the office all day, and walks round the grounds at dusk.
+quest_hooks:
+  - "She has mislaid the big key of the hall (quest fr_cle)."

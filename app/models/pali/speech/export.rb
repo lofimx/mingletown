@@ -2,7 +2,7 @@ require "rubygems/package"
 
 # The lab's recordings as an ASR dataset: a .tar.gz with the WAVs, NeMo
 # manifests (one JSON object per line: audio_filepath, duration, text, lang,
-# text_latin, speaker, fluency, meant_latin; all languages, and one per
+# text_latin, speaker, fluency, meant_latin, and French's accent; all languages, and one per
 # language) and a README with the consent the
 # speakers gave. The text is in Devanagari (what the Indic recognisers are
 # trained on) or canonical Latin.
@@ -13,7 +13,7 @@ module Pali::Speech::Export
 
   def manifest_line(clip, script:)
     { audio_filepath: audio_path(clip), duration: clip.seconds, text: clip.text(script), lang: clip.language,
-      text_latin: clip.transcript, speaker: clip.speaker, fluency: clip.fluency, meant_latin: clip.intended }.to_json
+      text_latin: clip.transcript, speaker: clip.speaker, fluency: clip.fluency, meant_latin: clip.intended, accent: clip.accent }.compact.to_json
   end
 
   def audio_path(clip) = "audio/#{clip.language}/#{clip.id}.wav"

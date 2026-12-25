@@ -1,15 +1,17 @@
-import type { LanguageCode } from "../core/Script";
-import { KittenEngine, type KittenSettings } from "./KittenEngine";
-import { fetchFile, loadOrt } from "./onnx";
-import { speakRequest, worldChoice, worldEngines, type NpcVoice, type WorldSpeech } from "./core/Speaking";
+import type { LanguageCode } from "../core/Languages";
+import { phonemise } from "./phonemise";
+import type { KittenSettings } from "./KittenEngine";
+import { kittenInWorker } from "./kittenWorker";
+import { localeOf, speakRequest, worldChoice, worldEngines, type NpcVoice, type Said, type WorldSpeech } from "./core/Speaking";
 import { Recorder } from "./Recorder";
-import type { TtsEngine } from "./types";
+import { Cancelled, type Speech, type TtsEngine } from "./types";
 import { WebSpeechEngine } from "./WebSpeechEngine";
 
 /**
  * NPCs' voices in the world (phase 7): each line spoken in the browser by
- * the configured engine (Kitten TTS 2, fed our phonemes), else the
- * device's own voices; never a cloud voice. One line at a time: a new one,
+ * the configured engine (Kitten TTS 2, fed our phonemes; in Japanese the
+ * device's own voice, where it has one), else another that can; never a
+ * cloud voice. One line at a time: a new one,
  * or stop(), cuts the last short.
  *
  * On arrival a short welcome is made at once (so Kitten's model is loaded
@@ -22,10 +24,11 @@ export class WorldVoice {
   private url: string | null = null;
   private turn = 0;
 
-  constructor(private readonly speech: WorldSpeech) {
+  /** +french+: the French spoken here (fr-CA, fr-FR), for the device's voices; +preferred+: the engine the player chose. */
+  constructor(private readonly speech: WorldSpeech, private readonly french = "fr-FR", private readonly preferred: string | null = null) {
     for (const info of worldEngines(speech, WebSpeechEngine.available())) {
       const e = speech.browser.find((b) => b.id === info.id)!;
-      if (e.kind === "kitten") this.engines.set(e.id, new KittenEngine(info, e.url, e.settings as unknown as KittenSettings, loadOrt, fetchFile));
+      if (e.kind === "kitten") this.engines.set(e.id, kittenInWorker(info, e.url, e.settings as unknown as KittenSettings));
       else this.engines.set(e.id, new WebSpeechEngine(info));
     }
   }
@@ -35,20 +38,24 @@ export class WorldVoice {
     return this.choose(code) !== null;
   }
 
-  async speak(text: string, code: LanguageCode, voice: NpcVoice | null, { slow = false } = {}): Promise<void> {
+  /** +onWait+ hears true while the line is being made (seconds, for Kitten Mini), and false once it sounds, or won't. */
+  async speak(said: Said, voice: NpcVoice | null, { slow = false, onWait }: { slow?: boolean; onWait?: (waiting: boolean) => void } = {}): Promise<void> {
     this.stop();
     const turn = ++this.turn;
-    const engine = this.choose(code);
-    if (!engine) return;
-    const request = speakRequest(text, code, voice ?? this.defaultVoice(code), engine.info.feeds[0], { slow });
     try {
-      const speech = await engine.speak(request);
+      const engine = await this.engineFor(said.code);
+      if (!engine || turn !== this.turn) return;
+      onWait?.(engine.info.feeds[0] === "phonemes"); // the device speaks at once
+      const speech = await this.made(engine, said, voice, slow, () => turn === this.turn);
+      if (!speech) return;
       if (turn !== this.turn || !speech.audio) return; // cut short, or the device spoke it itself
       this.url = URL.createObjectURL(speech.audio);
       this.audio = new Audio(this.url);
       await this.audio.play();
     } catch (error) {
-      console.warn("[Pali] couldn't speak", error); // the line is still written
+      if (!(error instanceof Cancelled)) console.warn("[Pali] couldn't speak", error); // the line is still written
+    } finally {
+      onWait?.(false);
     }
   }
 
@@ -57,12 +64,13 @@ export class WorldVoice {
    * for the first key or tap if the browser won't play sound yet. Returns
    * how it went: "played", "waiting", "made" (not played), or "none".
    */
-  async welcome(text: string, code: LanguageCode, play: boolean): Promise<"played" | "waiting" | "made" | "none"> {
-    const engine = this.choose(code);
+  async welcome(said: Said, play: boolean): Promise<"played" | "waiting" | "made" | "none"> {
+    const engine = await this.engineFor(said.code);
     if (!engine || (!play && engine.info.feeds[0] !== "phonemes")) return "none"; // device voices speak as they make: nothing to warm
     const turn = ++this.turn;
     try {
-      const speech = await engine.speak(speakRequest(text, code, this.defaultVoice(code), engine.info.feeds[0]));
+      const speech = await this.made(engine, said, null, false);
+      if (!speech) return "none";
       if (!play || !speech.audio) return play ? "played" : "made";
       if (turn !== this.turn) return "made"; // something else is being said
       this.url = URL.createObjectURL(speech.audio);
@@ -81,13 +89,14 @@ export class WorldVoice {
         return "waiting";
       }
     } catch (error) {
-      console.warn("[Pali] couldn't make the welcome", error);
+      if (!(error instanceof Cancelled)) console.warn("[Pali] couldn't make the welcome", error);
       return "none";
     }
   }
 
   stop(): void {
     this.turn++;
+    for (const engine of this.engines.values()) engine.cancel?.();
     this.audio?.pause();
     this.audio = null;
     if (this.url) URL.revokeObjectURL(this.url);
@@ -95,14 +104,28 @@ export class WorldVoice {
     if (WebSpeechEngine.available()) globalThis.speechSynthesis.cancel();
   }
 
-  private choose(code: LanguageCode): TtsEngine | null {
-    const choice = worldChoice(this.speech, code, WebSpeechEngine.available());
+  /** The line made by +engine+, unless it's no longer +wanted+ once its phonemes are ready. */
+  private async made(engine: TtsEngine, said: Said, voice: NpcVoice | null, slow: boolean, wanted: () => boolean = () => true): Promise<Speech | null> {
+    const phonemes = engine.info.feeds.includes("phonemes") ? await phonemise(said) : "";
+    if (!wanted()) return null;
+    return engine.speak(speakRequest(said, phonemes, voice ?? this.defaultVoice(said.code), engine.info, { french: this.french, slow }));
+  }
+
+  /** Who speaks +code+: the device only where it has a voice for it, else an engine of ours. */
+  private async engineFor(code: LanguageCode): Promise<TtsEngine | null> {
+    const engine = this.choose(code);
+    if (!(engine instanceof WebSpeechEngine) || (await engine.speaks(localeOf(code, this.french)))) return engine;
+    return this.choose(code, false);
+  }
+
+  private choose(code: LanguageCode, device = WebSpeechEngine.available()): TtsEngine | null {
+    const choice = worldChoice(this.speech, code, device, this.preferred);
     return (choice && this.engines.get(choice.engine)) ?? null;
   }
 
   private defaultVoice(code: LanguageCode): NpcVoice | null {
     const name = this.speech.defaults[code]?.voice;
-    return name ? { name, speed: 1 } : null;
+    return name ? { name, pali: null, speed: 1 } : null;
   }
 }
 

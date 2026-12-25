@@ -2,7 +2,8 @@
 # map_data by slug, the home map, the quests). From the home map's spawn it
 # walks everywhere a player can go: through portals and by meditating
 # (travel), across maps. Then, for each step:
-#   - someone who can finish it stands on a map of the quest's era, within
+#   - someone who can finish it stands on a map of the quest's era and
+#     region (a quest never leaves its country), within
 #     reach of where a player can walk, and inside the hall it names (at);
 #   - something it's done to in the world (take) lies within reach;
 #   - what it takes can be had: an earlier step or another quest gives it,
@@ -33,9 +34,9 @@ module Pali::QuestCheck
     end
   end
 
-  # Whether a +model+ stands on the map within two cells of somewhere a player can walk.
+  # Whether a +model+ (or ground: a paddy) is on the map within two cells of somewhere a player can walk.
   def near?(data, model, cells)
-    data["objects"].any? { |o| o["model"] == model && cells.any? { |x, z| [ (x - o["x"]).abs, (z - o["z"]).abs ].max <= 2 } }
+    (data["objects"] + data["ground"]).any? { |o| o["model"] == model && cells.any? { |x, z| [ (x - o["x"]).abs, (z - o["z"]).abs ].max <= 2 } }
   end
 
   # Every cell a player can stand on, by map, starting from +home+'s spawn.
@@ -50,8 +51,10 @@ module Pali::QuestCheck
       STEPS.each { |dx, dz| queue << [ slug, [ x + dx, z + dz ] ] }
       data["portals"].each { |p| queue << [ p["to"], p["arrive"].values_at("x", "z") ] if [ p["x"], p["z"] ] == cell }
       data["objects"].each do |o|
-        t = o["travel"] or next
-        queue << [ t["to"], t["arrive"].values_at("x", "z") ] if Framework::Reach.within?({ "x" => x, "z" => z }, o["x"], o["z"])
+        ways = Pali::Travel.ways(o)
+        next if ways.empty? || !Framework::Reach.within?({ "x" => x, "z" => z }, o["x"], o["z"])
+
+        ways.each { |t| queue << [ t["to"], t["arrive"].values_at("x", "z") ] }
       end
     end
     seen
@@ -63,8 +66,9 @@ module Pali::QuestCheck
   end
 
   def quest_problems(quest, maps, walkable, quests)
-    era_maps = maps.select { |_, d| d["era"] == quest.era.key }
-    found = quest.starts.reject { stands?(it, nil, era_maps, walkable) }.map { "#{quest.id}: #{it} (who starts it) can't be reached" }
+    era_maps = maps.select { |_, d| d["era"] == quest.era.key && d.fetch("region", Pali::Region::DEFAULT) == quest.region.key }
+    found = foreigners(quest)
+    found += quest.starts.reject { stands?(it, nil, era_maps, walkable) }.map { "#{quest.id}: #{it} (who starts it) can't be reached" }
     quest.steps.each_with_index do |step, i|
       at = "#{quest.id}/#{step.id}"
       if step.npcs.any? && step.npcs.none? { stands?(it, step.at, era_maps, walkable) }
@@ -74,6 +78,13 @@ module Pali::QuestCheck
       found << "#{at}: nothing gives #{step.takes} to bring" if step.takes && !obtainable?(step.takes, quest, i, quests, maps, walkable)
     end
     found
+  end
+
+  # Everyone in the quest who lives in another country.
+  def foreigners(quest)
+    quest.people.map { Pali::Persona.fetch(it) }.reject { it.region == quest.region }.map do |persona|
+      "#{quest.id}: #{persona.id} is in #{persona.region.name}, not #{quest.region.name}: quests stay within one region"
+    end
   end
 
   # Whether +persona+ stands somewhere reachable (inside a +hall+ model, if given).

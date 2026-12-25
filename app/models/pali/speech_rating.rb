@@ -1,6 +1,6 @@
 # One voice's score (1–5) in a blind comparison in the speech lab.
 class Pali::SpeechRating < ApplicationRecord
-  FEEDS = %w[ phonemes devanagari latin ].freeze
+  FEEDS = %w[ phonemes devanagari latin text ].freeze
 
   belongs_to :user
 

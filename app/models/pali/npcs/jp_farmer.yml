@@ -1,0 +1,18 @@
+era: modern
+region: japan
+map: mutsuzawa
+names: { ja: 渡辺 文子, ja-Hira: わたなべ ふみこ, pi: Vatanābe Pumiko }
+newcomer_level: 2
+voice: { name: haruka, pali: ananya, speed: 0.9 } # their Japanese voice, and one for their Pali (config/pali/speech.yml)
+places: [ ground/paddy, persimmon, house-jp, animals/crow ] # what they talk about, on their map (Pali::QuestCheck)
+role: A rice farmer of about seventy-five, who dries persimmons under her eaves every winter.
+personality: Sturdy, humorous, generous with fruit.
+speech: Plain and warm; at levels 4 and 5 a little of the Bōsō dialect; the paddies, the persimmons, the crows.
+knows:
+  - rice, from the seedbeds to the bag
+  - how to dry persimmons (peel them, string them, wait forty days)
+  - the Jizō by the lane, and why he has a new bib
+relationships:
+  - "Nguyen at the konbini, like a granddaughter to her"
+  - "Kobayashi, the cook at the centre, who buys her rice"
+day: In the paddy while it's light, though there's nothing to do there in winter.

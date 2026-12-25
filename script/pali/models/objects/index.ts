@@ -2,7 +2,10 @@
 // generated in code, or a Kenney model repainted from Pali's atlas.
 import type { Building, Part } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
+import * as france from "./france.ts";
+import * as japan from "./japan.ts";
 import * as jetavana from "./jetavana.ts";
+import * as quebec from "./quebec.ts";
 import * as sineru from "./sineru.ts";
 import * as village from "./village.ts";
 
@@ -26,6 +29,30 @@ export const GENERATED: Readonly<Record<string, () => Part[] | Building>> = {
   "terrace-wall": sineru.terraceWall, "prayer-flags": sineru.prayerFlags, jeep: sineru.jeep, cushion: sineru.cushion,
   "dining-table": sineru.diningTable, kitchen: sineru.kitchen, office: sineru.office, "office-desk": sineru.officeDesk,
   "phone-locker": sineru.phoneLocker, "gas-cylinders": sineru.gasCylinders, vegetables: sineru.vegetables, "tea-table": sineru.teaTable,
+  // Dhamma Suttama and Montebello
+  ...quebec.ground,
+  "white-pine-snow": quebec.whitePine, "spruce-snow": quebec.spruce, "maple-bare": quebec.maple, birch: quebec.birch, snowbank: quebec.snowbank,
+  "suttama-main": quebec.mainBuilding, "suttama-annex": quebec.annex, "privacy-fence": quebec.privacyFence, "stone-wall": quebec.stoneWall,
+  "meditation-hall-suttama": quebec.meditationHall, "cubby-shelf": quebec.cubbyShelf, "dining-hall-suttama": quebec.diningHall,
+  "dining-table-trestle": quebec.trestleTable, "residence-suttama": quebec.residence, "office-suttama": quebec.office,
+  "adirondack-chair": quebec.adirondack, kyizi: quebec.kyizi, woodpile: quebec.woodpile, pickup: quebec.pickup, mailbox: quebec.mailbox,
+  "church-quebec": quebec.church, "house-quebec": quebec.house, depanneur: quebec.depanneur, "casse-croute": quebec.casseCroute,
+  "stop-sign": quebec.stopSign, snowman: quebec.snowman, canoe: quebec.canoe,
+  "room-key": quebec.roomKey, tuque: quebec.tuque, "maple-candy": quebec.mapleCandy, milk: quebec.milk,
+  // Dhamma Mahi and Champignelles
+  ...france.ground,
+  "oak-bare": france.oak, hedge: france.hedge, "mahi-main": france.mainBuilding, farmhouse: france.farmhouse, "farmhouse-stone": france.farmhouseStone,
+  barn: france.barn, pavilion: france.pavilion, "meditation-hall-mahi": france.meditationHall, "cells-mahi": france.cell,
+  "dining-hall-mahi": france.diningHall, "dining-table-cafe": france.cafeTable, "church-burgundy": france.church, boulangerie: france.boulangerie,
+  "cafe-terrace": france.cafeTerrace, mairie: france.mairie, lavoir: france.lavoir, bicycle: france.bicycle, "car-small": france.car,
+  baguettes: france.baguettes, "hall-key": france.hallKey,
+  // Dhamma Adicca and Mutsuzawa
+  ...japan.ground,
+  cedar: japan.cedar, bamboo: japan.bamboo, persimmon: japan.persimmon, camellia: japan.camellia, "meditation-hall-adicca": japan.meditationHall,
+  "dining-hall-adicca": japan.diningHall, "cell-jp": japan.cell, "slat-fence": japan.slatFence, "round-garden": japan.roundGarden,
+  dormitory: japan.dormitory, "servers-cottage": japan.cottage, getabako: japan.getabako, "house-jp": japan.house, konbini: japan.konbini,
+  "vending-machine": japan.vendingMachine, jizo: japan.jizo, torii: japan.torii, "stone-steps": japan.stoneSteps, "kei-truck": japan.keiTruck,
+  "bus-stop": japan.busStop, slippers: japan.slippers, onigiri: japan.onigiri,
 };
 
 /** Kenney models used as they are, repainted: the source (pack/model in script/pali/kenney) and Kenney swatch → Pali colour. */

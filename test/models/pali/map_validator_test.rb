@@ -62,13 +62,18 @@ class Pali::MapValidatorTest < ActiveSupport::TestCase
     good = { "to" => "sineru", "label" => "Dhamma Sineru, today", "arrive" => { "x" => 5, "z" => 6 }, "extra" => 1 }
     result = Pali::MapValidator.call(cell.(good), destinations: { "sineru" => { "width" => 24, "height" => 18 } })
     assert result.ok?, result.errors.inspect
-    assert_equal good.except("extra"), result.map_data["objects"].sole["travel"]
+    assert_equal [ good.except("extra").merge("flag" => nil) ], result.map_data["objects"].sole["travel"]
 
     errors = ->(travel) { Pali::MapValidator.call(cell.(travel), destinations: { "sineru" => { "width" => 4, "height" => 4 } }).errors }
     assert_includes errors.(good), "The travel at 1, 1 needs an arrival point inside sineru."
     assert_includes errors.(good.merge("to" => "nowhere")), "The travel at 1, 1 leads to a map that doesn't exist."
     assert_includes errors.(good.merge("label" => "")), "The travel at 1, 1 needs a label (up to 40 characters)."
-    assert_includes errors.("sineru"), "The travel at 1, 1 must be an object."
+    assert_includes errors.("sineru"), "The travel at 1, 1 must be a list of ways (up to 8)."
+    assert_includes errors.([ "sineru" ]), "Each way of the travel at 1, 1 must be an object."
+    near = good.merge("arrive" => { "x" => 1, "z" => 1 })
+    assert_empty errors.(near.merge("flag" => "quebec"))
+    assert_match "two ways to the same place", errors.([ near, near ]).join
+    assert_match "unknown flag", errors.(near.merge("flag" => "narnia")).join
   end
 
   test "only meditation places travel, and only things to take give items, known ones" do
@@ -83,9 +88,28 @@ class Pali::MapValidatorTest < ActiveSupport::TestCase
   end
 
   test "meditating: where, with the verb the button says, and where it can take you" do
-    assert_equal({ "kind" => "meditate", "name" => "meditation cell", "verb" => "meditate in", "travel" => { "to" => "sineru", "label" => "Today" } },
+    assert_equal({ "kind" => "meditate", "name" => "meditation cell", "verb" => "meditate in", "travel" => [ { "to" => "sineru", "label" => "Today", "flag" => nil } ] },
                  Pali::Usables.describe({ "model" => "cell", "travel" => { "to" => "sineru", "label" => "Today", "arrive" => { "x" => 1, "z" => 1 } } }))
     assert_equal({ "kind" => "meditate", "name" => "mat", "verb" => "meditate on" }, Pali::Usables.describe({ "model" => "mat" }))
     assert_equal "meditate under", Pali::Usables.describe({ "model" => "bodhi-tree" })["verb"]
+  end
+
+  test "a map is in a region, India unless it says; with its era, people and things" do
+    assert_equal "india", check(map).map_data["region"]
+    result = check(map(era: "modern", "region" => "japan", "place" => { "text" => "睦沢", "lang" => "ja", "reading" => "むつざわ" }, ground: "ground/snow"))
+    assert_not result.ok?, "snow is Québec's"
+    assert_match "doesn't belong", result.errors.first
+    assert_not check(map(era: "modern", "region" => "narnia")).ok?
+    assert_not check(map(era: "ancient", "region" => "quebec", ground: "ground/snow")).ok?, "only India has an ancient era"
+
+    abroad = check(map(era: "modern", "region" => "quebec", ground: "ground/snow", objects: [ { "model" => "npc", "x" => 1, "z" => 1, "npc" => "cook" } ]))
+    assert_match "doesn't live in", abroad.errors.sole
+  end
+
+  test "a Japanese place keeps its reading" do
+    data = map(era: "modern", "region" => "japan", ground: "ground/gravel-jp", "place" => { "text" => "睦沢", "lang" => "ja", "reading" => "むつざわ" })
+    result = check(data)
+    assert result.ok?, result.errors.inspect
+    assert_equal({ "text" => "睦沢", "lang" => "ja", "reading" => "むつざわ" }, result.map_data["place"])
   end
 end

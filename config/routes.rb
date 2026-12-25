@@ -32,6 +32,7 @@ Rails.application.routes.draw do
     resources :hearings, only: :create # push-to-talk (Pali::Listening)
     resources :spaces, only: [ :show ], param: :slug do
       resources :maps, only: [ :show ], param: :slug
+      resource :beginning, only: [ :show, :create ]
     end
 
     namespace :admin do

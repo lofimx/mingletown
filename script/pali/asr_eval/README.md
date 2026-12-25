@@ -21,6 +21,12 @@ bring back to `doc/bort/research/`.
 - **CPU speed:** the real-time factor on a few test clips per language, and
   each NeMo model's encoder exported to ONNX and quantised to int8.
 
+**Not yet: French and Japanese.** They need clips first, and a path of
+their own through the text module, which transliterates Indic scripts:
+French as it is (case and punctuation aside), Japanese by its kana.
+`ele-sage/whisper-large-v3-turbo-fr-quebecois` (MIT) is worth adding for
+Québec's French.
+
 ## The data
 
 1. **The lab's recordings** (the eval set, every language, the only

@@ -1,5 +1,6 @@
 # Lines NPCs say without a model call, tokenised as Pali::Reply's `say` is
-# (each word with its lemma, gloss and grammar), in each language.
+# (each word with its lemma, gloss and grammar, and in Japanese its reading),
+# in each language.
 #   tired:   after a player's daily messages, or once the month's spending
 #            ceiling is reached ("Enough for today. We'll talk again tomorrow.")
 #   puzzled: when a reply can't be had (the model broke the rules twice, or
@@ -32,6 +33,25 @@ tired:
     - [ बात, बात, talk, f. sg. dir. ]
     - [ करेंगे, करना, will do, 1 pl. fut. m. ]
     - [ "।" ]
+  fr:
+    - [ C', ce, it, pron. dém. ]
+    - [ est, être, is, 3 sg. prés. ]
+    - [ assez, assez, enough, adv. ]
+    - [ pour, pour, for, prép. ]
+    - [ aujourd'hui, aujourd'hui, today, adv. ]
+    - [ "." ]
+    - [ À, à, (until), prép. ]
+    - [ demain, demain, tomorrow, adv. ]
+    - [ "!" ]
+  ja:
+    - [ 今日, 今日, today, noun, きょう ]
+    - [ は, は, (topic), particle, は ]
+    - [ ここまで, ここまで, this far, adv., ここまで ]
+    - [ です, です, is, "copula, polite", です ]
+    - [ "。" ]
+    - [ また, また, again, adv., また ]
+    - [ 明日, 明日, tomorrow, noun, あした ]
+    - [ "。" ]
 puzzled:
   gesture: looks puzzled
   pi:
@@ -53,3 +73,17 @@ puzzled:
     - [ से, से, (with फिर) again, postp. ]
     - [ कहिए, कहना, please say, pol. imp. ]
     - [ "।" ]
+  fr:
+    - [ Pardon, pardon, sorry, interj. ]
+    - [ "?" ]
+    - [ Encore, encore, again, adv. ]
+    - [ une, un, one, art. indéf. f. ]
+    - [ fois, fois, time, n. f. sg. ]
+    - [ "." ]
+  ja:
+    - [ えっ, えっ, huh, interj., えっ ]
+    - [ "？" ]
+    - [ もう, もう, more, adv., もう ]
+    - [ 一度, 一度, once, adv., いちど ]
+    - [ お願いします, お願いする, please, "verb, polite present", おねがいします ]
+    - [ "。" ]

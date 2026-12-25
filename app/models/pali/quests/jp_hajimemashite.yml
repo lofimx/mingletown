@@ -1,0 +1,28 @@
+# はじめまして (Dhamma Adicca): introducing yourself, and slippers indoors.
+# The format is goat.yml's.
+era: modern
+region: japan
+name: Nice to meet you
+starts: [ jp_manager ]
+done: >-
+  The learner has introduced themselves properly and has their indoor slippers. They're one of the students
+  now, at home here.
+steps:
+  - id: introduce
+    npcs: [ jp_manager ]
+    events: [ step_done ]
+    tell: >-
+      The learner has just arrived. Greet them, say はじめまして and your name (佐藤です), and ask theirs.
+      Once they've introduced themselves, in any way, bow, say どうぞよろしく, and add the event step_done with
+      quest "jp_hajimemashite" and step "introduce".
+    judge: >-
+      The learner introduced themselves: hajimemashite, or their name, or yoroshiku (onegaishimasu). Any
+      one of these, in kana, kanji or rōmaji, however imperfectly.
+  - id: slippers
+    npcs: [ jp_manager ]
+    gives: slippers
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner has introduced themselves. Show them that outdoor shoes go on the shelf by the door
+      (point_to getabako), and that slippers are worn inside. Hand them a pair, saying スリッパです, and
+      add the event give_item with item "slippers".

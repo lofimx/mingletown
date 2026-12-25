@@ -19,12 +19,12 @@ describe("Halls", () => {
     expect(hallAt(halls, { x: 1, z: 6 })).toBeUndefined();
   });
 
-  it("reads the sizes from the catalogue: the meditation halls, the dining hall with its kitchen, and the office", () => {
-    expect(hallSizes(catalogue.models)).toEqual({
+  it("reads the sizes from the catalogue: every building you can walk into", () => {
+    expect(hallSizes(catalogue.models)).toMatchObject({
       "meditation-hall-ancient": { size: [7, 5], name: "meditation hall" },
-      "meditation-hall": { size: [7, 5], name: "meditation hall" },
       "dining-hall": { size: [7, 5], name: "dining hall" },
       office: { size: [5, 5], name: "office" },
+      barn: { size: [5, 5], name: "barn" },
     });
   });
 });

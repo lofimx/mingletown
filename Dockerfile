@@ -55,11 +55,13 @@ COPY . .
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
-# The Pali world's NPC voice, spoken in the browser: Kitten TTS 2 Nano (about
-# 20 MB, Apache-2.0), pinned and checksummed, and onnxruntime-web's wasm from
-# node_modules (so before node_modules goes). The lab's other engines stay
-# out of the image.
-RUN script/pali/import_speech.sh kitten-nano
+# The Pali world's NPC voices, spoken in the browser: Kitten TTS 2 Nano in
+# Hindi (about 20 MB), Pico in French (8 MB) and Mini in every language
+# (50 MB: slower, for Japanese and those who choose it), all Apache-2.0, pinned and checksummed; espeak-ng (GPL-3.0) for French's
+# phonemes; and onnxruntime-web's wasm from node_modules (so before
+# node_modules goes). A browser fetches only the voice of the place it's in.
+# The lab's other engines stay out of the image.
+RUN script/pali/import_speech.sh kitten-nano kitten-pico kitten-mini
 
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
 # (node_modules is only needed to build, so it's left out of the final image.)

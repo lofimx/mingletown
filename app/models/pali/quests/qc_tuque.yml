@@ -1,0 +1,43 @@
+# La tuque perdue (Dhamma Suttama): Mathieu has lost his blue tuque. It's on
+# a chair in the snowy garden. Colours, clothes, and où. The format is
+# goat.yml's.
+era: modern
+region: quebec
+name: Mathieu's lost tuque
+starts: [ qc_server ]
+done: >-
+  Mathieu has his blue tuque back: the learner found it in the garden. He keeps it on now, even indoors,
+  and he gave them a maple candy.
+steps:
+  - id: ask
+    optional: true
+    npcs: [ qc_cook, qc_manager ]
+    tell: >-
+      Mathieu has lost his blue tuque, and the learner may be looking for it. If they ask about it,
+      tell them simply that Mathieu was sitting in the garden this morning, on a chair among the
+      pines, and add the event step_done with quest "qc_tuque" and step "ask".
+    events: [ step_done ]
+    judge: The learner asked, in any words and however imperfectly, about the tuque, or where Mathieu had been.
+    meanwhile: >-
+      You have lost your tuque (blue, with a white pompom) and your ears are freezing. Tell the learner,
+      very simply and with gestures, and ask them to help you look. You don't remember where you took it off.
+  - id: find
+    action: take # from the chair in the garden (Pali::Taking)
+    gives: tuque
+    meanwhile: >-
+      Your blue tuque is still lost and the learner is helping you look. Thank them; perhaps it's in the
+      garden, where you sat this morning?
+  - id: bring
+    npcs: [ qc_server ]
+    takes: tuque
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner has brought you your blue tuque! Be overjoyed (« Ma tuque! »), put it on at once,
+      thank them, and add the event step_done with quest "qc_tuque" and step "bring".
+  - id: thanks
+    npcs: [ qc_server ]
+    gives: maple-candy
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner found your tuque. Give them a little maple sugar candy to thank them: say what it is
+      (du sucre d'érable) as you hold it out, and add the event give_item with item "maple-candy".

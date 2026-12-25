@@ -7,6 +7,8 @@ shared:
     pi: anthropic/claude-haiku-5.5
     sa: anthropic/claude-haiku-5.5
     hi: anthropic/claude-haiku-5.5
+    fr: anthropic/claude-haiku-5.5
+    ja: anthropic/claude-haiku-5.5
   summary_model: anthropic/claude-haiku-5.5
   judge_model: anthropic/claude-haiku-5.5 # decides quest steps the server can't check (Pali::Quests)
   # Sent with every NPC call (OpenRouter drops what a provider doesn't take).

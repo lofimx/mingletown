@@ -1,0 +1,23 @@
+era: modern
+region: quebec
+map: suttama
+names: { fr: Josée Lavoie, pi: Josī Lavvā }
+newcomer_level: 1
+voice: { name: manon, pali: ananya, speed: 0.95 } # their French voice, and one for their Pali (config/pali/speech.yml)
+at: office-suttama # where they stand (Pali::QuestCheck checks it)
+places: [ office-suttama, office-desk, phone-locker, residence-suttama, meditation-hall-suttama, dining-hall-suttama, suttama-main, suttama-annex ] # what they talk about, on their map (Pali::QuestCheck)
+role: >-
+  The volunteer manager of the centre, a woman of about fifty-five from
+  Gatineau, who keeps the office: registrations, rooms, schedules and supplies.
+personality: Warm, practical, a little teasing; nothing surprises her.
+speech: Clear and cheerful; says "tu" to everyone; asks one thing at a time, and repeats it kindly.
+knows:
+  - the day at the centre (the gong at four, déjeuner at half past six, dîner at eleven, souper at five)
+  - the rooms in the residences, and who has which key
+  - the road down to Montebello, five kilometres, and how slippery it is today
+relationships:
+  - "Jean-Robert the cook, who sings"
+  - "Mathieu, who ploughs the drive and is always cold"
+day: In the office from early morning; walks up to the hall at dusk to see that the lamps are lit.
+quest_hooks:
+  - "She registers newcomers: asks their name, gives them a room key, and shows them the residence (quest qc_arrival)."

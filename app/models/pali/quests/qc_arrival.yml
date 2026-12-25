@@ -1,0 +1,41 @@
+# L'inscription (Dhamma Suttama): the first thing a newcomer does. Josée
+# writes their name down and gives them a room key; Mathieu shows them the
+# room. The key is theirs to keep. The format is goat.yml's.
+era: modern
+region: quebec
+name: Registering at the centre
+starts: [ qc_manager ]
+done: >-
+  The learner is registered at the centre and has their room (number 12). Treat them as one of the
+  students, at home here.
+steps:
+  - id: introduce
+    npcs: [ qc_manager ]
+    at: office-suttama
+    tell: >-
+      The learner has come to your office and isn't registered yet. Welcome them, and ask their name.
+      Once they've greeted you or told you their name, write it in the register and add the event
+      step_done with quest "qc_arrival" and step "introduce".
+    events: [ step_done ]
+    judge: The learner greeted Josée or told her their name, in any words, however imperfectly.
+  - id: key
+    npcs: [ qc_manager ]
+    at: office-suttama
+    gives: room-key
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner's name is in the register. Give them the key to their room, number twelve (douze),
+      saying the number clearly, and add the event give_item with item "room-key". Point to the
+      residence behind the dining hall (point_to residence-suttama) and tell them Mathieu, by the
+      woodpile, will show them the room.
+  - id: room
+    npcs: [ qc_server ]
+    events: [ step_done ]
+    tell: >-
+      The learner is new and has just been given a room key. Ask to see it (the number on it is twelve). Once they've
+      shown or mentioned their key or their room, tell them simply which residence it is, and add the
+      event step_done with quest "qc_arrival" and step "room". The key stays with them.
+    judge: The learner showed or mentioned their key or their room, or asked where the room is, in any words.
+    meanwhile: >-
+      The learner has their key (number twelve) but hasn't seen their room yet. Send them to Mathieu, by
+      the woodpile near the residences.

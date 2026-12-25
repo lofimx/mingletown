@@ -1,4 +1,5 @@
-import { Script, type LanguageCode, type Segment } from "./Script";
+import type { IndicCode } from "./Languages";
+import { Script, type Segment } from "./Script";
 
 /**
  * How canonical Latin text is said, as IPA in espeak-ng's symbols (the
@@ -28,7 +29,7 @@ const CONSONANTS: Record<string, string> = {
   q: "q", "k͟h": "x", "ġ": "ɣ", z: "z", "ž": "ʒ", f: "f", "ṛ": "ɽ", "ṛh": "ɽʰ", "ẏ": "j",
 };
 
-const VOWELS: Record<LanguageCode, Record<string, string>> = {
+const VOWELS: Record<IndicCode, Record<string, string>> = {
   pi: { a: "ə", "ā": "aː", i: "ɪ", "ī": "iː", u: "ʊ", "ū": "uː", e: "eː", o: "oː" },
   sa: { a: "ə", "ā": "aː", i: "ɪ", "ī": "iː", u: "ʊ", "ū": "uː", e: "eː", o: "oː", ai: "əɪ", au: "əʊ", "ṛ": "ɾɪ", "ṝ": "ɾiː", "ḷ": "lɪ", "ḹ": "liː" },
   hi: { a: "ə", "ā": "aː", i: "ɪ", "ī": "iː", u: "ʊ", "ū": "uː", e: "eː", o: "oː", ai: "ɛː", au: "ɔː", "r̥": "ɾɪ", "ê": "æ", "ô": "ɔ" },
@@ -115,7 +116,7 @@ function stressed(segs: Segment[], dropped: Set<number>): number | null {
   return kept[s].i;
 }
 
-function word(segs: Segment[], code: LanguageCode, options: PhonemeOptions): string {
+function word(segs: Segment[], code: IndicCode, options: PhonemeOptions): string {
   if (segs[0].kind === "other") return segs.map((s) => s.latin).join("");
   const dropped = code === "hi" ? schwaDeleted(segs) : new Set<number>();
   const stress = options.stress && code !== "hi" ? stressed(segs, dropped) : null;
@@ -161,7 +162,7 @@ function word(segs: Segment[], code: LanguageCode, options: PhonemeOptions): str
   return out.join("");
 }
 
-function ipa(text: string, code: LanguageCode, options: PhonemeOptions = {}): string {
+function ipa(text: string, code: IndicCode, options: PhonemeOptions = {}): string {
   return words(Script.segments(text, code)).map((w) => word(w, code, options)).join("").normalize("NFC");
 }
 

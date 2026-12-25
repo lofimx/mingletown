@@ -99,7 +99,7 @@ run_npc = lambda do |job|
   attempts = []
   reply = nil
   2.times do # one retry when the reply breaks the rules
-    completion = call.(model: job.model, messages:, schema: Pali::Reply::SCHEMA, **npc)
+    completion = call.(model: job.model, messages:, schema: Pali::Reply.schema(job.language), **npc)
     reply = Pali::Reply.parse(completion.content, language: job.language)
     attempts << attempt_record.(completion, reply.errors)
     break if reply.valid?

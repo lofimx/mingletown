@@ -5,6 +5,8 @@
   <p class="mt-hint">These apply to this browser.</p>
   <%= render "pali/shared/script_switch", name: "pl-settings-script", hint: "pl-script-hint" %>
   <p class="mt-hint" id="pl-script-hint">How Pali, Sanskrit and Hindi words are written in the world. Screen readers may not have a voice for these languages: Latin is usually easier to follow with one.</p>
+  <%= render "pali/shared/japanese_switch", name: "pl-settings-script-ja", hint: "pl-script-ja-hint" %>
+  <p class="mt-hint" id="pl-script-ja-hint">Japanese starts in kana, and gains kanji (with their readings) as your level rises. Screen readers may not have a Japanese voice: rōmaji is usually easier to follow with one.</p>
   <ul class="mt-switches">
     <li>
       <button type="button" class="mt-switch" role="switch" aria-checked="false" aria-describedby="pl-letter-keys-hint" data-setting="letter-keys">
@@ -19,6 +21,15 @@
       <p class="mt-hint" id="pl-dm-hint">Show a browser notification when someone sends you a direct message while Pali is in a background tab.</p>
     </li>
   </ul>
+  <h3 id="pl-voices">Voices</h3>
+  <fieldset class="pl-voice-choice" data-voice-choice aria-describedby="pl-voices-hint">
+    <legend>What people's voices are made with</legend>
+    <label><input type="radio" name="pl-voice-engine" value="" checked> <span><strong>Recommended</strong><span class="mt-hint">A quick voice for each language that has one. Japanese can take several seconds.</span></span></label>
+    <% Pali::Speech::Config.current.offered.each do |engine| %>
+      <label><input type="radio" name="pl-voice-engine" value="<%= engine.id %>"> <span><strong><%= engine.label.delete_suffix(" (int4)") %></strong><span class="mt-hint"><%= engine.about %></span></span></label>
+    <% end %>
+  </fieldset>
+  <p class="mt-hint" id="pl-voices-hint">Voices are made on your computer, so a bigger model takes longer to speak on a slower one. Each is downloaded once. For a language your choice doesn't speak, the recommended voice is used.</p>
   <h3 id="pl-ai-notice">AI notice</h3>
   <ul>
     <li>The people you talk to in Pali are played by an AI model, through OpenRouter. They can be wrong, about the language too: check what matters with a teacher or a dictionary.</li>

@@ -1,0 +1,38 @@
+# La clé de la salle (Dhamma Mahi): Hélène has mislaid the big key of the
+# meditation hall. It's on the bench by the farmhouse door. Où est, sur,
+# sous, dans, devant. The format is goat.yml's.
+era: modern
+region: france
+name: The key of the hall
+starts: [ fr_manager ]
+done: >-
+  The learner found the hall's big old key on the bench by the farmhouse and brought it to Hélène, who
+  opened the hall for the evening sitting. She now wears it on a string.
+steps:
+  - id: ask
+    optional: true
+    npcs: [ fr_cook, fr_farmer ]
+    tell: >-
+      Hélène has mislaid the big key of the meditation hall, and the learner may be looking for it. If
+      they ask about it, tell them simply that she often sits on the bench in front of the farmhouse
+      (sur le banc, devant la ferme), and add the event step_done with quest "fr_cle" and step "ask".
+    events: [ step_done ]
+    judge: The learner asked, in any words and however imperfectly, about the key or where Hélène had been.
+    meanwhile: >-
+      You have mislaid the big iron key of the meditation hall, and must open it for the evening sitting.
+      Tell the learner, simply, and ask them to help you look: on, under, in, in front of. You don't
+      remember where you put it down.
+  - id: find
+    action: take # from the bench by the farmhouse door (Pali::Taking)
+    gives: hall-key
+    meanwhile: >-
+      The hall's big key is still missing and the learner is helping you look. Thank them; perhaps you
+      left it near the farmhouse?
+  - id: bring
+    npcs: [ fr_manager ]
+    at: barn
+    takes: hall-key
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner has brought you the big key of the hall! Be very relieved, ask where it was, thank them, and
+      add the event step_done with quest "fr_cle" and step "bring".

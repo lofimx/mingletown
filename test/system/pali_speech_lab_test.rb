@@ -112,6 +112,42 @@ class PaliSpeechLabTest < ApplicationSystemTestCase
     assert_selector "#pl-lab-download:not([hidden])[download='pali-pi.wav']"
   end
 
+  # +engine+ (if its files are installed) speaks +line+ here in the browser;
+  # with SPEECH_TIMES=1, says how long each of three goes took.
+  def speaks(language, engine, line, ipa:)
+    info = Pali::Speech::Config.current.browser.find { it.id == engine }
+    skip "run script/pali/import_speech.sh #{engine} to try the engine itself" unless info.installed?
+
+    log_in_as "Ada", password: "hunter2hunter2"
+    visit pali_admin_speech_path
+    assert_selector "#pl-lab-candidate-0-engine option", minimum: 2 # the engines are all listed
+    choose language
+    select info.label, from: "Engine"
+    fill_in "pl-lab-line", with: line
+    assert_selector "#pl-lab-ipa", text: ipa
+    (ENV["SPEECH_TIMES"] ? 3 : 1).times do
+      page.execute_script("document.querySelector('#pl-lab-speak-status').textContent = ''")
+      started = Time.current
+      click_on "Speak"
+      assert_selector "#pl-lab-speak-status", text: /: spoken \(\d+\.\d s\)/, wait: 90
+      puts "#{engine}: #{find("#pl-lab-speak-status").text}, after #{(Time.current - started).round(1)} s" if ENV["SPEECH_TIMES"]
+    end
+    kept = evaluate_async_script("const done = arguments[arguments.length - 1]; caches.keys().then((names) => caches.open(names[0])).then((c) => c.keys()).then((files) => done(files.map((f) => f.url)))")
+    assert info.files.grep(/onnx$/).any? { |model| kept.any? { it.end_with?("/#{engine}/#{model}") } }, "the model is kept for next time: #{kept}"
+  end
+
+  test "Kitten speaks French in the browser, through espeak-ng's phonemes" do
+    speaks "French", "kitten-mini", "Bonjour, il fait froid ce matin.", ipa: /ʒ/
+  end
+
+  test "Pico, the world's French voice, speaks" do
+    speaks "French", "kitten-pico", "Bonjour, il fait froid ce matin.", ipa: /ʒ/
+  end
+
+  test "Kitten speaks Japanese in the browser, from its kana" do
+    speaks "Japanese", "kitten-mini", "今日[きょう] は 寒い[さむい] です ね。", ipa: /k/
+  end
+
   test "the lab passes axe in the dark scheme at phone width" do
     with_open_router(fake) do
       page.current_window.resize_to(390, 844)

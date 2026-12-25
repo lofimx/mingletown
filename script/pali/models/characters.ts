@@ -97,6 +97,36 @@ function kurtaHem(colour: Colour): Part {
   return move(box(0.32, 0.08, 0.28, colour, 0.02), 0, -0.07, -0.014);
 }
 
+/** A knitted tuque pulled down over the hair, with its pompom. */
+function tuque(colour: Colour, pompom: Colour): Part[] {
+  return [move(box(0.43, 0.08, 0.34, pompom, 0.03), 0, 0.19, 0), move(box(0.41, 0.11, 0.32, colour, 0.04), 0, 0.26, 0), move(box(0.3, 0.07, 0.24, colour, 0.03), 0, 0.36, 0), move(dome(0.07, 0.1, pompom, 7, 3), 0, 0.42, 0)];
+}
+
+/** A puffy coat to the hips: quilted rolls round the body. */
+function parka(colour: Colour): Part[] {
+  return [move(box(0.35, 0.09, 0.31, colour, 0.035), 0, 0.07, -0.01), move(box(0.36, 0.09, 0.32, colour, 0.035), 0, -0.01, -0.01), move(box(0.37, 0.09, 0.33, colour, 0.035), 0, -0.09, -0.01), move(box(0.02, 0.24, 0.01, "steel-dark", 0), 0, -0.08, 0.158)];
+}
+
+/** A scarf wound round the neck, one end hanging. */
+function scarf(colour: Colour): Part[] {
+  return [move(box(0.32, 0.06, 0.28, colour, 0.02), 0, 0.145, 0), move(box(0.07, 0.18, 0.025, colour, 0.008), 0.07, -0.02, 0.165)];
+}
+
+/** A cloth tied round the head (a farmer's or a cook's tenugui). */
+function headband(colour: Colour): Part[] {
+  return [move(box(0.4, 0.055, 0.315, colour, 0.012), 0, 0.17, 0), move(turnZ(box(0.1, 0.03, 0.02, colour, 0.006), 0.5), 0.06, 0.2, -0.19)];
+}
+
+/** Samue (work clothes): a wrapped jacket's collar crossing over the chest, and its hem and tie. */
+function samue(colour: Colour, trim: Colour): Part[] {
+  return [move(turnZ(box(0.035, 0.2, 0.02, trim, 0.004), 0.45), 0.05, -0.02, 0.142), move(turnZ(box(0.035, 0.2, 0.02, trim, 0.004), -0.45), -0.05, -0.02, 0.138), move(box(0.33, 0.09, 0.29, colour, 0.02), 0, -0.08, -0.012)];
+}
+
+/** A beret, tipped to one side. */
+function beret(colour: Colour): Part[] {
+  return [move(turnZ(box(0.4, 0.08, 0.33, colour, 0.035), 0.1), 0.02, 0.24, 0), move(box(0.03, 0.03, 0.03, colour, 0.006), 0, 0.32, 0)];
+}
+
 export interface CharacterDef {
   readonly base: Base;
   readonly outfit: Outfit;
@@ -133,6 +163,28 @@ export const NPCS: Readonly<Record<string, CharacterDef>> = {
   cook: { base: "female-d", outfit: { skin: "skin-5", top: "cloth-teal", bottom: "cloth-maroon", collar: "cloth-cream", hair: "hair", shoes: "sandal" }, extras: { torso: apron("cloth-cream") } },
   driver: { base: "male-c", outfit: { skin: "skin-5", top: "cloth-maroon", cap: "cloth-khaki", accent: "steel", bottom: "indigo", belt: "leather", hair: "hair", soles: "tyre" } },
   manager: { base: "male-d", outfit: { skin: "skin-5", top: "cloth-grey", "top@leg": "cloth-grey", collar: "white", accent: "white", bottom: "steel-dark", hair: "hair" } },
+  // Dhamma Suttama
+  qc_manager: { base: "female-d", outfit: { skin: "skin-5", top: "royal-blue", bottom: "steel-dark", collar: "white", hair: "hair-grey", shoes: "leather" }, extras: { torso: scarf("leaf-red") } },
+  qc_cook: { base: "male-b", outfit: { skin: "skin-4", top: "flag-yellow", bottom: "timber", beard: "hair", hair: "hair", shoes: "tyre" }, extras: { torso: apron("white"), head: headband("cloth-red") } },
+  qc_server: { base: "male-a", outfit: { skin: "skin-5", top: "cloth-maroon", bottom: "indigo", belt: "leather", hair: "hair-brown", shoes: "leather" }, extras: { torso: parka("cloth-maroon") } }, // no tuque: he's lost it
+  // Montebello
+  qc_shopkeeper: { base: "female-e", outfit: { skin: "skin-5", top: "shop-green", accent: "white", belt: "timber", bottom: "timber", hair: "hair", shoes: "tyre" }, extras: { torso: apron("cloth-cream") } },
+  qc_snackbar: { base: "male-c", outfit: { skin: "skin-5", top: "cloth-red", cap: "timber", accent: "timber", bottom: "indigo", belt: "leather", hair: "hair-grey", soles: "tyre" }, extras: { torso: parka("cloth-khaki") } },
+  qc_kid: { base: "female-c", outfit: { skin: "skin-5", top: "flower-pink", accent: "white", bottom: "deep-blue", hair: "flower", soles: "timber" }, extras: { head: tuque("cloth-teal", "white"), torso: parka("flower-pink") }, scale: 0.72 },
+  qc_newcomer: { base: "female-b", outfit: { skin: "skin-1", top: "cloth-cream", accent: "cloth-cream", bottom: "cloth-grey", hair: "hair-brown", shoes: "leather" }, extras: { head: tuque("cloth-mustard", "cloth-cream"), torso: parka("cloth-cream") } },
+  // Dhamma Mahi
+  fr_manager: { base: "female-d", outfit: { skin: "skin-5", top: "navy", bottom: "cloth-grey", collar: "cream", hair: "hair-grey", shoes: "timber" }, extras: { torso: dupatta("cloth-rose") } },
+  fr_cook: { base: "male-d", outfit: { skin: "skin-1", top: "white", collar: "cloth-red", accent: "white", bottom: "steel-dark", hair: "hair" }, extras: { torso: apron("cloth-sky") } },
+  // Champignelles
+  fr_baker: { base: "female-e", outfit: { skin: "skin-5", top: "awning", accent: "cream", belt: "white", bottom: "awning", hair: "hair-brown", shoes: "timber" }, extras: { torso: apron("white") } },
+  fr_farmer: { base: "male-b", outfit: { skin: "skin-1", top: "hedge", bottom: "cloth-khaki", beard: "hair-grey", hair: "hair-grey", shoes: "leather" }, extras: { head: beret("timber"), torso: scarf("cloth-khaki") } },
+  // Dhamma Adicca
+  jp_manager: { base: "female-d", outfit: { skin: "skin-5", top: "indigo", bottom: "indigo", collar: "white", hair: "hair", shoes: "timber" }, extras: { torso: samue("indigo", "white") } },
+  jp_cook: { base: "male-d", outfit: { skin: "skin-5", top: "white", collar: "white", accent: "white", bottom: "navy", hair: "hair" }, extras: { head: headband("navy"), torso: apron("navy") } },
+  jp_driver: { base: "male-c", outfit: { skin: "skin-5", top: "cloth-khaki", cap: "roof-green", accent: "white", bottom: "steel-dark", belt: "leather", hair: "hair-grey", soles: "tyre" }, extras: { torso: scarf("roof-green") } },
+  // Mutsuzawa
+  jp_clerk: { base: "female-b", outfit: { skin: "skin-5", top: "shop-stripe", accent: "shop-stripe", bottom: "timber", hair: "hair", shoes: "white" }, extras: { torso: samue("shop-stripe", "white") } },
+  jp_farmer: { base: "female-d", outfit: { skin: "skin-1", top: "cloth-rose", bottom: "indigo", collar: "cloth-cream", hair: "hair-grey", shoes: "tyre" }, extras: { head: headband("white"), torso: apron("indigo") } },
 };
 
 /** What a player character looks like: a body, skin and two cloth colours; the era chooses the clothes. */

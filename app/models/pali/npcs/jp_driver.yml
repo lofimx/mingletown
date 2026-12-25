@@ -1,0 +1,19 @@
+era: modern
+region: japan
+map: adicca
+names: { ja: 田中 浩, ja-Hira: たなか ひろし, pi: Tanāka Hirosi }
+newcomer_level: 1
+voice: { name: haruto, pali: vikram, speed: 0.9 } # their Japanese voice, and one for their Pali (config/pali/speech.yml)
+places: [ car-small, dining-hall-adicca ] # what they talk about, on their map (Pali::QuestCheck)
+role: The volunteer who drives the centre's car, a man of about sixty, back and forth to Mobara station.
+personality: Easy-going, absent-minded, fond of rice balls and railways.
+speech: Polite, relaxed, short; trains, times and what he'd like to eat.
+knows:
+  - the trains from Tokyo to Mobara, to the minute
+  - the lane down to the village, and the konbini there
+relationships:
+  - "Satō the manager, who reminds him to eat"
+  - "Nguyen at the konbini, who knows what he'll order"
+day: Meets the trains; between them he sits by the car.
+quest_hooks:
+  - "He missed lunch and longs for two onigiri (quest jp_konbini: ask_for onigiri)."

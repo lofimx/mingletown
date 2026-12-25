@@ -1,13 +1,18 @@
 # Builds the messages for one NPC turn. The system message is, in order: the
-# world's rules (prompts/world.md), the era's setting (prompts/<era>.md), the
-# persona, what the NPC remembers of the learner, the scene, then the learner. The first three never change for an NPC and
-# language, so providers that cache prompt prefixes can cache them.
+# world's rules (prompts/world.md), the setting where and when they live
+# (prompts/<era>-<region>.md), what the language needs said about it, if
+# anything (prompts/languages/<code>.md), the persona, what the NPC remembers
+# of the learner, the scene, then the learner. All up to the persona never
+# changes for an NPC and language, so providers that cache prompt prefixes
+# can cache it.
 module Pali::Prompt
   DIR = Rails.root.join("app/models/pali/prompts")
 
   SCRIPTS = {
-    latin: "IAST (Latin letters with diacritics, Unicode NFC: ā ī ū ṃ ṅ ñ ṭ ḍ ṇ ḷ, and for Sanskrit also ś ṣ ṛ ṝ ḥ), never Devanagari",
-    devanagari: "Devanagari, never Latin letters"
+    iast: "IAST (Latin letters with diacritics, Unicode NFC: ā ī ū ṃ ṅ ñ ṭ ḍ ṇ ḷ, and for Sanskrit also ś ṣ ṛ ṝ ḥ), never Devanagari",
+    devanagari: "Devanagari, never Latin letters",
+    latin: "ordinary French spelling, with its accents",
+    japanese: "ordinary Japanese writing (kanji, hiragana and katakana, as any Japanese person would write it), never rōmaji"
   }.freeze
 
   module_function
@@ -30,7 +35,9 @@ module Pali::Prompt
   end
 
   def fixed(language, persona)
-    [ template("world", language), template(persona.era.key, language), persona.to_prompt(language) ].join("\n\n")
+    notes = "languages/#{language.code}"
+    [ template("world", language), template("#{persona.era.key}-#{persona.region.key}", language),
+      (template(notes, language) if DIR.join("#{notes}.md").file?), persona.to_prompt(language) ].compact.join("\n\n")
   end
 
   def template(name, language)

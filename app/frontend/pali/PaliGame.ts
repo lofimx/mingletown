@@ -31,24 +31,27 @@ import { arrival } from "./core/Arrival";
 import catalogue from "./core/catalogue.json";
 import { hallAt, hallSizes, hallsIn, type Hall } from "./core/Halls";
 import { ModelLibrary } from "../framework/three/ModelLibrary";
-import { ERA_LANGUAGES, gestureClip, shown, type Line } from "./core/Conversation";
-import { VOICE_KEY, voiceOn, WELCOME, type WorldSpeech } from "./speech/core/Speaking";
+import { gestureClip, type Line } from "./core/Conversation";
+import type { LanguageCode } from "./core/Languages";
+import { VOICE_KEY, voiceOn, welcome, type WorldSpeech } from "./speech/core/Speaking";
 import { Ears, WorldVoice } from "./speech/WorldVoice";
 import { bagAfter, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
 import { MapData, type EraKey } from "./core/MapData";
 import { meditationPlaces, nearestWay, type MeditateChoice, type MeditationPlace } from "./core/Meditation";
-import { written } from "./core/ScriptChoice";
+import type { Scripts } from "./core/ScriptChoice";
 import { parseWords } from "./core/Words";
+import { catalogueWord, plainName, written, type Writing } from "./core/Writing";
 import { Figure } from "./render/Figure";
 import { Follower } from "./render/Follower";
 import { PaliView } from "./render/PaliView";
-import { ConversationPanel, npcOf, type Npc } from "./ui/ConversationPanel";
+import { VoiceChoice } from "./ui/VoiceChoice";
+import { ConversationPanel, nameIn, npcOf, type Npc } from "./ui/ConversationPanel";
+import { drawWritten } from "./ui/drawWritten";
 import { MeditateDialog } from "./ui/MeditateDialog";
 import { SCRIPT_EVENT, ScriptSwitch } from "./ui/ScriptSwitch";
 import { WordsDialog } from "./ui/WordsDialog";
 
 const HALL_SIZES = hallSizes(catalogue.models);
-import type { ScriptKey } from "./core/ScriptChoice";
 
 export interface GameConfig {
   readonly username: string;
@@ -62,8 +65,12 @@ export interface GameConfig {
   readonly spaceUrl: string;
   readonly spaceName: string;
   readonly videoMode: VideoMode;
-  /** How the HUD names this map's era ("the time of the Buddha", "today"). */
+  /** How the HUD names when (and abroad, where) this is ("the time of the Buddha", "Québec, today"). */
   readonly period: string;
+  /** What's spoken here (Pali::Region#languages), the one chosen unless the player picks another first. */
+  readonly languages: readonly LanguageCode[];
+  /** How words are written here, but for the script switches: which French, how much Japanese the player reads. */
+  readonly writing: Pick<Writing, "french" | "reader">;
   readonly player: PlayerState;
   /** What the player carries (Pali::Catalogue::Item#as_wire, raw). */
   readonly bag: unknown;
@@ -131,7 +138,7 @@ export class PaliGame {
   /** The halls you can walk into, and the one you're in (its roof cut away). */
   private halls: Hall[] = [];
   private inHall: Hall | undefined;
-  private script: ScriptKey = ScriptSwitch.current();
+  private writing: Writing;
   private bag: Item[] = [];
   /** Something you carry that follows you (an animal you lead). */
   private follower: Follower | null = null;
@@ -152,6 +159,7 @@ export class PaliGame {
     private readonly overlay: HTMLElement,
   ) {
     this.facing = config.player.facing;
+    this.writing = { ...config.writing, ...ScriptSwitch.current() };
     this.library = new ModelLibrary(config.assetsUrl);
     this.speaker.follow(this.media);
     this.announcer = new Announcer(root);
@@ -167,15 +175,15 @@ export class PaliGame {
     this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
     this.actions.setUsables(parseUsables(mapData.usables));
     this.signs = new SignDialog(this.root, "pl", (action, data) => this.performAction(action, data), this.announcer);
-    this.talk = new ConversationPanel(this.root, this.map.era, this.config.assetsUrl, ScriptSwitch.current(),
-      (action, data) => this.performAction(action, data), (this.voice = new WorldVoice(this.config.speech)), this.ears());
+    this.talk = new ConversationPanel(this.root, { era: this.map.era, region: this.map.region, languages: this.config.languages }, this.config.assetsUrl, this.writing,
+      (action, data) => this.performAction(action, data), (this.voice = new WorldVoice(this.config.speech, this.writing.french, VoiceChoice.current())), this.ears());
     this.talk.onReply = (id, line) => this.npcReplied(id, line);
     this.talk.onClose = () => this.view.canvas.focus({ preventScroll: true });
     this.places = meditationPlaces(mapData.usables);
     this.sources = itemSources(mapData.usables);
     this.meditation = new MeditateDialog(this.root);
     this.meditation.onChoose = (choice) => this.meditated(choice);
-    this.words = new WordsDialog(this.root, this.script, () => this.performAction("words", {}));
+    this.words = new WordsDialog(this.root, this.writing, () => this.performAction("words", {}));
     this.words.dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
     this.note = document.createElement("div");
     this.note.className = "pl-note";
@@ -184,7 +192,7 @@ export class PaliGame {
     this.root.append(this.note);
     this.bag = parseItems(this.config.bag);
     this.actions.onTalk = (usable) => this.talkTo(usable);
-    document.addEventListener(SCRIPT_EVENT, (e) => this.scriptChanged((e as CustomEvent<ScriptKey>).detail));
+    document.addEventListener(SCRIPT_EVENT, (e) => this.rewrite((e as CustomEvent<Scripts>).detail));
     this.keyboard.onAction = (action) => {
       if (action === "use") this.actions.use();
     };
@@ -216,16 +224,15 @@ export class PaliGame {
     this.welcome();
   }
 
-  /** A short welcome in the era's language: it loads the voice before the first reply, and plays if voices are on (pali/speech/WorldVoice). */
+  /** A short welcome in the first language spoken here: it loads the voice before the first reply, and plays if voices are on (pali/speech/WorldVoice). */
   private welcome(): void {
-    const { text, code } = WELCOME[this.map.era];
     let on = true;
     try {
       on = voiceOn(window.localStorage.getItem(VOICE_KEY));
     } catch {
       // Storage refused: voices are on.
     }
-    void this.voice.welcome(text, code, on).then((how) => { this.root.dataset.welcome = how; });
+    void this.voice.welcome(welcome(this.map.era, this.map.region), on).then((how) => { this.root.dataset.welcome = how; });
   }
 
   private figureFor(p: PlayerState, remote: boolean): Figure {
@@ -284,6 +291,9 @@ export class PaliGame {
   }
 
   private receive(msg: Record<string, unknown>): void {
+    if (msg.type === "conversation" && Number.isInteger(msg.level)) { // Japanese: how much of it they read by now
+      this.rewrite({ reader: { level: msg.level as number, known: new Set(Array.isArray(msg.known) ? msg.known.map(String) : []) } });
+    }
     if (this.talk.receive(msg) || this.actions.receive(msg) || this.signs.receive(msg)) return;
     switch (msg.type) {
       case "roster":
@@ -361,10 +371,12 @@ export class PaliGame {
 
   /**
    * The place's name for announcements: always in Latin, since the live
-   * region is English and a screen reader may have no voice for Devanagari.
+   * region is English and a screen reader may have no voice for Devanagari
+   * or Japanese.
    */
   private placeName(): string {
-    return this.root.querySelector<HTMLElement>("[data-script-text]")?.dataset.scriptText ?? this.config.mapName;
+    const place = this.map.place;
+    return place ? plainName(place, place.lang) : this.config.mapName;
   }
 
   private renderRoster(): void {
@@ -533,19 +545,19 @@ export class PaliGame {
     } else this.faceTowards(usable);
     this.self.setSitting(true);
     this.seat = usable;
-    const travel = this.places.find((p) => p.x === usable.x && p.z === usable.z)?.travel ?? null;
+    const travel = this.places.find((p) => p.x === usable.x && p.z === usable.z)?.travel ?? [];
     this.meditation.open(`the ${usable.name}`, travel);
   }
 
   private meditated(choice: MeditateChoice): void {
     const seat = this.seat;
     this.seat = null;
-    if (choice === "travel" && seat) {
+    if (choice.kind === "travel" && seat) {
       this.announcer.say("You let go of the present moment…");
-      this.performAction("travel", { x: seat.x, z: seat.z });
+      this.performAction("travel", { x: seat.x, z: seat.z, to: choice.to });
       return;
     }
-    if (choice === "rise") {
+    if (choice.kind === "rise") {
       this.self.setSitting(false);
       this.announcer.say("You get up.");
     }
@@ -588,7 +600,7 @@ export class PaliGame {
     this.renderBag();
     this.syncFollower();
     const npc = outcome.by ? this.npcs.get(outcome.by)?.npc : undefined;
-    const by = npc ? plainName(npc) : null;
+    const by = npc ? this.plainNameOf(npc) : null;
     const sentences = outcomeWords(outcome, by);
     const pictures = [...outcome.taken, ...outcome.given].map((i) => i.picture);
     if (this.talk.isOpen) this.talk.note(sentences, pictures);
@@ -611,7 +623,7 @@ export class PaliGame {
     this.noteTimer = window.setTimeout(() => (this.note.hidden = true), NOTE_MS);
   }
 
-  /** The menu's Bag: each thing's picture and its word in the era's languages (its English name for screen readers). */
+  /** The menu's Bag: each thing's picture and its word in the languages spoken here (its English name for screen readers). */
   private renderBag(): void {
     const list = this.root.querySelector<HTMLElement>("[data-bag]");
     const empty = this.root.querySelector<HTMLElement>("[data-bag-empty]");
@@ -626,12 +638,13 @@ export class PaliGame {
       img.alt = "";
       img.width = img.height = 40;
       li.append(img);
-      ERA_LANGUAGES[this.map.era].forEach((code, i) => {
-        const word = item.words[code];
+      this.config.languages.forEach((code, i) => {
+        const word = catalogueWord(item.words, code, this.writing);
         if (!word) return;
-        const text = written(word, code, this.script);
         if (i > 0) li.append(" · ");
-        li.append(Object.assign(document.createElement("span"), { lang: text.lang, textContent: text.text, className: "pl-bag__word" }));
+        const span = Object.assign(document.createElement("span"), { className: "pl-bag__word" });
+        drawWritten(span, written(word, code, this.writing));
+        li.append(span);
       });
       li.append(Object.assign(document.createElement("span"), { className: "mt-sr-only", textContent: ` (${item.name})` }));
       return li;
@@ -711,10 +724,17 @@ export class PaliGame {
     if (clip && !this.reducedMotion.matches) found.figure.gesture(clip);
   }
 
-  private scriptChanged(script: ScriptKey): void {
-    this.script = script;
-    this.talk.setScript(script);
-    this.words.setScript(script);
+  /** The NPC's name for English sentences, in Latin letters. */
+  private plainNameOf(npc: Npc): string {
+    const { name, code } = nameIn(npc, this.config.languages[0]);
+    return plainName(name, code);
+  }
+
+  /** The scripts were switched, or the player reads more Japanese than before: every word is drawn again. */
+  private rewrite(change: Partial<Writing>): void {
+    this.writing = { ...this.writing, ...change };
+    this.talk.setWriting(this.writing);
+    this.words.setWriting(this.writing);
     this.renderBag();
     for (const { npc, figure } of this.npcs.values()) {
       const name = this.talk.nameOf(npc);
@@ -827,10 +847,4 @@ export class PaliGame {
   private hideOverlay(): void {
     this.overlay.hidden = true;
   }
-}
-
-/** An NPC's name for English sentences, in Latin letters (Pali, spoken in both eras). */
-function plainName(npc: Npc): string {
-  const code = npc.names.pi ? "pi" : (Object.keys(npc.names)[0] as keyof Npc["names"] | undefined) ?? "pi";
-  return shown(npc.names[code] ?? npc.id, code, "latn").text;
 }

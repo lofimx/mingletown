@@ -1,3 +1,4 @@
+import { isIndic, type IndicCode, type LanguageCode } from "./Languages";
 import tables from "./scripts.json";
 
 /**
@@ -10,8 +11,6 @@ import tables from "./scripts.json";
  * The letter tables live in scripts.json, shared with Pali::Script (Ruby);
  * both are tested against test/fixtures/files/pali/script_pairs.json.
  */
-export type LanguageCode = "pi" | "sa" | "hi";
-
 export type SegmentKind = "consonant" | "vowel" | "mark" | "other";
 
 /** One letter (or other character) of Latin text, as the tables read it. */
@@ -44,7 +43,7 @@ const punctuation = new Map(tables.punctuation as [string, string][]);
 const fromPunctuation = new Map([...punctuation].map(([latin, deva]) => [deva, latin]));
 const velthuis = tables.velthuis as [string, string][];
 
-function letters(code: LanguageCode): Letters {
+function letters(code: IndicCode): Letters {
   const t = tables[code] as { vowels: [string, string, string][]; consonants: [string, string][]; marks: [string, string][] };
   const vowels = new Map(t.vowels.map(([latin, independent, sign]) => [latin, { independent, sign }]));
   const consonants = new Map(t.consonants);
@@ -59,9 +58,9 @@ function letters(code: LanguageCode): Letters {
   };
 }
 
-const LETTERS: Record<LanguageCode, Letters> = { pi: letters("pi"), sa: letters("sa"), hi: letters("hi") };
+const LETTERS: Record<IndicCode, Letters> = { pi: letters("pi"), sa: letters("sa"), hi: letters("hi") };
 
-function segments(latin: string, code: LanguageCode): Segment[] {
+function segments(latin: string, code: IndicCode): Segment[] {
   const l = LETTERS[code];
   const text = latin.normalize("NFC").toLowerCase();
   const out: Segment[] = [];
@@ -86,7 +85,7 @@ function segments(latin: string, code: LanguageCode): Segment[] {
   return out;
 }
 
-function toDevanagari(latin: string, code: LanguageCode): string {
+function toDevanagari(latin: string, code: IndicCode): string {
   const l = LETTERS[code];
   let out = "";
   let pending = false; // a consonant waiting for its vowel
@@ -106,7 +105,7 @@ function toDevanagari(latin: string, code: LanguageCode): string {
   return pending ? out + VIRAMA : out;
 }
 
-function toLatin(devanagari: string, code: LanguageCode): string {
+function toLatin(devanagari: string, code: IndicCode): string {
   const l = LETTERS[code];
   const chars = [...devanagari.normalize("NFC")];
   let out = "";
@@ -138,9 +137,11 @@ function toLatin(devanagari: string, code: LanguageCode): string {
 /**
  * What a learner typed (IAST, Velthuis ASCII or Devanagari), as canonical
  * Latin. Hindi typed in Latin usually leaves off a word's final inherent a
- * ("kamal"), so it's added back.
+ * ("kamal"), so it's added back. French is only NFC, and Japanese has its
+ * character widths folded (NFKC): their words never change.
  */
 function normalise(typed: string, code: LanguageCode): string {
+  if (!isIndic(code)) return typed.normalize(code === "ja" ? "NFKC" : "NFC");
   if (DEVANAGARI.test(typed)) return toLatin(typed, code);
   let text = typed.normalize("NFC").toLowerCase();
   for (const [ascii, latin] of velthuis) text = text.split(ascii).join(latin);

@@ -1,10 +1,11 @@
-import { LANGUAGE_NAMES, shown } from "../core/Conversation";
-import type { ScriptKey } from "../core/ScriptChoice";
+import { LANGUAGE_NAMES } from "../core/Languages";
 import { wordCount, type LanguageWords } from "../core/Words";
+import { written, type Writing } from "../core/Writing";
+import { drawWritten } from "./drawWritten";
 
 /**
  * "Words I know" (plans/2026-12-22-3-pali-world.md, Learner model): every
- * word you've met here, per language of the era, newest first, in the
+ * word you've met, per language spoken here, newest first, in the
  * chosen script, with its meaning and who you first heard it from, and
  * your level. For reference, not a quiz. A native modal dialog; the words
  * come from the channel (`words`) each time it opens.
@@ -14,7 +15,7 @@ export class WordsDialog {
   private readonly body: HTMLDivElement;
   private languages: readonly LanguageWords[] = [];
 
-  constructor(host: HTMLElement, private script: ScriptKey, private readonly request: () => void) {
+  constructor(host: HTMLElement, private writing: Writing, private readonly request: () => void) {
     this.dialog = document.createElement("dialog");
     this.dialog.className = "pl-sheet pl-words";
     this.dialog.dataset.testid = "words";
@@ -54,8 +55,8 @@ export class WordsDialog {
     if (this.dialog.open) this.render();
   }
 
-  setScript(script: ScriptKey): void {
-    this.script = script;
+  setWriting(writing: Writing): void {
+    this.writing = writing;
     if (this.dialog.open && this.languages.length) this.render();
   }
 
@@ -91,10 +92,8 @@ export class WordsDialog {
       row.className = word.known ? "pl-words__row--known" : "pl-words__row--new";
       const th = document.createElement("th");
       th.scope = "row";
-      const text = shown(word.lemma, code, this.script);
       const lemma = document.createElement("span");
-      lemma.lang = text.lang;
-      lemma.textContent = text.text;
+      drawWritten(lemma, written({ text: word.lemma, reading: word.reading, lemma: word.lemma }, code, this.writing));
       th.append(lemma);
       if (!word.known) { // new words are marked with a dot; its meaning is in words for screen readers
         const dot = document.createElement("span");

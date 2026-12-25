@@ -6,6 +6,13 @@
 # lab_only engines are never offered in the world: Piper's Hindi voices were
 # trained on non-commercial datasets, and Kokoro is too large to ship to
 # every player.
+#
+# languages: what an engine speaks (pi, sa and hi where it isn't given: the
+# Hindi voices, fed our phonemes). A Kitten engine's voices are per language
+# (hi for Pali and Sanskrit too), and so is its model where it isn't one for all.
+#
+# about: engines with one are offered in Account settings ("Voices"), where a
+# player may prefer one to the defaults, for the languages it speaks.
 shared:
   browser:
     kitten-nano:
@@ -13,23 +20,31 @@ shared:
       kind: kitten
       licence: Apache-2.0
       model: kitten_tts_2_nano_hi.onnx
-      voices: voices_hi.npz
+      voices: { hi: voices_hi.npz }
       vocab: vocab.json
       config: config.json
     kitten-pico:
       label: Kitten TTS 2 Pico
+      about: The quickest, for any computer. It has fewer voices, so some people sound alike. Pali, Sanskrit, Hindi and French; 8 MB for each model.
       kind: kitten
       licence: Apache-2.0
-      model: kitten_tts_2_pico_hi.onnx
-      voices: voices_hi.npz
+      languages: [ pi, sa, hi, fr ]
+      model: { hi: kitten_tts_2_pico_hi.onnx, fr: kitten_tts_2_pico_fr.onnx }
+      voices: { hi: voices_hi.npz, fr: voices_fr.npz }
+      # Pico's voice for each it lacks (people are cast with Nano's and Mini's).
+      stand_ins:
+        { ananya: priya, vikram: arjun, manon: amelie, chloe: amelie, camille: lea,
+          mathis: theo, etienne: theo, antoine: baptiste, julien: baptiste, louis: baptiste }
       vocab: vocab.json
       config: config.json
     kitten-mini:
       label: Kitten TTS 2 Mini (int4)
+      about: The most voices, but several seconds before each line is heard, on all but the fastest computers. Every language; 50 MB.
       kind: kitten
       licence: Apache-2.0
+      languages: [ pi, sa, hi, fr, ja ]
       model: kitten_tts_2_mini_int4.onnx
-      voices: voices_hi.npz
+      voices: { hi: voices_hi.npz, fr: voices_fr.npz, ja: voices_ja.npz }
       vocab: vocab.json
       config: config.json
     kokoro:
@@ -37,19 +52,29 @@ shared:
       kind: kokoro
       licence: Apache-2.0
       lab_only: true
+      languages: [ pi, sa, hi, fr, ja ]
       model: model_q8f16.onnx
       tokenizer: tokenizer.json
-      voice_files: { hf_alpha: hf_alpha.bin, hf_beta: hf_beta.bin, hm_omega: hm_omega.bin, hm_psi: hm_psi.bin }
+      voice_files: { hf_alpha: hf_alpha.bin, hf_beta: hf_beta.bin, hm_omega: hm_omega.bin, hm_psi: hm_psi.bin, ff_siwis: ff_siwis.bin, jf_alpha: jf_alpha.bin, jm_kumo: jm_kumo.bin }
     piper:
       label: Piper, Hindi voices (lab only, non-commercial data)
       kind: piper
       licence: MIT weights; CC BY-NC-SA 4.0 and IIT Madras datasets
       lab_only: true
       voice_files: { pratham: hi_IN-pratham-medium, priyamvada: hi_IN-priyamvada-medium, rohan: hi_IN-rohan-medium }
+    piper-fr:
+      label: Piper, Siwis (French, lab only)
+      kind: piper
+      licence: MIT weights; CC BY 4.0 dataset
+      lab_only: true
+      languages: [ fr ]
+      voice_files: { siwis: fr_FR-siwis-medium }
     browser-voice:
       label: The device's own voices
+      about: No download. How they sound, and which languages they speak, depends on your device; where it has none, another speaks.
       kind: web_speech
       licence: the device's
+      languages: [ pi, sa, hi, fr, ja ]
 
   cloud:
     # Audio-in chat models offered as recognisers (the full STT and TTS lists
@@ -104,7 +129,7 @@ shared:
     cleanup_model: anthropic/claude-haiku-5.5
     # The language hint sent to STT models (ISO 639-1); none for Pali, which
     # no recogniser lists.
-    stt_language: { pi: null, sa: sa, hi: hi }
+    stt_language: { pi: null, sa: sa, hi: hi, fr: fr, ja: ja }
 
   # What the world uses until the lab picks better (phase 7 wires these in).
   defaults:
@@ -112,6 +137,12 @@ shared:
       pi: { engine: kitten-nano, voice: priya }
       sa: { engine: kitten-nano, voice: priya }
       hi: { engine: kitten-nano, voice: priya }
+      # Pico: 0.2 s for each second of sound, where Mini takes 2 (on a Core
+      # Ultra 5) and Nano's French is tinny. Québec too: no open
+      # Québécois voice exists (beans/2026-12-25-pali-quebecois-voice.md).
+      fr: { engine: kitten-pico, voice: amelie }
+      # The device's own voice first (local ones only), else Mini.
+      ja: { engine: browser-voice, voice: yuki }
     asr:
       # Open weights only (Steven, 2026-12-25), chosen in the lab: Voxtral
       # Small 24B 2507 (Apache 2.0) was the best open model in Pali (14%,
@@ -123,6 +154,10 @@ shared:
       # Nemotron 3.5 Transcribe (open weights, OpenMDW 1.1) was exact on
       # every Hindi run in the lab, as good as GPT-4o for a third the price.
       hi: { engine: "stt:nvidia/nemotron-3.5-transcribe" }
+      # Provisional, from what each model lists, until French and Japanese
+      # clips are recorded and compared in the lab.
+      fr: { engine: "stt:mistralai/voxtral-small-24b-2507-stt" }
+      ja: { engine: "stt:qwen/qwen3-asr-1.7b" }
 
 development:
   # A self-hosted recogniser to try from the lab (Pali::Speech::LocalHttp).

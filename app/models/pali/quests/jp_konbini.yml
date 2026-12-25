@@ -1,0 +1,38 @@
+# コンビニへ (Dhamma Adicca and Mutsuzawa): Tanaka missed lunch and would like
+# two onigiri from the konbini. Asking for things, counting them, ください.
+# The format is goat.yml's.
+era: modern
+region: japan
+name: Rice balls from the konbini
+starts: [ jp_driver ]
+done: >-
+  The learner brought Tanaka two onigiri from the konbini. He ate both at once, and owes them a green tea
+  from the vending machine.
+steps:
+  - id: errand
+    npcs: [ jp_driver ]
+    events: [ step_done ]
+    tell: >-
+      You missed lunch and you're hungry. Ask the learner, simply, to get you two onigiri (おにぎりをふたつ)
+      from the konbini in the village, down the lane. Once they've understood (they agree, or answer
+      about the onigiri or the konbini), add the event step_done with quest "jp_konbini" and step "errand".
+    judge: The learner agreed to fetch the onigiri, or answered about the onigiri or the konbini, in any words.
+  - id: buy
+    npcs: [ jp_clerk ]
+    gives: onigiri
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner may have come for onigiri. Welcome them (いらっしゃいませ) and ask what they'd like. When they've asked for onigiri, ask or
+      confirm how many (ふたつ), hand them over (it's settled in words, no coins) and add the event
+      give_item with item "onigiri". Don't offer them before they ask.
+    judge: The learner asked for onigiri, in any words (kudasai or onegaishimasu isn't required).
+    meanwhile: >-
+      You're hungry, and waiting for two onigiri. The learner said they'd get them: the konbini is in the
+      village, straight down the lane.
+  - id: bring
+    npcs: [ jp_driver ]
+    takes: onigiri
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner has brought your onigiri! Be delighted, say いただきます, thank them, promise them a green
+      tea from the vending machine, and add the event step_done with quest "jp_konbini" and step "bring".

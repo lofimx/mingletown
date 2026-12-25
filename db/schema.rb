@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -725,6 +725,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.datetime "updated_at", null: false
     t.string "fluency", default: "learner", null: false
     t.text "meant"
+    t.string "accent", limit: 10
     t.index ["language", "created_at"], name: "index_pl_speech_clips_on_language_and_created_at"
     t.index ["user_id"], name: "index_pl_speech_clips_on_user_id"
   end
@@ -782,6 +783,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.string "source"
     t.datetime "first_seen_at", null: false
     t.datetime "last_seen_at", null: false
+    t.string "reading", limit: 120
     t.index ["player_id", "language", "lemma"], name: "index_pl_vocab_on_player_id_and_language_and_lemma", unique: true
   end
 

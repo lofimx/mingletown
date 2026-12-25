@@ -15,12 +15,17 @@
       <label><input type="radio" name="pl-lab-language" value="<%= language[:code] %>" <%= "checked" if i.zero? %>> <%= language[:name] %></label>
     <% end %>
   </fieldset>
-  <label for="pl-lab-line">Line (IAST, Velthuis or Devanagari)</label>
+  <fieldset class="pl-lab-choices" data-lab-for="fr" hidden>
+    <legend>Which French (for recordings, and the device's voices)</legend>
+    <label><input type="radio" name="pl-lab-accent" value="fr-CA" checked> Québec (fr-CA)</label>
+    <label><input type="radio" name="pl-lab-accent" value="fr-FR"> France (fr-FR)</label>
+  </fieldset>
+  <label for="pl-lab-line">Line<span data-lab-for="pi sa hi"> (IAST, Velthuis or Devanagari)</span><span data-lab-for="ja" hidden> (words apart by spaces, a kanji word followed by its reading: 学校[がっこう])</span></label>
   <textarea id="pl-lab-line" rows="2">buddhaṃ saraṇaṃ gacchāmi.</textarea>
-  <label class="pl-lab-check"><input type="checkbox" id="pl-lab-stress"> Stress marks (Pali and Sanskrit)</label>
+  <label class="pl-lab-check" data-lab-for="pi sa"><input type="checkbox" id="pl-lab-stress"> Stress marks (Pali and Sanskrit)</label>
   <dl class="pl-lab-forms">
     <dt>Latin</dt><dd id="pl-lab-latin"></dd>
-    <dt>Devanagari</dt><dd id="pl-lab-devanagari" lang="hi-Deva"></dd>
+    <dt data-lab-for="pi sa hi">Devanagari</dt><dd data-lab-for="pi sa hi" id="pl-lab-devanagari" lang="hi-Deva"></dd>
     <dt>IPA</dt><dd id="pl-lab-ipa" class="pl-lab-ipa"></dd>
   </dl>
 

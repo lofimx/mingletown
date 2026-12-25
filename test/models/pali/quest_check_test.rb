@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Pali::QuestCheckTest < ActiveSupport::TestCase
-  def maps = Pali::SeedMap::MAPS.keys.to_h { [ it, Pali::SeedMap.public_send(it) ] }
+  def maps = Pali::SeedMap::MAPS.keys.to_h { [ it, Pali::SeedMap.draw(it) ] }
 
   def problems(maps) = Pali::QuestCheck.problems(maps:, home: Pali::SeedMap::HOME)
 
@@ -12,7 +12,7 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
   end
 
   test "every map is reachable from home: by road, and by meditating" do
-    assert_equal %w[ jetavana sineru village ], Pali::QuestCheck.reachable(maps, "village").keys.sort
+    assert_equal Pali::SeedMap::MAPS.keys.sort, Pali::QuestCheck.reachable(maps, "village").keys.sort
   end
 
   test "someone walled in, or out of the hall they're needed in, is found out" do
@@ -37,6 +37,14 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
     cut = maps
     cut["jetavana"]["objects"].each { it.delete("travel") }
     assert_includes problems(cut), "bowl: cook (who starts it) can't be reached"
+  end
+
+  test "a quest stays within its country: its people, and the things to find" do
+    data = { "era" => "modern", "region" => "quebec", "name" => "Muddled", "starts" => [ "qc_cook" ],
+             "steps" => [ { "id" => "ask", "npcs" => [ "fr_manager" ], "events" => [ "step_done" ] }, { "id" => "find", "action" => "take", "gives" => "hall-key" } ] }
+    found = Pali::QuestCheck.problems(maps:, home: Pali::SeedMap::HOME, quests: [ Pali::Quest.new("muddled", data) ])
+    assert_includes found, "muddled: fr_manager is in France, not Québec: quests stay within one region"
+    assert_includes found, "muddled/find: nothing to take gives hall-key", "it lies in France"
   end
 
   def persona_problems(maps) = Pali::QuestCheck.persona_problems(maps:, home: Pali::SeedMap::HOME)

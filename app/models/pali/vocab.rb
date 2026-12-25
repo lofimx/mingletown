@@ -1,7 +1,8 @@
 module Pali
   # One word (a lemma) a player has met in one language: how often an NPC
   # said it to them (seen), they looked it up (glossed) and they used it
-  # themselves (produced), with its meaning and who they first met it from.
+  # themselves (produced), with its meaning (and, in Japanese, the
+  # dictionary form's reading, where it can be told) and who they first met it from.
   # A word is known once they've used it, or seen it KNOWN_AFTER times.
   class Vocab < ApplicationRecord
     self.table_name = "pl_vocab"
@@ -24,7 +25,8 @@ module Pali
       rows = {}
       tally = lambda do |token, field|
         lemma = lemma_of(token) or return
-        row = rows[lemma] ||= { player_id: player.id, language: language.code, lemma:, gloss: token["gloss"].presence&.first(120), seen: 0,
+        row = rows[lemma] ||= { player_id: player.id, language: language.code, lemma:, reading: reading_of(token, lemma),
+                                gloss: token["gloss"].presence&.first(120), seen: 0,
                                 glossed: 0, produced: 0, source:, first_seen_at: now, last_seen_at: now }
         row[field] += 1
       end
@@ -34,7 +36,7 @@ module Pali
 
       upsert_all(rows.values, unique_by: %i[ player_id language lemma ], record_timestamps: false, on_duplicate: Arel.sql(<<~SQL))
         seen = pl_vocab.seen + EXCLUDED.seen, produced = pl_vocab.produced + EXCLUDED.produced,
-        gloss = COALESCE(pl_vocab.gloss, EXCLUDED.gloss), last_seen_at = EXCLUDED.last_seen_at
+        gloss = COALESCE(pl_vocab.gloss, EXCLUDED.gloss), reading = COALESCE(pl_vocab.reading, EXCLUDED.reading), last_seen_at = EXCLUDED.last_seen_at
       SQL
     end
 
@@ -47,6 +49,10 @@ module Pali
     # A word's lemma, as stored (nil for punctuation and lemma-less tokens).
     def self.lemma_of(token)
       normalise(token["lemma"]) if token["text"].to_s.match?(/\p{L}/)
+    end
+
+    def self.reading_of(token, lemma)
+      Japanese.lemma_reading(lemma, token["text"], token["reading"]) if token["reading"]
     end
 
     def self.normalise(lemma)

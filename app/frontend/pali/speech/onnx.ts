@@ -1,4 +1,4 @@
-import type { Fetcher, Ort } from "./types";
+import type { Ort } from "./types";
 
 /**
  * onnxruntime-web, loaded only when an engine first speaks, running its
@@ -15,13 +15,6 @@ export function loadOrt(): Promise<Ort> {
   });
   return ort;
 }
-
-/** Model files, kept by the browser's HTTP cache. */
-export const fetchFile: Fetcher = async (url) => {
-  const response = await fetch(url, { cache: "force-cache" });
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return response.arrayBuffer();
-};
 
 /** Runs the first call once and shares its promise (model files, sessions). */
 export function once<T>(load: () => Promise<T>): () => Promise<T> {

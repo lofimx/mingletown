@@ -1,11 +1,13 @@
 # An NPC's character, from app/models/pali/npcs/<id>.yml: who they are, how
 # they speak, what they know, and the level of language they use with a
-# newcomer. Names differ by language (Bhaddā in Pali, Bhadrā in Sanskrit).
+# newcomer. They live in one era and region, on one map, and speak the
+# languages spoken there. Names differ by language (Bhaddā in Pali, Bhadrā in
+# Sanskrit); a Japanese one comes with its reading (ja-Hira).
 class Pali::Persona
   FIELDS = %i[ role personality speech knows relationships day quest_hooks ].freeze
   DIR = Rails.root.join("app/models/pali/npcs")
 
-  attr_reader :id, :era, :map, :newcomer_level, :voice, :at, :places, *FIELDS
+  attr_reader :id, :era, :region, :map, :newcomer_level, :voice, :at, :places, *FIELDS
 
   def self.all
     @all ||= Dir[DIR.join("*.yml")].sort.map { new(File.basename(it, ".yml"), YAML.load_file(it)) }.freeze
@@ -16,10 +18,11 @@ class Pali::Persona
   def initialize(id, data)
     @id = id
     @era = Pali::Era.fetch(data.fetch("era"))
+    @region = Pali::Region.fetch(data.fetch("region", Pali::Region::DEFAULT))
     @map = data["map"]
     @names = data.fetch("names")
     @newcomer_level = data.fetch("newcomer_level", 1)
-    @voice = data.fetch("voice", {}).slice("name", "speed").freeze # how the browser speaks them (phase 7)
+    @voice = data.fetch("voice", {}).slice("name", "pali", "speed").freeze # how the browser speaks them: a voice of their language's engine, and abroad one for their Pali
     @at = data["at"] # the hall they stand in, if any
     @places = Array(data["places"]).freeze # the models they talk about, all on their map
     FIELDS.each { instance_variable_set("@#{it}", data[it.to_s]) }
@@ -27,18 +30,29 @@ class Pali::Persona
 
   def name(language) = @names[language.code]
 
-  # Their name in each of their era's languages, by code.
-  def names = @names.slice(*era.language_codes)
+  # What they speak, their own first.
+  def languages = region.languages(era)
+
+  # Their name in each language they speak, by code (and a Japanese name's reading).
+  def names = @names.slice(*languages.map(&:code), "ja-Hira")
+
+  # Their name in Latin letters, for English sentences.
+  def latin_name
+    return Pali::Japanese.romaji(@names["ja-Hira"]).split(/(?=[ ・])/).map { it.sub(/\p{L}/, &:upcase) }.join.tr("・", " ") if region.local.japanese?
+
+    name(languages.find { it.code != "hi" })
+  end
 
   # Their character model, under public/pali/assets (script/pali/build_models.ts).
   def model = "characters/npc/#{id}"
 
-  def speaks?(language) = era.speaks?(language)
+  def speaks?(language) = region.speaks?(language, era)
 
   # The persona's part of the system prompt, in English (the model's
   # instructions), naming them as they're called in the conversation's language.
   def to_prompt(language)
-    lines = [ "# Who you are", "", "Your name is #{name(language)}.", "", "About you (as others would describe you): #{role}", "", "Personality: #{personality}", "", "How you speak: #{speech}" ]
+    called = [ name(language), ("(#{@names["ja-Hira"]})" if language.japanese? && @names["ja-Hira"]) ].compact.join(" ")
+    lines = [ "# Who you are", "", "Your name is #{called}.", "", "About you (as others would describe you): #{role}", "", "Personality: #{personality}", "", "How you speak: #{speech}" ]
     lines += [ "", "What you know:", *Array(knows).map { "- #{it}" } ] if knows.present?
     lines += [ "", "People you know:", *Array(relationships).map { "- #{it}" } ] if relationships.present?
     lines += [ "", "Your day: #{day}" ] if day.present?

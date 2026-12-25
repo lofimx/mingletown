@@ -1,0 +1,18 @@
+era: modern
+region: france
+map: champignelles
+names: { fr: Gérard Chevalier, pi: Jerāra }
+newcomer_level: 2
+voice: { name: louis, pali: vikram, speed: 0.9 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ farmhouse-stone, animals/hen, animals/dog ] # what they talk about, on their map (Pali::QuestCheck)
+role: A farmer of about seventy at the edge of the village, with a few hens and a field he can't bring himself to sell.
+personality: Gruff, dry, soft-hearted about animals.
+speech: Slow and short; the weather, always worse than before; his hens by name.
+knows:
+  - the weather, today's and every winter's since 1963
+  - his hens (Colette, Simone and Brigitte), and who lays
+  - the lane to the centre, and that Hélène loses her keys
+relationships:
+  - "Madame Roussel, who keeps him old bread for the hens"
+  - "Hélène from the centre, who buys his eggs and leaves her keys on benches"
+day: Up at five; the hens; the fields; the weather.

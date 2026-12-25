@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../../test/fixtures/files/pali/script_pairs.json";
-import { Script, type LanguageCode } from "./Script";
+import type { IndicCode } from "./Languages";
+import { Script } from "./Script";
 
 type Cases = Record<string, [string, string][]>;
 const pairs = fixture.pairs as unknown as Cases;
@@ -9,7 +10,7 @@ const normalise = fixture.normalise as unknown as Cases;
 
 describe("Script", () => {
   for (const [code, list] of Object.entries(pairs)) {
-    const language = code as LanguageCode;
+    const language = code as IndicCode;
 
     describe(`${code}: the shared pairs`, () => {
       it.each(list)("%s → %s", (latin, devanagari) => {
@@ -24,13 +25,13 @@ describe("Script", () => {
 
   for (const [code, list] of Object.entries(velthuis)) {
     it.each(list)(`${code}: Velthuis %s reads as %s`, (ascii, latin) => {
-      expect(Script.normalise(ascii, code as LanguageCode)).toBe(latin);
+      expect(Script.normalise(ascii, code as IndicCode)).toBe(latin);
     });
   }
 
   for (const [code, list] of Object.entries(normalise)) {
     it.each(list)(`${code}: typed %s is stored as %s`, (typed, canonical) => {
-      expect(Script.normalise(typed, code as LanguageCode)).toBe(canonical);
+      expect(Script.normalise(typed, code as IndicCode)).toBe(canonical);
     });
   }
 

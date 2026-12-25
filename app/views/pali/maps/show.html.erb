@@ -1,5 +1,6 @@
 <% era = @map.era %>
 <% place = @map.map_data["place"] %>
+<% japanese = @map.languages.find(&:japanese?) %>
 <%= tag.main id: "pl-game", class: "pl-game pl-game--#{era.key}",
       data: {
         username: current_username.display,
@@ -12,7 +13,11 @@
         space_name: space.name,
         video_mode: @map.video_mode,
         era: era.key,
-        period: era.period,
+        region: @map.region.key,
+        languages: @map.languages.map(&:code).join(" "),
+        french: @map.region.locale_of(Pali::Language.fetch("fr")),
+        japanese_level: (Pali::Learner.for(player, japanese).level if japanese),
+        period: @map.setting,
         player: player.as_wire.to_json,
         bag: player.bag.map { Pali::Catalogue.item(it).as_wire }.to_json,
         meditated: @meditated ? "true" : nil,
@@ -25,11 +30,12 @@
     <%# The place in the chosen script (pali/ui/ScriptSwitch redraws [data-script-text]), and when. %>
     <p class="pl-hud__place" data-testid="place">
       <% if place %>
-        <%= tag.span place["text"], lang: "#{place['lang']}-Latn", data: { script_text: place["text"], script_lang: place["lang"] } %>
+        <%= tag.span place["text"], lang: @map.region.locale_of(language = Pali::Language.fetch(place["lang"])) || language.tag,
+                    data: { script_text: place["text"], script_lang: place["lang"], script_reading: place["reading"] } %>
       <% else %>
         <span data-map-name><%= @map.name %></span>
       <% end %>
-      <span class="pl-hud__era" data-testid="era">· <%= era.period %></span>
+      <span class="pl-hud__era" data-testid="era">· <%= @map.setting %></span>
     </p>
     <% if place && place["text"] != @map.name %><p class="pl-hud__map" data-map-name><%= @map.name %></p><% end %>
     <details class="pl-roster" open>
@@ -76,11 +82,13 @@
             <%= pl_icon(:bag) %><span>Bag</span><span class="pl-menu__chevron" aria-hidden="true">›</span>
           </button>
         </li>
+        <li><%= link_to pali_space_beginning_path(space, back: request.path), class: "pl-menu__item" do %><%= pl_icon(:begin) %><span>Begin somewhere else</span><% end %></li>
         <li><%= link_to new_pali_character_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:character) %><span>Change character</span><% end %></li>
         <li><%= link_to settings_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:settings) %><span>Account settings</span><% end %></li>
         <li><%= link_to worlds_path, class: "pl-menu__item pl-menu__item--exit" do %><%= pl_icon(:exit) %><span>Change world</span><% end %></li>
       </ul>
       <%= render "pali/shared/script_switch", name: "pl-menu-script", icon: true %>
+      <%= render "pali/shared/japanese_switch", name: "pl-menu-script-ja", icon: true if japanese %>
     </div>
 
     <div class="pl-menu__page" id="pl-menu-places" data-menu-page="places" hidden>
@@ -96,11 +104,11 @@
             </button>
           </li>
         <% end %>
-        <%# Another time: walks you to the nearest cell, where you sit to meditate. %>
+        <%# Another time, or another country: walks you to the nearest place that leads there, where you sit to meditate. %>
         <% @map.travels.each do |travel| %>
           <li>
             <button type="button" class="pl-menu__item" data-travel-to="<%= travel["to"] %>">
-              <%= pl_icon(:meditate) %><span>Go to <%= travel["label"] %> (meditate in a cell)</span>
+              <%= travel["flag"] ? pl_flag(travel["flag"]) : pl_icon(:meditate) %><span>Go to <%= travel["label"] %> (meditate <%= travel["flag"] ? "in the hall" : "in a cell" %>)</span>
             </button>
           </li>
         <% end %>

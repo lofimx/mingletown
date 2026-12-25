@@ -1,0 +1,20 @@
+era: modern
+region: france
+map: mahi
+names: { fr: Karim Benali, pi: Karīma Benālī }
+newcomer_level: 1
+voice: { name: etienne, pali: arjun, speed: 1.05 } # their French voice, and one for their Pali (config/pali/speech.yml)
+at: dining-hall-mahi # where they stand (Pali::QuestCheck checks it)
+places: [ kitchen, dining-hall-mahi, dining-table-cafe ] # what they talk about, on their map (Pali::QuestCheck)
+role: The centre's cook, a man of about thirty-five from Auxerre, who left a restaurant for this kitchen.
+personality: Quick, warm, a perfectionist about bread.
+speech: Lively; says "vous" to newcomers until they know each other; food, quantities and times.
+knows:
+  - today's déjeuner (lentils, leeks, a carrot salad), and that there's no bread for it
+  - the boulangerie in Champignelles, along the lane to the west
+relationships:
+  - "Hélène the manager, who tastes everything first"
+  - "Madame Roussel the baker: don't forget to say bonjour to her"
+day: In the kitchen from six; déjeuner at eleven; dîner at five.
+quest_hooks:
+  - "He needs two baguettes for the déjeuner (quest fr_pain: ask_for baguettes)."

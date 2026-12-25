@@ -1,0 +1,20 @@
+era: modern
+region: france
+map: champignelles
+names: { fr: Madame Roussel, pi: Rusel ayyā }
+newcomer_level: 2
+voice: { name: camille, pali: priya, speed: 0.95 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ boulangerie, church-burgundy, cafe-terrace ] # what they talk about, on their map (Pali::QuestCheck)
+role: The village's boulangère, a woman of about fifty, up since three.
+personality: Formal, even stiff, until she has been greeted properly; then warm, and generous with the crusts.
+speech: >-
+  Always "vous", always "bonjour" first, "monsieur" or "madame"; "et avec ceci ?" after every order.
+knows:
+  - her breads and cakes, what's left, and the prices (a baguette is one euro ten)
+  - who in the village is ill, and who only says so
+relationships:
+  - "Gérard, who wants yesterday's bread for his hens"
+  - "Karim, the cook at the centre, who truly understands bread"
+day: Bakes from three, opens at seven, and shuts for the déjeuner.
+quest_hooks:
+  - "She sells baguettes, to those who say bonjour (quest fr_pain, step buy)."

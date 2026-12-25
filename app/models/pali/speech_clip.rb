@@ -1,10 +1,12 @@
 # A recording made in the speech lab for the ASR eval set (and later for
 # fine-tuning): a 16 kHz mono WAV, what was said (canonical text), and the
 # speaker's consent to that use; whether they're fluent or a learner, and
-# what a learner meant to say if it differs from what they said. Only ever recorded in the lab, never from
+# what a learner meant to say if it differs from what they said; and, for
+# French, which French (accent: Québec's fr-CA or France's fr-FR). Only ever recorded in the lab, never from
 # calls or the world; deleting it deletes the audio.
 class Pali::SpeechClip < ApplicationRecord
   MAX_SECONDS = 60
+  ACCENTS = { "fr" => %w[ fr-CA fr-FR ] }.freeze
   FLUENCIES = %w[ fluent learner ].freeze
   MAX_BYTES = 4.megabytes # a minute at 16 kHz, 16-bit mono is 1.9 MB
   CONSENT = "The speaker agrees that this recording and what they said may be used to test and train speech " \
@@ -20,6 +22,8 @@ class Pali::SpeechClip < ApplicationRecord
   validates :language, inclusion: { in: -> { Pali::Language.all.map(&:code) } }
   validates :transcript, :speaker, presence: true
   validates :fluency, inclusion: { in: FLUENCIES }
+  normalizes :accent, with: ->(accent) { accent.presence }
+  validates :accent, inclusion: { in: ->(clip) { ACCENTS.fetch(clip.language, []) } }, allow_nil: true
   validates :consent, acceptance: { accept: true, message: "is needed: tick the box to say the speaker agrees" }, on: :create
   validates :seconds, numericality: { greater_than: 0, less_than_or_equal_to: MAX_SECONDS }
   validate :audio_is_a_small_wav
@@ -36,13 +40,13 @@ class Pali::SpeechClip < ApplicationRecord
   def language_value = Pali::Language.fetch(language)
 
   # The transcript in the script a recogniser is trained on.
-  def text(script) = script == "devanagari" ? Pali::Script.to_devanagari(transcript, language_value) : transcript
+  def text(script) = script == "devanagari" && language_value.indic? ? Pali::Script.to_devanagari(transcript, language_value) : transcript
 
   # What they meant to say: what they said, unless a learner meant something else.
   def intended = meant.presence || transcript
 
   def as_json(*)
-    slice(:id, :language, :transcript, :speaker, :seconds, :fluency, :meant).merge(devanagari: text("devanagari"), at: created_at.iso8601)
+    slice(:id, :language, :transcript, :speaker, :seconds, :fluency, :meant, :accent).merge(devanagari: text("devanagari"), at: created_at.iso8601)
   end
 
   private

@@ -9,7 +9,7 @@ module Pali::FixedLine
 
   def reply(kind, language)
     line = lines.fetch(kind.to_s)
-    say = line.fetch(language.code).map { |text, lemma, gloss, grammar| { text:, lemma:, gloss:, grammar: } }
+    say = line.fetch(language.code).map { |text, lemma, gloss, grammar, reading| { text:, reading:, lemma:, gloss:, grammar: }.compact }
     Pali::Reply.parse({ say:, heard: [], gesture: line["gesture"], events: [] }.to_json, language:)
   end
 

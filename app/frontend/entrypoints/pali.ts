@@ -10,12 +10,21 @@ import { MenuPages } from "../framework/ui/MenuPages";
 import { RosterPanel } from "../framework/ui/RosterPanel";
 import { PaliGame } from "../pali/PaliGame";
 import { parseWorldSpeech } from "../pali/speech/core/Speaking";
+import { isLanguage } from "../pali/core/Languages";
+import { PLAIN, type Writing } from "../pali/core/Writing";
 import { ScriptSwitch } from "../pali/ui/ScriptSwitch";
 
 CharacterPicker.start();
-ScriptSwitch.mount();
 
 const root = document.getElementById("pl-game");
+// How words are written on this map, besides the script switches: which French this is, and how much Japanese the player reads.
+const writing: Writing = {
+  ...PLAIN,
+  french: root?.dataset.french ?? PLAIN.french,
+  reader: { level: Number(root?.dataset.japaneseLevel) || 1, known: new Set() },
+};
+ScriptSwitch.mount(document, writing);
+
 if (root) {
   // The player list starts collapsed on phones, where it would cover the world.
   const roster = root.querySelector<HTMLDetailsElement>(".pl-roster");
@@ -48,6 +57,8 @@ if (root) {
       spaceName: data.spaceName!,
       videoMode: data.videoMode as "explicit" | "room" | "proximity",
       period: data.period!,
+      languages: (data.languages ?? "").split(" ").filter(isLanguage),
+      writing,
       player: JSON.parse(data.player!),
       bag: JSON.parse(data.bag ?? "[]"),
       meditated: data.meditated === "true",

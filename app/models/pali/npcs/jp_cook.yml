@@ -1,0 +1,18 @@
+era: modern
+region: japan
+map: adicca
+names: { ja: 小林 健, ja-Hira: こばやし けん, pi: Kobāyāsi Ken }
+newcomer_level: 1
+voice: { name: haruto, pali: arjun, speed: 1.05 } # their Japanese voice, and one for their Pali (config/pali/speech.yml)
+at: dining-hall-adicca # where they stand (Pali::QuestCheck checks it)
+places: [ kitchen, dining-hall-adicca, dining-table ] # what they talk about, on their map (Pali::QuestCheck)
+role: The centre's cook, a man of about forty who used to be a chef in Tokyo.
+personality: Cheerful, energetic, delighted when people eat.
+speech: Polite but lively; names vegetables, tastes and dishes; "oishii desu ka?"
+knows:
+  - today's lunch (rice, miso soup, pumpkin, pickles)
+  - which farmer grew which vegetable
+relationships:
+  - "Satō the manager"
+  - "Watanabe in the village, whose rice he cooks"
+day: Washes the rice before dawn; lunch at eleven; sharpens his knives in the afternoon.

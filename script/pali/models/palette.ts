@@ -32,6 +32,19 @@ export const COLOURS = {
   "flag-blue": "#2E62C9", "flag-red": "#C93A2E", "flag-green": "#3E9E4A", "flag-yellow": "#E8C430", jeep: "#4E6B4A", tyre: "#26262A",
   // Added later: new colours go at the end, so no model's swatch moves.
   "goat-black": "#2F2A27", "dog-light": "#D9B27C", nose: "#3A2A26", pink: "#D98C8C",
+  // Québec in snow: pines, bare maples, birch; sage-green boards, pale metal roofs, pine wood; the village.
+  snow: "#EEF4FA", "snow-shade": "#CBD9E8", "snow-path": "#D8D2C8", gravel: "#A9A49A", "pine-dark": "#274A35", "spruce": "#1F4038",
+  "bark-grey": "#7D766E", "birch-bark": "#F0EDE6", "leaf-red": "#B3402A", sage: "#8FA08A", "sage-dark": "#74866F", "roof-pale": "#C3C9CE",
+  "roof-silver": "#D9DEE2", "pine-wood": "#D2A56D", "royal-blue": "#2B4BB5", clapboard: "#F4F1E8", "window-warm": "#F5CF73", bronze: "#5B4A34",
+  "old-boards": "#8B8D8C", "sign-red": "#C8202B", "shop-green": "#2F6B52",
+  // France: frosty grass, oak, larch, rust-red metal, ochre render, tiles, slate, stone.
+  frost: "#C5D3B4", "frost-white": "#E3EBDD", asphalt: "#7B7872", "oak-bark": "#665442", hedge: "#4A5F38", render: "#F3ECDD", "tile-red": "#B5583A",
+  "tile-brown": "#8E4A36", larch: "#C08A55", "rust-metal": "#8F3B2C", "ochre-render": "#D68E45", "tile-cream": "#EADFC8", navy: "#1F2E57",
+  slate: "#4C5560", "stone-burgundy": "#CDBB97", awning: "#8A2F3B", crust: "#C98B42", "hen-red": "#A4502C",
+  // Japan: dry paddies, cedar, bamboo, persimmons, camellias; cream walls and mint roofs, kawara, vermilion.
+  paddy: "#C2A66B", "paddy-earth": "#8A7350", "lawn-dry": "#BDB074", cedar: "#25452F", bamboo: "#7DA04B", "bamboo-leaf": "#5F8C46", persimmon: "#E8772E",
+  camellia: "#C62F45", "camellia-leaf": "#2C5439", "wall-cream": "#F2E9D2", mint: "#8FBFA6", "roof-green": "#2F5B48", "wood-slat": "#7C5636",
+  "wood-floor": "#C99B66", kawara: "#5E656D", vermilion: "#D8432B", "shop-stripe": "#3E8E8A", "bib-red": "#C8322F", "rice-white": "#F7F6EF", nori: "#23322A",
 } as const satisfies Record<string, string>;
 
 export type Colour = keyof typeof COLOURS;

@@ -1,6 +1,6 @@
 module Pali
   # Pali's front door: its one space for now, straight to your last map
-  # there (or the Village).
+  # there, or on a first visit to where you'd like to begin.
   class SpacesController < BaseController
     def index = redirect_to(pali_space_path(Space.town))
 
@@ -10,7 +10,7 @@ module Pali
       return if require_character
 
       last = player.map if player.map&.space_id == space.id && !player.map.deleted?
-      redirect_to pali_space_map_path(space, last || space.home_map)
+      redirect_to last ? pali_space_map_path(space, last) : pali_space_beginning_path(space)
     end
   end
 end

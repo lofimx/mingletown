@@ -4,28 +4,9 @@
 // terraces, prayer flags on the road, the driver's jeep, the meditation
 // hall (walked into) with its cushions and the teacher's seat, and the
 // dining hall's steel plates. Doors towards +z.
-import { beam, block, gable, lathe, move, prism, turnY, wheel, type Building, type Part } from "../geometry.ts";
+import { beam, block, lathe, move, prism, turnY, wheel, type Building, type Part } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
-
-/** A window: a pale frame round dark glass, on a wall facing +z at (x, y, z). */
-function window(x: number, y: number, z: number, w = 0.22, h = 0.22): Part[] {
-  return [block(w + 0.05, h + 0.05, 0.03, "pale-blue", x, y - 0.025, z, 0.008), block(w, h, 0.035, "glass", x, y, z + 0.004, 0.006)];
-}
-
-/** A window on a side wall (facing ±x). */
-function sideWindow(x: number, y: number, z: number, w = 0.22, h = 0.22): Part[] {
-  return window(0, y, 0, w, h).map((p) => move(turnY(p, Math.sign(x) * Math.PI / 2), x, 0, z));
-}
-
-/** A building of w × d centred on (ox, oz), walls h tall, with a gable roof (ridge along x) in a blue. */
-function building(w: number, d: number, h: number, ox: number, oz: number, wall: Colour, roof: Colour): Part[] {
-  return [
-    block(w + 0.08, 0.1, d + 0.08, "concrete", ox, 0, oz, 0.02),
-    block(w, h, d, wall, ox, 0.1, oz, 0.03),
-    block(w + 0.04, 0.06, d + 0.04, "pale-blue", ox, 0.1 + h - 0.06, oz, 0.015), // a blue band under the eaves
-    move(gable(w + 0.3, d + 0.3, Math.min(0.55, d * 0.35), roof), ox, 0.1 + h, oz),
-  ];
-}
+import { building, walkIn, window } from "./buildings.ts";
 
 /** The meditation pagoda, 3 × 3 cells: white octagonal tiers with blue bands, and a gold zedi cone with its parasol. */
 export function pagodaModern(): Part[] {
@@ -61,63 +42,19 @@ export function cellModern(): Part[] {
   ];
 }
 
-/** Four strips t wide and h high round the lines x = ±X and z = ±Z, from height y: a footing, a band. */
-function ring(X: number, Z: number, t: number, h: number, y: number, colour: Colour): Part[] {
-  return [
-    block(2 * X + t, h, t, colour, 0, y, -Z, 0.01), block(2 * X + t, h, t, colour, 0, y, Z, 0.01),
-    block(t, h, 2 * Z - t, colour, -X, y, 0, 0.01), block(t, h, 2 * Z - t, colour, X, y, 0, 0.01),
-  ];
-}
-
-/**
- * The meditation hall, 7 × 5 cells round its anchor, walked into through a
- * door in the middle of its front (+z) wall: white walls along the middle
- * of its edge cells (which block), tall windows; its floor is the map's
- * ground, and the cushions and the teacher's seat are objects of their
- * own. The deep-blue
- * roof is a node of its own, hidden while you're inside.
- */
-/**
- * A walk-in centre hall, 7 × 5 cells (catalogue hall [7, 5]): walls on its
- * edge, a door in the middle of the front (+z), windows, a coloured band
- * under the eaves, a footing, and a gable roof (a separate node, hidden
- * while you're inside). The meditation hall and the dining hall differ only
- * in their colours.
- */
-function centreHall(wall: Colour, band: Colour, roof: Colour, X = 3, Z = 2): Building {
-  const h = 0.68, t = 0.14, door = 0.6, y = 0.1;
-  const front = X - door / 2;
-  const across = X === 3 ? [-2.2, -1.2, 1.2, 2.2] : [-1.2, 1.2];
-  const windows = across.flatMap((x) => [...window(x, y + 0.24, Z + t / 2, 0.22, 0.34), ...window(x, y + 0.24, -Z - t / 2 - 0.035, 0.22, 0.34)]);
-  return {
-    body: [
-      ...ring(X, Z, 0.3, y, 0, "concrete"),
-      block(2 * X + t, h, t, wall, 0, y, -Z, 0.02),
-      block(t, h, 2 * Z, wall, -X, y, 0, 0.02), block(t, h, 2 * Z, wall, X, y, 0, 0.02),
-      block(front, h, t, wall, -(door / 2 + front / 2), y, Z, 0.02), block(front, h, t, wall, door / 2 + front / 2, y, Z, 0.02),
-      block(door, 0.1, t + 0.02, wall, 0, y + h - 0.1, Z, 0.01), // over the door
-      ...ring(X, Z, t + 0.04, 0.06, y + h - 0.06, band), // a band under the eaves
-      block(0.9, 0.06, 0.3, "concrete", 0, 0, Z + 0.3, 0.015), // the step
-      ...windows,
-      ...[-1, 1].flatMap((z) => [...sideWindow(X + t / 2, y + 0.24, z, 0.22, 0.34), ...sideWindow(-X - t / 2, y + 0.24, z, 0.22, 0.34)]),
-    ],
-    roof: [move(gable(2 * X + 0.5, 2 * Z + 0.5, 0.9, roof), 0, y + h, 0)],
-  };
-}
-
 /** The meditation hall: white walls, a pale-blue band, a deep-blue roof. */
 export function meditationHall(): Building {
-  return centreHall("white", "pale-blue", "deep-blue");
+  return walkIn({ wall: "white", band: "pale-blue", roof: "deep-blue" });
 }
 
 /** The dining hall, with the kitchen at its back: cream walls, a mid-blue band and roof. */
 export function diningHall(): Building {
-  return centreHall("cream", "mid-blue", "mid-blue");
+  return walkIn({ wall: "cream", band: "mid-blue", roof: "mid-blue" });
 }
 
 /** The office, 5 × 5 cells (catalogue hall [5, 5]): the meditation hall's colours, smaller. Registrations, rooms, schedules, phones. */
 export function office(): Building {
-  return centreHall("white", "pale-blue", "mid-blue", 2, 2);
+  return walkIn({ wall: "white", band: "pale-blue", roof: "mid-blue", size: [2, 2] });
 }
 
 /** The office desk, facing +z: a wooden desk with the register open on it, a pen, a telephone and a stack of forms. */

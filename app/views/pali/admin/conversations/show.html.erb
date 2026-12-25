@@ -20,7 +20,7 @@
           <td><%= line.learner? ? @conversation.player.username : name %></td>
           <td><%= language.name %></td>
           <td>
-            <span lang="<%= language.latin? ? "#{language.code}-Latn" : "#{language.code}-Deva" %>"><%= line.text %></span>
+            <span lang="<%= language.tag %>"><%= line.text %></span>
             <% if line.gesture.present? %><br><em><%= line.gesture %></em><% end %>
             <% glossed = line.tokens.select { it["gloss"].present? } %>
             <% if glossed.any? %>

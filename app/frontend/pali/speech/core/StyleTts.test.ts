@@ -35,13 +35,21 @@ describe("StyleTts", () => {
     expect(chunks("abcdefghij", 4)).toEqual(["abcd", "efgh", "ij"]);
   });
 
-  it("trims a chunk as Kitten does: the end token's frames, and the start pause after the first chunk", () => {
-    const wav = Float32Array.from({ length: 1000 }, () => 0.5); // 10 frames of 100 samples
-    expect(trimmed(wav, [3, 4, 3], true).length).toBe(800); // keeps the start, cuts (3 - 1) end frames
-    expect(trimmed(wav, [3, 4, 3], false).length).toBe(600);
-    const out = trimmed(wav, [3, 4, 3], true);
-    expect(out[0]).toBe(0); // faded in
-    expect(out[400]).toBe(0.5);
+  // 24 frames of 240 samples: a start pause of 10, speech from its end, an end token of 4.
+  const spoken = (pause: (sample: number) => number) => Float32Array.from({ length: 24 * 240 }, (_, i) => (i < 8 * 240 ? pause(i) : 0.5));
+
+  it("cuts the start pause at its quietest, so a voice that hums before it speaks isn't heard to, nor its first consonant lost", () => {
+    const humming = spoken((i) => (i < 6 * 240 ? 0.1 : 0)); // then quiet for two frames; speech starts two before the pause should end
+    const out = trimmed(humming, [10, 10, 4]);
+    expect(out.length).toBe((24 - 7 - 3) * 240); // from just before the word, less the end token's frames but one
+    expect(out[0]).toBe(0);
+    expect(out[2 * 240 + 10]).toBe(0.5);
+  });
+
+  it("fades both ends", () => {
+    const out = trimmed(spoken(() => 0), [10, 10, 4]);
+    expect(out[out.length - 1]).toBe(0);
+    expect(out[out.length - 200]).toBe(0.5);
   });
 
   it("joins chunks with silence between them", () => {

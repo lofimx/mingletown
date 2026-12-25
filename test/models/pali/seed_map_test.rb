@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Pali::SeedMapTest < ActiveSupport::TestCase
-  MAPS = Pali::SeedMap::MAPS.keys.to_h { [ it, Pali::SeedMap.public_send(it) ] }.freeze
+  MAPS = Pali::SeedMap::MAPS.keys.to_h { [ it, Pali::SeedMap.draw(it) ] }.freeze
   SIZES = MAPS.transform_values { it.slice("width", "height") }.freeze
 
   def blocked(data) = data["objects"].select { it["blocks"] }.map { [ it["x"], it["z"] ] }.to_set
@@ -40,11 +40,12 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
 
     test "#{slug}: every hall can be walked into, its seat and its sitting places reached, and nothing to sit on lies outside a hall" do
       cells = reachable(data)
-      halls = data["objects"].select { Pali::Catalogue.model(it["model"]).hall? }
+      objects = data["objects"]
+      halls = objects.select { Pali::Catalogue.model(it["model"]).hall? }
       inside = halls.flat_map { |h| (h["x"] - 2..h["x"] + 2).to_a.product((h["z"] - 2..h["z"] + 2).to_a) }.to_set
       halls.each { assert next_to?(cells, it["x"], it["z"]) || cells.include?(it.values_at("x", "z")), "the middle of #{it['model']}" } # (someone may stand there)
       sitting = data["objects"].select { %w[ mat cushion teachers-seat teachers-seat-modern ].include?(it["model"]) }
-      assert_equal halls.any?, sitting.any?
+      assert_equal objects.any? { it["model"].start_with?("meditation-hall") }, sitting.any?
       sitting.each do |o|
         assert_includes inside, o.values_at("x", "z"), "#{o['model']} at #{o['x']}, #{o['z']} is outside a hall"
         assert next_to?(cells, o["x"], o["z"]) || cells.include?(o.values_at("x", "z")), "#{o['model']} at #{o['x']}, #{o['z']}"
@@ -57,7 +58,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     end
 
     test "#{slug}: portals and travel arrive somewhere free and reachable on their map" do
-      ways = data["portals"] + data["objects"].filter_map { it["travel"] }
+      ways = data["portals"] + data["objects"].flat_map { Pali::Travel.ways(it) }
       assert_not_empty ways
       ways.each do |way|
         target = MAPS.fetch(way["to"])
@@ -67,7 +68,33 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
   end
 
   test "the eras" do
-    assert_equal({ "village" => "ancient", "jetavana" => "ancient", "sineru" => "modern" }, MAPS.transform_values { it["era"] })
+    assert_equal %w[ village jetavana ], MAPS.select { |_, data| data["era"] == "ancient" }.keys
+  end
+
+  test "each country has its centre and village, by road; other countries only by meditating" do
+    regions = MAPS.group_by { |_, data| data["region"] }.transform_values { |maps| maps.map(&:first) }
+    assert_equal({ "india" => %w[ village jetavana sineru ], "quebec" => %w[ suttama montebello ], "france" => %w[ mahi champignelles ], "japan" => %w[ adicca mutsuzawa ] }, regions)
+    MAPS.each_value { |data| data["portals"].each { assert_equal data["region"], MAPS.fetch(it["to"])["region"] } }
+  end
+
+  test "every cushion of a centre's hall opens onto the three other countries, by their flags, on a cushion near the door" do
+    Pali::SeedMap::CENTRES.each do |slug, centre|
+      cushions = MAPS[slug]["objects"].select { it["model"] == "cushion" }
+      assert_operator cushions.size, :>=, 6, slug
+      flags = Pali::Region.all.map(&:key) - [ centre[:region] ]
+      cushions.each { assert_equal flags, it["travel"].map { |way| way["flag"] } }
+      arrival = Pali::SeedMap.arrival(slug)
+      assert_includes cushions.map { it.values_at("x", "z") }, arrival
+      MAPS.values.flat_map { it["objects"] }.flat_map { Pali::Travel.ways(it) }.select { it["to"] == slug && it["flag"] }
+          .each { assert_equal arrival, it["arrive"].values_at("x", "z") }
+    end
+  end
+
+  test "you arrive on the left of the door as you come in" do
+    hall = Pali::SeedMap::Hall.of("meditation-hall", 4, 6, 0) # its door to the south
+    assert_equal [ [ 4, 8 ], [ 4, 5 ], [ 3, 7 ] ], [ hall.door, hall.back, hall.arrival ]
+    turned = Pali::SeedMap::Hall.of("meditation-hall", 6, 6, 1) # its door to the east
+    assert_equal [ [ 8, 6 ], [ 7, 7 ] ], [ turned.door, turned.arrival ]
   end
 
   test "the pagodas' cells match, and meditating in each opens your eyes in the same cell in the other era" do
@@ -78,8 +105,9 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     { "jetavana" => "sineru", "sineru" => "jetavana" }.each do |from, to|
       assert_empty MAPS[from]["portals"].select { it["to"] == to }, "no portal across eras"
       cells.(MAPS[from]).each do |cell|
-        assert_equal to, cell.dig("travel", "to")
-        assert_equal cell.slice("x", "z"), cell.dig("travel", "arrive")
+        way = cell["travel"].sole
+        assert_equal to, way["to"]
+        assert_equal cell.slice("x", "z"), way["arrive"]
       end
     end
   end
@@ -105,7 +133,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     space = Pali::Space.town
     assert_equal "pali", space.slug
     assert_equal "village", space.home_map.slug
-    assert_equal %w[ jetavana sineru village ], space.maps.pluck(:slug).sort
+    assert_equal MAPS.keys.sort, space.maps.pluck(:slug).sort
 
     village = space.maps.find_by!(slug: "village")
     village.update!(name: "Our village")
@@ -122,7 +150,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     village.update!(map_data: village.map_data.merge("objects" => []))
     space.maps.find_by!(slug: "jetavana").destroy!
 
-    assert_equal %w[ village jetavana sineru ], Pali::SeedMap.reseed!
+    assert_equal MAPS.keys, Pali::SeedMap.reseed!
     assert_equal Pali::SeedMap.village, village.reload.map_data
     assert_equal Pali::SeedMap.jetavana, space.maps.find_by!(slug: "jetavana").map_data
   end

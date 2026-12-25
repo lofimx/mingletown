@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../core/Script";
+import type { LanguageCode } from "../core/Languages";
 import { piperIds, type PhonemeIdMap } from "./core/Piper";
 import type { EngineInfo } from "./core/Registry";
 import { chunks, joined } from "./core/StyleTts";
@@ -17,9 +17,9 @@ interface PiperConfig {
 }
 
 /**
- * Piper (VITS) Hindi voices on onnxruntime, fed our phonemes: the approach
- * dhammagift/pali-tts tuned by ear. Lab only: the voices' datasets are
- * non-commercial.
+ * Piper (VITS) voices on onnxruntime, fed our phonemes: the approach
+ * dhammagift/pali-tts tuned by ear for the Hindi ones. Lab only: the Hindi
+ * voices' datasets are non-commercial.
  */
 export class PiperEngine implements TtsEngine {
   private readonly loaded = new Map<string, () => Promise<{ session: OrtSession; config: PiperConfig }>>();

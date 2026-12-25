@@ -1,36 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { chooseLanguage, ERA_LANGUAGES, gestureClip, languageStorageKey, parseLine, parseToken, shown, spaced } from "./Conversation";
+import { chooseLanguage, gestureClip, languageStorageKey, parseLine, parseToken } from "./Conversation";
 
 describe("tokens and lines", () => {
   it("parses a token, keeping nulls for punctuation", () => {
-    expect(parseToken({ text: "ajā", lemma: "ajā", gloss: "goat", grammar: "nom. sg. f." })).toEqual({ text: "ajā", lemma: "ajā", gloss: "goat", grammar: "nom. sg. f." });
-    expect(parseToken({ text: "." })).toEqual({ text: ".", lemma: null, gloss: null, grammar: null });
+    expect(parseToken({ text: "ajā", lemma: "ajā", gloss: "goat", grammar: "nom. sg. f." })).toEqual({ text: "ajā", reading: null, lemma: "ajā", gloss: "goat", grammar: "nom. sg. f." });
+    expect(parseToken({ text: "." })).toEqual({ text: ".", reading: null, lemma: null, gloss: null, grammar: null });
+    expect(parseToken({ text: "学校", reading: "がっこう", lemma: "学校", gloss: "school", grammar: "noun" })?.reading).toBe("がっこう");
     expect(parseToken({ lemma: "x" })).toBeNull();
   });
 
   it("parses a line from the server, leaving out what's malformed", () => {
     const line = parseLine({ id: 4, speaker: "npc", language: "pi", text: "Namo.", tokens: [{ text: "Namo", lemma: "namo", gloss: "hello", grammar: null }, 7], gesture: "smiles" });
-    expect(line).toEqual({ id: 4, speaker: "npc", language: "pi", text: "Namo.", tokens: [{ text: "Namo", lemma: "namo", gloss: "hello", grammar: null }], gesture: "smiles" });
+    expect(line).toEqual({ id: 4, speaker: "npc", language: "pi", text: "Namo.", tokens: [{ text: "Namo", reading: null, lemma: "namo", gloss: "hello", grammar: null }], gesture: "smiles" });
     expect(parseLine({ id: 4, speaker: "cat", language: "pi", text: "x", tokens: [] })).toBeNull();
     expect(parseLine({ id: 4, speaker: "npc", language: "en", text: "x", tokens: [] })).toBeNull();
-  });
-
-  it("spaces words as the server's Reply#text does: punctuation sticks to the word before, opening quotes to the word after", () => {
-    expect(spaced(["Idha", ",", "“", "ajā", "”", "!"])).toEqual([false, false, true, false, false, false]);
-    expect(spaced(["(", "kiṃ", ")", "Namo"])).toEqual([false, false, false, true]);
-  });
-});
-
-describe("shown in the chosen script", () => {
-  it("Pali and Sanskrit are canonical in Latin", () => {
-    expect(shown("ajā", "pi", "latn")).toEqual({ text: "ajā", lang: "pi-Latn" });
-    expect(shown("ajā", "pi", "deva")).toEqual({ text: "अजा", lang: "pi-Deva" });
-  });
-
-  it("Hindi is canonical in Devanagari", () => {
-    expect(shown("नमस्ते", "hi", "deva")).toEqual({ text: "नमस्ते", lang: "hi-Deva" });
-    expect(shown("नमस्ते", "hi", "latn").lang).toBe("hi-Latn");
-    expect(shown("नमस्ते", "hi", "latn").text).toMatch(/^namaste/);
   });
 });
 
@@ -53,11 +36,12 @@ describe("gestures", () => {
 });
 
 describe("the conversation's language", () => {
-  it("is one of the era's, remembered per era", () => {
-    expect(ERA_LANGUAGES).toEqual({ ancient: ["pi", "sa"], modern: ["hi", "pi"] });
-    expect(languageStorageKey("modern")).toBe("pali.language.modern");
-    expect(chooseLanguage("sa", "ancient")).toBe("sa");
-    expect(chooseLanguage("sa", "modern")).toBe("hi");
-    expect(chooseLanguage(null, "ancient")).toBe("pi");
+  it("is one of those spoken here, remembered per era in India and per country elsewhere", () => {
+    expect(languageStorageKey("modern", "india")).toBe("pali.language.modern");
+    expect(languageStorageKey("ancient", "india")).toBe("pali.language.ancient");
+    expect(languageStorageKey("modern", "quebec")).toBe("pali.language.quebec");
+    expect(chooseLanguage("sa", ["pi", "sa"])).toBe("sa");
+    expect(chooseLanguage("sa", ["hi", "pi"])).toBe("hi");
+    expect(chooseLanguage(null, ["fr", "pi"])).toBe("fr");
   });
 });

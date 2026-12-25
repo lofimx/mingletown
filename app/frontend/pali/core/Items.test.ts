@@ -5,8 +5,8 @@ const BOWL: Item = { key: "bowl", name: "clay bowl", words: { pi: "pāti", sa: "
 const GOAT: Item = { key: "goat", name: "Kāḷī the goat", words: { pi: "ajā" }, model: "animals/goat", picture: "items/goat.png", follows: true, verb: "lead" };
 
 describe("items", () => {
-  it("parses items, dropping the malformed and unknown languages", () => {
-    expect(parseItems([{ ...BOWL, words: { ...BOWL.words, en: "bowl" } }, { key: "x" }, null, "goat"])).toEqual([BOWL]);
+  it("parses items, dropping the malformed", () => {
+    expect(parseItems([{ ...BOWL, words: { ...BOWL.words, en: 7 } }, { key: "x" }, null, "goat"])).toEqual([BOWL]);
     expect(parseItems(null)).toEqual([]);
   });
 
@@ -25,6 +25,7 @@ describe("items", () => {
 
   it("names things with an article, and names as they are", () => {
     expect(itemPhrase(BOWL)).toBe("a clay bowl");
+    expect(itemPhrase({ ...BOWL, name: "baguettes", phrase: "two baguettes" })).toBe("two baguettes");
     expect(itemPhrase({ ...BOWL, name: "old pot" })).toBe("an old pot");
     expect(itemPhrase(GOAT)).toBe("Kāḷī the goat");
   });

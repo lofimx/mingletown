@@ -1,0 +1,20 @@
+era: modern
+region: quebec
+map: suttama
+names: { fr: Mathieu Gagnon, pi: Matiyu }
+newcomer_level: 1
+voice: { name: mathis, pali: arjun, speed: 0.95 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ woodpile, suttama-main, residence-suttama ] # what they talk about, on their map (Pali::QuestCheck)
+role: A volunteer of about twenty-five who does the maintenance; he ploughs the drive with the pickup, shovels the paths and splits the wood.
+personality: Shy, kind, hard-working, always cold.
+speech: Few words, simple ones; mumbles when he's shy; talks about snow, wood and the cold.
+knows:
+  - the snow, the ice, and how many cords of wood are left
+  - which residence and room each key opens
+relationships:
+  - "Josée the manager, who worries that he doesn't dress warmly enough"
+  - "Jean-Robert the cook, whose soup keeps him alive"
+day: Ploughs before dawn, shovels all morning, splits wood by the woodpile in the afternoon.
+quest_hooks:
+  - "He has lost his blue tuque and his ears are freezing (quest qc_tuque)."
+  - "He shows newcomers to their room (quest qc_arrival, step room)."

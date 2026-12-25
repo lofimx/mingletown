@@ -10,7 +10,7 @@ module PaliEval
     options.select { |name, _| parameters.include?(name.to_s) }.transform_keys(&:to_sym)
   end
 
-  # One scene to play in each of its era's languages.
+  # One scene to play in each language its NPC speaks.
   class Situation
     attr_reader :id, :era, :npc, :level, :scene, :look_for, :error, :events
 
@@ -24,7 +24,7 @@ module PaliEval
       @events = data["events"] || []
     end
 
-    def languages = era.languages
+    def languages = persona.languages
 
     def persona = Pali::Persona.fetch(npc)
 

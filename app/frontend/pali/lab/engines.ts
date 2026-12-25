@@ -1,7 +1,9 @@
 import { CloudTtsEngine } from "../speech/CloudTtsEngine";
-import { KittenEngine, type KittenSettings } from "../speech/KittenEngine";
+import type { KittenSettings } from "../speech/KittenEngine";
+import { kittenInWorker } from "../speech/kittenWorker";
 import { KokoroEngine, type KokoroSettings } from "../speech/KokoroEngine";
-import { fetchFile, loadOrt } from "../speech/onnx";
+import { fetchFile } from "../speech/files";
+import { loadOrt } from "../speech/onnx";
 import { PiperEngine, type PiperSettings } from "../speech/PiperEngine";
 import type { TtsEngine } from "../speech/types";
 import { WebSpeechEngine } from "../speech/WebSpeechEngine";
@@ -12,7 +14,7 @@ export function ttsEngines(config: LabConfig, models: CloudModels, csrf: string)
   const browser = config.browser.map((e): TtsEngine => {
     const info = browserInfo(e, WebSpeechEngine.available());
     switch (e.kind) {
-      case "kitten": return new KittenEngine(info, e.url, e.settings as unknown as KittenSettings, loadOrt, fetchFile);
+      case "kitten": return kittenInWorker(info, e.url, e.settings as unknown as KittenSettings);
       case "kokoro": return new KokoroEngine(info, e.url, e.settings as unknown as KokoroSettings, loadOrt, fetchFile);
       case "piper": return new PiperEngine(info, e.url, e.settings as unknown as PiperSettings, loadOrt, fetchFile);
       case "web_speech": return new WebSpeechEngine(info);

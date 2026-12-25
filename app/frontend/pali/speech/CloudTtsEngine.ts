@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../core/Script";
+import type { LanguageCode } from "../core/Languages";
 import type { EngineInfo } from "./core/Registry";
 import { textFor, type SpeakRequest, type Speech, type TtsEngine, type Voice } from "./types";
 

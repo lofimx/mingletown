@@ -2,11 +2,11 @@ module Pali
   # What the action button does with a Pali map object (see
   # Framework::MapRecord#usables): its catalogue use and name, and the verb
   # the button says (the catalogue's, if it gives one). Someone to talk to
-  # (npc) is named as they are in Pali (spoken in both eras), with their
-  # persona and their name in each of the era's languages. Something to
+  # (npc) is named in Latin letters, with their persona and their name in
+  # each language they speak. Something to
   # take names the item it gives (Catalogue items), with the item's verb
   # ("lead" an animal). A place to meditate says where meditating there can
-  # take you (travel: {to, label}; the arrival point stays on the server).
+  # take you (travel: [{to, label, flag}]; the arrival points stay on the server).
   module Usables
     def self.describe(object)
       model = Catalogue.model(object["model"]) or return nil
@@ -15,15 +15,15 @@ module Pali
       when "npc" then npc(object)
       when "take" then take(object)
       else
-        travel = object["travel"] if model.use == "meditate"
+        travel = model.use == "meditate" ? Travel.offered(object) : []
         { "kind" => model.use, "name" => model.name, **({ "verb" => model.verb } if model.verb),
-          **({ "travel" => travel.slice("to", "label") } if travel.is_a?(Hash)) }
+          **({ "travel" => travel } if travel.any?) }
       end
     end
 
     def self.npc(object)
       persona = Persona.all.find { it.id == object["npc"] } or return nil
-      { "kind" => "npc", "name" => persona.name(Language.fetch("pi")), "npc" => persona.id, "names" => persona.names, "voice" => persona.voice }
+      { "kind" => "npc", "name" => persona.latin_name, "npc" => persona.id, "names" => persona.names, "voice" => persona.voice }
     end
 
     def self.take(object)

@@ -1,10 +1,10 @@
-import type { EraKey } from "./MapData";
-import { Script, type LanguageCode } from "./Script";
-import { written, type ScriptKey } from "./ScriptChoice";
+import type { EraKey, RegionKey } from "./MapData";
+import { isLanguage, type LanguageCode } from "./Languages";
 
-/** One word or punctuation mark of a line (Pali::Reply's tokens); punctuation has no lemma, gloss or grammar. */
+/** One word or punctuation mark of a line (Pali::Reply's tokens); punctuation has no lemma, gloss or grammar, and only Japanese words have a reading. */
 export interface Token {
   readonly text: string;
+  readonly reading: string | null;
   readonly lemma: string | null;
   readonly gloss: string | null;
   readonly grammar: string | null;
@@ -20,56 +20,28 @@ export interface Line {
   readonly gesture: string | null;
 }
 
-/** Each era's two languages, the first chosen unless the player picks the other (Pali::Era). */
-export const ERA_LANGUAGES: Readonly<Record<EraKey, readonly LanguageCode[]>> = { ancient: ["pi", "sa"], modern: ["hi", "pi"] };
-
-export const LANGUAGE_NAMES: Readonly<Record<LanguageCode, string>> = { pi: "Pali", sa: "Sanskrit", hi: "Hindi" };
-
-const LANGUAGES: readonly LanguageCode[] = ["pi", "sa", "hi"];
-
 export function parseToken(json: unknown): Token | null {
   if (typeof json !== "object" || json === null) return null;
   const t = json as Record<string, unknown>;
   if (typeof t.text !== "string") return null;
   const opt = (v: unknown) => (typeof v === "string" && v !== "" ? v : null);
-  return { text: t.text, lemma: opt(t.lemma), gloss: opt(t.gloss), grammar: opt(t.grammar) };
+  return { text: t.text, reading: opt(t.reading), lemma: opt(t.lemma), gloss: opt(t.gloss), grammar: opt(t.grammar) };
 }
 
 export function parseLine(json: unknown): Line | null {
   if (typeof json !== "object" || json === null) return null;
   const l = json as Record<string, unknown>;
   if (l.speaker !== "learner" && l.speaker !== "npc") return null;
-  if (!LANGUAGES.includes(l.language as LanguageCode) || typeof l.text !== "string") return null;
+  if (!isLanguage(l.language) || typeof l.text !== "string") return null;
   const tokens = Array.isArray(l.tokens) ? l.tokens.flatMap((t) => parseToken(t) ?? []) : [];
   return {
     id: typeof l.id === "number" ? l.id : null,
     speaker: l.speaker,
-    language: l.language as LanguageCode,
+    language: l.language,
     text: l.text,
     tokens,
     gesture: typeof l.gesture === "string" && l.gesture !== "" ? l.gesture : null,
   };
-}
-
-export function isWord(text: string): boolean {
-  return /\p{L}/u.test(text);
-}
-
-const OPENING = /^[“‘«([]$/u;
-
-/**
- * Whether each token has a space before it, as Pali::Reply#text joins them:
- * words are spaced; punctuation sticks to the word before it, except opening
- * quotes and brackets, which stick to the word after.
- */
-export function spaced(texts: readonly string[]): boolean[] {
-  return texts.map((text, i) => i > 0 && (isWord(text) || OPENING.test(text)) && !OPENING.test(texts[i - 1]));
-}
-
-/** Canonical text (Latin for Pali and Sanskrit, Devanagari for Hindi) in +script+, with its BCP 47 tag. */
-export function shown(text: string, code: LanguageCode, script: ScriptKey): { text: string; lang: string } {
-  if (code !== "hi") return written(text, code, script);
-  return script === "latn" ? { text: Script.toLatin(text, code), lang: "hi-Latn" } : { text, lang: "hi-Deva" };
 }
 
 /** The clips NPCs can gesture with (script/pali/models/clips.ts, and Kenney's emotes). */
@@ -90,12 +62,12 @@ export function gestureClip(direction: string | null): GestureClip | null {
   return GESTURES.find(([pattern]) => pattern.test(direction))?.[1] ?? null;
 }
 
-export function languageStorageKey(era: EraKey): string {
-  return `pali.language.${era}`;
+/** Where the language last spoken is remembered: per era in India, per country elsewhere. */
+export function languageStorageKey(era: EraKey, region: RegionKey): string {
+  return `pali.language.${region === "india" ? era : region}`;
 }
 
-/** The stored language if it's one of the era's, else the era's first. */
-export function chooseLanguage(stored: string | null, era: EraKey): LanguageCode {
-  const languages = ERA_LANGUAGES[era];
-  return languages.find((code) => code === stored) ?? languages[0];
+/** The stored language if it's one of those spoken here (Pali::Region), else the first. */
+export function chooseLanguage(stored: string | null, spoken: readonly LanguageCode[]): LanguageCode {
+  return spoken.find((code) => code === stored) ?? spoken[0];
 }

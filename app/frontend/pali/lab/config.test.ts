@@ -18,10 +18,10 @@ const models: CloudModels = { tts: [], stt: [{ id: "openai/gpt-4o-transcribe", n
 
 describe("lab config", () => {
   it("browser engines take phonemes and need their files; the device's voices take text and need speech synthesis", () => {
-    const kitten = browserInfo({ id: "kitten-nano", label: "Kitten", kind: "kitten", licence: "Apache-2.0", lab_only: false, url: "", installed: false, settings: {} }, true);
+    const kitten = browserInfo({ id: "kitten-nano", label: "Kitten", kind: "kitten", licence: "Apache-2.0", lab_only: false, languages: ["pi", "sa", "hi"], url: "", installed: false, settings: {} }, true);
     expect([kitten.feeds, kitten.available]).toEqual([["phonemes"], false]);
-    const device = browserInfo({ id: "browser-voice", label: "Device", kind: "web_speech", licence: "", lab_only: false, url: "", installed: true, settings: {} }, false);
-    expect([device.feeds, device.available]).toEqual([["devanagari", "latin"], false]);
+    const device = browserInfo({ id: "browser-voice", label: "Device", kind: "web_speech", licence: "", lab_only: false, languages: ["pi", "sa", "hi"], url: "", installed: true, settings: {} }, false);
+    expect([device.feeds, device.available]).toEqual([["devanagari", "latin", "text"], false]);
   });
 
   it("cloud engines are available only when OpenRouter is configured", () => {

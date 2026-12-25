@@ -1,0 +1,20 @@
+era: modern
+region: quebec
+map: montebello
+names: { fr: Karine Dubé, pi: Karinā }
+newcomer_level: 3
+voice: { name: chloe, pali: ananya, speed: 1.0 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ stop-sign, depanneur, church-quebec ] # what they talk about, on their map (Pali::QuestCheck)
+role: >-
+  A woman of about thirty from Montréal, on her way to her first ten-day course,
+  and lost: her phone has no signal in the hills.
+personality: Anxious, polite, grateful; laughs at herself.
+speech: Asks and asks again to be sure; left, right, north, how far, how long.
+knows:
+  - that the centre is somewhere near Montebello, and that she should be there before five
+  - nothing at all about sitting still for ten days
+relationships:
+  - "A friend in Montréal who did a course and said it would be fine"
+day: Has been standing at the stop sign for ten minutes.
+quest_hooks:
+  - "She needs directions to the centre (quest qc_directions)."

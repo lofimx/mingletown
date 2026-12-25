@@ -3,7 +3,9 @@ module Pali
   # Framework::MapChannelActions), and talking with the people who live on it.
   #
   # Talking (plans/2026-12-24-pali-first-pass.md, phase 5):
-  #   talk {x, z, at}                  → conversation {npc, lines, pending}
+  #   talk {x, z, at}                  → conversation {npc, lines, pending,
+  #       level, known}: in Japanese, how its words are written depends on
+  #       the learner's level and the words they know (null elsewhere)
   #   say  {x, z, language, text, at}  → said {npc, utterance}, then the
   #       reply on the player's own stream (Pali::NpcTurn); or npc_busy {npc}
   #       while the last line is still being answered, or not_said {npc, reason}.
@@ -13,12 +15,12 @@ module Pali
   #   use {x, z, at} on something to take (take: Pali::Taking) → quest
   #       {...} if it finished a quest step, took {item}, or not_taken
   #       {item, reason: "carried" | "not_now"}
-  #   travel {x, z, at}: meditating at a place that opens your eyes on
-  #       another map → travel {to}, and the page for it places you there
-  #       (Pali::MapsController); or out_of_reach
+  #   travel {x, z, to, at}: meditating at a place that opens your eyes on
+  #       other maps, to one of them → travel {to}, and the page for it
+  #       places you there (Pali::MapsController); or out_of_reach
   #   glossed {language, lemma}: they looked a word up (Pali::Vocab)
-  #   words {} → words {languages: [{code, level, words: [{lemma, gloss, from, known}]}]}
-  #       for this era's languages, newest first
+  #   words {} → words {languages: [{code, level, words: [{lemma, reading, gloss, from, known}]}]}
+  #       for the languages spoken here, newest first
   # The reply job sends quest {quest, step, done, given, taken, by} on the
   # player's own stream when an NPC's events finish a step.
   class MapChannel < ApplicationCable::Channel
@@ -39,7 +41,7 @@ module Pali
       persona = person(data) or return
       conversation = Conversation.with(@player, persona)
       transmit({ type: "conversation", npc: persona.id, lines: conversation.utterances.last(HISTORY).map(&:as_wire),
-                 pending: conversation.pending? })
+                 pending: conversation.pending?, **reading_help })
     end
 
     def say(data)
@@ -77,30 +79,36 @@ module Pali
       usable = reachable(data)
       return out_of_reach(data) unless usable&.dig("kind") == "meditate"
 
-      to = usable.dig("travel", "to")
-      transmit({ type: "travel", to: }) if to && space.maps.where(slug: to).exists?
+      way = Array(usable["travel"]).find { it["to"] == data["to"] }
+      transmit({ type: "travel", to: way["to"] }) if way && space.maps.live.where(slug: way["to"]).exists?
     end
 
     def glossed(data)
       return unless joined?
 
-      language = era_language(data) or return
+      language = local_language(data) or return
       Vocab.glossed(@player, language, data["lemma"])
     end
 
     def words(_data = nil)
       return unless joined?
 
-      names = Persona.all.to_h { [ it.id, it.name(Language.fetch("pi")) ] }
-      languages = @map.era.languages.map do |language|
+      names = Persona.all.to_h { [ it.id, it.latin_name ] }
+      languages = @map.languages.map do |language|
         words = @player.vocab.in_language(language).order(first_seen_at: :desc, id: :desc).limit(WORDS)
         { code: language.code, level: Learner.for(@player, language).level,
-          words: words.map { { lemma: it.lemma, gloss: it.gloss, from: names[it.source], known: it.known? } } }
+          words: words.map { { lemma: it.lemma, reading: it.reading, gloss: it.gloss, from: names[it.source], known: it.known? } } }
       end
       transmit({ type: "words", languages: })
     end
 
     private
+
+    # How much help to give with reading Japanese (the client's core/Japanese.ts).
+    def reading_help
+      japanese = @map.languages.find(&:japanese?) or return {}
+      { level: Learner.for(@player, japanese).level, known: @player.vocab.in_language(japanese).known.limit(WORDS).pluck(:lemma) }
+    end
 
     def take(usable)
       item = Catalogue.item(usable["item"]) or return
@@ -118,7 +126,7 @@ module Pali
       fresh_map.usable_at(x, z) if x && z
     end
 
-    def era_language(data) = @map.era.languages.find { it.code == data["language"] }
+    def local_language(data) = @map.languages.find { it.code == data["language"] }
 
     def space = @map.space
 

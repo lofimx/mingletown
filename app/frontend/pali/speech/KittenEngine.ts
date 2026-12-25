@@ -1,14 +1,16 @@
-import type { LanguageCode } from "../core/Script";
+import { isIndic, type LanguageCode } from "../core/Languages";
 import { readNpz } from "./core/Npz";
 import type { EngineInfo } from "./core/Registry";
 import { chunks, joined, kittenSpec, styleVector, tokens, trimmed } from "./core/StyleTts";
 import { encodeWav } from "./core/Wav";
-import { once } from "./onnx";
-import type { Fetcher, Ort, OrtSession, SpeakRequest, Speech, TtsEngine, Voice } from "./types";
+import { Cancelled, type Fetcher, type Ort, type OrtSession, type SpeakRequest, type Speech, type TtsEngine, type Voice } from "./types";
 
 export interface KittenSettings {
-  model: string;
-  voices: string;
+  /** One model for every language, or one each (hi, fr, ...: a voicesKey). */
+  model: string | Readonly<Record<string, string>>;
+  voices: Readonly<Record<string, string>>;
+  /** The voice to use for one this model lacks (people are cast by name). */
+  stand_ins?: Readonly<Record<string, string>>;
   vocab: string;
   config: string;
 }
@@ -16,39 +18,57 @@ export interface KittenSettings {
 const SAMPLE_RATE = 24000;
 const GAP = Math.round(0.15 * SAMPLE_RATE);
 
+/** Whose voices speak +code+: the Hindi ones speak Pali and Sanskrit too. */
+const voicesKey = (code: LanguageCode): string => (isIndic(code) ? "hi" : code);
+
 /**
- * Kitten TTS 2 (nano, pico, mini) on onnxruntime: its Hindi model fed our
- * phonemes through its vocab, never its own espeak front end.
+ * Kitten TTS 2 (nano, pico, mini) on onnxruntime, fed our phonemes through
+ * its vocab, never its own front end. Each file is fetched when a language
+ * first needs it; Mini's one model serves them all.
  */
 export class KittenEngine implements TtsEngine {
-  private readonly voiceList: () => Promise<Voice[]>;
-  private readonly model: () => Promise<{ session: OrtSession; vocab: Record<string, number>; packs: ReturnType<typeof readNpz> }>;
+  private readonly files = new Map<string, Promise<unknown>>();
 
-  constructor(readonly info: EngineInfo, base: string, settings: KittenSettings, private readonly ort: () => Promise<Ort>, fetch: Fetcher) {
-    // The voices come from the small config.json; the model loads on first speech.
-    this.voiceList = once(async () => {
-      const json = JSON.parse(new TextDecoder().decode(await fetch(base + settings.config))) as { voices?: Record<string, { key: string; name: string; description: string }[]> };
-      return (json.voices?.hi ?? []).map((v) => ({ id: v.key, label: `${v.name} (${v.description})` }));
-    });
-    this.model = once(async () => {
-      const [module, model, packs, vocab] = await Promise.all([ort(), fetch(base + settings.model), fetch(base + settings.voices), fetch(base + settings.vocab)]);
-      return { session: await module.InferenceSession.create(new Uint8Array(model)), vocab: JSON.parse(new TextDecoder().decode(vocab)), packs: readNpz(packs) };
-    });
+  constructor(readonly info: EngineInfo, private readonly base: string, private readonly settings: KittenSettings,
+    private readonly ort: () => Promise<Ort>, private readonly fetch: Fetcher) {}
+
+  /** A file, read by +read+ once and kept (unless it fails). */
+  private file<T>(name: string, read: (bytes: ArrayBuffer) => T | Promise<T>): Promise<T> {
+    let file = this.files.get(name) as Promise<T> | undefined;
+    if (!file) {
+      file = this.fetch(this.base + name).then(read);
+      this.files.set(name, file);
+      file.catch(() => this.files.delete(name));
+    }
+    return file;
   }
 
-  voices(_language: LanguageCode): Promise<Voice[]> {
-    return this.voiceList();
+  /** The voices come from the small config.json; the model loads on first speech. */
+  async voices(language: LanguageCode): Promise<Voice[]> {
+    const config = await this.file(this.settings.config, (bytes) => json(bytes) as { voices?: Record<string, { key: string; name: string; description: string }[]> });
+    return (config.voices?.[voicesKey(language)] ?? []).map((v) => ({ id: v.key, label: `${v.name} (${v.description})` }));
   }
 
-  async speak(request: SpeakRequest): Promise<Speech> {
+  private session(key: string): Promise<OrtSession> {
+    const { model } = this.settings;
+    return this.file(typeof model === "string" ? model : model[key], async (bytes) => (await this.ort()).InferenceSession.create(new Uint8Array(bytes)));
+  }
+
+  async speak(request: SpeakRequest, wanted: () => boolean = () => true): Promise<Speech> {
     const started = performance.now();
-    const [{ session, vocab, packs }, voices, { Tensor }] = await Promise.all([this.model(), this.voiceList(), this.ort()]);
-    const pack = packs.get(request.voice) ?? packs.get(voices[0]?.id ?? "");
+    const key = voicesKey(request.language);
+    const [session, vocab, packs, voices, { Tensor }] = await Promise.all([
+      this.session(key), this.file(this.settings.vocab, (bytes) => json(bytes) as Record<string, number>),
+      this.file(this.settings.voices[key], readNpz), this.voices(request.language), this.ort(),
+    ]);
+    const pack = packs.get(request.voice) ?? packs.get(this.settings.stand_ins?.[request.voice] ?? "") ?? packs.get(voices[0]?.id ?? "");
     if (!pack) throw new Error(`no voice ${request.voice}`);
     const spec = kittenSpec(vocab);
     const dropped = new Set<string>();
     const parts: Float32Array[] = [];
-    for (const [i, chunk] of chunks(request.phonemes, spec.maxPhonemes).entries()) {
+    for (const chunk of chunks(request.phonemes, spec.maxPhonemes)) {
+      await new Promise((resolve) => setTimeout(resolve)); // a moment for "never mind" to arrive
+      if (!wanted()) throw new Cancelled();
       const t = tokens(chunk, spec);
       t.dropped.forEach((d) => dropped.add(d));
       const style = styleVector(pack.data, pack.shape[1], spec.styleRow(t.ids.length - spec.start.length - spec.end.length));
@@ -59,9 +79,11 @@ export class KittenEngine implements TtsEngine {
       });
       const wav = out[session.outputNames[0]].data as Float32Array;
       const durations = [...(out[session.outputNames[1]].data as BigInt64Array)].map(Number);
-      parts.push(trimmed(wav, durations, i === 0));
+      parts.push(trimmed(wav, durations));
     }
     const audio = new Blob([encodeWav(joined(parts, GAP), SAMPLE_RATE)], { type: "audio/wav" });
     return { audio, dropped: [...dropped], ms: Math.round(performance.now() - started) };
   }
 }
+
+const json = (bytes: ArrayBuffer): unknown => JSON.parse(new TextDecoder().decode(bytes));

@@ -58,7 +58,7 @@ module Pali
         return [ puzzled, "fallback", calls ] if e.timed_out? # the learner has waited long enough
       end
       send_out(type: "npc_cleared")
-      calls << @llm.complete(model: model, messages:, schema: Reply::SCHEMA, **options)
+      calls << @llm.complete(model: model, messages:, schema: Reply.schema(@language), **options)
       reply = Reply.parse(calls.last.content, language: @language)
       reply.valid? ? [ reply, "retried", calls ] : [ puzzled, "fallback", calls ]
     rescue Llm::Error => e
@@ -75,7 +75,7 @@ module Pali
 
     def streamed(messages)
       words = ReplyStream.new
-      @llm.stream(model:, messages:, schema: Reply::SCHEMA, **options) do |piece|
+      @llm.stream(model:, messages:, schema: Reply.schema(@language), **options) do |piece|
         words.feed(piece).each { send_out(type: "npc_token", token: it) }
       end
     end

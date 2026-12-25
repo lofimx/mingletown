@@ -29,7 +29,7 @@ module Pali
     # +persona+'s part in the learner's quests and what the learner
     # carries, in English, for their prompt; nil if there's nothing.
     def scene(persona)
-      lines = Quest.all.select { it.era == persona.era }.flat_map { part(it, persona) }
+      lines = Quest.all.select { it.era == persona.era && it.region == persona.region }.flat_map { part(it, persona) }
       carried = @player.bag.map { Catalogue.item(it).carried_in(persona.era) }
       lines << "The learner is carrying: #{carried.join('; ')}." if carried.any?
       lines.join("\n\n").presence
@@ -78,7 +78,7 @@ module Pali
 
     def accept(event, persona, answer)
       Quest.all.each do |quest|
-        next if done?(quest) || quest.era != persona.era
+        next if done?(quest) || quest.era != persona.era || quest.region != persona.region
 
         step = quest.open_steps(at(quest)).find { it.finished_by?(event, persona.id, quest.id) } or next
         return nil unless facts?(step, answer)

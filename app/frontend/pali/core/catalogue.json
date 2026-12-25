@@ -1,5 +1,5 @@
 {
- "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language of its eras (Pali and Sanskrit in IAST, Hindi in ISO 15919). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): each one's English name, its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
+ "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era) and regions (Pali::Region; India unless given), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language spoken where and when it's found (Pali and Sanskrit in IAST, Hindi in ISO 15919, French, with fr-CA or fr-FR beside it where a country says it differently, and Japanese with its reading, ja-Hira). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): each one's English name (and phrase, where \"a <name>\" won't do: \"two baguettes\"), its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
  "models": {
   "ground/grass": {
    "name": "grass",
@@ -90,7 +90,13 @@
     "ancient",
     "modern"
    ],
-   "blocks": true
+   "blocks": true,
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "npc": {
    "name": "person",
@@ -99,7 +105,13 @@
     "modern"
    ],
    "blocks": true,
-   "use": "npc"
+   "use": "npc",
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "tree": {
    "name": "tree",
@@ -137,8 +149,17 @@
    "words": {
     "pi": "puppha",
     "sa": "puṣpa",
-    "hi": "phūla"
-   }
+    "hi": "phūla",
+    "fr": "fleurs",
+    "ja": "花",
+    "ja-Hira": "はな"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "rock": {
    "name": "rock",
@@ -150,8 +171,18 @@
    "words": {
     "pi": "pāsāṇa",
     "sa": "pāṣāṇa",
-    "hi": "patthara"
-   }
+    "hi": "patthara",
+    "fr": "rocher",
+    "fr-CA": "roche",
+    "ja": "岩",
+    "ja-Hira": "いわ"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "sign": {
    "name": "sign",
@@ -164,8 +195,17 @@
    "words": {
     "pi": "phalaka",
     "sa": "phalaka",
-    "hi": "tak͟htī"
-   }
+    "hi": "tak͟htī",
+    "fr": "panneau",
+    "ja": "看板",
+    "ja-Hira": "かんばん"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "house": {
    "name": "house",
@@ -502,8 +542,17 @@
    "blocks": true,
    "words": {
     "pi": "āsana",
-    "hi": "āsana"
-   }
+    "hi": "āsana",
+    "fr": "siège",
+    "ja": "講師の席",
+    "ja-Hira": "こうしのせき"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "dining-hall": {
    "name": "dining hall",
@@ -594,11 +643,20 @@
    "blocks": false,
    "words": {
     "pi": "nisīdana",
-    "hi": "gaddī"
+    "hi": "gaddī",
+    "fr": "coussin",
+    "ja": "座布団",
+    "ja-Hira": "ざぶとん"
    },
    "use": "meditate",
    "verb": "meditate on",
-   "sit": "back"
+   "sit": "back",
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "bench": {
    "name": "bench",
@@ -608,8 +666,17 @@
    "blocks": true,
    "words": {
     "pi": "phalakapīṭha",
-    "hi": "beṃca"
-   }
+    "hi": "beṃca",
+    "fr": "banc",
+    "ja": "ベンチ",
+    "ja-Hira": "ベンチ"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "kiln": {
    "name": "kiln",
@@ -652,8 +719,14 @@
    ],
    "words": {
     "pi": "bhojanaphalaka",
-    "hi": "meza"
-   }
+    "hi": "meza",
+    "ja": "テーブル",
+    "ja-Hira": "テーブル"
+   },
+   "regions": [
+    "india",
+    "japan"
+   ]
   },
   "kitchen": {
    "name": "kitchen",
@@ -662,8 +735,17 @@
    ],
    "words": {
     "pi": "mahānasa",
-    "hi": "rasoī"
-   }
+    "hi": "rasoī",
+    "fr": "cuisine",
+    "ja": "台所",
+    "ja-Hira": "だいどころ"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "drying-rack": {
    "name": "drying rack",
@@ -678,12 +760,24 @@
   "river": {
    "name": "river",
    "eras": [
-    "ancient"
+    "ancient",
+    "modern"
    ],
    "words": {
     "pi": "nadī",
-    "sa": "nadī"
-   }
+    "sa": "nadī",
+    "hi": "nadī",
+    "fr": "rivière",
+    "fr-FR": "ruisseau",
+    "ja": "川",
+    "ja-Hira": "かわ"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "office": {
    "name": "office",
@@ -707,8 +801,17 @@
    ],
    "words": {
     "hi": "meza",
-    "pi": "lekhaphalaka"
-   }
+    "pi": "lekhaphalaka",
+    "fr": "bureau",
+    "ja": "机",
+    "ja-Hira": "つくえ"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "phone-locker": {
    "name": "phone cupboard",
@@ -717,8 +820,17 @@
    ],
    "words": {
     "hi": "alamārī",
-    "pi": "mañjūsā"
-   }
+    "pi": "mañjūsā",
+    "fr": "casier",
+    "ja": "ロッカー",
+    "ja-Hira": "ロッカー"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "gas-cylinders": {
    "name": "gas cylinders",
@@ -769,8 +881,17 @@
    "words": {
     "pi": "kukkura",
     "sa": "kukkura",
-    "hi": "kuttā"
-   }
+    "hi": "kuttā",
+    "fr": "chien",
+    "ja": "犬",
+    "ja-Hira": "いぬ"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
   },
   "animals/crow": {
    "name": "crow",
@@ -781,7 +902,1231 @@
    "words": {
     "pi": "kāka",
     "sa": "kāka",
-    "hi": "kauā"
+    "hi": "kauā",
+    "fr": "corbeau",
+    "fr-CA": "corneille",
+    "ja": "カラス",
+    "ja-Hira": "カラス"
+   },
+   "regions": [
+    "india",
+    "quebec",
+    "france",
+    "japan"
+   ]
+  },
+  "ground/snow": {
+   "name": "snow",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "hima",
+    "fr": "neige"
+   }
+  },
+  "ground/snow-path": {
+   "name": "cleared path",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "magga",
+    "fr": "sentier"
+   }
+  },
+  "ground/gravel": {
+   "name": "gravel",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec",
+    "france"
+   ],
+   "words": {
+    "pi": "sakkharā",
+    "fr": "gravier"
+   }
+  },
+  "ground/lane": {
+   "name": "road",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec",
+    "france"
+   ],
+   "words": {
+    "pi": "magga",
+    "fr": "chemin",
+    "fr-CA": "route"
+   }
+  },
+  "white-pine-snow": {
+   "name": "white pine",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "sarala",
+    "fr": "pin blanc"
+   }
+  },
+  "spruce-snow": {
+   "name": "spruce",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "sarala",
+    "fr": "épinette"
+   }
+  },
+  "maple-bare": {
+   "name": "maple",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "rukkha",
+    "fr": "érable"
+   }
+  },
+  "birch": {
+   "name": "birch",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec",
+    "france"
+   ],
+   "words": {
+    "pi": "bhujapatta",
+    "fr": "bouleau"
+   }
+  },
+  "snowbank": {
+   "name": "snowbank",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "himarāsi",
+    "fr": "banc de neige"
+   }
+  },
+  "suttama-main": {
+   "name": "main building",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "padhānageha",
+    "fr": "pavillon principal"
+   }
+  },
+  "suttama-annex": {
+   "name": "old building",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "purāṇageha",
+    "fr": "ancien pavillon"
+   }
+  },
+  "privacy-fence": {
+   "name": "fence",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "vati",
+    "fr": "clôture"
+   }
+  },
+  "stone-wall": {
+   "name": "stone wall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "silāpākāra",
+    "fr": "muret"
+   }
+  },
+  "meditation-hall-suttama": {
+   "name": "meditation hall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "hall": [
+    7,
+    5
+   ],
+   "words": {
+    "pi": "dhammasālā",
+    "fr": "salle de méditation"
+   }
+  },
+  "cubby-shelf": {
+   "name": "cushion shelves",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "piṭaka",
+    "fr": "casiers"
+   }
+  },
+  "dining-hall-suttama": {
+   "name": "dining hall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "hall": [
+    7,
+    5
+   ],
+   "words": {
+    "pi": "bhattagga",
+    "fr": "salle à manger"
+   }
+  },
+  "dining-table-trestle": {
+   "name": "dining table",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "bhojanaphalaka",
+    "fr": "table"
+   }
+  },
+  "residence-suttama": {
+   "name": "residence",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "āvāsa",
+    "fr": "résidence"
+   }
+  },
+  "office-suttama": {
+   "name": "office",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "hall": [
+    5,
+    5
+   ],
+   "words": {
+    "pi": "lekhasālā",
+    "fr": "bureau"
+   }
+  },
+  "adirondack-chair": {
+   "name": "Adirondack chair",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "pīṭha",
+    "fr": "chaise Adirondack"
+   }
+  },
+  "kyizi": {
+   "name": "gong",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec",
+    "france"
+   ],
+   "words": {
+    "pi": "ghaṇṭā",
+    "fr": "gong"
+   }
+  },
+  "woodpile": {
+   "name": "woodpile",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "dārurāsi",
+    "fr": "corde de bois"
+   }
+  },
+  "pickup": {
+   "name": "pickup truck",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "yānaka",
+    "fr": "pick-up"
+   }
+  },
+  "mailbox": {
+   "name": "mailbox",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "lekhamañjūsā",
+    "fr": "boîte aux lettres"
+   }
+  },
+  "church-quebec": {
+   "name": "church",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "devakula",
+    "fr": "église"
+   }
+  },
+  "house-quebec": {
+   "name": "house",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "geha",
+    "fr": "maison"
+   }
+  },
+  "depanneur": {
+   "name": "corner shop",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "āpaṇa",
+    "fr": "dépanneur"
+   }
+  },
+  "casse-croute": {
+   "name": "snack bar",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "bhattāpaṇa",
+    "fr": "casse-croûte"
+   }
+  },
+  "stop-sign": {
+   "name": "stop sign",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "ṭhāna",
+    "fr": "arrêt"
+   }
+  },
+  "snowman": {
+   "name": "snowman",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "himapurisa",
+    "fr": "bonhomme de neige"
+   }
+  },
+  "canoe": {
+   "name": "canoe",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "words": {
+    "pi": "nāvā",
+    "fr": "canot"
+   }
+  },
+  "room-key": {
+   "name": "room key",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "kuñcikā",
+    "fr": "clé"
+   }
+  },
+  "tuque": {
+   "name": "tuque",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "use": "take",
+   "words": {
+    "pi": "sīsaveṭhana",
+    "fr": "tuque"
+   }
+  },
+  "maple-candy": {
+   "name": "maple candy",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "guḷa",
+    "fr": "sucre d'érable"
+   }
+  },
+  "milk": {
+   "name": "milk",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "khīra",
+    "fr": "lait"
+   }
+  },
+  "ground/frost-grass": {
+   "name": "frosty grass",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "tiṇa",
+    "fr": "herbe"
+   }
+  },
+  "ground/tiles": {
+   "name": "tiled floor",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "tala",
+    "fr": "carrelage"
+   }
+  },
+  "oak-bare": {
+   "name": "oak",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "rukkha",
+    "fr": "chêne"
+   }
+  },
+  "hedge": {
+   "name": "hedge",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "vati",
+    "fr": "haie"
+   }
+  },
+  "mahi-main": {
+   "name": "main building",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "padhānageha",
+    "fr": "bâtiment principal"
+   }
+  },
+  "farmhouse": {
+   "name": "farmhouse",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "geha",
+    "fr": "ferme"
+   }
+  },
+  "farmhouse-stone": {
+   "name": "farmhouse",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "geha",
+    "fr": "ferme"
+   }
+  },
+  "barn": {
+   "name": "barn",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "hall": [
+    5,
+    5
+   ],
+   "words": {
+    "pi": "koṭṭhāgāra",
+    "fr": "grange"
+   }
+  },
+  "pavilion": {
+   "name": "pavilion",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "āvāsa",
+    "fr": "pavillon"
+   }
+  },
+  "meditation-hall-mahi": {
+   "name": "meditation hall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "hall": [
+    7,
+    5
+   ],
+   "words": {
+    "pi": "dhammasālā",
+    "fr": "salle de méditation"
+   }
+  },
+  "cells-mahi": {
+   "name": "meditation cell",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "use": "meditate",
+   "verb": "meditate in",
+   "sit": "front",
+   "words": {
+    "pi": "kuṭikā",
+    "fr": "cellule"
+   }
+  },
+  "dining-hall-mahi": {
+   "name": "dining room",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "hall": [
+    7,
+    5
+   ],
+   "words": {
+    "pi": "bhattagga",
+    "fr": "réfectoire"
+   }
+  },
+  "dining-table-cafe": {
+   "name": "dining table",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "bhojanaphalaka",
+    "fr": "table"
+   }
+  },
+  "church-burgundy": {
+   "name": "church",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "devakula",
+    "fr": "église"
+   }
+  },
+  "boulangerie": {
+   "name": "bakery",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "pūvāpaṇa",
+    "fr": "boulangerie"
+   }
+  },
+  "cafe-terrace": {
+   "name": "café terrace",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "pānāgāra",
+    "fr": "terrasse"
+   }
+  },
+  "mairie": {
+   "name": "town hall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "nagarasālā",
+    "fr": "mairie"
+   }
+  },
+  "lavoir": {
+   "name": "washhouse",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "dhovanaṭṭhāna",
+    "fr": "lavoir"
+   }
+  },
+  "bicycle": {
+   "name": "bicycle",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "dvicakka",
+    "fr": "vélo"
+   }
+  },
+  "car-small": {
+   "name": "small car",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec",
+    "france",
+    "japan"
+   ],
+   "words": {
+    "pi": "yānaka",
+    "fr": "voiture",
+    "ja": "車",
+    "ja-Hira": "くるま",
+    "fr-CA": "auto"
+   }
+  },
+  "animals/hen": {
+   "name": "hen",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "words": {
+    "pi": "kukkuṭī",
+    "fr": "poule"
+   }
+  },
+  "baguettes": {
+   "name": "baguettes",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "pūva",
+    "fr": "baguettes"
+   }
+  },
+  "hall-key": {
+   "name": "old key",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "france"
+   ],
+   "blocks": false,
+   "use": "take",
+   "words": {
+    "pi": "kuñcikā",
+    "fr": "clé"
+   }
+  },
+  "ground/lawn-jp": {
+   "name": "dry lawn",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "tiṇa",
+    "ja": "芝生",
+    "ja-Hira": "しばふ"
+   }
+  },
+  "ground/paddy": {
+   "name": "rice paddy",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "khetta",
+    "ja": "田んぼ",
+    "ja-Hira": "たんぼ"
+   }
+  },
+  "ground/gravel-jp": {
+   "name": "gravel",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "sakkharā",
+    "ja": "砂利",
+    "ja-Hira": "じゃり"
+   }
+  },
+  "ground/lane-jp": {
+   "name": "lane",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "magga",
+    "ja": "道",
+    "ja-Hira": "みち"
+   }
+  },
+  "ground/wood-floor": {
+   "name": "wooden floor",
+   "ground": true,
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "quebec",
+    "japan"
+   ],
+   "words": {
+    "pi": "tala",
+    "fr": "plancher",
+    "ja": "床",
+    "ja-Hira": "ゆか"
+   }
+  },
+  "cedar": {
+   "name": "cedar",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "devadāru",
+    "ja": "杉",
+    "ja-Hira": "すぎ"
+   }
+  },
+  "bamboo": {
+   "name": "bamboo",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "veḷu",
+    "ja": "竹",
+    "ja-Hira": "たけ"
+   }
+  },
+  "persimmon": {
+   "name": "persimmon tree",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "tinduka",
+    "ja": "柿の木",
+    "ja-Hira": "かきのき"
+   }
+  },
+  "camellia": {
+   "name": "camellia",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "rattapupphagaccha",
+    "ja": "椿",
+    "ja-Hira": "つばき"
+   }
+  },
+  "meditation-hall-adicca": {
+   "name": "meditation hall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "hall": [
+    7,
+    5
+   ],
+   "words": {
+    "pi": "dhammasālā",
+    "ja": "瞑想ホール",
+    "ja-Hira": "めいそうホール"
+   }
+  },
+  "dining-hall-adicca": {
+   "name": "dining hall",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "hall": [
+    7,
+    5
+   ],
+   "words": {
+    "pi": "bhattagga",
+    "ja": "食堂",
+    "ja-Hira": "しょくどう"
+   }
+  },
+  "cell-jp": {
+   "name": "meditation cell",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "use": "meditate",
+   "verb": "meditate in",
+   "sit": "front",
+   "words": {
+    "pi": "kuṭikā",
+    "ja": "瞑想室",
+    "ja-Hira": "めいそうしつ"
+   }
+  },
+  "slat-fence": {
+   "name": "fence",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "vati",
+    "ja": "板塀",
+    "ja-Hira": "いたべい"
+   }
+  },
+  "round-garden": {
+   "name": "garden",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "uyyāna",
+    "ja": "庭",
+    "ja-Hira": "にわ"
+   }
+  },
+  "dormitory": {
+   "name": "dormitory",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "āvāsa",
+    "ja": "寮",
+    "ja-Hira": "りょう"
+   }
+  },
+  "servers-cottage": {
+   "name": "servers' cottage",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "kuṭi",
+    "ja": "小屋",
+    "ja-Hira": "こや"
+   }
+  },
+  "getabako": {
+   "name": "shoe shelf",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "upāhanaṭṭhāna",
+    "ja": "下駄箱",
+    "ja-Hira": "げたばこ"
+   }
+  },
+  "house-jp": {
+   "name": "house",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "geha",
+    "ja": "家",
+    "ja-Hira": "いえ"
+   }
+  },
+  "konbini": {
+   "name": "convenience store",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "āpaṇa",
+    "ja": "コンビニ",
+    "ja-Hira": "コンビニ"
+   }
+  },
+  "vending-machine": {
+   "name": "vending machine",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "pānayanta",
+    "ja": "自動販売機",
+    "ja-Hira": "じどうはんばいき"
+   }
+  },
+  "jizo": {
+   "name": "Jizō statue",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "paṭimā",
+    "ja": "お地蔵さん",
+    "ja-Hira": "おじぞうさん"
+   }
+  },
+  "torii": {
+   "name": "shrine gate",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "toraṇa",
+    "ja": "鳥居",
+    "ja-Hira": "とりい"
+   }
+  },
+  "stone-steps": {
+   "name": "stone steps",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "sopāna",
+    "ja": "石段",
+    "ja-Hira": "いしだん"
+   }
+  },
+  "kei-truck": {
+   "name": "kei truck",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "yānaka",
+    "ja": "軽トラ",
+    "ja-Hira": "けいトラ"
+   }
+  },
+  "bus-stop": {
+   "name": "bus stop",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "words": {
+    "pi": "yānaṭṭhāna",
+    "ja": "バス停",
+    "ja-Hira": "バスてい"
+   }
+  },
+  "slippers": {
+   "name": "slippers",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "upāhanā",
+    "ja": "スリッパ",
+    "ja-Hira": "スリッパ"
+   }
+  },
+  "onigiri": {
+   "name": "rice balls",
+   "eras": [
+    "modern"
+   ],
+   "regions": [
+    "japan"
+   ],
+   "blocks": false,
+   "words": {
+    "pi": "bhattapiṇḍa",
+    "ja": "おにぎり",
+    "ja-Hira": "おにぎり"
    }
   }
  },
@@ -793,7 +2138,10 @@
    "words": {
     "pi": "ajā",
     "sa": "ajā",
-    "hi": "bakarī"
+    "hi": "bakarī",
+    "fr": "chèvre",
+    "ja": "山羊",
+    "ja-Hira": "やぎ"
    },
    "carried": {
     "ancient": "Kāḷī, Nandā's black goat, on a rope",
@@ -808,11 +2156,163 @@
    "words": {
     "pi": "pāti",
     "sa": "pātrī",
-    "hi": "kaṭorā"
+    "hi": "kaṭorā",
+    "fr": "bol",
+    "ja": "お椀",
+    "ja-Hira": "おわん"
    },
    "carried": {
     "ancient": "a clay bowl from Bhaddā the potter's wheel",
     "modern": "a plain clay bowl that looks very old: worn smooth, hand-thrown, fired in a village kiln long ago"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "room-key": {
+   "name": "room key",
+   "model": "room-key",
+   "words": {
+    "pi": "kuñcikā",
+    "sa": "kuñcikā",
+    "hi": "cābī",
+    "fr": "clé",
+    "ja": "鍵",
+    "ja-Hira": "かぎ"
+   },
+   "carried": {
+    "ancient": "a little toothed piece of bright metal on a wooden tag, like nothing made here",
+    "modern": "a room key on a wooden tag, number 12"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "tuque": {
+   "name": "tuque",
+   "model": "tuque",
+   "words": {
+    "pi": "sīsaveṭhana",
+    "sa": "śiroveṣṭana",
+    "hi": "ṭopī",
+    "fr": "tuque",
+    "fr-FR": "bonnet",
+    "ja": "ニット帽",
+    "ja-Hira": "ニットぼう"
+   },
+   "carried": {
+    "ancient": "a blue woollen cap with a white tuft on top, far too warm for here",
+    "modern": "a blue tuque with a white pompom"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "maple-candy": {
+   "name": "maple candy",
+   "model": "maple-candy",
+   "words": {
+    "pi": "guḷa",
+    "sa": "guḍa",
+    "hi": "miṭhāī",
+    "fr": "sucre d'érable",
+    "ja": "メープルシュガー",
+    "ja-Hira": "メープルシュガー"
+   },
+   "carried": {
+    "ancient": "a little brown sweet in the shape of an unknown leaf",
+    "modern": "a little maple sugar leaf in wax paper"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "milk": {
+   "name": "milk",
+   "phrase": "a carton of milk",
+   "model": "milk",
+   "words": {
+    "pi": "khīra",
+    "sa": "kṣīra",
+    "hi": "dūdha",
+    "fr": "lait",
+    "ja": "牛乳",
+    "ja-Hira": "ぎゅうにゅう"
+   },
+   "carried": {
+    "ancient": "a stiff white box with milk inside",
+    "modern": "a carton of milk from the dépanneur"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "baguettes": {
+   "name": "baguettes",
+   "phrase": "two baguettes",
+   "model": "baguettes",
+   "words": {
+    "pi": "pūva",
+    "sa": "apūpa",
+    "hi": "roṭī",
+    "fr": "baguettes",
+    "ja": "バゲット",
+    "ja-Hira": "バゲット"
+   },
+   "carried": {
+    "ancient": "two long crusty loaves of a bread no one here has seen",
+    "modern": "two baguettes from the boulangerie, still warm"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "hall-key": {
+   "name": "old key",
+   "model": "hall-key",
+   "words": {
+    "pi": "kuñcikā",
+    "sa": "kuñcikā",
+    "hi": "cābī",
+    "fr": "clé",
+    "ja": "鍵",
+    "ja-Hira": "かぎ"
+   },
+   "carried": {
+    "ancient": "a big iron key",
+    "modern": "a big old iron key"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "slippers": {
+   "name": "slippers",
+   "phrase": "a pair of slippers",
+   "model": "slippers",
+   "words": {
+    "pi": "upāhanā",
+    "sa": "upānah",
+    "hi": "cappala",
+    "fr": "pantoufles",
+    "ja": "スリッパ",
+    "ja-Hira": "スリッパ"
+   },
+   "carried": {
+    "ancient": "a pair of soft blue shoes with no backs",
+    "modern": "a pair of the centre's indoor slippers"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "onigiri": {
+   "name": "rice balls",
+   "phrase": "two rice balls",
+   "model": "onigiri",
+   "words": {
+    "pi": "bhattapiṇḍa",
+    "sa": "bhaktapiṇḍa",
+    "hi": "cāvala",
+    "fr": "boules de riz",
+    "ja": "おにぎり",
+    "ja-Hira": "おにぎり"
+   },
+   "carried": {
+    "ancient": "two balls of rice wrapped in something clear as water",
+    "modern": "two onigiri from the konbini, in their plastic wrap"
    },
    "verb": "take",
    "quest": true

@@ -128,7 +128,7 @@ class PaliEvalTest < ActiveSupport::TestCase
     real = PaliEval::Situation.load(YAML.load_file(File.join(dir, "situations.yml")))
     known = PaliEval::KnownWords.new(YAML.load_file(File.join(dir, "known_words.yml")))
 
-    assert_equal [ 20, 20 ], [ real.count { it.era.key == "ancient" }, real.count { it.era.key == "modern" } ]
+    assert_equal [ 20, 26 ], [ real.count { it.era.key == "ancient" }, real.count { it.era.key == "modern" } ]
     assert_equal real.size, real.map(&:id).uniq.size
     real.each do |situation|
       assert situation.look_for.present?, situation.id

@@ -1,11 +1,11 @@
 require "test_helper"
 
 class Pali::PersonaTest < ActiveSupport::TestCase
-  test "every persona loads, belongs to an era and has a name in each of its era's languages" do
+  test "every persona loads, belongs to an era and has a name in each language spoken there" do
     assert_operator Pali::Persona.all.size, :>=, 10
     Pali::Persona.all.each do |persona|
       assert_includes Pali::Era.all, persona.era, persona.id
-      persona.era.languages.each { |language| assert persona.name(language).present?, "#{persona.id} has no #{language.name} name" }
+      persona.languages.each { |language| assert persona.name(language).present?, "#{persona.id} has no #{language.name} name" }
       %i[ role personality speech ].each { |field| assert persona.public_send(field).present?, "#{persona.id} has no #{field}" }
     end
   end
@@ -70,6 +70,19 @@ class Pali::PromptTest < ActiveSupport::TestCase
     assert_includes hindi, "speak only Hindi"
     assert_includes hindi, "Devanagari"
     assert_includes hindi, "Sikkim"
+  end
+
+  test "abroad: that country's setting, and how its language is spoken" do
+    quebec = messages(language: "fr", persona: Pali::Persona.fetch("qc_manager")).first[:content]
+    assert_includes quebec, "speak only French"
+    assert_includes quebec, "dépanneur"
+    france = messages(language: "fr", persona: Pali::Persona.fetch("fr_manager")).first[:content]
+    assert_includes france, "Champignelles"
+    japan = messages(language: "ja", persona: Pali::Persona.fetch("jp_manager")).first[:content]
+    assert_includes japan, "speak only Japanese"
+    assert_includes japan, "Mutsuzawa"
+    pali = messages(language: "pi", persona: Pali::Persona.fetch("jp_manager")).first[:content]
+    assert_includes pali, "speak only Pali"
   end
 
   test "a persona speaks only its own era's languages" do

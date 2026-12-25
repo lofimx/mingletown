@@ -173,21 +173,21 @@ class Pali::MapChannelLearningTest < ActionCable::Channel::TestCase
   test "meditating in a cell can open your eyes in the other era: only from within reach" do
     join("jetavana")
     _n, x, z = Pali::SeedMap.cells.first
-    perform :travel, x:, z:, at: { "x" => x.to_f, "z" => z.to_f, "facing" => 0.0 }
+    perform :travel, x:, z:, to: "sineru", at: { "x" => x.to_f, "z" => z.to_f, "facing" => 0.0 }
     assert_equal({ "type" => "travel", "to" => "sineru" }, sent("travel").sole)
     assert_equal [ x.to_f, z.to_f ], [ @player.reload.x, @player.z ], "where you sit is kept, for the next page"
 
-    perform :travel, x:, z:, at: { "x" => 2.0, "z" => 8.0, "facing" => 0.0 }
+    perform :travel, x:, z:, to: "sineru", at: { "x" => 2.0, "z" => 8.0, "facing" => 0.0 }
     assert_equal 1, sent("travel").size
-    perform :travel, x: 2, z: 7, at: { "x" => 2.0, "z" => 8.0, "facing" => 0.0 } # a sign: not a place to meditate
+    perform :travel, x: 2, z: 7, to: "sineru", at: { "x" => 2.0, "z" => 8.0, "facing" => 0.0 } # a sign: not a place to meditate
     assert_equal 1, sent("travel").size
   end
 
   test "Words I know: each of the era's languages, with your level, newest first" do
     pi = Pali::Language.fetch("pi")
-    Pali::Vocab.count(@player, pi, said: [ { "text" => "ajā", "lemma" => "ajā", "gloss" => "goat" } ], heard: [], source: "potter",
+    Pali::Vocab.count(@player, pi, said: [ { "text" => "ajā", "lemma" => "ajā", "reading" => nil, "gloss" => "goat" } ], heard: [], source: "potter",
                                    now: 1.hour.ago)
-    Pali::Vocab.count(@player, pi, said: [], heard: [ { "text" => "namo", "lemma" => "namo", "gloss" => "greetings" } ], source: "daughter")
+    Pali::Vocab.count(@player, pi, said: [], heard: [ { "text" => "namo", "lemma" => "namo", "reading" => nil, "gloss" => "greetings" } ], source: "daughter")
     join("village")
     perform :glossed, language: "pi", lemma: "ajā"
     perform :glossed, language: "hi", lemma: "ajā" # not this era's
@@ -197,8 +197,8 @@ class Pali::MapChannelLearningTest < ActionCable::Channel::TestCase
     languages = sent("words").sole["languages"]
     assert_equal [ "pi", "sa" ], languages.map { it["code"] }
     assert_equal [ 1, 1 ], languages.map { it["level"] }
-    assert_equal [ { "lemma" => "namo", "gloss" => "greetings", "from" => "Nandā", "known" => true },
-                   { "lemma" => "ajā", "gloss" => "goat", "from" => "Bhaddā", "known" => false } ], languages.first["words"]
+    assert_equal [ { "lemma" => "namo", "reading" => nil, "gloss" => "greetings", "from" => "Nandā", "known" => true },
+                   { "lemma" => "ajā", "reading" => nil, "gloss" => "goat", "from" => "Bhaddā", "known" => false } ], languages.first["words"]
     assert_empty languages.last["words"]
   end
 end

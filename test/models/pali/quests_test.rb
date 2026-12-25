@@ -113,7 +113,7 @@ class Pali::QuestsTest < ActiveSupport::TestCase
   test "an outcome on the wire names its items" do
     wire = quests.act("take", item: "goat").as_wire
     assert_equal [ "goat", "find", nil ], wire.values_at(:quest, :step, :by)
-    assert_equal({ key: "goat", name: "Kāḷī the goat", words: { "pi" => "ajā", "sa" => "ajā", "hi" => "bakarī" }, model: "animals/goat",
+    assert_equal({ key: "goat", name: "Kāḷī the goat", words: { "pi" => "ajā", "sa" => "ajā", "hi" => "bakarī", "fr" => "chèvre", "ja" => "山羊", "ja-Hira" => "やぎ" }, model: "animals/goat",
                    picture: "items/goat.png", follows: true, verb: "lead" },
                  wire[:given].sole)
   end

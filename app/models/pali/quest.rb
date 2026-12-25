@@ -26,7 +26,7 @@ class Pali::Quest
     end
   end
 
-  attr_reader :id, :era, :name, :starts, :steps, :done_tell
+  attr_reader :id, :era, :region, :name, :starts, :steps, :done_tell
 
   def self.all
     @all ||= Dir[DIR.join("*.yml")].sort.map { new(File.basename(it, ".yml"), YAML.load_file(it)) }.freeze
@@ -37,6 +37,7 @@ class Pali::Quest
   def initialize(id, data)
     @id = id
     @era = Pali::Era.fetch(data.fetch("era"))
+    @region = Pali::Region.fetch(data.fetch("region", Pali::Region::DEFAULT))
     @name = data.fetch("name")
     @starts = Array(data["starts"]).freeze
     @steps = data.fetch("steps").map { Step.from(it) }.freeze

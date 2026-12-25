@@ -1,17 +1,16 @@
 import type { MapUsable } from "../../framework/grid/Usables";
-import {
-  chooseLanguage, ERA_LANGUAGES, isWord, LANGUAGE_NAMES, languageStorageKey, parseLine, parseToken, shown, spaced,
-  type Line, type Token,
-} from "../core/Conversation";
-import type { EraKey } from "../core/MapData";
-import type { LanguageCode } from "../core/Script";
-import { written, type ScriptKey } from "../core/ScriptChoice";
-import { hearingTrouble, parseVoice, VOICE_KEY, voiceOn, type NpcVoice } from "../speech/core/Speaking";
+import { chooseLanguage, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
+import { lemmaReading, romaji } from "../core/Japanese";
+import { LANGUAGE_NAMES, type LanguageCode } from "../core/Languages";
+import type { EraKey, RegionKey } from "../core/MapData";
+import { langOf, langOfTyped, plainName, spaced, written, writtenName, isWord, type Word, type Writing, type Written } from "../core/Writing";
+import { hearingTrouble, parseVoice, VOICE_KEY, voiceOn, type NpcVoice, type Said } from "../speech/core/Speaking";
+import { drawWritten, runNodes } from "./drawWritten";
 
 /** What speaks NPC lines aloud (speech/WorldVoice). */
 export interface PanelVoice {
   canSpeak(code: LanguageCode): boolean;
-  speak(text: string, code: LanguageCode, voice: NpcVoice | null, options?: { slow?: boolean }): Promise<void>;
+  speak(said: Said, voice: NpcVoice | null, options?: { slow?: boolean; onWait?: (waiting: boolean) => void }): Promise<void>;
   stop(): void;
 }
 
@@ -28,8 +27,8 @@ export interface Npc {
   readonly id: string;
   readonly x: number;
   readonly z: number;
-  /** Their name in each of the era's languages (canonical text). */
-  readonly names: Readonly<Partial<Record<LanguageCode, string>>>;
+  /** Their name in each language they speak (canonical text), and a Japanese one's reading (ja-Hira). */
+  readonly names: Readonly<Record<string, string>>;
   /** How they sound (Pali::Persona#voice). */
   readonly voice: NpcVoice | null;
 }
@@ -39,28 +38,44 @@ export function npcOf(json: unknown): Npc | null {
   if (typeof json !== "object" || json === null) return null;
   const u = json as Partial<MapUsable> & Record<string, unknown>;
   if (u.kind !== "npc" || typeof u.npc !== "string" || !Number.isInteger(u.x) || !Number.isInteger(u.z)) return null;
-  const names: Partial<Record<LanguageCode, string>> = {};
+  const names: Record<string, string> = {};
   if (typeof u.names === "object" && u.names !== null) {
-    for (const [code, name] of Object.entries(u.names)) if (typeof name === "string") names[code as LanguageCode] = name;
+    for (const [code, name] of Object.entries(u.names)) if (typeof name === "string") names[code] = name;
   }
   return { id: u.npc, x: u.x as number, z: u.z as number, names, voice: parseVoice(u.voice) };
+}
+
+/** Someone's name in a language they speak, or in Pali, which everyone does; and which of the two. */
+export function nameIn(npc: Npc, code: LanguageCode): { name: Word; code: LanguageCode } {
+  const own = npc.names[code];
+  if (own === undefined) return { name: { text: npc.names.pi ?? npc.id }, code: "pi" };
+  return { name: { text: own, reading: code === "ja" ? (npc.names["ja-Hira"] ?? null) : null }, code };
+}
+
+/** Where a conversation is, and the languages spoken there (Pali::Region), first the one chosen unless the player picks the other. */
+export interface Setting {
+  readonly era: EraKey;
+  readonly region: RegionKey;
+  readonly languages: readonly LanguageCode[];
 }
 
 const MAX_MESSAGE = 300; // Pali::TalkConfig max_message
 /** Whether what push-to-talk hears is said at once ("now") or put in the box to check (anything else), per browser. */
 const SEND_KEY = "pali.voice.send";
 const QUIET_MS = 1000;
+/** A voice quicker than this isn't worth saying it's coming. */
+const WAIT_MS = 400;
 
 /**
  * Talking with an NPC (plans/2026-12-24-pali-first-pass.md, phase 5): a
  * native modal dialog, like signs, beside the world. Its header names the
- * NPC in the chosen language and script, with the era's two languages as a
- * radio group (remembered per browser per era). The conversation is a
+ * NPC in the chosen language and script, with the two languages spoken here as a
+ * radio group (remembered per browser per era, and per country). The conversation is a
  * role=log of finished lines; a reply streams in word by word below it (not
  * live: the finished line is read once), with "… is speaking" in the
  * dialog's own status region (the page's announcer is inert behind a modal).
- * Every NPC word is a button opening its gloss (word, dictionary form,
- * meaning, grammar) in a popover. Escape closes the gloss, then the dialog,
+ * Every NPC word is a button opening its gloss (word, a Japanese word's
+ * reading and rōmaji, dictionary form, meaning, grammar) in a popover. Escape closes the gloss, then the dialog,
  * and focus goes back to the world.
  *
  * Voice (phase 7), never required: NPC replies are spoken as they finish
@@ -87,6 +102,8 @@ export class ConversationPanel {
   private readonly voiceSwitch: HTMLButtonElement;
   private readonly mic: HTMLButtonElement;
   private glossFor: HTMLButtonElement | null = null;
+  /** What each word button says, for its gloss. */
+  private readonly words = new WeakMap<HTMLButtonElement, { token: Token; code: LanguageCode }>();
   private readonly review: HTMLInputElement;
   private speaking: boolean;
   private hearing = false;
@@ -94,6 +111,9 @@ export class ConversationPanel {
   private lines: Line[] = [];
   private streaming: Token[] = [];
   private pending = false;
+  /** The line whose voice is being made, once that has taken a moment. */
+  private awaiting: number | null = null;
+  private spoken = 0;
   private language: LanguageCode;
   /** A reply's words, then the reply (npc_reply), go here too: the world turns the NPC and plays its gesture. */
   onReply: (npc: string, line: Line) => void = () => {};
@@ -101,15 +121,15 @@ export class ConversationPanel {
 
   constructor(
     host: HTMLElement,
-    private readonly era: EraKey,
+    private readonly setting: Setting,
     private readonly assetsUrl: string,
-    private script: ScriptKey,
+    private writing: Writing,
     private readonly perform: (action: string, data: Record<string, unknown>) => void,
     private readonly voice: PanelVoice | null = null,
     private readonly ears: PanelEars | null = null,
     private readonly storage: Storage | null = safeStorage(),
   ) {
-    this.language = chooseLanguage(this.read(languageStorageKey(era)), era);
+    this.language = chooseLanguage(this.read(this.languageKey), setting.languages);
     this.speaking = voiceOn(this.read(VOICE_KEY));
 
     this.dialog = el("dialog", "pl-talk");
@@ -142,7 +162,7 @@ export class ConversationPanel {
     const legend = el("legend", "mt-sr-only");
     legend.textContent = "Speak in";
     this.languages.append(legend);
-    for (const code of ERA_LANGUAGES[era]) {
+    for (const code of setting.languages) {
       const label = el("label", "pl-talk__language");
       const radio = el("input");
       radio.type = "radio";
@@ -243,9 +263,13 @@ export class ConversationPanel {
     this.perform("talk", { x: npc.x, z: npc.z });
   }
 
-  /** The script switch changed: redraws names and words. */
-  setScript(script: ScriptKey): void {
-    this.script = script;
+  private get languageKey(): string {
+    return languageStorageKey(this.setting.era, this.setting.region);
+  }
+
+  /** The script switch changed, or how much Japanese they read: redraws names and words. */
+  setWriting(writing: Writing): void {
+    this.writing = writing;
     if (!this.npc) return;
     this.renderHeader();
     this.log.replaceChildren(...this.lines.map((line) => this.lineItem(line)));
@@ -253,9 +277,9 @@ export class ConversationPanel {
   }
 
   /** The NPC's name in a language (or the conversation's), in the chosen script. */
-  nameOf(npc: Npc, code: LanguageCode = this.language): { text: string; lang: string } {
-    const name = npc.names[code] ?? npc.names.pi ?? npc.id;
-    return shown(name, npc.names[code] ? code : "pi", this.script);
+  nameOf(npc: Npc, code: LanguageCode = this.language): Written {
+    const named = nameIn(npc, code);
+    return writtenName(named.name, named.code, this.writing);
   }
 
   /** Handles the map channel's conversation messages; false for anything else. */
@@ -371,7 +395,34 @@ export class ConversationPanel {
   private speak(line: Line, { slow = false } = {}): void {
     if (!this.voice || !this.npc || line.text === "" || !this.voice.canSpeak(line.language)) return;
     this.dialog.dataset.spoken = String(line.id ?? "");
-    void this.voice.speak(line.text, line.language, this.npc.voice, { slow });
+    let timer = 0;
+    const turn = ++this.spoken; // an older line's end doesn't concern a newer one
+    const onWait = (waiting: boolean) => {
+      window.clearTimeout(timer);
+      if (waiting) timer = window.setTimeout(() => turn === this.spoken && this.awaitVoice(line.id), WAIT_MS);
+      else if (turn === this.spoken) this.awaitVoice(null);
+    };
+    this.awaitVoice(null);
+    void this.voice.speak({ text: line.text, code: line.language, tokens: line.tokens }, this.npc.voice, { slow, onWait });
+  }
+
+  /** Shows that line +id+'s voice is on its way (its words are already there), or that none is. */
+  private awaitVoice(id: number | null): void {
+    const about = `${this.plainName()} is about to speak…`;
+    if (id !== null && this.status.textContent === "") this.say(about);
+    else if (id === null && this.awaiting !== null && this.status.textContent === about) this.say("");
+    this.awaiting = id;
+    this.log.querySelector("[data-testid=voice-coming]")?.remove();
+    const button = id === null ? null : this.log.querySelector(`.pl-talk__replay[data-line="${id}"]`);
+    button?.after(" ", this.dots("voice-coming"));
+    if (button && button.closest("p, li") === this.log.lastElementChild) this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  private dots(testid: string): HTMLElement {
+    const dots = el("span", "pl-talk__thinking");
+    dots.dataset.testid = testid;
+    dots.append(el("span"), el("span"), el("span"));
+    return dots;
   }
 
   private replay(button: HTMLButtonElement): void {
@@ -410,7 +461,7 @@ export class ConversationPanel {
     this.say("Hearing what you said…");
     try {
       const heard = await this.ears.hear(this.language, this.npc.id);
-      this.input.value = written(heard.canonical, this.language, this.script).text;
+      this.input.value = written({ text: heard.canonical }, this.language, this.writing).text;
       this.input.focus();
       if (this.review.checked) this.say("Heard. Check it, then Say.");
       else {
@@ -448,23 +499,17 @@ export class ConversationPanel {
   }
 
   private chooseLanguage(code: LanguageCode): void {
-    this.language = chooseLanguage(code, this.era);
-    try {
-      this.storage?.setItem(languageStorageKey(this.era), this.language);
-    } catch {
-      // Storage refused (private browsing): it still applies to this page.
-    }
+    this.language = chooseLanguage(code, this.setting.languages);
+    this.write(this.languageKey, this.language);
     this.renderHeader();
   }
 
   private renderHeader(): void {
     if (!this.npc) return;
-    const name = this.nameOf(this.npc);
-    this.title.textContent = name.text;
-    this.title.lang = name.lang;
+    drawWritten(this.title, this.nameOf(this.npc));
     for (const radio of this.languages.querySelectorAll<HTMLInputElement>("input")) radio.checked = radio.value === this.language;
     this.inputLabel.textContent = `Your reply, in ${LANGUAGE_NAMES[this.language]}`;
-    this.input.lang = this.language === "hi" || this.script === "deva" ? `${this.language}-Deva` : `${this.language}-Latn`;
+    this.input.lang = this.language === "hi" ? "hi-Deva" : langOf(this.language, this.writing);
   }
 
   /** One line of the log: who, what (NPC words as gloss buttons), and what they did. */
@@ -472,15 +517,13 @@ export class ConversationPanel {
     const li = el("p", `pl-talk__line pl-talk__line--${line.speaker}`);
     const who = el("span", "pl-talk__who");
     if (line.speaker === "npc" && this.npc) {
-      const name = this.nameOf(this.npc, line.language);
-      who.textContent = name.text;
-      who.lang = name.lang;
+      drawWritten(who, this.nameOf(this.npc, line.language));
     } else who.textContent = "You";
     const said = el("span", "pl-talk__said");
     if (line.speaker === "npc" && line.tokens.length > 0) this.fillWords(said, line.tokens, line.language);
     else {
       said.textContent = line.text;
-      said.lang = /[\u0900-\u097F]/u.test(line.text) ? `${line.language}-Deva` : `${line.language}-Latn`;
+      said.lang = langOfTyped(line.text, line.language, this.writing);
     }
     li.append(who, ": ", said);
     if (line.gesture) {
@@ -501,26 +544,22 @@ export class ConversationPanel {
   }
 
   private fillWords(into: HTMLElement, tokens: readonly Token[], code: LanguageCode): void {
-    const lang = shown("", code, this.script).lang;
-    into.lang = lang;
-    const spaces = spaced(tokens.map((t) => t.text));
+    into.lang = langOf(code, this.writing);
+    const spaces = spaced(tokens.map((t) => t.text), code, this.writing);
     tokens.forEach((token, i) => {
       if (spaces[i]) into.append(" ");
-      const text = shown(token.text, code, this.script).text;
+      const nodes = runNodes(written(token, code, this.writing).runs);
       if (!isWord(token.text) || !token.gloss) {
-        into.append(text);
+        into.append(...nodes);
         return;
       }
       const word = el("button", "pl-word");
       word.type = "button";
-      word.textContent = text;
+      word.append(...nodes);
       word.setAttribute("aria-haspopup", "dialog");
       word.setAttribute("aria-expanded", "false");
       word.setAttribute("aria-controls", "pl-gloss");
-      word.dataset.lemma = token.lemma ?? "";
-      word.dataset.gloss = token.gloss;
-      word.dataset.grammar = token.grammar ?? "";
-      word.dataset.code = code;
+      this.words.set(word, { token, code });
       into.append(word);
     });
   }
@@ -531,49 +570,49 @@ export class ConversationPanel {
     this.typing.replaceChildren();
     if (!this.pending || !this.npc) return;
     const who = el("span", "pl-talk__who");
-    const name = this.nameOf(this.npc);
-    who.textContent = name.text;
-    who.lang = name.lang;
+    drawWritten(who, this.nameOf(this.npc));
     if (this.streaming.length === 0) {
-      const dots = el("span", "pl-talk__thinking");
-      dots.dataset.testid = "thinking";
-      dots.append(el("span"), el("span"), el("span"));
-      this.typing.append(who, " ", dots);
+      this.typing.append(who, " ", this.dots("thinking"));
       return;
     }
     const said = el("span", "pl-talk__said");
-    const spaces = spaced(this.streaming.map((t) => t.text));
-    said.lang = name.lang;
-    said.textContent = this.streaming.map((t, i) => `${spaces[i] ? " " : ""}${shown(t.text, this.language, this.script).text}`).join("");
+    const spaces = spaced(this.streaming.map((t) => t.text), this.language, this.writing);
+    said.lang = langOf(this.language, this.writing);
+    this.streaming.forEach((t, i) => said.append(spaces[i] ? " " : "", ...runNodes(written(t, this.language, this.writing).runs)));
     this.typing.append(who, " ", said, el("span", "pl-talk__cursor"));
   }
 
   private showGloss(word: HTMLButtonElement): void {
     if (this.glossFor === word && this.gloss.matches(":popover-open")) return this.gloss.hidePopover();
-    const code = word.dataset.code as LanguageCode;
+    const said = this.words.get(word);
+    if (!said) return;
+    const { token, code } = said;
     const heading = el("p", "pl-gloss__word");
     heading.id = "pl-gloss-word";
-    heading.textContent = word.textContent;
-    heading.lang = word.closest<HTMLElement>("[lang]")?.lang ?? "";
+    drawWritten(heading, written(token, code, this.writing));
     const list = el("dl", "pl-gloss__facts");
-    const fact = (term: string, value: string, lang?: string) => {
+    const fact = (term: string, value: string | Written | null) => {
       if (!value) return;
       const dt = el("dt");
       dt.textContent = term;
       const dd = el("dd");
-      dd.textContent = value;
-      if (lang) dd.lang = lang;
+      if (typeof value === "string") dd.textContent = value;
+      else drawWritten(dd, value);
       list.append(dt, dd);
     };
-    if (word.dataset.lemma) {
-      const lemma = shown(word.dataset.lemma, code, this.script);
-      fact("Dictionary form", lemma.text, lemma.lang);
+    if (token.reading) {
+      fact("Reading", { runs: [{ text: token.reading, ruby: null }], text: token.reading, lang: "ja" });
+      if (this.writing.ja !== "latn") fact("Rōmaji", { runs: [{ text: romaji(token.reading, token.grammar), ruby: null }], text: "", lang: "ja-Latn" });
     }
-    fact("Meaning", word.dataset.gloss ?? "");
-    fact("Grammar", word.dataset.grammar ?? "");
+    if (token.lemma) {
+      const reading = code === "ja" ? lemmaReading(token.lemma, token.text, token.reading) : null;
+      fact("Dictionary form", written({ text: token.lemma, reading, lemma: token.lemma }, code, this.writing));
+    }
+    fact("Meaning", token.gloss);
+    fact("Grammar", token.grammar);
     this.gloss.replaceChildren(heading, list);
 
-    if (this.glossFor !== word && word.dataset.lemma) this.perform("glossed", { language: code, lemma: word.dataset.lemma }); // the learner model
+    if (this.glossFor !== word && token.lemma) this.perform("glossed", { language: code, lemma: token.lemma }); // the learner model
     this.glossFor?.setAttribute("aria-expanded", "false");
     this.glossFor = word;
     word.setAttribute("aria-expanded", "true");
@@ -595,8 +634,8 @@ export class ConversationPanel {
   /** The NPC's name for English sentences: in Latin letters, which every screen reader voice can read. */
   private plainName(): string {
     if (!this.npc) return "";
-    const code = this.npc.names[this.language] ? this.language : "pi";
-    return shown(this.npc.names[code] ?? this.npc.id, code, "latn").text;
+    const { name, code } = nameIn(this.npc, this.language);
+    return plainName(name, code);
   }
 
   /** Opening a conversation or loading its lines shouldn't read them all out. */

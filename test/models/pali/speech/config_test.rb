@@ -3,11 +3,23 @@ require "test_helper"
 class Pali::Speech::ConfigTest < ActiveSupport::TestCase
   test "the browser engines, with the files each needs" do
     config = Pali::Speech::Config.current
-    assert_equal %w[ kitten-nano kitten-pico kitten-mini kokoro piper browser-voice ], config.browser.map(&:id)
+    assert_equal %w[ kitten-nano kitten-pico kitten-mini kokoro piper piper-fr browser-voice ], config.browser.map(&:id)
     piper = config.browser.find { it.id == "piper" }
     assert piper.lab_only
     assert_includes piper.files, "hi_IN-pratham-medium.onnx.json"
+    assert_equal %w[ kitten_tts_2_mini_int4.onnx voices_hi.npz voices_fr.npz voices_ja.npz vocab.json config.json ], config.browser.find { it.id == "kitten-mini" }.files
     assert_equal [], config.browser.last.files # the device's voices need none
+  end
+
+  test "players may choose among the engines that say what they're like, and Pico has a voice for everyone it can speak for" do
+    config = Pali::Speech::Config.current
+    assert_equal %w[ kitten-pico kitten-mini browser-voice ], config.browser.select(&:about).map(&:id)
+    assert_includes config.offered.map(&:id), "browser-voice" # nothing to install
+    stand_ins = Rails.application.config_for("pali/speech").dig(:browser, :"kitten-pico", :stand_ins).stringify_keys
+    pico = %w[ priya arjun amelie lea theo baptiste ]
+    assert_empty stand_ins.values - pico
+    cast = Pali::Persona.all.reject { it.region.key == "japan" }.flat_map { [ it.voice["name"], it.voice["pali"] ] }.compact
+    assert_empty cast.uniq - pico - stand_ins.keys
   end
 
   test "an engine is installed when all its files are there" do

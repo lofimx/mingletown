@@ -114,7 +114,11 @@ module Pali::Script
 
   # What a learner typed (IAST, Velthuis ASCII or Devanagari), as canonical
   # Latin; Hindi typed in Latin gets each word's final inherent a back.
+  # French is only NFC, Japanese has its widths folded: neither's words change.
   def normalise(typed, language)
+    return Pali::Japanese.normalise(typed) if language.japanese?
+    return typed.unicode_normalize(:nfc) unless language.indic?
+
     return to_latin(typed, language) if typed.match?(/[\u0900-\u097F]/)
 
     text = typed.unicode_normalize(:nfc).downcase

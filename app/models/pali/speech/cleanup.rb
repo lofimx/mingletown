@@ -16,7 +16,7 @@ module Pali::Speech::Cleanup
   module_function
 
   def messages(language:, heard:, expected: nil, known: [])
-    script = language.latin? ? "IAST" : "Devanagari"
+    script = language.script_name
     system = <<~PROMPT.strip
       A speech recogniser transcribed a learner of #{language.name} speaking to a character in a language-learning game. Recognisers don't know #{language.name} well: they write it in the wrong script, split or join words, and hear similar-sounding words. Rewrite the transcript as what the learner most likely said, in #{language.name} in #{script}.
 

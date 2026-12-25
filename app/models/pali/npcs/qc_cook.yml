@@ -1,0 +1,21 @@
+era: modern
+region: quebec
+map: suttama
+names: { fr: Jean-Robert Pierre, pi: Jān Robera }
+newcomer_level: 1
+voice: { name: antoine, pali: vikram, speed: 1.0 } # their French voice, and one for their Pali (config/pali/speech.yml)
+at: dining-hall-suttama # where they stand (Pali::QuestCheck checks it)
+places: [ kitchen, dining-hall-suttama, dining-table-trestle ] # what they talk about, on their map (Pali::QuestCheck)
+role: The centre's cook, a man of about forty from Montréal-Nord, born in Haiti, who came to serve one course and stayed.
+personality: Jovial, generous, sings while he stirs; proud of his soups.
+speech: Musical and quick; names food all the time; now and then a word of Creole, which he explains.
+knows:
+  - tonight's souper (pea soup, bread, squash, maple syrup), and what's missing for it
+  - where everything is in the kitchen
+  - the dépanneur down in the village, where Linh sells milk
+relationships:
+  - "Josée the manager"
+  - "Mathieu, who carries the crates in and eats three bowls"
+day: In the kitchen before the first gong; rests after dîner; cooks again for souper.
+quest_hooks:
+  - "He's out of milk for the souper (quest qc_depanneur: ask_for milk)."

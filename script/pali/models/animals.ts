@@ -1,5 +1,5 @@
 // Pali's animals as rigs of rigid parts (pure): Kāḷī the black goat, a
-// zebu cow, a village dog and a house crow. Each faces +z like Kenney's
+// zebu cow, a village dog, a house crow and a hen. Each faces +z like Kenney's
 // characters, its feet on y = 0, with idle, walk and graze clips.
 import { animalClips, birdClips, type Clip } from "./clips.ts";
 import { box, hull, move, prism, turnX, turnY, turnZ, type Part } from "./geometry.ts";
@@ -159,4 +159,30 @@ export function crow(): Animal {
   return { rig, clips: birdClips({ body: "body", head: "head", legs: ["leg-left", "leg-right"], bodyY }) };
 }
 
-export const ANIMALS: Readonly<Record<string, () => Animal>> = { goat, cow, ox, dog, crow };
+/** A hen: russet, round, with a red comb, pecking about. */
+export function hen(): Animal {
+  const body: Part[] = [
+    move(box(0.17, 0.16, 0.24, "hen-red", 0.05), 0, 0, 0),
+    ...[-1, 1].map((s) => move(box(0.025, 0.1, 0.17, "goat-brown", 0.01), s * 0.09, 0.03, -0.01)), // wings
+    ...[-0.03, 0, 0.03].map((x) => move(turnX(box(0.025, 0.14, 0.04, "goat-black", 0.008), -0.5), x, 0.1, -0.1)), // tail
+  ];
+  const head: Part[] = [
+    move(box(0.08, 0.15, 0.08, "hen-red", 0.02), 0, -0.02, 0),
+    move(box(0.02, 0.045, 0.07, "flag-red", 0.006), 0, 0.125, 0), // comb
+    move(box(0.025, 0.04, 0.02, "flag-red", 0.006), 0, 0.03, 0.05), // wattle
+    move(hull([[-0.018, 0, 0], [0.018, 0, 0], [0, 0.022, 0], [0, 0.006, 0.05]], "horn"), 0, 0.075, 0.038),
+    ...eyes(0.055, 0.095, 0.038, 0.016),
+  ];
+  const leg = (name: string, x: number): RigNode => ({
+    name, at: [x, 0, 0],
+    parts: [move(box(0.016, 0.09, 0.016, "horn", 0), 0, -0.09, 0), move(box(0.05, 0.01, 0.06, "horn", 0), 0, -0.094, 0.012)],
+  });
+  const bodyY = 0.094;
+  const rig: RigNode = {
+    name: "hen", parts: [],
+    children: [{ name: "body", at: [0, bodyY, 0], parts: body, children: [leg("leg-left", 0.04), leg("leg-right", -0.04), { name: "head", at: [0, 0.13, 0.11], parts: head }] }],
+  };
+  return { rig, clips: birdClips({ body: "body", head: "head", legs: ["leg-left", "leg-right"], bodyY }) };
+}
+
+export const ANIMALS: Readonly<Record<string, () => Animal>> = { goat, cow, ox, dog, crow, hen };

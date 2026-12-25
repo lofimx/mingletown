@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../../test/fixtures/files/pali/phoneme_pairs.json";
 import { Phonemes } from "./Phonemes";
-import type { LanguageCode } from "./Script";
+import type { IndicCode } from "./Languages";
 
 describe("Phonemes", () => {
   for (const [code, list] of Object.entries(fixture.pairs as unknown as Record<string, [string, string][]>)) {
     it.each(list)(`${code}: %s is said %s`, (text, ipa) => {
-      expect(Phonemes.ipa(text, code as LanguageCode)).toBe(ipa);
+      expect(Phonemes.ipa(text, code as IndicCode)).toBe(ipa);
     });
   }
 
@@ -33,7 +33,7 @@ describe("Phonemes", () => {
   });
 
   describe("stress (optional; Pali and Sanskrit)", () => {
-    const stressed = (text: string, code: LanguageCode = "pi") => Phonemes.ipa(text, code, { stress: true });
+    const stressed = (text: string, code: IndicCode = "pi") => Phonemes.ipa(text, code, { stress: true });
 
     it("falls on a heavy penult: a long vowel, or one closed by a cluster or ṃ", () => {
       expect(stressed("nibbāna")).toBe("nɪbbˈaːnə");

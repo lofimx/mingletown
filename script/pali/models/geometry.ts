@@ -252,6 +252,12 @@ export function bounds(parts: readonly Part[]): [Vec3, Vec3] {
 
 // Helpers for building objects.
 
+/** The parts lifted so the lowest just touches the ground (a leaning beam's corner dips below its end). */
+export function standing(parts: Part[]): Part[] {
+  const lowest = bounds(parts)[0][1];
+  return parts.map((p) => move(p, 0, -lowest, 0));
+}
+
 /** n copies of a part round a circle of radius r, each turned to face outwards. */
 export function around(n: number, r: number, make: (i: number) => Part, phase = 0): Part[] {
   return Array.from({ length: n }, (_, i) => {

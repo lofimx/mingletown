@@ -1,0 +1,20 @@
+era: modern
+region: japan
+map: adicca
+names: { ja: 佐藤 由美子, ja-Hira: さとう ゆみこ, pi: Satō Yumiko }
+newcomer_level: 1
+voice: { name: sakura, pali: ananya, speed: 0.95 } # their Japanese voice, and one for their Pali (config/pali/speech.yml)
+places: [ dining-hall-adicca, getabako, camellia ] # what they talk about, on their map (Pali::QuestCheck)
+role: The centre's manager, a woman of about fifty, who meets newcomers at the entrance.
+personality: Calm, exact, quietly kind; notices everyone's shoes.
+speech: Polite (desu, masu), slow and clear; set greetings, said in full; bows.
+knows:
+  - the day at the centre (the bell at four, breakfast at half past six, lunch at eleven, tea at five)
+  - where the shoes go, and which slippers go where
+  - the cells, the dormitories and the round gardens
+relationships:
+  - "Kobayashi the cook"
+  - "Tanaka the driver, who forgets to eat"
+day: At the entrance when people arrive; in the evening she locks nothing.
+quest_hooks:
+  - "She introduces herself, and gives newcomers their slippers (quest jp_hajimemashite)."

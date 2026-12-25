@@ -12,15 +12,31 @@ class Pali::CatalogueTest < ActiveSupport::TestCase
     end
   end
 
-  test "every model drawn has its word in each language of its eras, in canonical Latin letters" do
+  test "every model drawn has its word in each language spoken where it's found, as that language is written" do
     Pali::Catalogue.models.each_value.select(&:drawn?).each do |m|
-      codes = m.eras.flat_map { Pali::Era.fetch(it).language_codes }.uniq.sort
-      assert_equal codes, m.words.keys.sort, m.key
-      m.words.each do |code, word|
-        language = Pali::Language.fetch(code)
-        assert_equal word, Pali::Script.to_latin(Pali::Script.to_devanagari(word, language), language), "#{m.key} (#{code}): #{word}"
-      end
+      assert_words m.key, m.words, m.languages
     end
+  end
+
+  test "every item has its word in every language" do
+    Pali::Catalogue.items.each_value { assert_words it.key, it.words, Pali::Language.all }
+  end
+
+  # +words+: one in each of +languages+ (and the reading of a Japanese one); French may differ by country.
+  def assert_words(key, words, languages)
+    codes = languages.flat_map { it.japanese? ? [ it.code, "ja-Hira" ] : [ it.code ] }
+    assert_equal codes.sort, (words.keys - %w[ fr-CA fr-FR ]).sort, key
+    assert Pali::Japanese.kana?(words["ja-Hira"]), key if words.key?("ja-Hira")
+    languages.select(&:indic?).each do |language|
+      word = words[language.code]
+      assert_equal word, Pali::Script.to_latin(Pali::Script.to_devanagari(word, language), language), "#{key} (#{language.code}): #{word}"
+    end
+  end
+
+  test "a word as it's said in a country, where that differs" do
+    words = { "fr" => "rocher", "fr-CA" => "roche", "pi" => "pāsāṇa" }
+    say = ->(code, region) { Pali::Catalogue.word(words, Pali::Language.fetch(code), Pali::Region.fetch(region)) }
+    assert_equal %w[ roche rocher pāsāṇa ], [ say.("fr", "quebec"), say.("fr", "france"), say.("pi", "quebec") ]
   end
 
   test "ground, blocking and uses" do

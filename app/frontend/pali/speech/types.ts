@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../core/Script";
+import type { LanguageCode } from "../core/Languages";
 import type { EngineInfo, Feed } from "./core/Registry";
 
 export interface Voice {
@@ -9,6 +9,10 @@ export interface Voice {
 /** One line to say, in every form an engine might take. */
 export interface SpeakRequest {
   language: LanguageCode;
+  /** Whose device voices to prefer: fr-CA, hi-IN. */
+  locale: string;
+  /** Canonical text; the two below are Pali, Sanskrit and Hindi's. */
+  text: string;
   latin: string;
   devanagari: string;
   phonemes: string;
@@ -30,6 +34,14 @@ export interface TtsEngine {
   info: EngineInfo;
   voices(language: LanguageCode): Promise<Voice[]>;
   speak(request: SpeakRequest): Promise<Speech>;
+  /** Never mind what was asked for: it rejects with Cancelled as soon as it can. */
+  cancel?(): void;
+}
+
+export class Cancelled extends Error {
+  constructor() {
+    super("cancelled");
+  }
 }
 
 /** Fetches a model file's bytes. */
@@ -47,4 +59,4 @@ export interface Ort {
   Tensor: new (type: string, data: unknown, dims: readonly number[]) => unknown;
 }
 
-export const textFor = (r: SpeakRequest) => (r.feed === "devanagari" ? r.devanagari : r.feed === "latin" ? r.latin : r.phonemes);
+export const textFor = (r: SpeakRequest) => ({ devanagari: r.devanagari, latin: r.latin, text: r.text, phonemes: r.phonemes })[r.feed];

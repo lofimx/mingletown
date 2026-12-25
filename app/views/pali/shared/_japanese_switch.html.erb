@@ -1,0 +1,6 @@
+<%# Japanese as it's written (for the player's level), or in rōmaji, per browser (pali/ui/ScriptSwitch; localStorage pali.script.ja). %>
+<fieldset class="pl-script-switch" data-script-switch="ja" <%= tag.attributes("aria-describedby": local_assigns[:hint]) %>>
+  <legend><%= pl_icon(:script) if local_assigns[:icon] %><span>Script: Japanese</span></legend>
+  <label><input type="radio" name="<%= name %>" value="jpan" checked> <span>Japanese: <span lang="ja">日本語</span></span></label>
+  <label><input type="radio" name="<%= name %>" value="latn"> <span>Rōmaji: <span lang="ja-Latn">Nihongo</span></span></label>
+</fieldset>

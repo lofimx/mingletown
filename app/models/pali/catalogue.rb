@@ -1,8 +1,9 @@
 module Pali
   # Pali's models: each one's name, whether it's ground, whether it blocks
-  # walking, what the action button does with it, which eras it belongs to
-  # (no anachronism within an era), and its word in each of its eras'
-  # languages; for a hall, its size; what the action button calls using it
+  # walking, what the action button does with it, which eras and regions it
+  # belongs to (no anachronism within an era, and nothing out of its country;
+  # India where no region is given), and its word in each language spoken
+  # there; for a hall, its size; what the action button calls using it
   # (verb) and which way you face sitting on it (sit). Also the characters
   # players choose, and the items they carry. Shared with the client,
   # which draws each model from public/pali/assets/<key>.glb
@@ -12,8 +13,17 @@ module Pali
     ASSETS = Rails.root.join("public/pali/assets")
     UNDRAWN = %w[ block npc ].freeze
 
-    Model = Data.define(:key, :name, :ground, :blocks, :use, :eras, :words, :hall, :verb, :sit) do
+    Model = Data.define(:key, :name, :ground, :blocks, :use, :eras, :regions, :words, :hall, :verb, :sit) do
       def in?(era) = eras.include?(era.key)
+
+      def from?(region) = regions.include?(region.key)
+
+      def word(language, region = nil) = Catalogue.word(words, language, region)
+
+      # Every language spoken where and when it's found.
+      def languages
+        regions.product(eras).flat_map { |region, era| Region.fetch(region).languages(Era.fetch(era)) }.uniq
+      end
 
       # A building walked into: [w, d] cells round its anchor (before rot),
       # walls on its edge cells, a door in the middle of its front.
@@ -24,20 +34,21 @@ module Pali
       def drawn? = !UNDRAWN.include?(key)
     end
 
-    # Something a player carries: its English name, its model (and picture,
+    # Something a player carries: its English name (and phrase, where "a
+    # <name>" won't do: "two baguettes"), its model (and picture,
     # items/<key>.png), its word in each language, how an NPC sees it
     # carried in each era, whether it follows you (an animal on a rope),
     # what taking it is called (verb), and whether it's a quest item (only
     # taken while a quest wants it: Pali::Taking).
-    Item = Data.define(:key, :name, :model, :words, :carried, :follows, :verb, :quest) do
-      def word(language) = words[language.code]
+    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest) do
+      def word(language, region = nil) = Catalogue.word(words, language, region)
 
       def carried_in(era) = carried.fetch(era.key)
 
       def picture = "items/#{key}.png"
 
       # For the client: what the bag and notes show.
-      def as_wire = { key:, name:, words:, model:, picture:, follows:, verb: }
+      def as_wire = { key:, name:, phrase:, words:, model:, picture:, follows:, verb: }.compact
     end
 
     def self.models = load.fetch(:models)
@@ -51,17 +62,23 @@ module Pali
 
     def self.item(key) = items[key.to_s]
 
+    # A word in +language+, as +region+ says it where that differs (words may
+    # hold "fr-CA" or "fr-FR" beside "fr"; "ja-Hira" is the Japanese word's reading).
+    def self.word(words, language, region = nil)
+      (region && words[region.locale_of(language)]) || words[language.code]
+    end
+
     def self.load
       @load = nil if Rails.env.development?
       @load ||= begin
         json = JSON.parse(FILE.read)
         models = json.fetch("models").to_h do |key, m|
           [ key, Model.new(key: key, name: m.fetch("name"), ground: m["ground"] == true, blocks: m["blocks"] != false,
-                           use: m["use"], eras: m.fetch("eras"), words: m.fetch("words", {}).freeze, hall: m["hall"]&.freeze,
+                           use: m["use"], eras: m.fetch("eras"), regions: m.fetch("regions", [ Region::DEFAULT ]), words: m.fetch("words", {}).freeze, hall: m["hall"]&.freeze,
                            verb: m["verb"], sit: m["sit"]) ]
         end
         items = json.fetch("items").to_h do |key, i|
-          [ key, Item.new(key:, name: i.fetch("name"), model: i.fetch("model"), words: i.fetch("words").freeze, carried: i.fetch("carried").freeze,
+          [ key, Item.new(key:, name: i.fetch("name"), phrase: i["phrase"], model: i.fetch("model"), words: i.fetch("words").freeze, carried: i.fetch("carried").freeze,
                           follows: i["follows"] == true, verb: i.fetch("verb", "take"), quest: i["quest"] == true) ]
         end
         { models: models.freeze, items: items.freeze, characters: json.fetch("characters").freeze }

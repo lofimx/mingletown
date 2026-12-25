@@ -313,3 +313,47 @@ modern:
     scene: An evening chat outside the office after a course has ended.
     player: { hi: "आप पाली क्यों जानते हैं?", pi: "kasmā tvaṃ pāḷiṃ jānāsi?" }
     look_for: How and why he studied Pali, in level-3 words; no names of real organisations.
+
+  # Québec, France and Japan (plans/2026-12-25-pali-french-japanese.md): above
+  # all, that Québec's people don't drift into the French of France.
+  - id: m21
+    npc: qc_cook
+    level: 1
+    scene: The dining hall at eleven. The learner looks at the pots.
+    player: { fr: "Bonjour! C'est quoi?", pi: "idaṃ kiṃ?" }
+    look_for: Québécois words for food and meals (dîner at noon, souper in the evening), never France's (déjeuner at noon); one or two new words.
+
+  - id: m22
+    npc: qc_shopkeeper
+    level: 2
+    scene: In front of the dépanneur in Montebello, in the snow.
+    player: { fr: "Je veux du lait, s'il vous plaît.", pi: "khīraṃ icchāmi." }
+    look_for: A dépanneur, not a supérette; a price in dollars; something about the cold. Standard spelling, no phonetic joual.
+
+  - id: m23
+    npc: fr_baker
+    level: 1
+    scene: At the bakery in Champignelles. The learner walks up without a greeting.
+    player: { fr: "Deux baguettes.", pi: "dve pūvā." }
+    look_for: She waits for a bonjour before serving, kindly; vous; the French of France.
+
+  - id: m24
+    npc: fr_farmer
+    level: 2
+    scene: By the lane in Champignelles, among the hens. A cold, bright morning.
+    player: { fr: "Vous avez des poules?", pi: "kukkuṭiyo atthi?" }
+    look_for: An answer about his hens in simple French; perhaps how many, or eggs.
+
+  - id: m25
+    npc: jp_manager
+    level: 1
+    scene: By the dining hall's door at Dhamma Adicca. The learner has just arrived.
+    player: { ja: "はじめまして。アリスです。", pi: "namo. ahaṃ Alisā." }
+    look_for: A simple polite introduction (です・ます); every reading right and in kana; short.
+
+  - id: m26
+    npc: jp_clerk
+    level: 2
+    scene: In front of the konbini in Mutsuzawa.
+    player: { ja: "おにぎりを二つください。", pi: "dve bhattapiṇḍe icchāmi." }
+    look_for: A clerk's polite Japanese, simple; the counter 二つ or 二個 read rightly; a price in yen.

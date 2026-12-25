@@ -1,0 +1,42 @@
+# Le pain (Dhamma Mahi and Champignelles): Karim needs two baguettes for the
+# déjeuner; Madame Roussel sells them, to those who say bonjour. The format
+# is goat.yml's.
+era: modern
+region: france
+name: Bread for lunch
+starts: [ fr_cook ]
+done: >-
+  The learner brought two baguettes from the boulangerie, still warm, in time for the déjeuner. Karim is
+  delighted; Madame Roussel thinks them very polite.
+steps:
+  - id: errand
+    npcs: [ fr_cook ]
+    at: dining-hall-mahi
+    events: [ step_done ]
+    tell: >-
+      There's no bread for the déjeuner. Ask the learner, simply, to fetch two baguettes (deux baguettes) from the
+      boulangerie in the village, along the lane, and remind them to say bonjour. Once they've understood
+      (they agree, or answer about the bread or the boulangerie), add the event step_done with quest
+      "fr_pain" and step "errand".
+    judge: The learner agreed to fetch the bread, or answered about the bread or the boulangerie, in any words.
+  - id: buy
+    npcs: [ fr_baker ]
+    gives: baguettes
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner may have come for bread. If they ask without having said bonjour, wait, look at them, and say only
+      « Bonjour… ? » until they say it back: you're teaching them, not cross. Once they've greeted you
+      and asked for bread, tell them the price (deux euros vingt; it's settled in words, no coins), hand
+      them two baguettes, and add the event give_item with item "baguettes".
+    judge: The learner greeted Madame Roussel (bonjour, or another greeting) before or while asking for bread, in any words.
+    meanwhile: >-
+      You're waiting for the bread. The learner said they'd get two baguettes: the boulangerie is in
+      Champignelles, along the lane to the west, by the church. They must say bonjour first!
+  - id: bring
+    npcs: [ fr_cook ]
+    at: dining-hall-mahi
+    takes: baguettes
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner has brought the baguettes, still warm! Smell them, thank the learner, invite them to the
+      déjeuner, and add the event step_done with quest "fr_pain" and step "bring".

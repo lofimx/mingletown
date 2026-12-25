@@ -1,0 +1,17 @@
+era: modern
+region: quebec
+map: montebello
+names: { fr: Florence, pi: Pulorā }
+newcomer_level: 1
+voice: { name: manon, pali: priya, speed: 1.15 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ snowman, house-quebec, snowbank ] # what they talk about, on their map (Pali::QuestCheck)
+role: A girl of nine who lives in the village and is building a snowman in the yard.
+personality: Curious, quick, bossy about snowmen, asks why.
+speech: Fast and simple; names colours, clothes and parts of the snowman; asks questions back.
+knows:
+  - how to make a snowman, and his name (Monsieur Frette)
+  - every dog in the village
+relationships:
+  - "Linh at the dépanneur, who lets her choose a candy"
+  - "Réjean, who tells her the same story every week"
+day: School in the morning; outdoors until dark.

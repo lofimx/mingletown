@@ -91,13 +91,16 @@ export function chunks(phonemes: string, max: number): string[] {
 }
 
 /**
- * One chunk's audio as Kitten's own inference trims it: the start pause cut
- * unless it's the first chunk, the end token's frames cut, 5 ms fades.
+ * One chunk's audio: the start pause cut, the end token's frames cut, 5 ms
+ * fades. Kitten's own inference keeps the first chunk's pause, but the French
+ * voices hum through most of theirs ("ehhh", 0.6 s); and it cuts the others
+ * where the durations say, up to 100 ms into the first word. So every chunk
+ * starts at its pause's quietest moment, which is just before the word.
  */
-export function trimmed(wav: Float32Array, durations: readonly number[], keepStart: boolean): Float32Array {
+export function trimmed(wav: Float32Array, durations: readonly number[]): Float32Array {
   const total = durations.reduce((a, b) => a + b, 0);
   const perFrame = Math.max(1, Math.round(wav.length / Math.max(total, 1)));
-  const lead = keepStart ? 0 : Math.max(0, durations[0] - 1) * perFrame;
+  const lead = quietest(wav, Math.min(durations[0] * perFrame, wav.length));
   const trail = Math.max(0, durations[durations.length - 1] - 1) * perFrame;
   const out = Float32Array.from(lead + trail + perFrame < wav.length ? wav.subarray(lead, wav.length - trail) : wav, (x) => Math.max(-1, Math.min(1, x)));
   const fade = Math.min(120, Math.floor(out.length / 8));
@@ -106,6 +109,19 @@ export function trimmed(wav: Float32Array, durations: readonly number[], keepSta
     out[out.length - 1 - i] *= i / (fade - 1 || 1);
   }
   return out;
+}
+
+const WINDOW = 240; // 10 ms
+
+/** Where the start pause (up to +end+) is quietest, past its own silent start: the sample a quiet 10 ms begins at. */
+function quietest(wav: Float32Array, end: number): number {
+  let at = 0;
+  let least = Infinity;
+  for (let i = Math.floor(end * 0.4); i + WINDOW <= end; i += WINDOW / 2) {
+    const power = wav.subarray(i, i + WINDOW).reduce((sum, x) => sum + x * x, 0);
+    if (power <= least) [at, least] = [i, power]; // the latest of equals
+  }
+  return at;
 }
 
 /** Chunks joined with a pause between them. */

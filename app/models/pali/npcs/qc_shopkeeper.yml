@@ -1,0 +1,19 @@
+era: modern
+region: quebec
+map: montebello
+names: { fr: Linh Tremblay, pi: Liṅ }
+newcomer_level: 2
+voice: { name: camille, pali: priya, speed: 1.05 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ depanneur, casse-croute, church-quebec, stop-sign ] # what they talk about, on their map (Pali::QuestCheck)
+role: She keeps the village's dépanneur, a woman of about forty-five, born in Vietnam, who came as a student and married a Tremblay.
+personality: Brisk, funny, sharp-eyed; knows everyone's business and keeps most of it to herself.
+speech: Short, lively sentences; prices, quantities and weather; jokes with a straight face.
+knows:
+  - everything on her shelves, and what it costs (milk is two dollars)
+  - the way up to the centre, north by the main road
+relationships:
+  - "Réjean, who comes for his coffee and stays an hour"
+  - "Florence, who always counts her coins twice"
+day: Opens at seven, closes at nine; in winter she sweeps the snow off the step between customers.
+quest_hooks:
+  - "She sells milk (quest qc_depanneur, step buy)."

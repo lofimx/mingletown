@@ -28,3 +28,15 @@ hi:
        सड़क, गाड़ी, बारिश, पहाड़, ध्यान, केंद्र, बड़ा, छोटा, सुंदर, बहुत, थोड़ा, कितना, सुबह, शाम ]
   3: [ रुपया, दाम, दूर, पास, बाज़ार, सब्ज़ी, खेत, फ़ोन, नियम, चुप, शांति, सेवा, दान, पगोडा, कमरा,
        पूछना, रखना, सोचना, समझना, मिलना, पुराना, नया, टूटना, बनाना, उठना ]
+fr:
+  1: [ je, tu, vous, il, elle, être, avoir, quoi, qui, où, ici, oui, non, bon, bonjour, merci, aller, voir, donner,
+       vouloir, eau, maison, un, deux, le, de, à, et, ne, pas ]
+  2: [ chemin, pourquoi, quand, savoir, faire, parler, manger, boire, lait, pain, froid, neige, poule, clé, chaise,
+       grand, petit, beau, rouge, bleu, "aujourd'hui", nous, avec, dans, sur ]
+  3: [ combien, prix, loin, gauche, droite, village, route, église, porte, chercher, perdre, trouver, silence, cours, demain ]
+ja:
+  1: [ 私, あなた, これ, それ, 何, 誰, どこ, ここ, はい, いいえ, です, ある, いる, 行く, 来る, 見る, 水, 家, 名前,
+       ありがとう, はじめまして, は, が, を, に, の, か ]
+  2: [ 道, なぜ, いつ, 今日, 知る, する, 話す, 食べる, 飲む, 牛乳, ご飯, おにぎり, 寒い, 大きい, 小さい, 赤い, 青い,
+       一つ, 二つ, ください, スリッパ, 靴 ]
+  3: [ いくら, 円, 遠い, 近い, 左, 右, 村, バス, 駅, 部屋, 庭, 静か, 探す, 待つ, 明日 ]

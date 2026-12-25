@@ -1,12 +1,12 @@
-import type { LanguageCode } from "./Script";
-
 /** Something a player carries (Pali::Catalogue::Item#as_wire): the clay bowl, Kāḷī on her rope. */
 export interface Item {
   readonly key: string;
   /** In English: "clay bowl", "Kāḷī the goat". */
   readonly name: string;
-  /** Its word in each language, canonical (Latin; Hindi in ISO 15919). */
-  readonly words: Partial<Record<LanguageCode, string>>;
+  /** How it is counted, where "a <name>" won't do: "two baguettes". */
+  readonly phrase?: string;
+  /** Its word in each language, canonical (Writing.catalogueWord reads them). */
+  readonly words: Readonly<Record<string, string>>;
   /** Its model (a catalogue key): what's drawn following you. */
   readonly model: string;
   /** Its picture, under the assets URL. */
@@ -56,11 +56,11 @@ export function parseItem(json: unknown): Item | null {
   if (typeof json !== "object" || json === null) return null;
   const i = json as Record<string, unknown>;
   if (typeof i.key !== "string" || typeof i.name !== "string" || typeof i.picture !== "string" || typeof i.model !== "string") return null;
-  const words: Partial<Record<LanguageCode, string>> = {};
+  const words: Record<string, string> = {};
   if (typeof i.words === "object" && i.words !== null) {
-    for (const [code, word] of Object.entries(i.words)) if (typeof word === "string" && ["pi", "sa", "hi"].includes(code)) words[code as LanguageCode] = word;
+    for (const [code, word] of Object.entries(i.words)) if (typeof word === "string") words[code] = word;
   }
-  return { key: i.key, name: i.name, words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take" };
+  return { key: i.key, name: i.name, ...(typeof i.phrase === "string" ? { phrase: i.phrase } : {}), words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take" };
 }
 
 export function parseItems(json: unknown): Item[] {
@@ -84,8 +84,9 @@ export function bagAfter(bag: readonly Item[], outcome: QuestOutcome): Item[] {
   return [...kept, ...outcome.given.filter((g) => !kept.some((i) => i.key === g.key))];
 }
 
-/** "a clay bowl"; a name ("Kāḷī the goat") as it is. */
+/** "a clay bowl"; a name ("Kāḷī the goat") as it is; or its own phrase ("two baguettes"). */
 export function itemPhrase(item: Item): string {
+  if (item.phrase) return item.phrase;
   return /^\p{Lu}/u.test(item.name) ? item.name : `${/^[aeiou]/i.test(item.name) ? "an" : "a"} ${item.name}`;
 }
 

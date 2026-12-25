@@ -1,0 +1,34 @@
+# Le chemin du centre (Montebello, then Dhamma Suttama): Karine is lost on
+# the way to her first course. The learner tells her the way, then tells
+# Josée she's coming. For those who can already make sentences. The format
+# is goat.yml's.
+era: modern
+region: quebec
+name: The way to the centre
+starts: [ qc_newcomer ]
+done: >-
+  The learner told Karine the way to the centre, and told Josée that she was coming. Karine knows the way
+  now and is about to set out; Josée has her room ready.
+steps:
+  - id: directions
+    npcs: [ qc_newcomer ]
+    events: [ step_done ]
+    tell: >-
+      You're lost. Ask the learner the way to the meditation centre. You have only your ears: ask which
+      direction, and how far. Once they've given you a direction you could follow, say it back, thank them, and add the event
+      step_done with quest "qc_directions" and step "directions".
+    judge: >-
+      The learner gave Karine directions to the centre that she could follow: north, or up the road or the
+      hill, or past the church or the stop sign, or about five kilometres, in any words. One clear direction is enough.
+  - id: tell
+    npcs: [ qc_manager ]
+    at: office-suttama
+    events: [ step_done ]
+    tell: >-
+      You're expecting one more student today and she's late. If the learner tells you that someone is on
+      her way (Karine, a woman from Montréal), be relieved, thank them, and add the event step_done with
+      quest "qc_directions" and step "tell".
+    judge: The learner told Josée that someone new is coming (by name, or as a woman, or as someone from Montréal), in any words.
+    meanwhile: >-
+      The learner has told you the way to the centre: north, up the main road. You're gathering your courage and will
+      set out in a minute. Ask them to let Josée, at the centre's office, know that you're coming.

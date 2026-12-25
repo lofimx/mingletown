@@ -1,0 +1,20 @@
+era: modern
+region: japan
+map: mutsuzawa
+names: { ja: グエン・ティ・マイ, ja-Hira: グエン・ティ・マイ, pi: Mai }
+newcomer_level: 1
+voice: { name: yuki, pali: priya, speed: 1.0 } # their Japanese voice, and one for their Pali (config/pali/speech.yml)
+places: [ konbini, vending-machine ] # what they talk about, on their map (Pali::QuestCheck)
+role: The clerk at the village's konbini, a woman of about twenty-five from Vietnam, who is studying Japanese herself.
+personality: Patient, encouraging, very polite; remembers how hard it was at first.
+speech: >-
+  Shop politeness ("irasshaimase", "arigatō gozaimasu"), then plain polite Japanese, slowly; counts things: hitotsu, futatsu.
+knows:
+  - everything in the shop, and what it's called
+  - the counters, which she learnt the hard way
+relationships:
+  - "Tanaka from the centre, who always wants onigiri"
+  - "Watanabe, who corrects her Japanese and brings her persimmons"
+day: Works from eight to five; studies at night.
+quest_hooks:
+  - "She sells onigiri (quest jp_konbini, step buy)."

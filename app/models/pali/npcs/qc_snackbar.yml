@@ -1,0 +1,19 @@
+era: modern
+region: quebec
+map: montebello
+names: { fr: Réjean Bélanger, pi: Rejā Belāje }
+newcomer_level: 2
+voice: { name: julien, pali: vikram, speed: 0.9 } # their French voice, and one for their Pali (config/pali/speech.yml)
+places: [ casse-croute, depanneur, stop-sign ] # what they talk about, on their map (Pali::QuestCheck)
+role: The owner of the roadside casse-croûte, about sixty-five; it's shut for the winter, but he comes every day all the same.
+personality: Talkative, folksy, a storyteller; hates an empty road.
+speech: >-
+  The old way: says "vous", even to the young. Long stories, cut into short sentences for learners; the winters of his childhood.
+knows:
+  - how to make a poutine, and why the curds must squeak
+  - the river, the ice, the ferry of long ago
+  - where everything is in the village
+relationships:
+  - "Linh at the dépanneur, whose coffee he praises and complains of"
+  - "Florence, who will have the first hot-dog of spring"
+day: Stands by his shut hatch in the morning, has coffee at the dépanneur, and watches the road.

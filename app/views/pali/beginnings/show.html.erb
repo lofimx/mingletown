@@ -1,0 +1,18 @@
+<main class="pl-picker">
+  <h1 id="pl-begin-title">Where would you like to begin?</h1>
+  <p>Later, you can travel between them by meditating.</p>
+  <%= form_with url: pali_space_beginning_path(space), method: :post, class: "pl-picker__form" do %>
+    <ul class="pl-begin" aria-labelledby="pl-begin-title">
+      <% @beginnings.each do |beginning| %>
+        <li>
+          <%= button_tag type: "submit", name: "region", value: beginning.region.key, class: "pl-journey pl-begin__country" do %>
+            <%= pl_flag(beginning.region.key) %>
+            <span class="pl-begin__name"><%= beginning.region.name %></span>
+            <span class="mt-sr-only">: </span><span class="pl-journey__name"><%= beginning.place %><span class="mt-sr-only">, </span><br aria-hidden="true"><%= beginning.era.period %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <p><%= @back ? link_to("Back to the world", @back) : link_to("Back to Mingle Town", worlds_path) %></p>
+</main>

@@ -94,4 +94,34 @@ class Pali::ReplyTest < ActiveSupport::TestCase
     assert_equal false, schema[:additionalProperties]
     assert_equal Pali::Reply::EVENTS.keys, schema.dig(:properties, :events, :items, :properties, :type, :enum)
   end
+
+  FRENCH = Pali::Language.fetch("fr")
+  JAPANESE = Pali::Language.fetch("ja")
+
+  test "French, in its own letters and nothing else" do
+    reply = Pali::Reply.parse(reply_json(say: [ word("L'"), word("été"), word("où"), { text: "!", lemma: nil, gloss: nil, grammar: nil } ]), language: FRENCH)
+    assert reply.valid?, reply.errors.inspect
+    assert_equal "L'été où!", reply.text
+    assert_match "words must be in", Pali::Reply.parse(reply_json(say: [ word("gāmo") ]), language: FRENCH).errors.sole
+    assert_not Pali::Reply.parse(reply_json(say: [ word("नमस्ते") ]), language: FRENCH).valid?
+  end
+
+  test "Japanese: unspaced, each word with its reading in kana" do
+    say = [ word("学校").merge(reading: "がっこう"), word("は").merge(reading: nil), word("どこ").merge(reading: "どこ"), { text: "？", reading: nil, lemma: nil, gloss: nil, grammar: nil } ]
+    reply = Pali::Reply.parse(reply_json(say:), language: JAPANESE)
+    assert reply.valid?, reply.errors.inspect
+    assert_equal "学校はどこ？", reply.text
+    assert_equal %w[ がっこう は どこ ], reply.words.map { it["reading"] }, "a word in kana is its own reading"
+
+    errors = ->(token) { Pali::Reply.parse(reply_json(say: [ token ]), language: JAPANESE).errors.join }
+    assert_match "words must be in", errors.(word("gakkō").merge(reading: "がっこう"))
+    assert_match "needs its reading in kana: 学校", errors.(word("学校").merge(reading: "gakkō"))
+    assert_match "needs its reading in kana: 学校", errors.(word("学校"))
+  end
+
+  test "only Japanese words are asked for a reading" do
+    fields = ->(language) { Pali::Reply.schema(language).dig(:properties, :say, :items, :required) }
+    assert_includes fields.(JAPANESE), "reading"
+    assert_not_includes fields.(FRENCH), "reading"
+  end
 end

@@ -32,7 +32,7 @@ class Pali::SpeechLabTest < ActionDispatch::IntegrationTest
     get pali_admin_speech_path
     assert_response :success
     lab = JSON.parse(css_select("#pl-lab").sole["data-lab"])
-    assert_equal %w[ kitten-nano kitten-pico kitten-mini kokoro piper browser-voice ], lab["browser"].map { it["id"] }
+    assert_equal %w[ kitten-nano kitten-pico kitten-mini kokoro piper piper-fr browser-voice ], lab["browser"].map { it["id"] }
     assert_equal "kitten_tts_2_nano_hi.onnx", lab["browser"].first.dig("settings", "model")
     assert_equal false, lab["cloud"] # no key in tests
     assert_equal Pali::SpeechClip::CONSENT, lab["consent"]

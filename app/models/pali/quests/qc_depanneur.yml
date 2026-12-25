@@ -1,0 +1,40 @@
+# Au dépanneur (Dhamma Suttama and Montebello): Jean-Robert is out of milk
+# for the souper; Linh sells it in the village. Food, quantities, prices.
+# Nothing is paid but in words. The format is goat.yml's.
+era: modern
+region: quebec
+name: Milk from the dépanneur
+starts: [ qc_cook ]
+done: >-
+  The learner went down to the dépanneur and brought back milk, so there was souper for everyone. Jean-Robert
+  is grateful, and Linh remembers them.
+steps:
+  - id: errand
+    npcs: [ qc_cook ]
+    at: dining-hall-suttama
+    events: [ step_done ]
+    tell: >-
+      You have no milk left, and you need some for tonight's souper. Ask the learner, simply, to buy milk
+      at the dépanneur in the village, down the road. Once they've understood (they agree, or answer
+      about the milk or the dépanneur), add the event step_done with quest "qc_depanneur" and step "errand".
+    judge: The learner agreed to fetch the milk, or answered about the milk or the dépanneur, in any words.
+  - id: buy
+    npcs: [ qc_shopkeeper ]
+    gives: milk
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner may have come for milk. Greet them and ask what they'd like. When they've asked for milk, tell them the price (deux piasses:
+      two dollars; it's settled in words, no coins), hand it to them and add the event
+      give_item with item "milk". Don't offer the milk before they ask.
+    judge: The learner asked for milk, in any words.
+    meanwhile: >-
+      You're waiting for milk for the souper. The learner said they'd get some: the dépanneur is in the
+      village, down the road, at the corner by the stop sign.
+  - id: bring
+    npcs: [ qc_cook ]
+    at: dining-hall-suttama
+    takes: milk
+    events: [ step_done, ask_for ]
+    tell: >-
+      The learner has brought the milk! Thank them warmly, take it, invite them to the souper at five
+      o'clock, and add the event step_done with quest "qc_depanneur" and step "bring".

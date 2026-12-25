@@ -5,7 +5,8 @@
  * available engine for the language.
  */
 export type Where = "browser" | "cloud";
-export type Feed = "phonemes" | "devanagari" | "latin";
+/** What an engine is given: phonemes, or text (Pali, Sanskrit and Hindi in either script; other languages as they're written). */
+export type Feed = "phonemes" | "devanagari" | "latin" | "text";
 
 export interface EngineInfo {
   id: string;
@@ -17,6 +18,12 @@ export interface EngineInfo {
   languages: string[];
   feeds: Feed[];
   available: boolean;
+}
+
+/** What +engine+ can be given in +language+. */
+export function feedsFor(engine: Pick<EngineInfo, "feeds">, language: string): Feed[] {
+  const indic = ["pi", "sa", "hi"].includes(language);
+  return engine.feeds.filter((f) => f === "phonemes" || (f === "text") !== indic);
 }
 
 export interface Choice {

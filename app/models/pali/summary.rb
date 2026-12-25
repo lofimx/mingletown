@@ -30,7 +30,7 @@ module Pali
 
     def messages(conversation, lines)
       npc = conversation.npc
-      name = npc.name(npc.era.languages.first)
+      name = npc.name(npc.languages.first)
       transcript = lines.map { "#{it.learner? ? "Learner" : name} (#{Language.fetch(it.language).name}): #{it.text}" }.join("\n")
       [
         { role: "system", content: <<~TEXT.strip },

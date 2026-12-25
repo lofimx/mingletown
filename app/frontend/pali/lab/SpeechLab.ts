@@ -1,22 +1,27 @@
 import { Announcer } from "../../framework/ui/Announcer";
-import { Phonemes } from "../core/Phonemes";
-import { Script, type LanguageCode } from "../core/Script";
+import { romaji } from "../core/Japanese";
+import { isIndic, type LanguageCode } from "../core/Languages";
+import { Script } from "../core/Script";
 import { transcribe } from "../speech/CloudAsr";
 import { cer } from "../speech/core/Cer";
 import { LETTERS, shuffled, summary, validCandidates, type Candidate, type Rating } from "../speech/core/Compare";
-import { grouped, resolve, type Choice, type Feed } from "../speech/core/Registry";
+import { feedsFor, grouped, resolve, type Choice, type Feed } from "../speech/core/Registry";
+import { localeOf } from "../speech/core/Speaking";
+import { phonemise } from "../speech/phonemise";
 import { Recorder } from "../speech/Recorder";
 import type { SpeakRequest, TtsEngine } from "../speech/types";
-import { comparisonSet, recognisers, type CloudModels, type LabConfig } from "./config";
+import { comparisonSet, recognisers, SAMPLES, type CloudModels, type LabConfig } from "./config";
 import { ttsEngines } from "./engines";
+import { japaneseLine } from "./japaneseLine";
 
-const FEED_LABELS: Record<Feed, string> = { phonemes: "Our phonemes (IPA)", devanagari: "Devanagari text", latin: "Latin text" };
+const FEED_LABELS: Record<Feed, string> = { phonemes: "Our phonemes (IPA)", devanagari: "Devanagari text", latin: "Latin text", text: "The text" };
 const keepKey = (language: string) => `pl.speech.tts.${language}`;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 interface Clip {
   id: number;
-  language: string;
+  language: LanguageCode;
+  accent: string | null;
   transcript: string;
   devanagari: string;
   speaker: string;
@@ -56,24 +61,46 @@ export class SpeechLab {
     return (this.root.querySelector<HTMLInputElement>('input[name="pl-lab-language"]:checked')?.value ?? "pi") as LanguageCode;
   }
 
-  private forms(): Omit<SpeakRequest, "feed" | "voice" | "speed"> {
+  /** The accent of French chosen for a recording (and the device voices preferred). */
+  private get accent(): string {
+    return this.root.querySelector<HTMLInputElement>('input[name="pl-lab-accent"]:checked')?.value ?? "fr-CA";
+  }
+
+  /** The line in every form but phonemes. */
+  private forms(): Omit<SpeakRequest, "feed" | "voice" | "speed" | "phonemes"> & { tokens: ReturnType<typeof japaneseLine> } {
     const language = this.language;
-    const latin = Script.normalise($<HTMLTextAreaElement>("pl-lab-line").value, language);
+    const typed = $<HTMLTextAreaElement>("pl-lab-line").value;
+    const tokens = language === "ja" ? japaneseLine(typed) : [];
+    const text = language === "ja" ? tokens.map((t) => t.text).join("") : Script.normalise(typed, language);
     return {
-      language,
-      latin,
-      devanagari: Script.toDevanagari(latin, language),
-      phonemes: Phonemes.ipa(latin, language, { stress: $<HTMLInputElement>("pl-lab-stress").checked }),
+      language, text, tokens,
+      locale: localeOf(language, this.accent),
+      latin: language === "ja" ? tokens.map((t) => (t.reading ? romaji(t.reading, t.grammar) : t.text)).join(" ") : text,
+      devanagari: isIndic(language) ? Script.toDevanagari(text, language) : "",
     };
+  }
+
+  private phonemes(): Promise<string> {
+    const { text, tokens, language } = this.forms();
+    return phonemise({ text, code: language, tokens }, { stress: $<HTMLInputElement>("pl-lab-stress").checked });
   }
 
   private updateForms(): void {
     const f = this.forms();
     $("pl-lab-latin").textContent = f.latin;
     $("pl-lab-devanagari").textContent = f.devanagari;
-    $("pl-lab-ipa").textContent = f.phonemes;
+    for (const el of this.root.querySelectorAll<HTMLElement>("[data-lab-for]")) el.hidden = !el.dataset.labFor!.split(" ").includes(f.language);
+    this.phonemes().catch((error) => `(${error instanceof Error ? error.message : error})`).then((ipa) => {
+      if (this.forms().text === f.text && this.language === f.language) $("pl-lab-ipa").textContent = ipa;
+    });
     const expected = $<HTMLInputElement>("pl-lab-expected");
-    if (!expected.dataset.edited) expected.value = f.latin;
+    if (!expected.dataset.edited) expected.value = f.text;
+  }
+
+  /** Another language: its sample line, unless the line was written by hand. */
+  private changeLine(): void {
+    const line = $<HTMLTextAreaElement>("pl-lab-line");
+    if (Object.values(SAMPLES).includes(line.value)) line.value = SAMPLES[this.language];
   }
 
   // ---- engines --------------------------------------------------------------------------
@@ -125,7 +152,7 @@ export class SpeechLab {
     voiceSelect.replaceChildren();
     feedSelect.replaceChildren();
     if (!engine) return;
-    for (const f of engine.info.feeds) feedSelect.append(new Option(FEED_LABELS[f], f, false, f === feed));
+    for (const f of feedsFor(engine.info, this.language)) feedSelect.append(new Option(FEED_LABELS[f], f, false, f === feed));
     try {
       const voices = engine.info.available ? await engine.voices(this.language) : [];
       for (const v of voices) voiceSelect.append(new Option(v.label, v.id, false, v.id === voice));
@@ -139,8 +166,9 @@ export class SpeechLab {
     }
   }
 
-  private request(engine: TtsEngine, voice: string, feed: Feed): SpeakRequest {
-    return { ...this.forms(), voice, feed, speed: Number($<HTMLInputElement>("pl-lab-speed").value) || 1, instructions: $<HTMLInputElement>("pl-lab-instructions").value.trim() || undefined };
+  private async request(voice: string, feed: Feed): Promise<SpeakRequest> {
+    const { tokens: _, ...forms } = this.forms();
+    return { ...forms, phonemes: feed === "phonemes" ? await this.phonemes() : "", voice, feed, speed: Number($<HTMLInputElement>("pl-lab-speed").value) || 1, instructions: $<HTMLInputElement>("pl-lab-instructions").value.trim() || undefined };
   }
 
   // ---- speak ----------------------------------------------------------------------------
@@ -151,7 +179,7 @@ export class SpeechLab {
     if (!engine) return;
     status.textContent = `${engine.info.label}: loading and speaking…`;
     try {
-      const speech = await engine.speak(this.request(engine, $<HTMLSelectElement>("pl-lab-voice").value, $<HTMLSelectElement>("pl-lab-feed").value as Feed));
+      const speech = await engine.speak(await this.request($<HTMLSelectElement>("pl-lab-voice").value, $<HTMLSelectElement>("pl-lab-feed").value as Feed));
       const notes = [`${(speech.ms / 1000).toFixed(1)} s`, speech.cached ? "from the cache" : "", speech.dropped.length ? `it can't say ${speech.dropped.join(" ")}` : ""].filter(Boolean);
       status.textContent = `${engine.info.label}: spoken (${notes.join("; ")}).`;
       this.play(speech.audio);
@@ -230,7 +258,7 @@ export class SpeechLab {
     for (const c of candidates) {
       const engine = this.engine(c.engine)!;
       try {
-        audio.push((await engine.speak(this.request(engine, c.voice, c.feed as Feed))).audio);
+        audio.push((await engine.speak(await this.request(c.voice, c.feed as Feed))).audio);
       } catch (error) {
         status.textContent = `One of the voices failed (${error instanceof Error ? error.message : error}); pick another.`;
         this.announcer.say(status.textContent);
@@ -278,7 +306,7 @@ export class SpeechLab {
     } else if (this.comparison) {
       const c = this.comparison.candidates[i];
       const engine = this.engine(c.engine)!;
-      void engine.speak(this.request(engine, c.voice, c.feed as Feed)); // a device voice speaks itself
+      void this.request(c.voice, c.feed as Feed).then((request) => engine.speak(request)); // a device voice speaks itself
     }
   }
 
@@ -294,7 +322,7 @@ export class SpeechLab {
     const response = await fetch(this.config.urls.ratings, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": this.csrf },
-      body: JSON.stringify({ language: this.language, text: this.forms().latin, ratings: this.comparison.candidates.map((c, i) => ({ ...c, score: scores[i] })) }),
+      body: JSON.stringify({ language: this.language, text: this.forms().text, ratings: this.comparison.candidates.map((c, i) => ({ ...c, score: scores[i] })) }),
     });
     if (!response.ok) {
       status.textContent = `Not saved: ${((await response.json().catch(() => ({}))) as { error?: string }).error ?? response.status}`;
@@ -424,10 +452,12 @@ export class SpeechLab {
       remove.addEventListener("click", () => void this.deleteClip(clip.id));
       const said = document.createElement("span");
       said.append(clip.transcript, document.createElement("br"));
-      const deva = document.createElement("span");
-      deva.lang = "hi-Deva";
-      deva.textContent = clip.devanagari;
-      said.append(deva);
+      if (isIndic(clip.language)) {
+        const deva = document.createElement("span");
+        deva.lang = "hi-Deva";
+        deva.textContent = clip.devanagari;
+        said.append(deva);
+      } else said.append(clip.accent ?? "");
       return this.row([this.config.languages.find((l) => l.code === clip.language)?.name ?? clip.language, said, clip.speaker, clip.fluency, `${clip.seconds.toFixed(1)} s`, audio, remove]);
     });
     $("pl-lab-clips").querySelector("tbody")!.replaceChildren(...rows);
@@ -443,6 +473,7 @@ export class SpeechLab {
     const body = new FormData();
     body.set("audio", this.recording.wav, "clip.wav");
     body.set("language", this.language);
+    if (this.language === "fr") body.set("accent", this.accent);
     body.set("transcript", $<HTMLInputElement>("pl-lab-transcript").value || $<HTMLInputElement>("pl-lab-expected").value);
     body.set("speaker", $<HTMLInputElement>("pl-lab-speaker").value);
     body.set("meant", $<HTMLInputElement>("pl-lab-meant").value);
@@ -471,6 +502,7 @@ export class SpeechLab {
   private wire(): void {
     this.root.querySelectorAll<HTMLInputElement>('input[name="pl-lab-language"]').forEach((radio) =>
       radio.addEventListener("change", () => {
+        this.changeLine();
         this.updateForms();
         void this.fillEngines();
         this.fillRecognisers();
@@ -479,6 +511,7 @@ export class SpeechLab {
     );
     $("pl-lab-line").addEventListener("input", () => this.updateForms());
     $("pl-lab-stress").addEventListener("change", () => this.updateForms());
+    this.root.querySelectorAll('input[name="pl-lab-accent"]').forEach((radio) => radio.addEventListener("change", () => this.updateForms()));
     $("pl-lab-expected").addEventListener("input", (e) => ((e.target as HTMLElement).dataset.edited = "1"));
     $("pl-lab-engine").addEventListener("change", () => void this.fillVoices($("pl-lab-engine"), $("pl-lab-voice"), $("pl-lab-feed")));
     $("pl-lab-speak").addEventListener("click", () => void this.speak());

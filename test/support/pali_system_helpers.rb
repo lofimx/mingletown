@@ -4,14 +4,17 @@ module PaliSystemHelpers
 
   PALI_LOAD = 30 # seconds; a cold Vite build may come first
 
-  # From Mingle Town's world list, through the character picker, into the Village.
-  def enter_pali_as(name, character: "Indigo", media: :without_media)
+  # From Mingle Town's world list, through the character picker and the
+  # country picker (India: into the Village).
+  def enter_pali_as(name, character: "Indigo", media: :without_media, begin_in: "India")
     log_in_as name
     assert_selector "h1", text: "Choose a world"
     click_on "Enter Pali"
     assert_selector "h1", text: "Choose your character"
     choose character, allow_label_click: true
     click_on "Enter Pali"
+    assert_selector "h1", text: "Where would you like to begin?"
+    click_on begin_in
     pali_join media
     assert_selector "#pl-roster li[data-username=#{name}]", visible: :all, wait: 10 # collapsed on phones
   end

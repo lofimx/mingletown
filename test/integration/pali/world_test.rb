@@ -21,7 +21,7 @@ class Pali::WorldTest < ActionDispatch::IntegrationTest
     assert_select "a[aria-label='Create a space in Pali']", 0
   end
 
-  test "first visit: a character, then the Village" do
+  test "first visit: a character, then where to begin: in India, the Village" do
     log_in "Pat"
     get pali_root_path
     assert_redirected_to pali_space_path(pali_space)
@@ -33,6 +33,11 @@ class Pali::WorldTest < ActionDispatch::IntegrationTest
 
     post pali_character_path, params: { character: "ochre", back: pali_space_path(pali_space) }
     follow_redirect!
+    assert_redirected_to pali_space_beginning_path(pali_space)
+    follow_redirect!
+    assert_select "h1", text: "Where would you like to begin?"
+    assert_equal %w[ india quebec france japan ], css_select("button[name=region]").map { it["value"] }
+    post pali_space_beginning_path(pali_space), params: { region: "india" }
     assert_redirected_to pali_space_map_path(pali_space, pali_map("village"))
     follow_redirect!
     assert_response :success
@@ -112,7 +117,29 @@ class Pali::WorldTest < ActionDispatch::IntegrationTest
     get pali_space_map_path(pali_space, pali_map("village"))
     bag = JSON.parse(css_select("#pl-game").first["data-bag"])
     assert_equal [ "bowl" ], bag.map { it["key"] }
-    assert_equal({ "pi" => "pāti", "sa" => "pātrī", "hi" => "kaṭorā" }, bag.first["words"])
+    assert_equal({ "pi" => "pāti", "sa" => "pātrī", "hi" => "kaṭorā", "fr" => "bol", "ja" => "お椀", "ja-Hira" => "おわん" }, bag.first["words"])
+  end
+
+  test "beginning somewhere else puts you at that country's centre, at its gate, even if you were there" do
+    enter
+    get pali_space_map_path(pali_space, pali_map("village"))
+    assert_select "#pl-menu a[href='#{pali_space_beginning_path(pali_space, back: pali_space_map_path(pali_space, pali_map("village")))}']", text: "Begin somewhere else"
+    player = Pali::Player.for(Username.new("Pat"))
+    2.times do
+      post pali_space_beginning_path(pali_space), params: { region: "quebec" }
+      assert_redirected_to pali_space_map_path(pali_space, pali_map("suttama"))
+      spawn = pali_map("suttama").spawn
+      assert_equal [ pali_map("suttama").id, spawn["x"], spawn["z"] ], player.reload.then { [ it.map_id, it.x, it.z ] }
+      player.update!(x: 3.0, z: 3.0)
+    end
+    post pali_space_beginning_path(pali_space), params: { region: "atlantis" }
+    assert_redirected_to pali_space_beginning_path(pali_space)
+  end
+
+  test "beginning needs a character first" do
+    log_in "Pat"
+    get pali_space_beginning_path(pali_space)
+    assert_redirected_to new_pali_character_path(back: pali_space_beginning_path(pali_space))
   end
 
   test "you go back to the map you were last on" do

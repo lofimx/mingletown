@@ -12,7 +12,7 @@ module Pali::Speech::AudioChat
   module_function
 
   def messages(language:, audio:, format:, expected: nil, known: [])
-    script = language.latin? ? "IAST (Latin letters with diacritics: ā ī ū ṛ ṃ ṅ ñ ṭ ḍ ṇ ś ṣ ḥ)" : "Devanagari"
+    script = language.iast? ? "IAST (Latin letters with diacritics: ā ī ū ṛ ṃ ṅ ñ ṭ ḍ ṇ ś ṣ ḥ)" : language.script_name
     system = <<~PROMPT.strip
       You transcribe a learner of #{language.name} speaking to a character in a language-learning game. Write exactly the words you hear, in #{script}, as the learner said them: don't translate, don't correct their grammar, and don't add words. If a word is unclear, write the closest #{language.name} word it sounds like. Answer with JSON: `text`.
     PROMPT

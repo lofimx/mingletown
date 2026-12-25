@@ -1,9 +1,10 @@
 import type { Choice, EngineInfo, Feed } from "../speech/core/Registry";
+import { LANGUAGES } from "../core/Languages";
 import type { CloudTtsModel } from "../speech/CloudTtsEngine";
 
 /** What the server puts on the lab page (Pali::Speech::Config#to_lab and more). */
 export interface LabConfig {
-  browser: { id: string; label: string; kind: "kitten" | "kokoro" | "piper" | "web_speech"; licence: string; lab_only: boolean; url: string; installed: boolean; settings: Record<string, unknown> }[];
+  browser: { id: string; label: string; kind: "kitten" | "kokoro" | "piper" | "web_speech"; licence: string; lab_only: boolean; languages: string[]; url: string; installed: boolean; settings: Record<string, unknown> }[];
   chat_models: string[];
   /** The chat models the comparison set tries. */
   chat_compare: string[];
@@ -24,20 +25,27 @@ export interface CloudModels {
   error?: string;
 }
 
-export const LANGUAGES = ["pi", "sa", "hi"];
+/** A line to start with in each language (Japanese words with their readings: lab/japaneseLine). */
+export const SAMPLES: Record<string, string> = {
+  pi: "buddhaṃ saraṇaṃ gacchāmi.",
+  sa: "satyam eva jayate.",
+  hi: "नमस्ते, आप कैसे हैं?",
+  fr: "Bonjour, où est le dépanneur? Il fait froid aujourd'hui.",
+  ja: "こんにちは。 学校[がっこう] は どこ です か？",
+};
 export const PHONEMES: Feed[] = ["phonemes"];
-export const TEXT: Feed[] = ["devanagari", "latin"];
+export const TEXT: Feed[] = ["devanagari", "latin", "text"];
 
 export function browserInfo(e: LabConfig["browser"][number], webSpeech: boolean): EngineInfo {
   const isWebSpeech = e.kind === "web_speech";
   return {
-    id: e.id, label: e.label, where: "browser", licence: e.licence, labOnly: e.lab_only, languages: LANGUAGES,
+    id: e.id, label: e.label, where: "browser", licence: e.licence, labOnly: e.lab_only, languages: e.languages,
     feeds: isWebSpeech ? TEXT : PHONEMES, available: isWebSpeech ? webSpeech : e.installed,
   };
 }
 
 export function cloudInfo(model: { id: string; name: string }, configured: boolean): EngineInfo {
-  return { id: `cloud:${model.id}`, label: model.name, where: "cloud", licence: "OpenRouter (paid)", labOnly: false, languages: LANGUAGES, feeds: TEXT, available: configured };
+  return { id: `cloud:${model.id}`, label: model.name, where: "cloud", licence: "OpenRouter (paid)", labOnly: false, languages: [...LANGUAGES], feeds: TEXT, available: configured };
 }
 
 /** How open a recogniser's weights are, best first: the lab lists and compares them in this order. */

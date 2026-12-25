@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../core/Script";
+import type { LanguageCode } from "../core/Languages";
 import type { EngineInfo } from "./core/Registry";
 import { chunks, joined, kokoroSpec, styleVector, tokens } from "./core/StyleTts";
 import { encodeWav } from "./core/Wav";
@@ -12,7 +12,9 @@ export interface KokoroSettings {
 }
 
 const SAMPLE_RATE = 24000;
-const LABELS: Record<string, string> = { hf_alpha: "Alpha (female)", hf_beta: "Beta (female)", hm_omega: "Omega (male)", hm_psi: "Psi (male)" };
+const LABELS: Record<string, string> = { hf_alpha: "Alpha (female)", hf_beta: "Beta (female)", hm_omega: "Omega (male)", hm_psi: "Psi (male)", ff_siwis: "Siwis (female)", jf_alpha: "Alpha (female)", jm_kumo: "Kumo (male)" };
+/** A voice id's first letter is its language's; the Hindi voices speak Pali and Sanskrit. */
+const LANGUAGE_LETTERS: Record<LanguageCode, string> = { pi: "h", sa: "h", hi: "h", fr: "f", ja: "j" };
 
 /** Kokoro-82M on onnxruntime, fed our phonemes (lab only: 86 MB). */
 export class KokoroEngine implements TtsEngine {
@@ -27,8 +29,8 @@ export class KokoroEngine implements TtsEngine {
     });
   }
 
-  async voices(_language: LanguageCode): Promise<Voice[]> {
-    return Object.keys(this.settings.voice_files).map((id) => ({ id, label: LABELS[id] ?? id }));
+  async voices(language: LanguageCode): Promise<Voice[]> {
+    return Object.keys(this.settings.voice_files).filter((id) => id.startsWith(LANGUAGE_LETTERS[language])).map((id) => ({ id, label: LABELS[id] ?? id }));
   }
 
   private pack(voice: string): Promise<Float32Array> {

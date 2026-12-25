@@ -1,9 +1,11 @@
-import type { LanguageCode } from "./Script";
+import { isLanguage, type LanguageCode } from "./Languages";
 
 /** A word the learner has met (Pali::Vocab, from the channel's `words`). */
 export interface KnownWord {
   /** Its dictionary form, as the NPC gave it (Latin for Pali and Sanskrit, Devanagari for Hindi). */
   readonly lemma: string;
+  /** A Japanese word's kana, where it's known. */
+  readonly reading: string | null;
   readonly gloss: string;
   /** Who they first met it from, in Latin letters, if known. */
   readonly from: string | null;
@@ -23,10 +25,10 @@ export function parseWords(msg: unknown): LanguageWords[] {
   return languages.flatMap((l) => {
     if (typeof l !== "object" || l === null) return [];
     const { code, level, words } = l as Record<string, unknown>;
-    if (code !== "pi" && code !== "sa" && code !== "hi") return [];
+    if (!isLanguage(code)) return [];
     const list = Array.isArray(words) ? words.flatMap((w) => {
-      const { lemma, gloss, from, known } = (w ?? {}) as Record<string, unknown>;
-      return typeof lemma === "string" ? [{ lemma, gloss: typeof gloss === "string" ? gloss : "", from: typeof from === "string" ? from : null, known: known === true }] : [];
+      const { lemma, reading, gloss, from, known } = (w ?? {}) as Record<string, unknown>;
+      return typeof lemma === "string" ? [{ lemma, reading: typeof reading === "string" ? reading : null, gloss: typeof gloss === "string" ? gloss : "", from: typeof from === "string" ? from : null, known: known === true }] : [];
     }) : [];
     return [{ code, level: Number.isInteger(level) ? (level as number) : 1, words: list }];
   });
