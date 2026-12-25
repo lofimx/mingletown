@@ -1,11 +1,15 @@
-# The ASR comparison's Python packages. NeMo is pinned (2026-12-25) and
-# chooses the rest (torch, torchaudio, lightning, omegaconf, transformers,
+# The ASR comparison's Python packages. NeMo and torch are pinned
+# (2026-12-25) and NeMo chooses the rest (lightning, omegaconf, transformers,
 # numpy: pinning them separately conflicts with it); the image records every
 # installed version in /eval/pip-freeze.txt, copied into the work folder by
 # run_all.sh and brought back with the report. The pure parts and the smoke
 # test need none of this: python3 -m unittest discover -s tests -t . runs on
 # the standard library.
 nemo_toolkit[asr]==3.1.0
+# NeMo 3.1 doesn't cap torch, and torch 2.16 removed torch.jit.script, which
+# NeMo uses: 2.15.0 imports and runs (checked in the image, 2026-12-25).
+torch==2.15.0
+librosa
 transformers
 huggingface_hub
 datasets

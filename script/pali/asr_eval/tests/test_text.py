@@ -6,7 +6,7 @@ from pali_asr import text
 
 HERE = Path(__file__).resolve().parent
 # The app's own fixture in the repository; the image copies it beside the tests.
-FIXTURE = next(p for p in [HERE / "script_pairs.json", HERE.parents[3] / "test/fixtures/files/pali/script_pairs.json"] if p.exists())
+FIXTURE = next(p for p in [HERE / "script_pairs.json", *(p / "test/fixtures/files/pali/script_pairs.json" for p in HERE.parents)] if p.exists())
 PAIRS = json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 

@@ -53,6 +53,16 @@ module Pali
       space.update!(home_map: space.maps.find_by(slug: HOME)) unless space.home_map
     end
 
+    # Puts every seed map back as the code draws it, overwriting any edits
+    # (bin/rails pali:reseed, after a layout change in development). Keeps
+    # each map's id, name and settings; makes any that are missing. Returns
+    # the slugs it rewrote.
+    def self.reseed!
+      seed!
+      space = Space.find_by!(town: true)
+      MAPS.keys.each { |slug| space.maps.find_by!(slug: slug).update!(map_data: public_send(slug)) }
+    end
+
     # The 16 meditation cells round a pagoda, numbered clockwise from the
     # north-west, each open towards the pagoda: [number, x, z, rot]. The
     # same for both eras, so cell n at Jetavana is cell n at Dhamma Sineru.

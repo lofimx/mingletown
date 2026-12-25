@@ -53,6 +53,9 @@ docker run --gpus all -v "$PWD/asr-work:/work" -v pali-hf:/root/.cache/huggingfa
 ```
 
 (Mount a corpus's folder under `/work` so its manifest's paths resolve.)
+torch 2.15's wheels are built for CUDA 13.2, which needs a recent NVIDIA
+driver: check `nvidia-smi` shows CUDA 13.2 or later before a long run
+(`docker run --gpus all --rm --entrypoint python3 pali-asr-eval -c "import torch; print(torch.cuda.is_available())"`).
 Without Docker: Python 3.12, `pip install -r requirements.txt`, then
 `LAB=... FLEURS=1 script/pali/asr_eval/run_all.sh`.
 

@@ -101,7 +101,7 @@ class Nemo(Recogniser):  # pragma: no cover - needs NeMo and the model
         return [h.text if hasattr(h, "text") else str(h) for h in heard]
 
 
-class IndicHf(Recogniser):  # pragma: no cover - needs transformers, torchaudio and the model
+class IndicHf(Recogniser):  # pragma: no cover - needs transformers, librosa and the model
     def __init__(self, spec: Spec, device: str = "cuda"):
         import torch
         from transformers import AutoModel
@@ -110,12 +110,12 @@ class IndicHf(Recogniser):  # pragma: no cover - needs transformers, torchaudio 
         self.model = AutoModel.from_pretrained(spec.source, trust_remote_code=True).to(device)
 
     def transcribe(self, clips: list[Clip], lang: str) -> list[str]:
-        import torchaudio
+        import librosa
 
         out = []
         for clip in clips:
-            wav, rate = torchaudio.load(clip.audio_filepath)
-            wav = torchaudio.functional.resample(wav.mean(0, keepdim=True), rate, 16000)
+            samples, _ = librosa.load(clip.audio_filepath, sr=16000, mono=True)
+            wav = self.torch.from_numpy(samples).unsqueeze(0)
             with self.torch.no_grad():
                 out.append(str(self.model(wav.to(self.device), self.spec.mode, "ctc")))
         return out

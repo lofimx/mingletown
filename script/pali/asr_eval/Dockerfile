@@ -21,6 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt && pip freeze > /eval/pip-fre
 COPY script/pali/asr_eval/ /eval/
 COPY app/frontend/pali/core/scripts.json /eval/pali_asr/scripts.json
 COPY test/fixtures/files/pali/script_pairs.json /eval/tests/script_pairs.json
-RUN python3 -m unittest discover -s tests -t . -k Text -k Metrics -k Data -k Report
+RUN python3 -m unittest discover -s tests -t . -k Text -k Metrics -k Data -k Report && \
+    python3 -c "from nemo.collections.asr.models import ASRModel; import lightning.pytorch, transformers, librosa, onnxruntime, huggingface_hub, datasets, soundfile; from onnxruntime.quantization import quantize_dynamic"
 
 ENTRYPOINT ["/eval/run_all.sh"]

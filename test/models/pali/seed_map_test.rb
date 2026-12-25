@@ -114,4 +114,16 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     end
     assert_equal "Our village", village.reload.name
   end
+
+  test "reseed puts edited seed maps back as drawn, keeping each map, and makes missing ones" do
+    Pali::SeedMap.seed!
+    space = Pali::Space.find_by!(town: true)
+    village = space.maps.find_by!(slug: "village")
+    village.update!(map_data: village.map_data.merge("objects" => []))
+    space.maps.find_by!(slug: "jetavana").destroy!
+
+    assert_equal %w[ village jetavana sineru ], Pali::SeedMap.reseed!
+    assert_equal Pali::SeedMap.village, village.reload.map_data
+    assert_equal Pali::SeedMap.jetavana, space.maps.find_by!(slug: "jetavana").map_data
+  end
 end

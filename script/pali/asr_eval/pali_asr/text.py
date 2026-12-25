@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 # In the repository the tables are the app's own; the Docker image copies them beside the package.
 TABLES = [Path(os.environ["PALI_SCRIPTS"])] if os.environ.get("PALI_SCRIPTS") else [
     HERE / "scripts.json",
-    HERE.parents[3] / "app/frontend/pali/core/scripts.json",
+    *(p / "app/frontend/pali/core/scripts.json" for p in HERE.parents),
 ]
 LANGUAGES = ("pi", "sa", "hi")
 VIRAMA = "\u094d"
