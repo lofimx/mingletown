@@ -1,38 +1,36 @@
 // Ground tiles, nature, and the village of the Buddha's time (pure): each a
 // list of parts on a 1 × 1 cell, standing on y = 0 (ground tiles lie just
 // below it), doors and fronts towards +z.
-import { around, beam, block, box, dome, hipRoof, lathe, move, prism, turnX, turnY, wheel, type Part } from "../geometry.ts";
+import { around, beam, block, box, dome, hipRoof, lathe, move, prism, turnX, turnY, wheel, type Ground, type Part } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
-
-// Ground: a slab whose top is y = 0, with a little detail.
-
-const slab = (colour: Colour, b = 0.012): Part => move(box(1, 0.08, 1, colour, b), 0, -0.08, 0);
+import { pebbles, plain, slab, through } from "./ground.ts";
 
 const tuft = (x: number, z: number, colour: Colour = "grass-dark"): Part[] => [
   move(turnY(prism(3, 0.035, 0.07, colour, 0), 0.3), x, -0.005, z),
   move(turnY(prism(3, 0.03, 0.05, colour, 0), 1.2), x + 0.04, -0.005, z + 0.02),
 ];
 
-export const ground: Record<string, () => Part[]> = {
-  "ground/grass": () => [slab("grass"), ...tuft(-0.25, 0.2), ...tuft(0.28, -0.3)],
-  "ground/earth": () => [slab("earth"), block(0.05, 0.025, 0.04, "rock", 0.2, -0.01, 0.25, 0.008), block(0.04, 0.02, 0.05, "rock-dark", -0.3, -0.01, -0.15, 0.008)],
-  "ground/path": () => [slab("path"), block(0.04, 0.02, 0.035, "earth", -0.2, -0.01, 0.3, 0.006)],
-  "ground/meadow": () => [slab("meadow"), ...tuft(0.2, 0.25, "grass-dark"), block(0.035, 0.03, 0.035, "flower", -0.25, -0.005, -0.2, 0.008), block(0.03, 0.03, 0.03, "white", -0.18, -0.005, -0.28, 0.008)],
-  // Fired bricks in a running bond, on mortar.
+export const ground: Record<string, () => Part[] | Ground> = {
+  "ground/grass": () => plain("grass", ...tuft(-0.25, 0.2), ...tuft(0.28, -0.3)),
+  "ground/earth": () => plain("earth", block(0.05, 0.025, 0.04, "rock", 0.2, -0.01, 0.25, 0.008), block(0.04, 0.02, 0.05, "rock-dark", -0.3, -0.01, -0.15, 0.008)),
+  "ground/path": () => plain("path", block(0.04, 0.02, 0.035, "earth", -0.2, -0.01, 0.3, 0.006)),
+  "ground/meadow": () => plain("meadow", ...tuft(0.2, 0.25, "grass-dark"), block(0.035, 0.03, 0.035, "flower", -0.25, -0.005, -0.2, 0.008), block(0.03, 0.03, 0.03, "white", -0.18, -0.005, -0.28, 0.008)),
+  // Fired bricks in a running bond, on mortar; those the edge cuts go on in the next cell.
   "ground/courtyard": () => {
-    const bricks: Part[] = [move(box(1, 0.06, 1, "plaster", 0.01), 0, -0.08, 0)];
+    const bricks: Part[] = [slab("plaster", -0.02)];
     for (let row = 0; row < 4; row++) {
       const z = -0.375 + row * 0.25, shift = row % 2 ? 0.25 : 0;
       for (const x of [-0.5, 0, 0.5, 1].map((v) => v - 0.25 + shift)) {
         const left = Math.max(-0.5, x - 0.24), right = Math.min(0.5, x + 0.24);
-        if (right - left > 0.05) bricks.push(block(right - left, 0.025, 0.23, "terracotta", (left + right) / 2, -0.025, z, 0.008));
+        const cut = right - left < 0.47;
+        if (right - left > 0.05) bricks.push(through(block(right - left, 0.025, 0.23, "terracotta", (left + right) / 2, -0.025, z, cut ? 0 : 0.008)));
       }
     }
     return bricks;
   },
-  "ground/paving": () => [move(box(1, 0.06, 1, "rock", 0.01), 0, -0.08, 0),
+  "ground/paving": () => [slab("rock", -0.02),
     ...[[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].map(([x, z]) => block(0.48, 0.025, 0.48, "concrete", x, -0.025, z, 0.012))],
-  "ground/terrace": () => [move(box(1, 0.08, 1, "stone-light", 0.02), 0, -0.08, 0), block(0.3, 0.004, 0.2, "stone", 0.15, 0, -0.2, 0.002)],
+  "ground/terrace": () => plain("stone-light", ...pebbles([[0.15, -0.2], [-0.28, 0.12], [0.1, 0.34]], ["stone"])),
 };
 
 // Nature.
@@ -126,7 +124,7 @@ export function fire(): Part[] {
 
 /** Rice in rows on wet earth (walk through it). */
 export function field(): Part[] {
-  const parts: Part[] = [block(1, 0.03, 1, "earth", 0, 0, 0, 0.01)];
+  const parts: Part[] = [through(block(1, 0.03, 1, "earth", 0, 0, 0, 0))];
   for (const x of [-0.33, 0, 0.33]) {
     for (const z of [-0.36, -0.12, 0.12, 0.36]) {
       parts.push(move(turnY(prism(4, 0.06, 0.16, "rice", 0.01), (x + z) * 3), x, 0.03, z));
@@ -167,8 +165,8 @@ export function dryingRack(): Part[] {
 /** A slow river, where the potter digs her clay: water between muddy banks, with reeds (it blocks). */
 export function river(): Part[] {
   return [
-    block(1, 0.03, 1, "mud", 0, 0, 0, 0.005),
-    block(1, 0.02, 0.7, "water", 0, 0.02, 0, 0.004),
+    through(block(1, 0.03, 1, "mud", 0, 0, 0, 0)), // flows along x, from cell to cell
+    through(block(1, 0.02, 0.7, "water", 0, 0.02, 0, 0)),
     ...[[-0.38, 0.4], [0.1, 0.42], [0.35, -0.41], [-0.2, -0.43]].map(([x, z]) => move(prism(3, 0.025, 0.22, "grass-dark", 0), x, 0, z)),
     block(0.12, 0.05, 0.08, "clay", 0.3, 0, 0.42, 0.02), // clay dug from the bank
   ];

@@ -22,8 +22,28 @@ export interface Building {
   readonly roof: Part[];
 }
 
-/** A model's parts: a plain model's, or a building's body and roof together. */
-export const partsOf = (model: Part[] | Building): Part[] => Array.isArray(model) ? model : [...model.body, ...model.roof];
+/**
+ * A ground tile: a body that meets its neighbours without a seam, and loose
+ * details lying on it (a node of its own, "scatter", which the client turns
+ * differently on every cell, so they don't repeat in a grid).
+ */
+export interface Ground {
+  readonly body: Part[];
+  readonly scatter: Part[];
+}
+
+export type Model = Part[] | Building | Ground;
+
+/** The nodes of a model beside its body, by name. */
+export function nodesOf(model: Model): Readonly<Record<string, Part[]>> {
+  if (Array.isArray(model)) return {};
+  return "roof" in model ? { roof: model.roof } : { scatter: model.scatter };
+}
+
+export const bodyOf = (model: Model): Part[] => Array.isArray(model) ? model : model.body;
+
+/** All a model's parts together. */
+export const partsOf = (model: Model): Part[] => [...bodyOf(model), ...Object.values(nodesOf(model)).flat()];
 
 export interface Mesh {
   readonly positions: Float32Array<ArrayBuffer>;

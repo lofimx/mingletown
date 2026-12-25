@@ -1,6 +1,7 @@
 import { AmbientLight, AnimationMixer, DirectionalLight, Group, HemisphereLight, type Object3D } from "three";
 import { IsoView } from "../../framework/three/IsoView";
 import type { ModelLibrary } from "../../framework/three/ModelLibrary";
+import { scatterAt } from "../core/GroundScatter";
 import type { EraKey, MapData } from "../core/MapData";
 
 /** The sky and light of each era: a warm Gangetic haze, and clear Himalayan air. */
@@ -48,6 +49,12 @@ export class PaliView extends IsoView {
         object.rotation.y = (p.rot * Math.PI) / 2;
         const roof = object.getObjectByName("roof");
         if (roof) this.roofs.set(`${p.x},${p.z}`, roof);
+        const scatter = object.getObjectByName("scatter");
+        if (scatter) {
+          const { shown, turn } = scatterAt(p.x, p.z);
+          scatter.visible = shown;
+          scatter.rotation.y = turn;
+        }
         if ("blocks" in p) this.objects.set(`${p.x},${p.z}`, object); // objects, not ground tiles
         const life = animations.find((a) => a.name === "graze") ?? animations.find((a) => a.name === "idle");
         if (life) {

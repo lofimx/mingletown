@@ -11,6 +11,7 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { PNG } from "pngjs";
+import { bodyOf, nodesOf } from "./models/geometry.ts";
 import { GESTURES } from "./models/clips.ts";
 import { NPCS, PLAYERS, painter, playerCharacter, type CharacterDef } from "./models/characters.ts";
 import { ANIMALS } from "./models/animals.ts";
@@ -68,7 +69,7 @@ async function animals(): Promise<number> {
 async function objects(): Promise<number> {
   for (const [key, make] of Object.entries(GENERATED)) {
     const made = make();
-    await writeModel(join(ASSETS, `${key}.glb`), ASSETS, key, Array.isArray(made) ? made : made.body, Array.isArray(made) ? [] : made.roof);
+    await writeModel(join(ASSETS, `${key}.glb`), ASSETS, key, bodyOf(made), nodesOf(made));
   }
   for (const [key, { source, colours }] of Object.entries(REPAINTED)) {
     await writeRepainted(join(ASSETS, `${key}.glb`), ASSETS, { source: join(KENNEY, `${source}.glb`), name: key, paint: byTable(colours, key) });

@@ -2,20 +2,23 @@
 // cedars, bamboo and persimmons; cream walls under green metal roofs, tiled
 // farmhouses, a shrine gate and a corner konbini in no chain's colours.
 // Doors towards +z.
-import { around, beam, block, box, dome, gable, hipRoof, hull, lathe, move, prism, turnX, turnY, turnZ, wheel, type Building, type Part } from "../geometry.ts";
+import { around, beam, block, box, dome, gable, hipRoof, hull, lathe, move, prism, scale, turnX, turnY, turnZ, wheel, type Building, type Ground, type Part } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
+import { pebbles, plain, slab, through } from "./ground.ts";
 import { building, walkIn, window } from "./buildings.ts";
 import { bareTree } from "./quebec.ts";
 
-const slab = (colour: Colour): Part => block(1, 0.08, 1, colour, 0, -0.08, 0, 0.012);
+/** Four rows to a cell, evenly spaced across its edges too. */
+const ROWS = [-0.375, -0.125, 0.125, 0.375];
 
-export const ground: Record<string, () => Part[]> = {
-  "ground/lawn-jp": () => [slab("lawn-dry"), ...[[-0.25, 0.2], [0.28, -0.3], [0.1, 0.3]].map(([x, z]) => move(prism(3, 0.03, 0.05, "straw-dark", 0), x, -0.005, z))],
-  // Rice cut to stubble, in rows on dry mud, with a low earth ridge along one side.
-  "ground/paddy": () => [slab("paddy-earth"), ...[-0.32, -0.08, 0.16].flatMap((z) => [-0.36, -0.12, 0.12, 0.36].map((x) => move(prism(4, 0.035, 0.05, "paddy", 0.025), x, -0.004, z))), block(1, 0.05, 0.14, "lawn-dry", 0, -0.005, 0.42, 0.02)],
-  "ground/gravel-jp": () => [slab("concrete"), ...[[-0.3, 0.2], [0.1, 0.35], [0.3, -0.1], [-0.12, -0.3], [0, 0.05], [-0.4, -0.1]].map(([x, z], i) => block(0.05, 0.018, 0.04, i % 2 ? "stone-light" : "white", x, -0.008, z, 0.007))],
-  "ground/lane-jp": () => [slab("steel-dark"), block(0.05, 0.004, 1, "white", -0.44, 0, 0, 0.001)],
-  "ground/wood-floor": () => [slab("sal"), ...[-0.375, -0.125, 0.125, 0.375].map((x) => block(0.24, 0.02, 1, "wood-floor", x, -0.012, 0, 0.004))],
+export const ground: Record<string, () => Part[] | Ground> = {
+  "ground/lawn-jp": () => plain("lawn-dry", ...[[-0.25, 0.2], [0.28, -0.3], [0.1, 0.3]].map(([x, z]) => move(prism(3, 0.03, 0.05, "straw-dark", 0), x, -0.005, z))),
+  // Rice cut to stubble, in rows on dry mud that carry on from cell to cell.
+  "ground/paddy": () => [slab("paddy-earth"), ...ROWS.flatMap((z) => ROWS.map((x) => move(prism(4, 0.035, 0.05, "paddy", 0.025), x, -0.004, z)))],
+  "ground/gravel-jp": () => plain("concrete", ...pebbles([[-0.3, 0.2], [0.1, 0.35], [0.3, -0.1], [-0.12, -0.3], [0, 0.05], [-0.4, -0.1]], ["white", "stone-light"])),
+  "ground/lane-jp": () => plain("steel-dark", ...pebbles([[0.22, 0.18], [-0.3, -0.12]], ["steel"]).map((p) => scale(p, 1, 0.4, 1))),
+  // Boards the length of the room.
+  "ground/wood-floor": () => [slab("sal"), ...ROWS.map((x) => through(block(0.24, 0.02, 1, "wood-floor", x, -0.012, 0, 0)))],
 };
 
 /** A Japanese cedar: a tall straight trunk and a dense dark cone. */

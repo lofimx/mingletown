@@ -2,19 +2,18 @@
 // sage-green boards under pale metal roofs, and the village on the river
 // with its silver steeple. No shop, church or person is a real one, and no
 // sign carries a brand. Doors towards +z.
-import { around, beam, block, dome, gable, hull, lathe, move, prism, standing, turnX, turnY, turnZ, wheel, type Building, type Part } from "../geometry.ts";
+import { around, beam, block, dome, gable, hull, lathe, move, prism, standing, turnX, turnY, turnZ, wheel, type Building, type Ground, type Part } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
+import { pebbles, plain } from "./ground.ts";
 import { boarding, building, walkIn, window } from "./buildings.ts";
-
-const slab = (colour: Colour): Part => block(1, 0.08, 1, colour, 0, -0.08, 0, 0.012);
 
 /** A low mound of snow at (x, z), r across. */
 const drift = (x: number, z: number, r: number, h = 0.03, y = 0): Part => move(dome(r, h, "snow", 7, 2), x, y, z);
 
-export const ground: Record<string, () => Part[]> = {
-  "ground/snow": () => [slab("snow"), drift(-0.22, 0.18, 0.2, 0.025, -0.005), drift(0.27, -0.24, 0.16, 0.02, -0.005)],
-  "ground/snow-path": () => [slab("snow-path"), block(0.05, 0.012, 1, "gravel", -0.46, 0, 0, 0.004), block(0.05, 0.012, 1, "gravel", 0.46, 0, 0, 0.004), drift(0.15, 0.2, 0.1, 0.012, -0.004)],
-  "ground/gravel": () => [slab("gravel"), ...[[-0.3, 0.2], [0.1, 0.35], [0.3, -0.1], [-0.12, -0.3], [0, 0.05]].map(([x, z], i) => block(0.05, 0.02, 0.04, i % 2 ? "rock" : "stone-light", x, -0.008, z, 0.008))],
+export const ground: Record<string, () => Part[] | Ground> = {
+  "ground/snow": () => plain("snow", drift(-0.22, 0.18, 0.2, 0.025, -0.005), drift(0.27, -0.24, 0.13, 0.02, -0.005)),
+  "ground/snow-path": () => plain("snow-path", drift(0.15, 0.2, 0.1, 0.012, -0.004), ...pebbles([[-0.3, -0.1], [0.1, -0.35]], ["gravel"])),
+  "ground/gravel": () => plain("gravel", ...pebbles([[-0.3, 0.2], [0.1, 0.35], [0.3, -0.1], [-0.12, -0.3], [0, 0.05]], ["stone-light", "rock"])),
 };
 
 // Trees.

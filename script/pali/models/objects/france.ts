@@ -2,17 +2,17 @@
 // oaks, white render under terracotta tiles, a larch hall under rust-red
 // metal, ochre pavilions, and a Burgundy village of pale stone. No shop or
 // house is a real one, and no sign carries a name. Doors towards +z.
-import { around, beam, block, hipRoof, hull, lathe, move, prism, scale, standing, turnX, turnY, wheel, type Building, type Part } from "../geometry.ts";
+import { around, beam, block, hipRoof, hull, lathe, move, prism, scale, standing, turnX, turnY, wheel, type Building, type Ground, type Part } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
+import { plain, slab } from "./ground.ts";
 import { boarding, building, walkIn, window } from "./buildings.ts";
 import { bareTree, key, spire } from "./quebec.ts";
 
-const slab = (colour: Colour): Part => block(1, 0.08, 1, colour, 0, -0.08, 0, 0.012);
 const blade = (x: number, z: number, colour: Colour): Part => move(turnY(prism(3, 0.03, 0.06, colour, 0), x * 7), x, -0.005, z);
 
-export const ground: Record<string, () => Part[]> = {
-  "ground/frost-grass": () => [slab("frost"), blade(-0.25, 0.2, "frost-white"), blade(0.28, -0.3, "frost-white"), blade(0.1, 0.32, "grass-dark"), blade(-0.3, -0.25, "frost-white")],
-  "ground/lane": () => [slab("asphalt"), block(0.04, 0.008, 0.05, "rock-dark", 0.2, -0.002, 0.25, 0.003), block(0.05, 0.008, 0.04, "rock-dark", -0.3, -0.002, -0.2, 0.003)],
+export const ground: Record<string, () => Part[] | Ground> = {
+  "ground/frost-grass": () => plain("frost", blade(-0.25, 0.2, "frost-white"), blade(0.28, -0.3, "frost-white"), blade(0.1, 0.32, "grass-dark"), blade(-0.3, -0.25, "frost-white")),
+  "ground/lane": () => plain("asphalt", block(0.04, 0.008, 0.05, "rock-dark", 0.2, -0.002, 0.25, 0.003), block(0.05, 0.008, 0.04, "rock-dark", -0.3, -0.002, -0.2, 0.003)),
   // Cream floor tiles, in the hall.
   "ground/tiles": () => [slab("concrete"), ...[-0.25, 0.25].flatMap((x) => [-0.25, 0.25].map((z) => block(0.48, 0.02, 0.48, "tile-cream", x, -0.012, z, 0.006)))],
 };

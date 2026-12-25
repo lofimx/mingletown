@@ -101,12 +101,12 @@ async function write(doc: Document, file: string): Promise<void> {
   await writeFile(file, await packGlb(doc));
 }
 
-/** A static model: one mesh of the parts, and the roof (if any) as a node of its own named "roof", for the client to hide. */
-export async function writeModel(file: string, assets: string, name: string, parts: readonly Part[], roof: readonly Part[] = []): Promise<void> {
+/** A static model: one mesh of the parts, and any +nodes+ by name for the client to handle apart (a roof to hide, a ground tile's scatter to turn). */
+export async function writeModel(file: string, assets: string, name: string, parts: readonly Part[], nodes: Readonly<Record<string, readonly Part[]>> = {}): Promise<void> {
   const doc = newDocument();
   const material = atlasMaterial(doc, file, assets);
   const scene = doc.createScene(name).addChild(meshNode(doc, name, parts, material));
-  if (roof.length) scene.addChild(meshNode(doc, "roof", roof, material));
+  for (const [node, its] of Object.entries(nodes)) if (its.length) scene.addChild(meshNode(doc, node, its, material));
   await write(doc, file);
 }
 

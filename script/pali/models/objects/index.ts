@@ -1,6 +1,6 @@
 // Every object model by its catalogue key (app/frontend/pali/core/catalogue.json):
 // generated in code, or a Kenney model repainted from Pali's atlas.
-import type { Building, Part } from "../geometry.ts";
+import type { Model } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
 import * as france from "./france.ts";
 import * as japan from "./japan.ts";
@@ -9,7 +9,7 @@ import * as quebec from "./quebec.ts";
 import * as sineru from "./sineru.ts";
 import * as village from "./village.ts";
 
-export const GENERATED: Readonly<Record<string, () => Part[] | Building>> = {
+export const GENERATED: Readonly<Record<string, () => Model>> = {
   ...village.ground,
   // Both eras
   tree: village.tree, flowers: village.flowers, sign: village.sign,
