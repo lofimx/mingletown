@@ -95,6 +95,26 @@ class Pali::LlmStreamTest < ActiveSupport::TestCase
     end
   end
 
+  test "a preference for some hosts is a wish: with none that meets it, any private host is asked" do
+    routing = { sort: "throughput", max_price: { prompt: 0.1 }, zdr: false }
+    with_open_router(FakeOpenRouter.new.on("chat/completions", status: 404, body: { error: { message: "No endpoints found that satisfy the max price for this request" } })) do |fake|
+      [ -> { Pali::Llm.configured.stream(model: "m", messages: MESSAGES, routing:) { } }, -> { Pali::Llm.configured.complete(model: "m", messages: MESSAGES, routing:) } ].each do |call|
+        assert_raises(Pali::Llm::Error, &call)
+        wished, any = fake.sent("chat/completions").last(2).map { it.json["provider"] }
+        assert_equal({ "sort" => "throughput", "max_price" => { "prompt" => 0.1 }, "zdr" => true, "data_collection" => "deny" }, wished, "never looser than private")
+        assert_equal({ "zdr" => true, "data_collection" => "deny" }, any)
+      end
+      assert_equal 4, fake.sent("chat/completions").size
+    end
+  end
+
+  test "any other error isn't asked again" do
+    with_open_router(FakeOpenRouter.new.on("chat/completions", status: 429, body: { error: { message: "slow down" } })) do |fake|
+      assert_raises(Pali::Llm::Error) { Pali::Llm.configured.complete(model: "m", messages: MESSAGES, routing: { sort: "price" }) }
+      assert_equal 1, fake.sent("chat/completions").size
+    end
+  end
+
   test "players' words go only to hosts that keep nothing and train on nothing; the lab's go anywhere" do
     assert_equal({ zdr: true, data_collection: "deny" }, Pali::Llm.request_body(model: "m", messages: MESSAGES)[:provider])
     assert_equal({ require_parameters: true, zdr: true, data_collection: "deny" }, Pali::Llm.request_body(model: "m", messages: MESSAGES, schema: {})[:provider])

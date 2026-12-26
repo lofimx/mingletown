@@ -84,7 +84,7 @@ module Pali
 
     def model = @config.model_for(@language)
 
-    def options = @options ||= ModelParameters.filter(model, @config.npc_options)
+    def options = @options ||= @config.call_options(:npc, model)
 
     def tired = FixedLine.reply(:tired, @language)
 

@@ -17,7 +17,7 @@ module Pali::Judge
   # transcript: [{speaker: "learner" | "npc", text:}], oldest first.
   def messages(language:, rubric:, transcript:)
     system = <<~PROMPT.strip
-      You judge a language-learning game. A learner of #{language.name} is talking with a character, and you decide whether the learner has done one step of a task. Judge only by what was said in the transcript; the learner's #{language.name} need not be perfect, only clear enough that a patient native speaker would understand it. Answer with JSON: `done` (true or false) and `reason` (one short English sentence).
+      You judge a language-learning game. A learner of #{language.name} is talking with a character, and you decide whether the learner has done one step of a task. Judge only by what was said in the transcript; the learner's #{language.name} need not be perfect, only clear enough that a patient native speaker would understand it. Judge what the learner did, not their exact words: when the step also describes the scene (what for, or what happens meanwhile), they needn't say that part. Answer with JSON: `done` (true or false) and `reason` (one short English sentence).
     PROMPT
     lines = transcript.map { "#{it[:speaker] == "npc" ? "NPC" : "Learner"}: #{it[:text]}" }.join("\n")
     [ { role: "system", content: system }, { role: "user", content: "The step: #{rubric}\n\nThe transcript:\n#{lines}" } ]

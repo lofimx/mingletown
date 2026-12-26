@@ -2,7 +2,7 @@
 # language, call options, history and limits, with the models an admin chose
 # instead (Pali::ModelChoice), read afresh each time. A value; tests swap it
 # with .use.
-Pali::TalkConfig = Data.define(:models, :summary_model, :judge_model, :drawing_model, :reading_model, :offered,
+Pali::TalkConfig = Data.define(:models, :summary_model, :judge_model, :drawing_model, :reading_model, :offered, :routing,
                                :npc_options, :summary_options, :judge_options, :drawing_options, :reading_options, :drawing_timeout, :reading_timeout, :timeout, :summary_timeout, :history_turns,
                                :summarise_every, :max_message, :daily_messages, :pending_seconds) do
   def self.current = @current || defaults.choosing(Pali::ModelChoice.chosen)
@@ -23,6 +23,7 @@ Pali::TalkConfig = Data.define(:models, :summary_model, :judge_model, :drawing_m
     new(models: s.fetch("models").freeze, summary_model: s.fetch("summary_model"), judge_model: s.fetch("judge_model"),
         drawing_model: s.fetch("drawing_model"), reading_model: s.fetch("reading_model"),
         offered: s.fetch("offered").transform_values { it.deep_stringify_keys.freeze }.freeze,
+        routing: s.fetch("routing", {}).transform_values(&:deep_symbolize_keys).freeze,
         drawing_options: s.fetch("drawing_options", {}).deep_symbolize_keys, reading_options: s.fetch("reading_options", {}).deep_symbolize_keys,
         drawing_timeout: s.fetch("drawing_timeout"), reading_timeout: s.fetch("reading_timeout"),
         npc_options: s.fetch("npc_options", {}).deep_symbolize_keys, summary_options: s.fetch("summary_options", {}).deep_symbolize_keys,
@@ -32,6 +33,13 @@ Pali::TalkConfig = Data.define(:models, :summary_model, :judge_model, :drawing_m
   end
 
   def model_for(language) = models.fetch(language.code)
+
+  # What to send +model+ with a call for +use+ (:npc, :judge or :summary): the
+  # use's options, those its hosts take, and which hosts to prefer.
+  def call_options(use, model)
+    options = Pali::ModelParameters.filter(model, public_send(:"#{use}_options"))
+    routing.key?(model) ? options.merge(routing: routing[model]) : options
+  end
 
   # With +chosen+ models (by Pali::ModelUse id) in place of the configured ones.
   def choosing(chosen)

@@ -1,16 +1,17 @@
 # Conversations with the Pali world's NPCs (plans/2026-12-24-pali-first-pass.md,
-# phase 5). Models are OpenRouter ids. Until the phase 0 grading picks one per
-# language, every language uses Claude Haiku 5.5: in the eval it gave 100%
-# valid replies after one retry, in about 5 s, for about $0.001 a reply.
+# phase 5). Models are OpenRouter ids. Everyone speaks through DeepSeek v4.1
+# Flash (open weights): in blind grading its Hindi, Pali and Sanskrit were at
+# least as good as Claude Haiku 5.5's, sooner and for just over half the
+# price (doc/bort/research/pali-eval-2026-12-26). An admin may switch back.
 shared:
   models:
-    pi: anthropic/claude-haiku-5.5
-    sa: anthropic/claude-haiku-5.5
-    hi: anthropic/claude-haiku-5.5
-    fr: anthropic/claude-haiku-5.5
-    ja: anthropic/claude-haiku-5.5
-  summary_model: anthropic/claude-haiku-5.5
-  judge_model: anthropic/claude-haiku-5.5 # decides quest steps the server can't check (Pali::Quests)
+    pi: deepseek/deepseek-v4.1-flash-1214
+    sa: deepseek/deepseek-v4.1-flash-1214
+    hi: deepseek/deepseek-v4.1-flash-1214
+    fr: deepseek/deepseek-v4.1-flash-1214
+    ja: deepseek/deepseek-v4.1-flash-1214
+  summary_model: deepseek/deepseek-v4.1-flash-1214
+  judge_model: deepseek/deepseek-v4.1-flash-1214 # decides quest steps the server can't check (Pali::Quests)
   drawing_model: deepseek/deepseek-v4.1-flash-1214 # looks at drawings (Pali::Drawing::Check)
   reading_model: xiaomi/mimo-v2.6-flash # hears passages read aloud (Pali::Recital)
   # What an admin may switch each of these to (Pali::ModelUse), without a deploy.
@@ -25,15 +26,22 @@ shared:
       xiaomi/mimo-v2.6-flash: MiMo v2.6 Flash (open weights)
       google/gemini-3.5-flash-lite: Gemini 3.5 Flash Lite
       google/gemini-3.8-flash: Gemini 3.8 Flash
+  # Which of a model's hosts to prefer (OpenRouter's provider preferences).
+  # For DeepSeek: the fastest of the cheap ones (max_price in dollars per
+  # million tokens). If none is that cheap any more, it's asked again without
+  # (Pali::Llm). Keep its reasoning on: without, replies took half as long
+  # but had more grammar mistakes, above all in Hindi.
+  routing:
+    deepseek/deepseek-v4.1-flash-1214: { sort: throughput, max_price: { prompt: 0.15, completion: 0.6 } }
   # Sent with every NPC call (OpenRouter drops what a provider doesn't take).
   npc_options:
     max_tokens: 4000   # word-by-word annotation is long
     reasoning: { effort: low }
   summary_options:
-    max_tokens: 600
+    max_tokens: 1500
     reasoning: { effort: low }
   judge_options:
-    max_tokens: 300
+    max_tokens: 1000   # reasoning counts too
     reasoning: { effort: low }
   drawing_options:
     max_tokens: 800

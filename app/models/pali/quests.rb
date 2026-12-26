@@ -134,7 +134,7 @@ module Pali
       lines = answer.conversation.utterances.where(language: answer.language).where(id: ..answer.id).last(JUDGE_LINES)
       messages = Judge.messages(language: Language.fetch(answer.language), rubric: step.judge, transcript: lines.map { { speaker: it.speaker, text: it.text } })
       call = @llm.complete(model: @config.judge_model, messages:, schema: Judge::SCHEMA, schema_name: "verdict",
-                           **ModelParameters.filter(@config.judge_model, @config.judge_options))
+                           **@config.call_options(:judge, @config.judge_model))
       answer.update_columns(cost: answer.cost.to_d + call.cost.to_d) if call.cost
       verdict = Judge.parse(call.content)
       Rails.logger.info("Pali quests: the judge on #{step.id}: #{verdict ? "#{verdict.done} (#{verdict.reason})" : "no verdict"}")

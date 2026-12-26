@@ -12,7 +12,7 @@ module Pali
       fold = due(conversation, config) or return
       return unless llm
 
-      options = ModelParameters.filter(config.summary_model, config.summary_options)
+      options = config.call_options(:summary, config.summary_model)
       completion = llm.complete(model: config.summary_model, messages: messages(conversation, fold), **options)
       conversation.update!(summary: completion.content.strip, summarised_through_id: fold.last.id,
                            summary_cost: conversation.summary_cost + completion.cost.to_f)

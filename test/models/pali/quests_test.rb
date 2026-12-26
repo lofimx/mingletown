@@ -51,7 +51,7 @@ class Pali::QuestsTest < ActiveSupport::TestCase
     yes = quests(llm:).apply(proposed)
     assert_equal [ [ "goat", "ask", false, [], [] ] ], yes.map { it.to_h.values_at(:quest, :step, :done, :given, :taken) }
     assert_equal 1, state("goat").step
-    assert_equal "anthropic/claude-haiku-5.5", llm.calls.last.model
+    assert_equal "deepseek/deepseek-v4.1-flash-1214", llm.calls.last.model
     assert_match "where the goat is", llm.calls.last.messages.last[:content]
     assert_match "Learner: Kahaṃ ajā?", llm.calls.last.messages.last[:content]
     assert_in_delta 0.004, proposed.reload.cost.to_f, 0.0001, "the judge's cost is the reply's"

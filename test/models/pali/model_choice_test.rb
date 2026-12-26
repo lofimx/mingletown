@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Pali::ModelChoiceTest < ActiveSupport::TestCase
-  DEEPSEEK = "deepseek/deepseek-v4.1-flash-1214"
+  HAIKU, DEEPSEEK = "anthropic/claude-haiku-5.5", "deepseek/deepseek-v4.1-flash-1214"
 
   test "every use's default is one it offers" do
     Pali::ModelUse.all.each { |use| assert use.offers?(use.default), "#{use.id}: #{use.default}" }
@@ -9,10 +9,10 @@ class Pali::ModelChoiceTest < ActiveSupport::TestCase
 
   test "a choice counts from the next call, for its own use only" do
     before = Pali::TalkConfig.current
-    choose("judge")
+    choose("judge", HAIKU)
     choose("cleanup")
     after = Pali::TalkConfig.current
-    assert_equal DEEPSEEK, after.judge_model
+    assert_equal HAIKU, after.judge_model
     assert_equal before.summary_model, after.summary_model
     assert_equal DEEPSEEK, Pali::Speech::Config.current.cleanup_model
   end
@@ -22,12 +22,18 @@ class Pali::ModelChoiceTest < ActiveSupport::TestCase
     assert_equal Pali::TalkConfig.defaults.judge_model, Pali::TalkConfig.current.judge_model
   end
 
-  test "drawings are looked at by DeepSeek, and people speak through Haiku, until someone says otherwise" do
-    assert_equal DEEPSEEK, Pali::TalkConfig.current.drawing_model
-    assert_equal [ "anthropic/claude-haiku-5.5" ], Pali::TalkConfig.current.models.values.uniq
+  test "DeepSeek speaks for everyone, judges, remembers and looks at drawings, until someone says otherwise" do
+    config = Pali::TalkConfig.current
+    assert_equal [ DEEPSEEK ], [ *config.models.values, config.judge_model, config.summary_model, config.drawing_model ].uniq
+  end
+
+  test "DeepSeek's calls prefer its fast, cheap hosts; another model's go as they always did" do
+    config = Pali::TalkConfig.defaults
+    %i[ npc judge summary ].each { assert_equal "throughput", config.call_options(it, DEEPSEEK).dig(:routing, :sort) }
+    assert_equal config.npc_options, config.call_options(:npc, HAIKU)
   end
 
   private
 
-  def choose(use) = Pali::ModelChoice.choose(Pali::ModelUse.find(use), DEEPSEEK, by: "Ada")
+  def choose(use, model = DEEPSEEK) = Pali::ModelChoice.choose(Pali::ModelUse.find(use), model, by: "Ada")
 end

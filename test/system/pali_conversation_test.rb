@@ -35,7 +35,7 @@ class PaliConversationTest < ApplicationSystemTestCase
     @fake = FakeOpenRouter.new.on("chat/completions", content_type: "text/event-stream") do |request|
       sanskrit = request.json["messages"].first["content"].include?("You speak only Sanskrit")
       FakeOpenRouter.sse((sanskrit ? SANSKRIT_REPLY : PALI_REPLY).to_json)
-    end.on("models", body: { data: [ { id: "anthropic/claude-haiku-5.5", supported_parameters: %w[ max_tokens response_format ] } ] })
+    end.on("models", body: { data: [ { id: "deepseek/deepseek-v4.1-flash-1214", supported_parameters: %w[ max_tokens response_format ] } ] })
   end
 
   teardown { Pali::NpcReplyJob.disable_test_adapter }

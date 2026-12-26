@@ -20,16 +20,16 @@ class Pali::AdminModelsTest < ActionDispatch::IntegrationTest
   test "an admin switches French to another model, and back" do
     log_in "Ada", password: "hunter2hunter2"
     get pali_admin_models_path
-    assert_select "#model-npc_fr option[selected]", text: "Claude Haiku 5.5: the default"
-
-    patch pali_admin_models_path, params: { use: "npc_fr", model: DEEPSEEK }
-    follow_redirect!
-    assert_select "#model-npc_fr option[selected]", text: /DeepSeek/
-    assert_equal DEEPSEEK, Pali::TalkConfig.current.model_for(Pali::Language.fetch("fr"))
-    assert_equal HAIKU, Pali::TalkConfig.current.model_for(Pali::Language.fetch("pi"))
-    assert_equal "Ada", Pali::ModelChoice.sole.chosen_by
+    assert_select "#model-npc_fr option[selected]", text: "DeepSeek v4.1 Flash (open weights): the default"
 
     patch pali_admin_models_path, params: { use: "npc_fr", model: HAIKU }
+    follow_redirect!
+    assert_select "#model-npc_fr option[selected]", text: /Haiku/
+    assert_equal HAIKU, Pali::TalkConfig.current.model_for(Pali::Language.fetch("fr"))
+    assert_equal DEEPSEEK, Pali::TalkConfig.current.model_for(Pali::Language.fetch("pi"))
+    assert_equal "Ada", Pali::ModelChoice.sole.chosen_by
+
+    patch pali_admin_models_path, params: { use: "npc_fr", model: DEEPSEEK }
     assert_empty Pali::ModelChoice.all, "the default needs no choice"
   end
 

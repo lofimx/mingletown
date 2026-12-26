@@ -49,6 +49,9 @@ class Pali::OpenRouter
 
     def timed_out? = false
 
+    # Whether no host met what the request asked of one (a price, say).
+    def no_host? = message.include?("No endpoints found")
+
     def self.from(response)
       with_status(response.status, response.error_message)
     end

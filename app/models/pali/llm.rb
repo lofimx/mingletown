@@ -3,6 +3,8 @@
 #
 # Players' words, drawings and voices go only to hosts that say they keep
 # nothing and train on nothing (PRIVATE: OpenRouter's provider preferences).
+# +routing+ (which of a model's hosts to prefer, at what price) is a wish: if
+# no host meets it, the call is made again without. It can't loosen PRIVATE.
 # The speech lab, where only admins speak, tries models anywhere (private: false).
 class Pali::Llm
   PRIVATE = { zdr: true, data_collection: "deny" }.freeze
@@ -15,14 +17,14 @@ class Pali::Llm
     new(client:) if client
   end
 
-  def self.request_body(model:, messages:, schema: nil, schema_name: "npc_reply", private: true, **options)
+  def self.request_body(model:, messages:, schema: nil, schema_name: "npc_reply", private: true, routing: nil, **options)
     body = { model:, messages:, usage: { include: true } }
-    body[:provider] = PRIVATE if private
+    body[:provider] = { **routing.to_h, **(private ? PRIVATE : {}) }.presence
     if schema
       body[:response_format] = { type: "json_schema", json_schema: { name: schema_name, strict: true, schema: } }
       body[:provider] = { require_parameters: true, **body[:provider].to_h } # only providers that honour response_format
     end
-    body.merge(options.compact)
+    body.compact.merge(options.compact)
   end
 
   def self.parse_response(status, body, ms:)
@@ -45,14 +47,32 @@ class Pali::Llm
     @private = private
   end
 
-  def complete(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
-    response = @client.post("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, private: @private, **options))
-    self.class.parse_response(response.status, response.body, ms: response.ms)
+  def complete(model:, messages:, schema: nil, schema_name: "npc_reply", routing: nil, **options)
+    preferring(routing) do |hosts|
+      response = @client.post("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, private: @private, routing: hosts, **options))
+      self.class.parse_response(response.status, response.body, ms: response.ms)
+    end
   end
 
   # Like #complete, but streamed: yields each piece of the content as it
   # arrives, then returns the whole Completion (usage comes in the last event).
-  def stream(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
+  def stream(routing: nil, **request, &)
+    preferring(routing) { |hosts| stream!(routing: hosts, **request, &) }
+  end
+
+  private
+
+  # Runs the block with +routing+, then without if no host meets it (nothing has been streamed by then).
+  def preferring(routing)
+    yield routing
+  rescue Error => e
+    raise unless routing && e.no_host?
+
+    Rails.logger.warn("Pali LLM: no host for #{routing}: asking any")
+    yield nil
+  end
+
+  def stream!(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
     sse = Pali::Sse.new
     content = +""
     usage = {}

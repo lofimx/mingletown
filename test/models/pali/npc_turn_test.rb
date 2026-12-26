@@ -25,7 +25,7 @@ class Pali::NpcTurnTest < ActiveSupport::TestCase
     assert(@sent.all? { it["npc"] == "potter" })
 
     assert_equal [ "npc", "pi", "Idha ajā.", "points at the yard", "ok" ], [ answer.speaker, answer.language, answer.text, answer.gesture, answer.status ]
-    assert_equal [ "anthropic/claude-haiku-5.5", 0.002, 1000 ], [ answer.model, answer.cost.to_f, answer.prompt_tokens ]
+    assert_equal [ "deepseek/deepseek-v4.1-flash-1214", 0.002, 1000 ], [ answer.model, answer.cost.to_f, answer.prompt_tokens ]
     assert_equal %w[ Namo kahaṃ ajā ], said.reload.tokens.map { it["text"] }
 
     reply = sent("npc_reply").sole

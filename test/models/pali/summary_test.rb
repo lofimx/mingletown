@@ -27,7 +27,7 @@ class Pali::SummaryTest < ActiveSupport::TestCase
     Pali::Summary.update(@conversation, llm:, config: @config)
 
     call = llm.calls.sole
-    assert_equal "anthropic/claude-haiku-5.5", call.model
+    assert_equal "deepseek/deepseek-v4.1-flash-1214", call.model
     assert_match "memory of Bhaddā", call.messages.first[:content]
     assert_equal "Memory so far: The learner is called Rae.\n\nMore of the conversation:\n" \
                  "Learner (Pali): Namo 0\nBhaddā (Pali): Āvuso 0.\nLearner (Pali): Namo 1\nBhaddā (Pali): Āvuso 1.", call.messages.last[:content]
