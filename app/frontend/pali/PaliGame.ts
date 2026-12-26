@@ -46,6 +46,7 @@ import { pointedAt } from "./core/Pointing";
 import { parseLibrary } from "./core/Library";
 import { MapData, missingFor, type EraKey, type Portal } from "./core/MapData";
 import { meditationPlaces, nearestWay, type MeditateChoice, type MeditationPlace } from "./core/Meditation";
+import { Backdrop } from "./core/Pace";
 import { merveille, modelOf, type Merveille } from "./core/Merveilles";
 import { parseMonsters } from "./core/Monsters";
 import { obstacleWords, spellsIn } from "./core/Spells";
@@ -188,6 +189,7 @@ export class PaliGame {
   private leaving = false;
   private facing: number;
   private lastFrame = 0;
+  private readonly backdrop = new Backdrop();
   /** The halls you can walk into, and the one you're in (its roof cut away). */
   private halls: Hall[] = [];
   private inHall: Hall | undefined;
@@ -257,6 +259,7 @@ export class PaliGame {
     this.walk = this.walkable();
     this.halls = hallsIn(this.map.objects, HALL_SIZES);
     this.view = new PaliView(this.root, this.map.era);
+    window.addEventListener("resize", () => this.backdrop.lost()); // the view has just been given its new size
     this.actions = new ActionButton(this.root, this.announcer, (action, data) => this.performAction(action, data), () => this.keyboard.letters);
     this.usables = parseUsables(mapData.usables);
     this.offerUsables();
@@ -538,6 +541,7 @@ export class PaliGame {
   }
 
   private frame(now: number): void {
+    const gap = this.lastFrame ? now - this.lastFrame : 0;
     const dt = this.lastFrame ? Math.min(MAX_FRAME, (now - this.lastFrame) / 1000) : 0;
     this.lastFrame = now;
     const still = this.reducedMotion.matches;
@@ -554,7 +558,7 @@ export class PaliGame {
     this.call.tick(this.self.position, this.roster);
     this.callLines.update(this.call.lines(), (u) => this.positionOf(u), dt);
     this.view.follow(this.self.position, dt, still);
-    this.view.render();
+    if (this.backdrop.draws(gap, this.root.querySelector("dialog[open]") !== null)) this.view.render();
     requestAnimationFrame((t) => this.frame(t));
   }
 

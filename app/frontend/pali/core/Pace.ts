@@ -14,3 +14,30 @@ export function wait(gap: number, spent: number): number {
 
 /** The usual gap, a little nearer to the last one. */
 export const smoothed = (usual: number, gap: number): number => usual + (Math.min(gap, 1000) - usual) * 0.2;
+
+/**
+ * When to draw the world behind an open dialog: thirty times a second, or on
+ * a machine that struggles seldom enough that what's in the dialog answers.
+ * What drawing costs shows in the longest gap between the page's frames since
+ * the last time it was drawn.
+ */
+export class Backdrop {
+  private cost = 0;
+  private longest = 0;
+  private since = 0;
+
+  /** Its picture is gone (the window changed size, which a phone's keyboard does too): it's drawn at the next frame. */
+  lost(): void {
+    this.since = Infinity;
+  }
+
+  /** A frame, +gap+ ms after the last; +behind+: a dialog is open over the world. Is the world drawn now? */
+  draws(gap: number, behind: boolean): boolean {
+    this.longest = Math.max(this.longest, gap);
+    this.since += gap;
+    if (behind && this.since < wait(this.cost, 0)) return false;
+    this.cost = smoothed(this.cost, this.longest);
+    this.longest = this.since = 0;
+    return true;
+  }
+}
