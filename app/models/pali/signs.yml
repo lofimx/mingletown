@@ -71,6 +71,18 @@ signs:
     La montagne
     Est : les grottes. Elles sont noires et gardées : il faut se battre.
     Nord : les mille marches. Pas de combat : des cloches et des énigmes, c'est tout.
+  manhole: |-
+    Les égouts
+    En bas : les montagnes russes !
+    Descendez par l'échelle.
+  station-chanterelle: |-
+    Les montagnes russes
+    Ce train va à Chanterelle-sous-Bois.
+    Montez, c'est gratuit !
+  station-lapin-perdu: |-
+    Les montagnes russes
+    Ce train va à Lapin-Perdu.
+    Montez, c'est gratuit !
   bells: |-
     « D'abord le jour, puis la nuit, puis un vœu. »
   lair: |-
@@ -148,6 +160,13 @@ glossary:
   rien du tout: [ rien, nothing at all, pron. ]
   quelque chose: [ quelque chose, something, pron. ]
   c'est tout: [ c'est tout, that's all, expression ]
+  descendez: [ descendre, go down, 2 pl. impér. ]
+  montez: [ monter, "get on, climb in", 2 pl. impér. ]
+  va: [ aller, goes, 3 sg. prés. ]
+  gratuit: [ gratuit, free, adj. m. sg. ]
+  c'est: [ être, "it's, it is", expression ]
+  par: [ par, "by, down by", prép. ]
+  en bas: [ en bas, "below, down there", loc. adv. ]
   en retard: [ en retard, late, loc. adv. ]
   à voix haute: [ à voix haute, "aloud", loc. adv. ]
   # Numbers
@@ -163,6 +182,10 @@ glossary:
   gauche: [ gauche, left, n. f. sg. ]
   droite: [ droite, right, n. f. sg. ]
   # Things
+  égouts: [ égout, sewers, n. m. pl. ]
+  montagnes russes: [ montagnes russes, "rollercoaster (word for word: Russian mountains)", n. f. pl. ]
+  échelle: [ échelle, ladder, n. f. sg. ]
+  train: [ train, train, n. m. sg. ]
   affaires: [ affaires, "things, belongings", n. f. pl. ]
   bâton: [ bâton, stick, n. m. sg. ]
   bazar: [ bazar, "bazaar, market; also: a mess", n. m. sg. ]

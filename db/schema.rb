@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -658,6 +658,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
     t.index ["space_id", "slug"], name: "index_pl_maps_on_space_id_and_slug", unique: true
   end
 
+  create_table "pl_merveilles", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "kind", null: false
+    t.integer "count", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "kind"], name: "index_pl_merveilles_on_player_id_and_kind", unique: true
+  end
+
   create_table "pl_model_choices", force: :cascade do |t|
     t.string "use", null: false
     t.string "model", null: false
@@ -703,6 +712,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
     t.jsonb "waking_spot"
     t.jsonb "dream_spot"
     t.string "refuge"
+    t.string "companion"
     t.index ["map_id"], name: "index_pl_players_on_map_id"
     t.index ["username_key"], name: "index_pl_players_on_username_key", unique: true
   end
@@ -715,6 +725,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["player_id", "quest"], name: "index_pl_quest_states_on_player_id_and_quest", unique: true
+  end
+
+  create_table "pl_rides", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "to_slug", null: false
+    t.integer "arrive_x", null: false
+    t.integer "arrive_z", null: false
+    t.float "progress", default: 0.0, null: false
+    t.datetime "reported_at", null: false
+    t.string "speed", default: "normal", null: false
+    t.boolean "reclined", default: false, null: false
+    t.boolean "asleep", default: false, null: false
+    t.string "meal"
+    t.string "snack"
+    t.string "merveille"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id"], name: "index_pl_rides_on_player_id", unique: true
   end
 
   create_table "pl_sign_notes", force: :cascade do |t|
@@ -900,9 +928,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
   add_foreign_key "pl_hearings", "pl_players", column: "player_id"
   add_foreign_key "pl_inventory_items", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_maps", "pl_spaces", column: "space_id"
+  add_foreign_key "pl_merveilles", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_opened_containers", "pl_maps", column: "map_id"
   add_foreign_key "pl_players", "pl_maps", column: "map_id", on_delete: :nullify
   add_foreign_key "pl_quest_states", "pl_players", column: "player_id"
+  add_foreign_key "pl_rides", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_sign_notes", "pl_maps", column: "map_id"
   add_foreign_key "pl_space_passes", "pl_spaces", column: "space_id"
   add_foreign_key "pl_space_roles", "pl_spaces", column: "space_id"

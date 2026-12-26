@@ -11,7 +11,8 @@ Pali::ModelUse = Data.define(:id, :name, :default, :offered) do
       new(id: "summary", name: "People's memories", default: config.summary_model, offered: config.offered.fetch("talk")),
       new(id: "cleanup", name: "Speech lab clean-up", default: Pali::Speech::Config.current.default_cleanup_model, offered: config.offered.fetch("talk")),
       new(id: "drawing", name: "Looking at drawings", default: config.drawing_model, offered: config.offered.fetch("drawing")),
-      new(id: "reading", name: "Listening to reading aloud", default: config.reading_model, offered: config.offered.fetch("reading"))
+      new(id: "reading", name: "Listening to reading aloud", default: config.reading_model, offered: config.offered.fetch("reading")),
+      new(id: "order", name: "Taking food orders", default: config.order_model, offered: config.offered.fetch("talk"))
     ]
   end
 

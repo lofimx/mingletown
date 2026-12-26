@@ -11,6 +11,7 @@ import { RosterPanel } from "../framework/ui/RosterPanel";
 import { PaliGame } from "../pali/PaliGame";
 import { parseWorldSpeech } from "../pali/speech/core/Speaking";
 import { isLanguage } from "../pali/core/Languages";
+import { parseOwned } from "../pali/core/Merveilles";
 import { PLAIN, type Writing } from "../pali/core/Writing";
 import { ScriptSwitch } from "../pali/ui/ScriptSwitch";
 
@@ -67,6 +68,8 @@ if (root) {
       slept: data.slept === "asleep" || data.slept === "awake" || data.slept === "fainted" ? data.slept : null,
       coins: Number(data.coins) || 0,
       wielding: data.wielding || null,
+      merveilles: parseOwned(JSON.parse(data.merveilles ?? "[]")),
+      companion: data.companion || null,
       recitalsUrl: data.recitalsUrl!,
       drawingsUrl: data.drawingsUrl!,
       speech: parseWorldSpeech(JSON.parse(data.speech ?? "{}")),

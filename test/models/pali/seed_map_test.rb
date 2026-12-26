@@ -74,7 +74,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
   test "each country has its centre and village, by road; other countries only by meditating" do
     regions = MAPS.group_by { |_, data| data["region"] }.transform_values { |maps| maps.map(&:first) }
     assert_equal({ "india" => %w[ village jetavana sineru ], "quebec" => %w[ suttama montebello ], "france" => %w[ mahi champignelles ], "japan" => %w[ adicca mutsuzawa ],
-                   "gallia" => %w[ lapin-perdu lapin-perdu-place route toulapin foret quatre-vents oreillac chanterelle pont portes bazar ruelles cirque cathedrale montagne grottes antre escaliers temple ] }, regions)
+                   "gallia" => %w[ lapin-perdu lapin-perdu-place route toulapin foret quatre-vents oreillac chanterelle pont portes bazar ruelles cirque cathedrale montagne grottes antre escaliers temple egouts-lapin-perdu egouts-chanterelle ] }, regions)
     MAPS.each_value { |data| data["portals"].each { assert_equal data["region"], MAPS.fetch(it["to"])["region"] } }
   end
 
@@ -103,6 +103,25 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     twins = MAPS.flat_map { |slug, data| data["objects"].filter_map { [ slug, it["twin"]["to"] ] if it["twin"] } }
     assert_equal [ %w[ champignelles chanterelle ], %w[ chanterelle champignelles ] ], twins.sort
     MAPS.each_value { |data| data["objects"].filter_map { it["twin"] }.each { assert_includes reachable(MAPS.fetch(it["to"])), it["arrive"].values_at("x", "z") } }
+  end
+
+  test "the underground train goes from each station to the other's platform, next to its train" do
+    trains = MAPS.flat_map { |slug, data| data["objects"].filter_map { [ slug, it ] if it["ride"] } }
+    assert_equal [ %w[ egouts-chanterelle egouts-lapin-perdu ], %w[ egouts-lapin-perdu egouts-chanterelle ] ], trains.map { |slug, o| [ slug, o["ride"]["to"] ] }.sort
+    trains.each do |slug, train|
+      assert next_to?(reachable(MAPS[slug]), train["x"], train["z"]), slug
+      assert_includes reachable(MAPS[train["ride"]["to"]]), train["ride"]["arrive"].values_at("x", "z")
+    end
+  end
+
+  test "every manhole has bright tiles all round it, off the main road, and you can walk all round it" do
+    Pali::SeedMap::Sewers::MANHOLES.each do |slug, (x, z)|
+      ring = [ -1, 0, 1 ].product([ -1, 0, 1 ]).map { |dx, dz| [ x + dx, z + dz ] }
+      tiles = MAPS[slug]["ground"].select { it["model"] == "ground/manhole-ring" }.map { it.values_at("x", "z") }
+      assert_equal ring.sort, tiles.sort
+      ring.each { assert_includes reachable(MAPS[slug]), it }
+      assert_equal "egouts-#{slug}", MAPS[slug]["portals"].find { it.values_at("x", "z") == [ x, z ] }["to"]
+    end
   end
 
   test "a wild map past the city sends you to the graveyard to wake, on a cell you can walk from" do

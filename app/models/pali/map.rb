@@ -25,6 +25,7 @@ module Pali
   #   an object's note       a bell's: and a door's tune, [notes]: in the way until they're
   #                          rung in that order
   #   an object's awaits     {x, z}: not there until what's at that cell is done (a Pali::Deed)
+  #   an object's ride       {to, arrive: {x, z}}: the underground train, and where it goes
   # and a bed anywhere may have a twin ({to, arrive}: Pali::Dreams).
   # Models are catalogue keys (Pali::Catalogue); rot is in quarter turns.
   class Map < ApplicationRecord
@@ -65,6 +66,9 @@ module Pali
 
     # The bed at +x+, +z+.
     def bed_at(x, z) = map_data.fetch("objects", []).find { it["x"] == x && it["z"] == z && Catalogue.model(it["model"])&.use == "sleep" }
+
+    # Where the train at +x+, +z+ goes ({"to", "arrive"}), or nil.
+    def coaster_at(x, z) = map_data.fetch("objects", []).find { it["x"] == x && it["z"] == z && it["ride"] }&.fetch("ride")
 
     def beds? = map_data.fetch("objects", []).any? { Catalogue.model(it["model"])&.use == "sleep" }
 

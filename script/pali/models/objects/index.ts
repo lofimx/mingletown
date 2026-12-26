@@ -8,6 +8,7 @@ import * as capharnaum from "./capharnaum.ts";
 import * as japan from "./japan.ts";
 import * as jetavana from "./jetavana.ts";
 import * as quebec from "./quebec.ts";
+import * as sewers from "./sewers.ts";
 import * as sineru from "./sineru.ts";
 import * as village from "./village.ts";
 
@@ -88,6 +89,10 @@ export const GENERATED: Readonly<Record<string, () => Model>> = {
   caillou: capharnaum.trollPebble, passeport: capharnaum.passport, charbon: capharnaum.coal, lanterne: capharnaum.lantern, toile: capharnaum.cobweb,
   "plume-noire": capharnaum.blackFeather, colombe: capharnaum.dove, enigmes: capharnaum.riddleBook, clochette: capharnaum.goatBell, "nez-rouge": capharnaum.redNose,
   "cle-ciel": capharnaum.skyKey, "plume-feu": capharnaum.firePlume, couronne: capharnaum.crown, "grande-epee": capharnaum.longSword,
+  // The sewers, and the underground rollercoaster's stations
+  ...sewers.ground,
+  manhole: sewers.manhole, ladder: sewers.ladder, "sewer-wall": sewers.wall, "sewer-pipe": sewers.pipe, "coaster-track": sewers.track, coaster: sewers.train,
+  "sewer-lamp": sewers.lamp, "rubber-duck": sewers.duck,
   bed: gallia.bed, futon: gallia.futon, "sleeping-mat": gallia.sleepingMat,
 };
 

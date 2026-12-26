@@ -3,7 +3,7 @@
 // rig repainted, with extras and gestures), the animals, Kenney props
 // repainted, the objects generated in code, and the pictures of everyday words.
 //
-//   node script/pali/build_models.ts [characters|animals|creatures|objects|pictures ...]   (default: all)
+//   node script/pali/build_models.ts [characters|animals|creatures|merveilles|objects|pictures|ride ...]   (default: all)
 //
 // The Kenney sources come from script/pali/import_kenney.sh. Afterwards,
 // `node script/pali/render_models.ts previews` renders the character
@@ -16,9 +16,11 @@ import { GESTURES } from "./models/clips.ts";
 import { NPCS, PLAYERS, painter, playerCharacter, type CharacterDef } from "./models/characters.ts";
 import { ANIMALS } from "./models/animals.ts";
 import { CREATURES, HERDS, MONSTERS, REPAINTED_MONSTERS } from "./models/creatures.ts";
+import { MERVEILLES } from "./models/merveilles.ts";
 import { writeModel, writeRepainted, writeRig } from "./models/glb.ts";
 import { GENERATED, REPAINTED } from "./models/objects/index.ts";
 import { PICTURES } from "./models/pictures.ts";
+import { RIDE } from "./models/ride.ts";
 import { byTable } from "./models/remap.ts";
 import { ATLAS, atlasPixels } from "./models/palette.ts";
 
@@ -100,7 +102,22 @@ async function pictures(): Promise<number> {
   return Object.keys(PICTURES).length;
 }
 
-const STEPS: Record<string, () => Promise<number>> = { characters, animals, creatures, objects, pictures };
+/** The little creatures to collect. */
+async function merveilles(): Promise<number> {
+  for (const [key, make] of Object.entries(MERVEILLES)) {
+    const { rig, clips } = make();
+    await writeRig(join(ASSETS, `merveilles/${key}.glb`), ASSETS, rig, clips);
+  }
+  return Object.keys(MERVEILLES).length;
+}
+
+/** The underground rollercoaster: its cars, and what it serves. */
+async function ride(): Promise<number> {
+  for (const [key, make] of Object.entries(RIDE)) await writeModel(join(ASSETS, `ride/${key}.glb`), ASSETS, key, make(), {});
+  return Object.keys(RIDE).length;
+}
+
+const STEPS: Record<string, () => Promise<number>> = { characters, animals, creatures, merveilles, objects, pictures, ride };
 
 const wanted = process.argv.slice(2);
 await atlas();

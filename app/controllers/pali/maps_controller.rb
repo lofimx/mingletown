@@ -29,6 +29,7 @@ module Pali
 
     def enter_map
       return if require_character
+      return redirect_to(pali_space_ride_path(space)) if player.map_id == @map.id && player.ride # it carries on
 
       source = space.maps.find_by(slug: params[:from])
       return redirect_to(pali_space_path(space), alert: "The way to #{@map.name} is closed.") unless open_to_player?(source)

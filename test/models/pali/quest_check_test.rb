@@ -24,7 +24,7 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
 
   test "a gate stays shut without its key, and what waits for a spell stays in the way" do
     keyless = Pali::QuestCheck.reachable(maps.select { |_, data| data["era"] == "dream" }, "lapin-perdu")
-    assert_equal %w[ lapin-perdu ], keyless.keys
+    assert_equal %w[ lapin-perdu egouts-lapin-perdu ], keyless.keys
     through = Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier"])
     assert_not through["foret"].include?([ 18, 4 ]), "the dragon's clearing is behind shadows"
     assert Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier", "lumiere"])["foret"].include?([ 18, 4 ])

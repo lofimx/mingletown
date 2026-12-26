@@ -46,6 +46,7 @@ import { pointedAt } from "./core/Pointing";
 import { parseLibrary } from "./core/Library";
 import { MapData, missingFor, type EraKey, type Portal } from "./core/MapData";
 import { meditationPlaces, nearestWay, type MeditateChoice, type MeditationPlace } from "./core/Meditation";
+import { merveille, modelOf, type Merveille } from "./core/Merveilles";
 import { parseMonsters } from "./core/Monsters";
 import { obstacleWords, spellsIn } from "./core/Spells";
 import type { Scripts } from "./core/ScriptChoice";
@@ -61,6 +62,7 @@ import type { Named } from "./core/Pictures";
 import { ConversationPanel, nameIn, npcOf, type Npc } from "./ui/ConversationPanel";
 import { drawWritten } from "./ui/drawWritten";
 import { MeditateDialog } from "./ui/MeditateDialog";
+import { MerveillesTab } from "./ui/MerveillesTab";
 import { NextHint } from "./ui/NextHint";
 import { inBoth } from "./ui/nextUp";
 import { celebrated, QuestCard } from "./ui/QuestCard";
@@ -114,6 +116,9 @@ export interface GameConfig {
   readonly coins: number;
   /** The weapon in their hand, by its item (null: whichever's best). */
   readonly wielding: string | null;
+  /** The merveilles they have, and the one that follows them (its key): the dream realm's. */
+  readonly merveilles: readonly Merveille[];
+  readonly companion: string | null;
   /** Where the bookshops send what you read aloud, draw or write. */
   readonly recitalsUrl: string;
   readonly drawingsUrl: string;
@@ -140,7 +145,9 @@ const HEARTBEAT_MS = 15_000;
  * Follower, as does whoever a quest has you bring along); see yourself,
  * what you carry and your quests (CharacterDialog), what's next (NextHint)
  * and the words you've met (WordsDialog). You can fall asleep in a bed (SleepDialog), into the dream
- * realm and out of it; its gates, fights and magic are Dreamland's. A
+ * realm and out of it; its gates, fights and magic are Dreamland's. There
+ * you can eat what the underground train cooked, and a merveille may
+ * follow you; its train is a page of its own (ride/RideGame). A
  * finished quest gets a fanfare and its card (QuestCard), and each step a
  * chime and a smaller one; both are told as notes, in the conversation if
  * it's open.
@@ -190,6 +197,10 @@ export class PaliGame {
   private follower: Follower | null = null;
   /** People you're bringing along, by persona. */
   private readonly brought = new Map<string, Follower>();
+  /** The merveille that follows you in the dream realm, and its key. */
+  private companion: Follower | null = null;
+  private companionKey: string | null;
+  private merveilles: MerveillesTab | null = null;
   private journal: Journal = parseJournal(null);
   private studio: Studio | null = null;
   private character!: CharacterDialog;
@@ -231,6 +242,7 @@ export class PaliGame {
     this.facing = config.player.facing;
     this.coins = config.coins;
     this.wielding = config.wielding;
+    this.companionKey = config.companion;
     this.writing = { ...config.writing, ...ScriptSwitch.current() };
     this.library = new ModelLibrary(config.assetsUrl);
     this.speaker.follow(this.media);
@@ -308,6 +320,7 @@ export class PaliGame {
     this.root.dataset.selfCell = cellOf(start);
     this.renderBag();
     this.syncFollower();
+    this.syncCompanion();
     this.keepJournal(parseJournal(this.config.journal));
     this.view.render();
     this.hideOverlay();
@@ -438,6 +451,20 @@ export class PaliGame {
         this.showNote([notTakenWords(String(msg.reason), usable?.name ?? "it", source?.follows ?? false)], []);
         return;
       }
+      case "boarded":
+        this.board();
+        return;
+      case "ate": {
+        const item = parseItem(msg.item);
+        if (item) this.ate(item);
+        return;
+      }
+      case "following":
+        this.companionKey = merveille(msg.merveille)?.key ?? null;
+        this.syncCompanion();
+        this.merveilles?.show(this.config.merveilles, this.companionKey);
+        this.announcer.say(this.companionKey ? `${merveille(this.companionKey)!.name} follows you.` : "Nobody follows you now.");
+        return;
       case "travel":
         if (typeof msg.to === "string") this.timeTravel(msg.to, typeof msg.sleep === "string" ? msg.sleep : null);
         return;
@@ -518,6 +545,7 @@ export class PaliGame {
     this.showInside();
     this.view.tick(dt, still);
     this.follower?.update(this.self.position, this.facing, dt, still);
+    this.companion?.update(this.self.position, this.facing, dt, still);
     for (const follower of this.brought.values()) follower.update(this.self.position, this.facing, dt, still);
     for (const figure of this.figures.values()) figure.update(dt, still);
     for (const { figure } of this.npcs.values()) figure.update(dt, still);
@@ -605,6 +633,7 @@ export class PaliGame {
       if (usable?.kind === "sleep") return this.lieDown(usable);
       if (usable?.kind === "enchanted") return this.enchanted(usable);
       if (usable?.kind === "locked") return this.locked(usable);
+      if (usable?.kind === "ride") return this.performAction("board", { x: usable.x, z: usable.z });
       if (usable?.kind === "bell") return this.performAction("ring", { x: usable.x, z: usable.z });
       if (usable) {
         this.reading = { x: usable.x, z: usable.z };
@@ -800,6 +829,27 @@ export class PaliGame {
     this.fade(true, () => window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(to)}?${sleep ? `sleep=${encodeURIComponent(sleep)}` : `from=${encodeURIComponent(this.config.mapSlug)}`}`));
   }
 
+  /** Aboard the underground train: its own page (pali/ride/RideGame). */
+  private board(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.announcer.say("All aboard!");
+    this.fade(true, () => window.location.assign(`${this.config.spaceUrl}/ride`));
+  }
+
+  /** You ate +item+: it's gone, and your hearts are full. */
+  private ate(item: Item): void {
+    const at = this.bag.findIndex((i) => i.key === item.key);
+    this.bag = this.bag.filter((i) => i.key !== item.key);
+    this.dream?.fed();
+    this.renderBag();
+    void this.fanfares.play(stepChime(this.config.languages[0]));
+    this.showNote([`You eat the ${item.name}.`, "Delicious! Your hearts are full."], [item.picture]);
+    if (!this.character.dialog.open) return;
+    const buttons = [...this.root.querySelectorAll<HTMLElement>(".pl-bag button")]; // the one you pressed is gone
+    (buttons[Math.min(at, buttons.length - 1)] ?? this.root.querySelector<HTMLElement>("#pl-tab-bag"))?.focus();
+  }
+
   /** Fades the world to light (+out+) and then calls +done+, or back in from light; at once under reduced motion. */
   private fade(out: boolean, done: () => void = () => {}): void {
     const veil = document.createElement("div");
@@ -858,6 +908,13 @@ export class PaliGame {
     dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
     this.questList = new QuestList(dialog.querySelector<HTMLElement>("#pl-character-quests")!, this.config.assetsUrl, language,
       new WordGloss("pl-quest-gloss", () => this.writing, (code, lemma) => this.performAction("glossed", { language: code, lemma })));
+    const wonders = dialog.querySelector<HTMLElement>("#pl-character-merveilles");
+    if (wonders) {
+      this.merveilles = new MerveillesTab(wonders, this.studio, this.config.assetsUrl, this.voice.canSpeak("fr") ? (text) => void this.voice.speak({ text, code: "fr" }, null, { slow: true }) : null);
+      this.merveilles.onFollow = (key) => this.performAction("follow", { merveille: key });
+      this.merveilles.show(this.config.merveilles, this.companionKey);
+      this.character.onShow = (panel) => panel === wonders.id && this.merveilles?.resume();
+    }
     const open = (tab: CharacterTab) => this.character.open(tab);
     this.root.querySelector("[data-testid=character-button]")?.addEventListener("click", () => open("character"));
     this.hint = new NextHint(this.root.querySelector<HTMLElement>(".pl-hud--top-left")!, this.config.assetsUrl, langOf(language, this.writing), () => open("quests"));
@@ -954,6 +1011,7 @@ export class PaliGame {
       });
       li.append(Object.assign(document.createElement("span"), { className: "mt-sr-only", textContent: ` (${item.name})` }));
       if (item.weapon && this.map.era === "dream") li.append(this.holdButton(item));
+      if (item.eat && this.map.era === "dream") li.append(this.eatButton(item));
       return li;
     }));
     if (holding) list.querySelector<HTMLElement>(`[data-hold="${CSS.escape(holding)}"]`)?.focus();
@@ -982,6 +1040,26 @@ export class PaliGame {
     button.append(icon("sword"));
     button.addEventListener("click", () => this.performAction("hold", { weapon: held ? null : item.key }));
     return button;
+  }
+
+  /** Something to eat: eaten, it's gone, and your hearts are full. */
+  private eatButton(item: Item): HTMLButtonElement {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "pl-button pl-bag__eat", textContent: "Eat" });
+    button.setAttribute("aria-label", `Eat the ${item.name}`);
+    button.addEventListener("click", () => this.performAction("eat", { item: item.key }));
+    return button;
+  }
+
+  /** The merveille you chose trails behind you, further back than whatever else does. */
+  private syncCompanion(): void {
+    this.companion?.dispose();
+    this.companion = null;
+    const chosen = merveille(this.companionKey);
+    this.root.dataset.companion = chosen?.key ?? "";
+    if (!chosen || this.map.era !== "dream") return;
+    this.companion = new Follower(this.self.position, this.follower ? 1.5 : 0.9);
+    void this.companion.load(this.library, modelOf(chosen));
+    this.view.add(this.companion.root);
   }
 
   /** What you carry that follows you, follows you; and what you took isn't where you took it from. */

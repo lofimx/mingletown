@@ -73,6 +73,7 @@ module Pali
       return with_item(placed, p["item"]) if model.use == "take"
       return travel(placed, p["travel"]) if model.use == "meditate" && p.key?("travel")
       return twin(placed, p["twin"]) if model.use == "sleep" && p.key?("twin")
+      return coaster(placed, p["ride"]) if model.use == "ride"
       return monster(placed, p["monster"]) if model.key == "monster"
       return enchanted(placed, p["spell"]) if p.key?("spell")
       return guarded(placed, p["guard"]) if p.key?("guard")
@@ -116,16 +117,22 @@ module Pali
     end
 
     # The bed this one is always the other end of.
-    def twin(placed, t)
-      at = "#{placed['x']}, #{placed['z']}"
-      return error("The bed at #{at} has a twin that isn't an object.") unless t.is_a?(Hash)
+    def twin(placed, t) = other_end(placed, t, "bed")&.then { placed.merge("twin" => it) }
 
-      size = @destinations[t["to"].to_s] or return error("The bed at #{at} has its twin on a map that doesn't exist.")
+    # The underground train, and the station it goes to.
+    def coaster(placed, t) = other_end(placed, t, "train")&.then { placed.merge("ride" => it) }
+
+    # Where +what+ leads: {to, arrive}, a cell of another map of this space.
+    def other_end(placed, t, what)
+      at = "#{placed['x']}, #{placed['z']}"
+      return error("The #{what} at #{at} must say where it leads.") unless t.is_a?(Hash)
+
+      size = @destinations[t["to"].to_s] or return error("The #{what} at #{at} leads to a map that doesn't exist.")
       a = t["arrive"].is_a?(Hash) ? t["arrive"] : {}
       ax, az = int(a["x"], "arrival x"), int(a["z"], "arrival z")
-      return error("The bed at #{at} needs an arrival point inside #{t['to']}.") unless ax&.between?(0, size["width"] - 1) && az&.between?(0, size["height"] - 1)
+      return error("The #{what} at #{at} needs an arrival point inside #{t['to']}.") unless ax&.between?(0, size["width"] - 1) && az&.between?(0, size["height"] - 1)
 
-      placed.merge("twin" => { "to" => t["to"].to_s, "arrive" => { "x" => ax, "z" => az } })
+      { "to" => t["to"].to_s, "arrive" => { "x" => ax, "z" => az } }
     end
 
     def monster(placed, id)

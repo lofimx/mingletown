@@ -1,5 +1,5 @@
 {
- "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era) and regions (Pali::Region; India unless given), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language spoken where and when it's found (Pali and Sanskrit in IAST, Hindi in ISO 15919, French, with fr-CA or fr-FR beside it where a country says it differently, and Japanese with its reading, ja-Hira). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): each one's English name (and phrase, where \"a <name>\" won't do: \"two baguettes\"), its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
+ "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era) and regions (Pali::Region; India unless given), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language spoken where and when it's found (Pali and Sanskrit in IAST, Hindi in ISO 15919, French, with fr-CA or fr-FR beside it where a country says it differently, and Japanese with its reading, ja-Hira). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item), ride (the underground train; a map object carrying \"ride\": {to, arrive}). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): (eat: meal or snack, what the underground train serves, eaten for all your hearts; serving: its French name as it's served) each one's English name (and phrase, where \"a <name>\" won't do: \"two baguettes\"), its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
  "models": {
   "ground/grass": {
    "name": "grass",
@@ -4021,6 +4021,154 @@
    "words": {
     "fr": "passante"
    }
+  },
+  "ground/sewer": {
+   "name": "brick floor",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "sol en briques"
+   }
+  },
+  "ground/manhole-ring": {
+   "name": "bright tiles",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "carreaux"
+   }
+  },
+  "ground/tunnel": {
+   "name": "tunnel floor",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "tunnel"
+   }
+  },
+  "manhole": {
+   "name": "manhole",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "plaque d'égout"
+   }
+  },
+  "ladder": {
+   "name": "ladder",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "échelle"
+   }
+  },
+  "sewer-wall": {
+   "name": "brick wall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "mur en briques"
+   }
+  },
+  "sewer-pipe": {
+   "name": "pipe",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "tuyau"
+   }
+  },
+  "coaster-track": {
+   "name": "rails",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "rails"
+   }
+  },
+  "coaster": {
+   "name": "underground rollercoaster",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "montagnes russes"
+   },
+   "use": "ride",
+   "verb": "ride"
+  },
+  "sewer-lamp": {
+   "name": "lamp",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "lampe"
+   }
+  },
+  "rubber-duck": {
+   "name": "rubber duck",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "canard en plastique"
+   }
   }
  },
  "items": {
@@ -4622,6 +4770,300 @@
    "verb": "take",
    "quest": true,
    "weapon": "long_sword"
+  },
+  "pizza": {
+   "name": "pizza",
+   "model": "pictures/pizza",
+   "words": {
+    "fr": "pizza"
+   },
+   "carried": {
+    "dream": "a pizza from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "une pizza"
+  },
+  "soupe": {
+   "name": "soup",
+   "phrase": "some soup",
+   "model": "pictures/soupe",
+   "words": {
+    "fr": "soupe"
+   },
+   "carried": {
+    "dream": "some soup from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "de la soupe"
+  },
+  "pates": {
+   "name": "pasta",
+   "phrase": "some pasta",
+   "model": "ride/pates",
+   "words": {
+    "fr": "pâtes"
+   },
+   "carried": {
+    "dream": "some pasta from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "des pâtes"
+  },
+  "hamburger": {
+   "name": "hamburger",
+   "model": "ride/hamburger",
+   "words": {
+    "fr": "hamburger"
+   },
+   "carried": {
+    "dream": "a hamburger from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "un hamburger"
+  },
+  "frites": {
+   "name": "chips",
+   "phrase": "some chips",
+   "model": "pictures/frites",
+   "words": {
+    "fr": "frites"
+   },
+   "carried": {
+    "dream": "some chips from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "des frites"
+  },
+  "riz": {
+   "name": "rice",
+   "phrase": "some rice",
+   "model": "ride/riz",
+   "words": {
+    "fr": "riz"
+   },
+   "carried": {
+    "dream": "some rice from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "du riz"
+  },
+  "omelette": {
+   "name": "omelette",
+   "model": "ride/omelette",
+   "words": {
+    "fr": "omelette"
+   },
+   "carried": {
+    "dream": "an omelette from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "une omelette"
+  },
+  "crepe": {
+   "name": "crêpe",
+   "model": "ride/crepe",
+   "words": {
+    "fr": "crêpe"
+   },
+   "carried": {
+    "dream": "a crêpe from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "une crêpe"
+  },
+  "sandwich": {
+   "name": "sandwich",
+   "model": "ride/sandwich",
+   "words": {
+    "fr": "sandwich"
+   },
+   "carried": {
+    "dream": "a sandwich from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "un sandwich"
+  },
+  "salade": {
+   "name": "salad",
+   "model": "pictures/salade",
+   "words": {
+    "fr": "salade"
+   },
+   "carried": {
+    "dream": "a salad from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "une salade"
+  },
+  "pomme": {
+   "name": "apple",
+   "model": "pictures/pomme",
+   "words": {
+    "fr": "pomme"
+   },
+   "carried": {
+    "dream": "an apple from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "une pomme"
+  },
+  "banane": {
+   "name": "banana",
+   "model": "pictures/banane",
+   "words": {
+    "fr": "banane"
+   },
+   "carried": {
+    "dream": "a banana from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "une banane"
+  },
+  "fraises": {
+   "name": "strawberries",
+   "phrase": "some strawberries",
+   "model": "pictures/fraise",
+   "words": {
+    "fr": "fraises"
+   },
+   "carried": {
+    "dream": "some strawberries from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "des fraises"
+  },
+  "raisin": {
+   "name": "grapes",
+   "phrase": "some grapes",
+   "model": "pictures/raisin",
+   "words": {
+    "fr": "raisin"
+   },
+   "carried": {
+    "dream": "some grapes from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "du raisin"
+  },
+  "biscuit": {
+   "name": "biscuit",
+   "model": "pictures/biscuit",
+   "words": {
+    "fr": "biscuit"
+   },
+   "carried": {
+    "dream": "a biscuit from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "un biscuit"
+  },
+  "gateau": {
+   "name": "cake",
+   "model": "pictures/gateau",
+   "words": {
+    "fr": "gâteau"
+   },
+   "carried": {
+    "dream": "a cake from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "un gâteau"
+  },
+  "chocolat": {
+   "name": "chocolate",
+   "phrase": "some chocolate",
+   "model": "pictures/chocolat",
+   "words": {
+    "fr": "chocolat"
+   },
+   "carried": {
+    "dream": "some chocolate from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "du chocolat"
+  },
+  "creme-glacee": {
+   "name": "ice cream",
+   "model": "ride/glace",
+   "words": {
+    "fr": "glace"
+   },
+   "carried": {
+    "dream": "an ice cream from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "une glace"
+  },
+  "popcorn": {
+   "name": "popcorn",
+   "phrase": "some popcorn",
+   "model": "ride/popcorn",
+   "words": {
+    "fr": "pop-corn"
+   },
+   "carried": {
+    "dream": "some popcorn from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "du pop-corn"
+  },
+  "yaourt": {
+   "name": "yoghurt",
+   "model": "ride/yaourt",
+   "words": {
+    "fr": "yaourt"
+   },
+   "carried": {
+    "dream": "a yoghurt from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "un yaourt"
+  },
+  "repas": {
+   "name": "meal",
+   "model": "ride/repas",
+   "words": {
+    "fr": "repas"
+   },
+   "carried": {
+    "dream": "a meal from the underground train"
+   },
+   "verb": "take",
+   "eat": "meal",
+   "serving": "ton repas"
+  },
+  "gouter": {
+   "name": "snack",
+   "model": "ride/gouter",
+   "words": {
+    "fr": "goûter"
+   },
+   "carried": {
+    "dream": "a snack from the underground train"
+   },
+   "verb": "take",
+   "eat": "snack",
+   "serving": "ton goûter"
   }
  },
  "characters": {

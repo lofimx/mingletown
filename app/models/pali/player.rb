@@ -4,7 +4,9 @@ module Pali
   # it carries (its bag: Catalogue items, oldest first). It also remembers
   # where it was in the waking world and in the dream realm (waking_spot,
   # dream_spot: {map, x, z}), noted as it crosses from one to the other
-  # (Pali::Dreams), and the last village it reached there (refuge: a slug).
+  # (Pali::Dreams), and the last village it reached there (refuge: a slug);
+  # the ride it's on (Pali::Ride), the merveilles it has, and the one that
+  # follows it (companion: a Pali::Merveille key).
   class Player < ApplicationRecord
     include Framework::PlayerRecord
 
@@ -15,6 +17,8 @@ module Pali
     has_many :vocab, class_name: "Pali::Vocab", dependent: :delete_all
     has_many :quest_states, dependent: :delete_all
     has_many :deeds, dependent: :delete_all
+    has_many :merveilles, class_name: "Pali::OwnedMerveille", dependent: :delete_all
+    has_one :ride, dependent: :delete
     has_many :hearings, class_name: "Pali::Hearing", dependent: :delete_all
 
     # What it carries, as catalogue keys: with an +era+, only what's there in
@@ -47,7 +51,9 @@ module Pali
     # All its hearts back.
     def rest! = update_columns(hearts: Framework::Health::MAX, last_hit_at: nil)
 
+    # Going to another map ends a ride.
     def enter(target, at: nil)
+      ride&.destroy! if map_id != target.id
       left = map if map && map.era.dream? != target.era.dream?
       spot = { "map" => left.slug, "x" => x, "z" => z } if left && x
       super
@@ -59,7 +65,7 @@ module Pali
 
     # Puts an item in the bag: false if it's already there.
     def keep(item)
-      inventory_items.create!(item:)
+      transaction(requires_new: true) { inventory_items.create!(item:) } # (it may be asked within one)
       true
     rescue ActiveRecord::RecordNotUnique
       false

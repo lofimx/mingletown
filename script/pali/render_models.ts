@@ -8,6 +8,10 @@
 //       → public/pali/assets/items/<key>.png (each item in catalogue.json, from its model)
 //   node script/pali/render_models.ts pictures
 //       → public/pali/assets/pictures/<key>.png (each picture made for an everyday word)
+//   node script/pali/render_models.ts merveilles
+//       → public/pali/assets/merveilles/<key>.png (each merveille, from the front)
+//   node script/pali/render_models.ts ride
+//       → public/pali/assets/ride/<key>.png (the ride's, for its buttons)
 //   node script/pali/render_models.ts sheet <out.png> [key[@clip[@seconds]] ...]
 //       → one image of the models (keys like "village/house"; default: all of them;
 //         SHEET_SIZE and SHEET_COLUMNS set the tile size and columns)
@@ -46,9 +50,10 @@ window.renderModel = async (url, size, clip, portrait, time = 0.25) => {
   object.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(object);
   const center = box.getCenter(new THREE.Vector3());
+  const front = portrait === "front"; // all of it, from the front; a portrait is of its head
   const view = portrait ? new THREE.Vector3(0.35, 0.25, 1).normalize() : VIEW;
-  const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.2) * (portrait ? 0.72 : 1);
-  if (portrait) center.y = box.min.y + (box.max.y - box.min.y) * 0.64;
+  const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.2) * (front ? 0.82 : portrait ? 0.72 : 1);
+  if (portrait && !front) center.y = box.min.y + (box.max.y - box.min.y) * 0.64;
   const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0.01, 100);
   camera.position.copy(center).addScaledVector(view, 20);
   camera.lookAt(center);
@@ -63,7 +68,7 @@ window.sheet = async (items, size, columns) => {
   const g = canvas.getContext("2d");
   g.fillStyle = "#3a3f44"; g.fillRect(0, 0, canvas.width, canvas.height);
   for (const [i, item] of items.entries()) {
-    const img = new Image(); img.src = await window.renderModel(item.url, size, item.clip, false, item.time); await img.decode();
+    const img = new Image(); img.src = await window.renderModel(item.url, size, item.clip, item.front ? "front" : false, item.time); await img.decode();
     const x = (i % columns) * size, y = Math.floor(i / columns) * (size + 18);
     g.drawImage(img, x, y);
     g.fillStyle = "#fff"; g.font = "12px sans-serif"; g.fillText(item.label, x + 4, y + size + 13);
@@ -130,28 +135,35 @@ async function main(): Promise<void> {
         await writeFile(join(out, `${key}.png`), decode(png));
       }
       console.log(`items written to ${relative(ROOT, out)}`);
-    } else if (command === "pictures") {
-      const keys = (await glbs(join(ASSETS, "pictures"))).filter((k) => k.startsWith("pictures/"));
+    } else if (command === "pictures" || command === "ride") {
+      const keys = await glbs(join(ASSETS, command));
       for (const key of keys) {
         const png = await page.evaluate(([u]) => (window as unknown as { renderModel: (...a: unknown[]) => Promise<string> }).renderModel(u, 128, null, false), [asset(key)]);
         await writeFile(join(ASSETS, `${key}.png`), decode(png));
       }
       console.log(`${keys.length} pictures written`);
+    } else if (command === "merveilles") {
+      const keys = await glbs(join(ASSETS, "merveilles"));
+      for (const key of keys) {
+        const png = await page.evaluate(([u]) => (window as unknown as { renderModel: (...a: unknown[]) => Promise<string> }).renderModel(u, 128, "idle", "front"), [asset(key)]);
+        await writeFile(join(ASSETS, `${key}.png`), decode(png));
+      }
+      console.log(`${keys.length} merveilles written`);
     } else if (command === "sheet") {
       const [out, ...keys] = args;
       const list = keys.length ? keys : await glbs(ASSETS);
       // A key may name a clip and a time: "characters/npc/potter@bow@0.6".
       const items = list.map((entry) => {
         const [key, clip, time] = entry.split("@");
-        const animated = ["characters/", "animals/", "monsters/"].some((dir) => key.startsWith(dir));
-        return { url: asset(key), label: entry, clip: clip ?? (animated ? "idle" : null), time: time ? Number(time) : 0.25 };
+        const animated = ["characters/", "animals/", "monsters/", "merveilles/"].some((dir) => key.startsWith(dir));
+        return { url: asset(key), label: entry, front: key.startsWith("merveilles/"), clip: clip ?? (animated ? "idle" : null), time: time ? Number(time) : 0.25 };
       });
             const size = Number(process.env.SHEET_SIZE ?? 160), columns = Number(process.env.SHEET_COLUMNS ?? 8);
       const png = await page.evaluate(([i, s, c]) => (window as unknown as { sheet: (...a: unknown[]) => Promise<string> }).sheet(i, s, c), [items, size, columns] as const);
       await writeFile(out, decode(png));
       console.log(`${items.length} models → ${out}`);
     } else {
-      throw new Error("usage: render_models.ts previews | items | pictures | sheet <out.png> [key ...]");
+      throw new Error("usage: render_models.ts previews | items | pictures | merveilles | ride | sheet <out.png> [key ...]");
     }
   } finally {
     await browser.close();

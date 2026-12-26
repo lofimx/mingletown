@@ -31,10 +31,12 @@ module Pali
   # player's own stream when an NPC's events finish a step. A journal
   # {quests, marks, up, escorts} (Pali::Journal) comes before each one.
   #
-  # Sleeping, spells and monsters: Pali::DreamActions.
+  # Sleeping, spells and monsters: Pali::DreamActions. The underground
+  # rollercoaster, eating and merveilles: Pali::UndergroundActions.
   class MapChannel < ApplicationCable::Channel
     include Framework::MapChannelActions
     include DreamActions
+    include UndergroundActions
 
     HISTORY = 20 # lines the panel shows on opening
     WORDS = 500 # per language, in the "Words I know" list

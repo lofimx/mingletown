@@ -74,6 +74,8 @@ class PaliQuestGuideTest < ApplicationSystemTestCase
     assert_selector "[data-bag] li[data-item=cle-barriere]", text: "clé"
     assert_accessible within: screen
     press :end
+    assert_selector "[role=tab][aria-selected=true]:focus", text: "Merveilles"
+    press :arrow_left
     assert_selector "li[data-quest=ga_lapin].pl-quests__quest--done [lang=fr-FR]", text: "Le lapin perdu"
     assert_selector "li[data-quest=ga_the]", text: /Le thé à la menthe.*Trouve : menthe/m
     assert_no_selector "#pl-character-character"
@@ -91,6 +93,8 @@ class PaliQuestGuideTest < ApplicationSystemTestCase
     assert_selector "#{screen} [role=tab][aria-selected=true]", text: "Quests"
     assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth && (e => e.scrollWidth <= e.clientWidth)(document.querySelector('#{screen}'))"), "sideways scrolling"
     page.save_screenshot(Rails.root.join("tmp/quests-320.png").to_s)
+    find("#{screen} [role=tab]", text: "Merveilles").click
+    assert page.evaluate_script("(e => e.scrollWidth <= e.clientWidth)(document.querySelector('#{screen}'))"), "sideways scrolling"
     press :escape
     pali_menu { click_on "Character" }
     assert_selector "#{screen} [role=tab][aria-selected=true]", text: "Character"

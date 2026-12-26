@@ -24,6 +24,8 @@
         people: Pali::Persona.all.select { it.era == era && it.region == @map.region }.map { { id: it.id, names: it.names } }.to_json,
         coins: player.coins,
         wielding: player.wielding,
+        merveilles: (player.merveilles.order(:created_at, :id).pluck(:kind).to_json if era.dream?),
+        companion: player.companion,
         recitals_url: pali_recitals_path,
         drawings_url: pali_drawings_path,
         meditated: @meditated ? "true" : nil,
@@ -131,14 +133,14 @@
     </div>
   </nav>
 
-  <%# The Character Screen (pali/ui/CharacterDialog): you, what you carry (pali/PaliGame fills it, and keeps it up to date), and your quests (pali/ui/QuestList). %>
+  <%# The Character Screen (pali/ui/CharacterDialog): you, what you carry (pali/PaliGame fills it, and keeps it up to date), your quests (pali/ui/QuestList), and in the dream realm your merveilles (pali/ui/MerveillesTab). %>
   <dialog id="pl-character" class="pl-sheet pl-character" aria-labelledby="pl-character-title" data-testid="character">
     <header class="pl-sheet__header">
       <h2 class="pl-sheet__title" id="pl-character-title"><%= current_username %></h2>
       <button type="button" class="pl-icon-button" aria-label="Close" title="Close" data-close><%= pl_icon(:close) %></button>
     </header>
     <div class="pl-tabs" role="tablist" aria-label="About you">
-      <% [ [ "character", :character, "Character" ], [ "bag", :bag, "Bag" ], [ "quests", :star, "Quests" ] ].each_with_index do |(id, icon, name), i| %>
+      <% [ [ "character", :character, "Character" ], [ "bag", :bag, "Bag" ], [ "quests", :star, "Quests" ], ([ "merveilles", :merveille, "Merveilles" ] if era.dream?) ].compact.each_with_index do |(id, icon, name), i| %>
         <button type="button" class="pl-tabs__tab" role="tab" id="pl-tab-<%= id %>" aria-controls="pl-character-<%= id %>" aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>">
           <%= pl_icon(icon) %><span><%= name %></span>
         </button>
@@ -157,6 +159,7 @@
       <p class="pl-bag__empty" data-bag-empty>Nothing yet.</p>
     </div>
     <div class="pl-character__panel" role="tabpanel" id="pl-character-quests" aria-labelledby="pl-tab-quests" tabindex="0" hidden></div>
+    <% if era.dream? %><div class="pl-character__panel" role="tabpanel" id="pl-character-merveilles" aria-labelledby="pl-tab-merveilles" tabindex="0" hidden></div><% end %>
   </dialog>
   <div class="pl-overlay" id="pl-overlay" hidden></div>
 <% end %>

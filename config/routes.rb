@@ -35,6 +35,11 @@ Rails.application.routes.draw do
     resources :spaces, only: [ :show ], param: :slug do
       resources :maps, only: [ :show ], param: :slug
       resource :beginning, only: [ :show, :create ]
+      resource :ride, only: [ :show, :update ] do # the underground rollercoaster
+        post :order
+        post :merveille
+        post :arrival
+      end
     end
 
     namespace :admin do

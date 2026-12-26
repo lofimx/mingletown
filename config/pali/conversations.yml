@@ -14,6 +14,7 @@ shared:
   judge_model: deepseek/deepseek-v4.1-flash-1214 # decides quest steps the server can't check (Pali::Quests)
   drawing_model: deepseek/deepseek-v4.1-flash-1214 # looks at drawings (Pali::Drawing::Check)
   reading_model: xiaomi/mimo-v2.6-flash # hears passages read aloud (Pali::Recital)
+  order_model: deepseek/deepseek-v4.1-flash-1214 # sorts unusual orders on the underground train (Pali::Galley::Order)
   # What an admin may switch each of these to (Pali::ModelUse), without a deploy.
   offered:
     talk:
@@ -51,6 +52,10 @@ shared:
     max_tokens: 1200
     reasoning: { effort: low }
   reading_timeout: 40
+  order_options:
+    max_tokens: 500
+    reasoning: { effort: low }
+  order_timeout: 8      # then it's taken for food
   # Seconds allowed for each model call of a reply, the whole call: past it
   # the NPC is puzzled at once, without trying again (the learner has waited
   # long enough). Haiku's replies took a median 5 s and at most 11 s with a

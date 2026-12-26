@@ -530,6 +530,7 @@ ruby rt { font-size: 0.55em; color: inherit; }
   display: flex; flex: 1; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.1rem 0.4rem; min-height: 48px; padding: 0.3rem; font: inherit; font-weight: 600; cursor: pointer;
   color: var(--pl-text); background: transparent; border: 0; border-bottom: 4px solid transparent; border-radius: 10px 10px 0 0;
 }
+@media (max-width: 460px) { .pl-tabs:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* four don't fit across a phone */
 .pl-tabs__tab:hover { background: var(--pl-border); }
 .pl-tabs__tab[aria-selected="true"] { border-bottom-color: var(--pl-accent-text); font-weight: 800; }
 .pl-tabs__tab:focus-visible, .pl-character__panel:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: -3px; }
@@ -597,3 +598,30 @@ ruby rt { font-size: 0.55em; color: inherit; }
   .pl-quest__new { display: inline-block; animation: pl-star 0.6s cubic-bezier(0.2, 1.8, 0.5, 1); }
   @keyframes pl-star { from { transform: scale(0) rotate(-90deg); } }
 }
+
+/* Merveilles (ui/MerveilleCard, ui/MerveillesTab): one close up, and all of yours. */
+.pl-merveille { display: grid; grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); gap: 0.8rem; align-items: center; }
+.pl-merveille__frame { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 16px; background: #f3e9d2; overflow: hidden; }
+.pl-merveille__stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-merveille[data-live="true"] .pl-merveille__still { visibility: hidden; }
+.pl-merveille__words p { margin: 0.2rem 0; font-size: 1.1rem; }
+.pl-merveille__words p.pl-merveille__kind { color: var(--pl-muted); font-size: 1rem; }
+.pl-merveille__name, .pl-merveille__words p.pl-merveille__name { display: flex; align-items: center; gap: 0.4rem; min-height: 44px; margin: 0; padding: 0 0.5rem 0 0; font: inherit; font-size: 1.5rem; font-weight: 800; text-align: left; color: var(--pl-accent-text); background: none; border: 0; }
+button.pl-merveille__name { cursor: pointer; border-radius: 10px; }
+button.pl-merveille__name:hover { background: var(--pl-border); }
+.pl-merveille__words summary { min-height: 1.8rem; cursor: pointer; color: var(--pl-accent-text); font-weight: 600; }
+.pl-merveille :focus-visible, .pl-merveilles__list :focus-visible, .pl-bag__eat:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+@media (max-width: 420px) { .pl-merveille { grid-template-columns: minmax(0, 1fr); } .pl-merveille__frame { width: 9rem; justify-self: center; } }
+.pl-merveilles__count { margin: 0 0 0.4rem; }
+.pl-merveilles__chosen { display: grid; gap: 0.5rem; justify-items: start; margin-bottom: 0.8rem; }
+.pl-merveilles__chosen[hidden] { display: none; }
+.pl-merveilles__chosen .pl-merveille { width: 100%; }
+.pl-merveilles__chosen .pl-button { min-height: 44px; }
+.pl-merveilles__chosen .pl-button[aria-pressed="true"] { background: var(--pl-accent); color: #fff; box-shadow: none; }
+.pl-merveilles__chosen .pl-button[aria-pressed="true"]::before { content: "✓ " / ""; }
+.pl-merveilles__list { list-style: none; margin: 0; padding: 0.2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; }
+.pl-merveilles__one { display: grid; justify-items: center; width: 100%; padding: 0.4rem 0.1rem; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--pl-text); background: transparent; border: 3px solid var(--pl-border); border-radius: 14px; overflow-wrap: anywhere; }
+.pl-merveilles__one:hover { background: var(--pl-border); }
+.pl-merveilles__one[aria-pressed="true"] { border-color: var(--pl-accent-text); }
+.pl-merveilles__secret { display: grid; place-items: center; min-height: 5.6rem; border: 2px dashed var(--pl-muted); border-radius: 14px; color: var(--pl-muted); font-weight: 800; font-size: 1.4rem; }
+.pl-bag__eat { margin-left: auto; min-height: 44px; padding: 0.3rem 0.9rem; }

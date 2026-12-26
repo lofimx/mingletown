@@ -42,7 +42,9 @@ module Pali
     # taken while a quest wants it: Pali::Taking).
     # In the dream realm an item may be a weapon (weapon: a Framework::Weapons
     # kind, used in fights) or a spell (spell: true; its word casts it: Pali::Spells).
-    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest, :weapon, :spell) do
+    # Something to eat (eat: "meal" or "snack": the train's, Pali::Galley) also has
+    # its French name as it's served ("une pizza").
+    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest, :weapon, :spell, :eat, :serving) do
       def word(language, region = nil) = Catalogue.word(words, language, region)
 
       def carried_in(era) = carried.fetch(era.key)
@@ -53,7 +55,7 @@ module Pali
       def picture = "items/#{key}.png"
 
       # For the client: what the bag and notes show.
-      def as_wire = { key:, name:, phrase:, words:, model:, picture:, follows:, verb:, weapon:, spell: (true if spell) }.compact
+      def as_wire = { key:, name:, phrase:, words:, model:, picture:, follows:, verb:, weapon:, spell: (true if spell), eat:, serving: }.compact
     end
 
     def self.models = load.fetch(:models)
@@ -87,7 +89,7 @@ module Pali
         items = json.fetch("items").to_h do |key, i|
           [ key, Item.new(key:, name: i.fetch("name"), phrase: i["phrase"], model: i.fetch("model"), words: i.fetch("words").freeze, carried: i.fetch("carried").freeze,
                           follows: i["follows"] == true, verb: i.fetch("verb", "take"), quest: i["quest"] == true,
-                          weapon: i["weapon"], spell: i["spell"] == true) ]
+                          weapon: i["weapon"], spell: i["spell"] == true, eat: i["eat"], serving: i["serving"]) ]
         end
         { models: models.freeze, items: items.freeze, characters: json.fetch("characters").freeze }
       end

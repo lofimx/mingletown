@@ -8,7 +8,7 @@ module Pali
     #     Brocélidort (foret) to its north;
     #   - the crossroads of the four winds (quatre-vents), Oreillac-la-Licorne
     #     (oreillac) and Chanterelle-sous-Bois (chanterelle). The road on
-    #     leads to Capharnaüm and the mountain (Pali::SeedMap::Capharnaum).
+    #     leads to Capharnaüm and the mountain (Pali::SeedMap::Capharnaum), and the manholes to the train (Sewers).
     # The main road is always safe; monsters keep to the forest's corners.
     module Gallia
       EAST, WEST, NORTH, SOUTH = [ 23, 9 ], [ 0, 9 ], [ 12, 0 ], [ 12, 17 ]
@@ -209,6 +209,7 @@ module Pali
         (1..16).each { |z| b.object(z == 9 ? "flower-arch" : "pickets", 21, z, rot: 1) }
         b.object("bed-dream", 3, 8)
         b.sign(5, 8, Signs.fetch("welcome"))
+        Sewers.manhole(b, "lapin-perdu")
         way(b, EAST, "lapin-perdu-place", WEST, needs: %w[ cle-barriere ])
         finish(b, "lapin-perdu", "Lapin-Perdu", spawn: [ 3, 9 ], refuge: true)
       end
@@ -304,6 +305,7 @@ module Pali
         b.object("bed-dream", *CHANTERELLE_BED, "twin" => { "to" => "champignelles", "arrive" => { "x" => France::CHAMPIGNELLES_BED[0] + 1, "z" => France::CHAMPIGNELLES_BED[1] } })
         [ [ 9, 10, 1 ], [ 14, 10, 3 ], [ 11, 5, 0 ] ].each { |x, z, rot| b.object("animals/champignon", x, z, rot:) }
         b.sign(20, 8, Signs.fetch("chanterelle"))
+        Sewers.manhole(b, "chanterelle")
         way(b, EAST, "foret", WEST)
         way(b, NORTH, "quatre-vents", SOUTH)
         finish(b, "chanterelle", "Chanterelle-sous-Bois", spawn: [ 13, 12 ], refuge: true)

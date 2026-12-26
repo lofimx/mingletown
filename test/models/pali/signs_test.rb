@@ -49,7 +49,7 @@ class Pali::SignsTest < ActiveSupport::TestCase
     french = Pali::SeedMap::MAPS.keys.index_with { Pali::SeedMap.draw(it) }.select { |_, map| %w[ gallia france quebec ].include?(map["region"]) }
     texts = ->(maps) { maps.flat_map { |map| map["objects"].filter_map { it.dig("sign", "text") } } }
     dream, waking = french.values.partition { it["region"] == "gallia" }
-    assert_equal Pali::Signs.all.values.sort, texts.(dream).sort
+    assert_equal Pali::Signs.all.values.sort, texts.(dream).uniq.sort
     assert_empty texts.(waking) & Pali::Signs.all.values
     names = french.keys.map { Pali::SeedMap::MAPS.dig(it, :name) } + french.values.flat_map { |map| map["portals"].map { it["label"] } }
     assert_empty names.grep(/\b(the|of|road|park|square)\b/i)

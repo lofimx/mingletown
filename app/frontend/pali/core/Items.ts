@@ -19,6 +19,8 @@ export interface Item {
   readonly spell?: true;
   /** A weapon to fight with in the dream realm (a Framework::Weapons kind). */
   readonly weapon?: string;
+  /** Something to eat, for all your hearts back. */
+  readonly eat?: "meal" | "snack";
 }
 
 /** Something on the map to take (usables of kind take), and the item it gives (and whether it would follow you). */
@@ -80,7 +82,7 @@ export function parseItem(json: unknown): Item | null {
   if (typeof i.words === "object" && i.words !== null) {
     for (const [code, word] of Object.entries(i.words)) if (typeof word === "string") words[code] = word;
   }
-  return { key: i.key, name: i.name, ...(typeof i.phrase === "string" ? { phrase: i.phrase } : {}), words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take", ...(i.spell === true ? { spell: true } : {}), ...(typeof i.weapon === "string" ? { weapon: i.weapon } : {}) };
+  return { key: i.key, name: i.name, ...(typeof i.phrase === "string" ? { phrase: i.phrase } : {}), words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take", ...(i.spell === true ? { spell: true } : {}), ...(typeof i.weapon === "string" ? { weapon: i.weapon } : {}), ...(i.eat === "meal" || i.eat === "snack" ? { eat: i.eat } : {}) };
 }
 
 export function parseItems(json: unknown): Item[] {
