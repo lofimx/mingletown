@@ -44,6 +44,7 @@ module Pali::Prompt
     DIR.join("#{name}.md").read
        .gsub("{{language}}", language.name)
        .gsub("{{script}}", SCRIPTS.fetch(language.script))
+       .gsub("{{pictures}}", "#{Pali::Pictures.words.join(", ")}.")
        .strip
   end
 end

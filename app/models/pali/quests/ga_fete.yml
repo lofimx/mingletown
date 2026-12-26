@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "No party without a drum"
+title_fr: "Pas de fête sans tambour"
 starts: [ ga_girolle, ga_cep ]
 done: >-
   The learner brought back the drum, and the party has begun. It hasn't stopped since.

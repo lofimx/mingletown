@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "Halt! Who goes there?"
+title_fr: "Halte ! Qui va là ?"
 starts: [ ga_peage ]
 done: >-
   The learner paid the toll with a ruby. They may cross for ever, and are expected for tea.

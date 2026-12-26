@@ -23,6 +23,7 @@ steps:
       Tell the learner, simply, and ask them to help you look: on, under, in, in front of. You don't
       remember where you put it down.
   - id: find
+    hint: "Find the key of the hall."
     action: take # from the bench by the farmhouse door (Pali::Taking)
     gives: hall-key
     meanwhile: >-

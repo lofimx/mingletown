@@ -12,7 +12,7 @@ class PaliWorldTest < ApplicationSystemTestCase
     assert_selector "[data-testid=place]", text: "Gāma · the time of the Buddha"
     assert_selector ".pl-hud__map", text: "Village"
     assert_announced "You're in Gāma, in the time of the Buddha. Nobody else is here yet."
-    assert_equal "Village. Use the arrow keys to walk, and Space to read signs, talk and meditate. The menu lists places to go, what you carry and the words you know.", pali_canvas["aria-label"]
+    assert_equal "Village. Use the arrow keys to walk, and Space to read signs, talk and meditate. The menu lists places to go and the words you know; Character shows what you carry and your quests.", pali_canvas["aria-label"]
     assert evaluate_script("document.activeElement === document.querySelector('#pl-game canvas')"), "the world should have focus on arrival"
     assert_equal "12,8", pali_cell
     assert_equal "ochre", pali_player("Alice").character

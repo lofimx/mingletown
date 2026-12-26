@@ -152,6 +152,8 @@ module Pali::QuestCheck
 
   # Whether +step+'s action can be done: what it's done to is in reach.
   def doable?(step, maps, walkable)
+    return true if step.card # held up by its npcs, who are checked as anyone is
+
     return source?(step.gives, maps, walkable) if step.action == "take"
 
     maps.any? do |slug, data|

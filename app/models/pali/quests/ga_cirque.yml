@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "The nose goes on"
+title_fr: "Un nez rouge"
 starts: [ ga_loyal, ga_patatras ]
 done: >-
   The learner found Patatras's nose. The show began, collapsed, and was a triumph.

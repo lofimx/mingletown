@@ -1,0 +1,33 @@
+# Cards to read (Pali::Reading), held up in Toulapin.
+era: dream
+region: gallia
+reading: true
+name: "Reading: all aboard"
+title_fr: "En voiture !"
+starts: [ ga_turbo ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ ga_turbo ]
+    text: "une voiture rouge"
+    picture: voiture
+    others: [ bus, roue ]
+  - id: card_2
+    action: card
+    npcs: [ ga_turbo ]
+    text: "un petit train"
+    picture: train
+    others: [ avion, bateau ]
+  - id: card_3
+    action: card
+    npcs: [ ga_turbo ]
+    text: "un gros camion"
+    picture: camion
+    others: [ fusée, voiture ]
+  - id: card_4
+    action: card
+    npcs: [ ga_turbo ]
+    text: "un avion dans le ciel"
+    picture: avion
+    others: [ bateau, bus ]
+    coins: 5

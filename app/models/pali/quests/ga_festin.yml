@@ -3,6 +3,7 @@ era: dream
 region: gallia
 errand: true
 name: "Dinner is served"
+title_fr: "À table !"
 starts: [ ga_gratin ]
 steps:
   - id: eat

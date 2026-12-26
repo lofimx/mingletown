@@ -3,11 +3,13 @@
 era: dream
 region: gallia
 name: "Mint tea"
+title_fr: "Le thé à la menthe"
 starts: [ ga_eglantine ]
 done: >-
   The learner picked mint for Églantine's tea, and she filled them a pot.
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_eglantine ]
     events: [ step_done ]
     tell: >-

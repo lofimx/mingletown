@@ -38,7 +38,7 @@ module Pali
       return render(json: told(verdict, hung: false)) unless verdict.hang?
 
       Drawing.hang(player, Library.story.id, seen: verdict.seen, image:, words:)
-      render json: told(verdict, hung: true).merge(quest: Quests.new(player).act("draw")&.as_wire)
+      render json: told(verdict, hung: true).merge(quest: news(Quests.new(player).act("draw")))
     rescue OpenRouter::Error => e
       logger.warn("Pali drawing check failed: #{e.message}")
       e.spent? ? refuse("tired", :too_many_requests) : refuse("not_seen", :bad_gateway)

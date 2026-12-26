@@ -1,0 +1,33 @@
+# Cards to read (Pali::Reading), held up in Lapin-Perdu, the square.
+era: dream
+region: gallia
+reading: true
+name: "Reading: a snack"
+title_fr: "Le goûter"
+starts: [ ga_levain ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ ga_levain ]
+    text: "la pomme"
+    picture: pomme
+    others: [ poire, tomate ]
+  - id: card_2
+    action: card
+    npcs: [ ga_levain ]
+    text: "du pain"
+    picture: pain
+    others: [ beurre, œuf ]
+  - id: card_3
+    action: card
+    npcs: [ ga_levain ]
+    text: "un gâteau"
+    picture: gâteau
+    others: [ biscuit, pizza ]
+  - id: card_4
+    action: card
+    npcs: [ ga_levain ]
+    text: "un verre de lait"
+    picture: verre
+    others: [ assiette, couteau ]
+    coins: 4

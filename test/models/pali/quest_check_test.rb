@@ -18,7 +18,7 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
   test "Gallia can be finished by falling asleep alone, without the sister villages' beds" do
     dream = maps.select { |_, data| data["era"] == "dream" }.each_value { |data| data["objects"].each { it.delete("twin") } }
     quests = Pali::Quest.all.select { it.era.dream? }
-    assert_equal 31, quests.size
+    assert_equal 37, quests.size
     assert_empty Pali::QuestCheck.problems(maps: dream, home: Pali::Dreams::START, quests:)
   end
 

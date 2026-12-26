@@ -20,11 +20,16 @@ module Pali
   #       places you there (Pali::MapsController); or out_of_reach
   #   finished_story {x, z, at}: they read the story there to its end → quest {...}
   #       if a quest waited for it (Pali::Library)
+  #   read_card {x, z, text, typed, at}: they read the card held up there
+  #       (Pali::Reading) → card_read {npc, step, read}
+  #   choose_card {x, z, picture, at}: and chose its picture → quest {...}, or
+  #       card_wrong {npc, step, picture}
   #   glossed {language, lemma}: they looked a word up (Pali::Vocab)
   #   words {} → words {languages: [{code, level, words: [{lemma, reading, gloss, from, known}]}]}
   #       for the languages spoken here, newest first
-  # The reply job sends quest {quest, step, done, given, taken, by} on the
-  # player's own stream when an NPC's events finish a step.
+  # The reply job sends quest {quest, step, done, given, taken, by, progress} on the
+  # player's own stream when an NPC's events finish a step. A journal
+  # {quests, marks, up, escorts} (Pali::Journal) comes before each one.
   #
   # Sleeping, spells and monsters: Pali::DreamActions.
   class MapChannel < ApplicationCable::Channel
@@ -98,7 +103,21 @@ module Pali
       return out_of_reach(data) unless reachable(data)&.dig("kind") == "story"
 
       outcome = Quests.new(@player.reload).act("story")
-      transmit({ type: "quest", **outcome.as_wire }) if outcome
+      quest(outcome) if outcome
+    end
+
+    def read_card(data)
+      card, persona = held_up(data)
+      transmit({ type: "card_read", npc: persona.id, step: card.step.id, read: card.read?(clean(data["text"]), typed: data["typed"] == true) }) if card
+    end
+
+    def choose_card(data)
+      card, persona = held_up(data)
+      return unless card
+      return transmit({ type: "card_wrong", npc: persona.id, step: card.step.id, picture: data["picture"].to_s }) unless card.right?(data["picture"])
+
+      outcome = Quests.new(@player.reload).card(card.quest, card.step)
+      quest(outcome) if outcome
     end
 
     def glossed(data)
@@ -133,11 +152,31 @@ module Pali
       x, z = usable.values_at("x", "z")
       result = Taking.call(@player.reload, item, taken: dreaming? && Deed.at(@player, @map, x, z).present?)
       Deed.note(@player, @map, x, z, "taken") if dreaming? && !result.refused
-      if result.outcome then transmit({ type: "quest", **result.outcome.as_wire })
-      elsif result.kept then transmit({ type: "took", item: item.as_wire })
+      if result.outcome then quest(result.outcome)
+      elsif result.kept
+        journal
+        transmit({ type: "took", item: item.as_wire })
       else transmit({ type: "not_taken", item: item.key, reason: result.refused })
       end
     end
+
+    # The card whoever's at {x, z} holds up, and who they are.
+    def held_up(data)
+      return unless joined?
+
+      arrive(data)
+      persona = person(data) or return
+      card = Reading.for(@player, persona) or return
+      [ card, persona ]
+    end
+
+    # A quest step done: where that leaves you (first: its card shows what's next), then what happened.
+    def quest(outcome)
+      journal
+      transmit({ type: "quest", **outcome.as_wire })
+    end
+
+    def journal = transmit({ type: "journal", **Journal.new(@player, @map).as_wire })
 
     # What's on the cell in +data+, near or not.
     def peek(data)
@@ -150,8 +189,13 @@ module Pali
 
     def space = @map.space
 
-    # The persona of the person at {x, z}, if they're within reach.
+    # The persona of the person at {x, z}, if they're within reach: whoever
+    # the player brought there (Pali::Escort) is there and not at home.
     def person(data)
+      x, z = data.values_at("x", "z")
+      brought = Escort.settled_at(@player, @map, x, z)
+      return brought if brought && Framework::Reach.within?({ "x" => @player.x, "z" => @player.z }, x, z, kind: "npc")
+
       usable = reachable(data)
       return Persona.fetch(usable["npc"]) if usable&.dig("kind") == "npc" && here?(usable)
 
@@ -159,8 +203,11 @@ module Pali
       nil
     end
 
-    # Whether someone who only comes once something's done has come (an object's awaits).
+    # Whether they're here: someone who only comes once something's done has
+    # come (an object's awaits), and nobody the player brought away.
     def here?(usable)
+      return false if Escort.of(@player).any? { it.persona.id == usable["npc"] }
+
       awaits = @map.awaiting_at(usable["x"], usable["z"])&.fetch("awaits") or return true
       Deed.at(@player, @map, awaits["x"], awaits["z"])&.kind.in?(%w[ befriended cleared ])
     end

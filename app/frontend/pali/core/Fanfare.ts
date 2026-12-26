@@ -66,6 +66,12 @@ const TUNES: Readonly<Record<LanguageCode, Tune>> = {
 /** The happy tune for a quest finished in +language+, on an instrument of its music. Under three seconds. */
 export const fanfare = (language: LanguageCode): Tune => TUNES[language];
 
+/** Two or three quick notes up, on the same instrument: a step of a quest done. */
+const STEP: Readonly<Record<LanguageCode, readonly number[]>> = { fr: [79, 84], hi: [74, 78, 81], pi: [74, 78, 81], sa: [74, 78, 81], ja: [76, 81] };
+export const stepChime = (language: LanguageCode): Tune => ({
+  instrument: TUNES[language].instrument, notes: STEP[language].map((pitch, i, all) => ({ at: i * 0.11, for: i === all.length - 1 ? 0.4 : 0.11, pitch })),
+});
+
 export const hertz = (pitch: number): number => 440 * 2 ** ((pitch - 69) / 12);
 
 export const lasts = (tune: Tune): number => Math.max(...tune.notes.map((n) => n.at + n.for)) + (tune.instrument.decay ?? 0.15);

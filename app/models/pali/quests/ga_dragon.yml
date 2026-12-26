@@ -3,36 +3,40 @@
 era: dream
 region: gallia
 name: "The lost dragon"
+title_fr: "Le petit dragon perdu"
 starts: [ ga_braisillon ]
 done: >-
   The learner told Fournaise where her little one was. Mother and son have found each other; they're
   both still hiccuping.
+escort: { npc: ga_braisillon, from: meet, to: ga_fournaise, map: foret, x: 20, z: 2 }
 steps:
   - id: meet
     npcs: [ ga_braisillon ]
     events: [ step_done ]
     tell: >-
       You're lost, and you want your mummy. Say it simply: « J'ai perdu ma maman… hic ! ». She's big
-      and red (grande et rouge), and she's in the forest (dans la forêt). Ask the learner to tell
-      her where you are: on the road (sur la route). Once they agree, comfort you, or repeat any of
-      it, add the event step_done with quest "ga_dragon" and step "meet".
+      and red (grande et rouge), and she's in the forest (dans la forêt). Ask the learner to help
+      you find her (tu m'aides ?). Once they agree, comfort you, or repeat any of it, say you're coming
+      with them (« Je viens avec toi ! »), and add the event step_done with quest "ga_dragon" and step "meet".
     judge: >-
       The learner agreed to help, comforted him, or mentioned his mother or the forest, in any
       words.
   - id: mother
+    hint: "Find his mother in the forest, behind the shadows."
+    hint_fr: "Trouve sa maman dans la forêt."
     npcs: [ ga_fournaise ]
     gives: feu
     coins: 5
     events: [ give_item, step_done ]
     tell: >-
       Roar first: « QUI est là ? ». You're looking for your son Braisillon, little and green (petit
-      et vert). When the learner tells you anything about him (they've seen him, he's little, he's
-      on the road), be hugely relieved, and as thanks teach them your magic word: « Feu ! ». Say it
+      et vert). He's here, behind the learner, but it's dark
+      and you don't see well: when they tell you anything about him (he's here, he's little), be hugely relieved, and as thanks teach them your magic word: « Feu ! ». Say it
       clearly, tell them it burns brambles (les ronces), and add the event give_item with item
       "feu".
     judge: >-
       The learner said, in any words, that they saw a little dragon or her son, or where he is.
     meanwhile: >-
-      You're still waiting by the road for your mummy. She's in the forest, where it's dark: there
+      You're walking with the learner, looking for your mummy. She's in the forest, where it's dark: there
       are shadows (les ombres), and they're afraid of light (la lumière). Églantine, the unicorn in
       the village, knows a word for that.

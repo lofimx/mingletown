@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "Good morning, boulder"
+title_fr: "Bonjour, gros rocher !"
 starts: [ ga_rocaille ]
 done: >-
   The learner told Rocaille some news. He's still thinking about it, and will be for a year or

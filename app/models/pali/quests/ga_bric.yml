@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "The old woman's shopping"
+title_fr: "Les courses de la vieille dame"
 starts: [ ga_bric ]
 done: >-
   The learner brought la vieille her cobweb and her feather, and knows the sentence that makes

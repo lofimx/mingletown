@@ -8,15 +8,27 @@
 # An errand (errand: true) is a quest of one step that's always there to be
 # done again: buying something (not while you carry one), or eating. It's
 # celebrated the first time only, and never if it has no name.
+#
+# For whoever plays it (Pali::Journal): name, and a title and hints in the
+# language of a place where only one is spoken (title_fr, hint_fr: their
+# words are in the signs' glossary); a step that's hidden isn't pointed out
+# in the world. An easy step is done by any real answer in the language
+# (Pali::Quests#tried). An escort is someone you bring to somebody: they
+# follow you once a step is done, and stay there once the quest is
+# (Pali::Escort). A reading quest's steps are cards (Pali::Reading).
 class Pali::Quest
   DIR = Rails.root.join("app/models/pali/quests")
 
-  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :coins, :cost, :feeds, :judge, :optional) do
+  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :coins, :cost, :feeds, :judge, :optional, :easy, :hidden, :hint, :hint_fr, :card) do
+    # What whoever holds up a card is told, unless the quest says better.
+    CARD = "You're holding a big card for the learner to read: « %s ». If they ask about it, tell them to press the book beside you; don't say what it means."
+
     def self.from(data)
-      new(id: data.fetch("id"), npcs: Array(data["npcs"]).freeze, at: data["at"], tell: data["tell"], meanwhile: data["meanwhile"],
+      new(id: data.fetch("id"), npcs: Array(data["npcs"]).freeze, at: data["at"], tell: data["tell"] || (format(CARD, data["text"]) if data["action"] == "card"), meanwhile: data["meanwhile"],
           events: Array(data["events"]).freeze, action: data["action"], takes: Array(data["takes"]).freeze, gives: data["gives"], coins: data.fetch("coins", 0),
           cost: data.fetch("cost", 0), feeds: data["feeds"] == true,
-          judge: data["judge"], optional: data["optional"] == true)
+          judge: data["judge"], optional: data["optional"] == true, easy: data["easy"] == true, hidden: data["hidden"] == true,
+          hint: data["hint"], hint_fr: data["hint_fr"], card: (data.slice("text", "picture", "others").freeze if data["action"] == "card"))
     end
 
     # Whether +event+ ({"type", "quest", "step", "item"}) from +persona+
@@ -33,7 +45,9 @@ class Pali::Quest
     end
   end
 
-  attr_reader :id, :era, :region, :name, :starts, :steps, :done_tell
+  Escort = Data.define(:npc, :from, :to, :map, :x, :z, :rot)
+
+  attr_reader :id, :era, :region, :name, :title_fr, :starts, :steps, :done_tell, :escort
 
   def self.all
     @all ||= Dir[DIR.join("*.yml")].sort.map { new(File.basename(it, ".yml"), YAML.load_file(it)) }.freeze
@@ -50,9 +64,15 @@ class Pali::Quest
     @starts = Array(data["starts"]).freeze
     @steps = data.fetch("steps").map { Step.from(it) }.freeze
     @done_tell = data["done"]
+    @title_fr = data["title_fr"]
+    @reading = data["reading"] == true
+    @escort = data["escort"]&.then { Escort.new(npc: it.fetch("npc"), from: it.fetch("from"), to: it.fetch("to"), map: it.fetch("map"), x: it.fetch("x"), z: it.fetch("z"), rot: it.fetch("rot", 0)) }
   end
 
   def errand? = @errand
+
+  # Whether it's cards to read (Pali::Reading).
+  def reading? = @reading
 
   # Everyone with a part in it: its starters and the NPCs of its steps.
   def people = (starts + steps.flat_map(&:npcs)).uniq

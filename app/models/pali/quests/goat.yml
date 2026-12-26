@@ -31,6 +31,7 @@ steps:
       Kāḷī the goat is lost and Nandā is upset. Tell the learner (very simply, with gestures) that
       the goat is gone, and ask them to look for her. You don't know where she is.
   - id: find
+    hint: "Find Kāḷī the goat, and lead her home."
     action: take # leading Kāḷī away, from where she grazes (Pali::Taking)
     gives: goat
     meanwhile: >-

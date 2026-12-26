@@ -19,7 +19,7 @@ module Pali
 
       result = params[:text].present? ? Recital.typed(params[:text].to_s.first(MAX_TEXT), passage:) : (heard(passage) or return)
       outcome = Quests.new(player).act("read") if result.won?
-      render json: { **result.as_wire, quest: outcome&.as_wire }
+      render json: { **result.as_wire, quest: news(outcome) }
     rescue OpenRouter::Error => e
       logger.warn("Pali recital failed: #{e.message}")
       e.spent? ? refuse("tired", :too_many_requests) : refuse("not_heard", :bad_gateway)

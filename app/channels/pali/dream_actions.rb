@@ -167,7 +167,7 @@ module Pali
       x, z, monster = foe.values_at(:x, :z, :monster)
       Deed.note(@player, @map, x, z, "befriended")
       outcome = Quests.new(@player).act("befriend")
-      transmit({ type: "quest", **outcome.as_wire }) if outcome
+      quest(outcome) if outcome
       { x:, z:, hit: true, hearts: 0, beaten: true, befriended: true, magic_only: monster.magic_only, opened: open_guarded(x, z) }
     end
 

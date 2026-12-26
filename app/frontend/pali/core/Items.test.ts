@@ -4,7 +4,7 @@ import { bagAfter, itemPhrase, itemSources, notTakenWords, outcomeWords, parseIt
 const BOWL: Item = { key: "bowl", name: "clay bowl", words: { pi: "pāti", sa: "pātrī", hi: "kaṭorā" }, model: "clay-bowl", picture: "items/bowl.png", follows: false, verb: "take" };
 const GOAT: Item = { key: "goat", name: "Kāḷī the goat", words: { pi: "ajā" }, model: "animals/goat", picture: "items/goat.png", follows: true, verb: "lead" };
 
-const PLAIN = { coins: 0, fed: false, name: null, trophies: [] };
+const PLAIN = { coins: 0, fed: false, name: null, trophies: [], progress: null };
 
 describe("items", () => {
   it("parses items, dropping the malformed", () => {
@@ -14,7 +14,8 @@ describe("items", () => {
 
   it("parses a quest outcome", () => {
     expect(parseOutcome({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter" }))
-      .toEqual({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter", coins: 0, fed: false, name: null, trophies: [] });
+      .toEqual({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter", coins: 0, fed: false, name: null, trophies: [], progress: null });
+    expect(parseOutcome({ quest: "goat", step: "find", progress: [1, 3] })?.progress).toEqual([1, 3]);
     expect(parseOutcome({ quest: "goat" })).toBeNull();
     expect(parseOutcome({ quest: "goat", step: "find", given: [GOAT] })?.by).toBeNull();
   });

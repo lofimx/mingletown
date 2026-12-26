@@ -110,6 +110,13 @@ export class IsoView {
     return hit ? { x: hit.x, z: hit.z } : null;
   }
 
+  /** Where a point in the world is on the screen (client coordinates). */
+  screenAt(x: number, y: number, z: number): [x: number, y: number] {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const at = new Vector3(x, y, z).project(this.camera);
+    return [rect.left + ((at.x + 1) / 2) * rect.width, rect.top + ((1 - at.y) / 2) * rect.height];
+  }
+
   render(): void {
     this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);

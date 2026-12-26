@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "The leaning goat"
+title_fr: "La chèvre penchée"
 starts: [ ga_pentu ]
 done: >-
   The learner told Pentu which way to go. He's off round the mountain, leaning.

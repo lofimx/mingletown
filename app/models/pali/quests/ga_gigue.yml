@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "Jump, turn, stop!"
+title_fr: "Saute, tourne, stop !"
 starts: [ ga_gigue ]
 done: >-
   The learner called the steps, and Gigue danced them all. She has nearly sat down.

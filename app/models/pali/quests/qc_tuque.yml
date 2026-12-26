@@ -22,6 +22,7 @@ steps:
       You have lost your tuque (blue, with a white pompom) and your ears are freezing. Tell the learner,
       very simply and with gestures, and ask them to help you look. You don't remember where you took it off.
   - id: find
+    hint: "Find Mathieu's tuque. He sat in the garden this morning."
     action: take # from the chair in the garden (Pali::Taking)
     gives: tuque
     meanwhile: >-

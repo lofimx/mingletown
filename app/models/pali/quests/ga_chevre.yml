@@ -3,18 +3,23 @@
 era: dream
 region: gallia
 name: "Monsieur Seguin's goat"
+title_fr: "La chèvre de monsieur Seguin"
 starts: [ ga_chouette ]
 done: >-
   The learner read the story of Blanquette and made something about it, which hangs on your board.
   You gave them Blanquette's bell.
 steps:
   - id: read
+    hint: "Read the story on the stand."
+    hint_fr: "Lis l'histoire."
     action: story
     meanwhile: >-
       You'd love the learner to read a story: La Chèvre de monsieur Seguin. It's on the stand
       outside your shop (le livre est là, devant la boutique). It's short, and a little sad.
       Afterwards you'd like to know what they think it's about.
   - id: draw
+    hint: "Draw what the story is about, at the easel."
+    hint_fr: "Dessine l'histoire."
     action: draw
     gives: clochette
     meanwhile: >-

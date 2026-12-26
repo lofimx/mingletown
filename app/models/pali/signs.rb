@@ -22,18 +22,19 @@ module Pali::Signs
   # For a sign with this +text+: its language and words, or nothing.
   def describe(text) = all.value?(text) ? { "lang" => LANGUAGE, "words" => words(text) } : {}
 
-  # +text+ in order, whole: words and phrases with their meaning, and what's between them with only its text.
-  def words(text)
-    text.scan(/#{pattern}|[^\p{L}]+/).map do |piece|
-      lemma, gloss, grammar = glossary[piece] || glossary[piece.downcase] || glossary[named[piece.downcase]]
+  # +text+ in order, whole: words and phrases with their meaning, and what's
+  # between them with only its text. +also+: more glossary (names).
+  def words(text, also: {})
+    text.scan(/#{pattern(also)}|[^\p{L}]+/).map do |piece|
+      lemma, gloss, grammar = glossary[piece] || also[piece] || glossary[piece.downcase] || glossary[named[piece.downcase]]
       { "text" => piece, "lemma" => lemma, "gloss" => gloss, "grammar" => grammar }.compact
     end
   end
 
   # Phrases first, longest first, then any word.
-  def pattern
-    @pattern ||= begin
-      phrases = glossary.keys.reject { WORD.match(it)&.to_s == it }.sort_by { -it.length }
+  def pattern(also = {})
+    (@patterns ||= {})[also.keys] ||= begin
+      phrases = [ *glossary.keys, *also.keys ].reject { WORD.match(it)&.to_s == it }.sort_by { -it.length }
       /(?i:#{Regexp.union(phrases).source})(?!\p{L})|#{WORD}/
     end
   end

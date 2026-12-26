@@ -2,10 +2,12 @@ import type { Item } from "../core/Items";
 import { itemPhrase } from "../core/Items";
 
 const SHOWN_MS = 6000;
+const STEP_MS = 4500;
 
 /**
  * A quest finished: a card in the middle of the world, holding up what it
- * was all about (its trophies), or a star. It never takes focus: it's a
+ * was all about (its trophies), or a star. A step of one: a smaller card,
+ * its stars so far, and who or what is next. It never takes focus: it's a
  * picture of what the announcer says (celebrated), goes by itself, and
  * closes sooner with Escape or a click.
  */
@@ -34,20 +36,36 @@ export class QuestCard {
     host.append(this.element);
   }
 
+  /** A step done: its stars, and what's next (pictures under the assets URL, and a hint in the place's words or English). */
+  step([done, of]: readonly [number, number], pictures: readonly string[], hint: Node[]): void {
+    const stars = document.createElement("span");
+    stars.className = "pl-quest__stars";
+    stars.append(...Array.from({ length: of }, (_, i) => Object.assign(document.createElement("span"), { textContent: i < done ? "★" : "☆", className: i === done - 1 ? "pl-quest__new" : "" })));
+    this.title.replaceChildren(stars);
+    this.words.replaceChildren(...hint);
+    this.present(pictures, 72, STEP_MS, true);
+  }
+
   show(name: string, trophies: readonly Item[], coins: number): void {
     this.title.textContent = name;
     this.words.textContent = celebrated(name, trophies, coins).replace(`Quest finished: ${name}. `, "");
-    this.things.replaceChildren(...(trophies.length > 0 ? trophies.map((item) => {
+    this.present(trophies.map((item) => item.picture), 96, SHOWN_MS, false);
+    if (trophies.length === 0) this.things.replaceChildren(Object.assign(document.createElement("span"), { className: "pl-quest__star", textContent: "★" }));
+  }
+
+  private present(pictures: readonly string[], size: number, forMs: number, step: boolean): void {
+    this.element.classList.toggle("pl-quest--step", step);
+    this.things.replaceChildren(...pictures.map((src) => {
       const img = document.createElement("img");
-      img.src = `${this.assetsUrl}/${item.picture}`;
+      img.src = `${this.assetsUrl}/${src}`;
       img.alt = "";
-      img.width = img.height = 96;
+      img.width = img.height = size;
       return img;
-    }) : [Object.assign(document.createElement("span"), { className: "pl-quest__star", textContent: "★" })]));
+    }));
     this.element.hidden = false;
     this.element.showPopover?.();
     window.clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => this.hide(), SHOWN_MS);
+    this.timer = window.setTimeout(() => this.hide(), forMs);
   }
 
   hide(): void {

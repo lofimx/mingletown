@@ -42,7 +42,7 @@ export class SpellBook {
     const form = Object.assign(document.createElement("form"), { className: "pl-talk__form" });
     const label = Object.assign(document.createElement("label"), { className: "pl-talk__label", htmlFor: "pl-spells-input", textContent: `Or say one, in ${languageName}` });
     this.input = Object.assign(document.createElement("input"), { id: "pl-spells-input", className: "pl-talk__input", autocomplete: "off", maxLength: 100, spellcheck: false });
-    this.mic = Object.assign(document.createElement("button"), { type: "button", className: "pl-icon-button pl-talk__mic", hidden: ears === null });
+    this.mic = Object.assign(document.createElement("button"), { type: "button", className: "pl-icon-button pl-talk__swap", hidden: ears === null });
     this.mic.addEventListener("click", () => void this.listen());
     this.renderMic(false);
     const say = Object.assign(document.createElement("button"), { type: "submit", className: "pl-button pl-talk__say", textContent: "Say" });
@@ -99,9 +99,14 @@ export class SpellBook {
     if (!this.ears || this.hearing) return;
     try {
       if (!this.ears.listening) {
-        await this.ears.start(() => void this.listen());
+        await this.ears.start((why) => {
+          if (why === "finished") return void this.listen();
+          this.ears?.cancel();
+          this.renderMic(false);
+          this.status.textContent = hearingTrouble(why);
+        });
         this.renderMic(true);
-        this.status.textContent = "Listening… Press the microphone again when you've finished.";
+        this.status.textContent = "Listening… It stops by itself when you do.";
         return;
       }
       this.hearing = true;

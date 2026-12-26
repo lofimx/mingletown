@@ -80,8 +80,7 @@ class PaliDreamTest < ApplicationSystemTestCase
       assert_equal "lapin-perdu", pali_player("Alice").map.slug
       stand("Alice", 8, 8, NORTH, map: "lapin-perdu")
       press :space
-      within("dialog[data-testid=conversation][open]") { fill_in "Your reply, in French", with: "Noisette est là !" }
-      click_on "Say"
+      within("dialog[data-testid=conversation][open]") { pali_reply "Noisette est là !", language: "French" }
       assert_selector "[data-testid=quest-card]", text: "The lost bunny"
       assert_selector "dialog[data-testid=conversation] [role=log]", text: /Quest finished: The lost bunny/
       page.save_screenshot(Rails.root.join("tmp/quest-card.png").to_s)

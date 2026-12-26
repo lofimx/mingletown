@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "Three magic herbs"
+title_fr: "Trois herbes magiques"
 starts: [ ga_zephyr ]
 done: >-
   The learner found the three herbs, and the herd has stopped sneezing. Zéphyr gave them one of his

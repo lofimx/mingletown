@@ -33,8 +33,7 @@ class PaliVoiceTest < ApplicationSystemTestCase
   end
 
   def say(text)
-    fill_in "Your reply, in Pali", with: text
-    click_on "Say"
+    pali_reply text, language: "Pali"
     assert_selector ".pl-talk__line--npc", text: "Āvuso"
   end
 
@@ -89,8 +88,7 @@ class PaliVoiceTest < ApplicationSystemTestCase
       assert_selector "#pl-game[data-welcome=played], #pl-game[data-welcome=waiting]", wait: 60 # Mini makes it
       press :space
       within("dialog[data-testid=conversation][open]") do
-        fill_in "Your reply, in French", with: "Bonjour!"
-        click_on "Say"
+        pali_reply "Bonjour!", language: "French"
         assert_selector ".pl-talk__line--npc [lang=fr-CA]", text: "Bonjour!"
       end
       assert_selector "dialog[data-spoken='#{Pali::Utterance.where(speaker: 'npc').last.id}']", wait: 30
@@ -111,7 +109,9 @@ class PaliVoiceTest < ApplicationSystemTestCase
       enter_pali_as "Alice"
       talk_to_the_potter
       within "dialog[data-testid=conversation][open]" do
+        click_on "Type instead"
         check "Review Before Sending"
+        click_on "Speak instead"
         click_on "Speak"
         assert_selector "button[aria-pressed=true][aria-label='Stop, and have it heard']"
         assert_selector "[role=status]", text: "Listening"
@@ -119,7 +119,7 @@ class PaliVoiceTest < ApplicationSystemTestCase
         click_on "Stop, and have it heard"
         assert_field "Your reply, in Pali", with: "namo tassa"
         assert_selector "[role=status]", text: "Heard. Check it, then Say."
-        assert_selector "button[aria-label=Speak][aria-pressed=false]"
+        assert_no_button "Speak", exact: true
         assert_accessible(within: "dialog[data-testid=conversation]")
         click_on "Say"
         assert_selector ".pl-talk__line--learner", text: "namo tassa"
@@ -135,18 +135,60 @@ class PaliVoiceTest < ApplicationSystemTestCase
       enter_pali_as "Alice"
       talk_to_the_potter
       within "dialog[data-testid=conversation][open]" do
-        assert_no_checked_field "Review Before Sending"
+        assert_no_checked_field "Review Before Sending", visible: :all
         click_on "Speak"
         assert_selector "button[aria-pressed=true][aria-label='Stop, and have it heard']"
         sleep 1
         click_on "Stop, and have it heard"
         assert_selector ".pl-talk__line--learner", text: "namo tassa"
-        assert_field "Your reply, in Pali", with: ""
+        assert_button "Speak", exact: true # ready for the next line
       end
       talk_to_the_potter
-      within("dialog[data-testid=conversation][open]") { check "Review Before Sending" }
+      within("dialog[data-testid=conversation][open]") do
+        click_on "Type instead"
+        check "Review Before Sending"
+      end
       talk_to_the_potter
       assert_checked_field "Review Before Sending"
+    end
+  end
+
+  test "she's there, live; the microphone comes first, and stops by itself once you've been quiet; the keyboard takes its place, and is remembered" do
+    talk = "dialog[data-testid=conversation]"
+    with_open_router(@fake) do
+      enter_pali_as "Alice"
+      talk_to_the_potter
+      assert_selector "#{talk} .pl-talk__person[data-live=true] canvas[data-drawn=true]", visible: :all, wait: 20
+      assert_equal "Speak", evaluate_script("document.activeElement.getAttribute('aria-label')")
+      assert_no_field "Your reply, in Pali"
+      assert_accessible within: talk
+      page.save_screenshot(Rails.root.join("tmp/talk.png").to_s)
+      # The fake microphone beeps for ever: here it "speaks" for a second, and then is quiet.
+      execute_script(<<~JS)
+        let from = null;
+        AnalyserNode.prototype.getFloatTimeDomainData = (samples) => samples.fill(performance.now() - (from ??= performance.now()) < 1500 ? 0.1 : 0);
+      JS
+      click_on "Speak"
+      assert_selector "#{talk} .pl-talk__chat[data-listening=true]"
+      assert_selector "#{talk} [role=status]", text: "Listening… It stops by itself when you do."
+      assert_selector ".pl-talk__line--learner", text: "namo tassa", wait: 10 # nobody pressed stop
+      assert_selector "#{talk} .pl-talk__chat[data-listening=false]"
+
+      [ [ 390, 844 ], [ 320, 640 ], [ 640, 400 ] ].each do |width, height|
+        page.current_window.resize_to(1280, 800) # (from one small size to another, the driver shrinks too far)
+        page.current_window.resize_to(width, height)
+        assert_equal [ width, width ], evaluate_script("[innerWidth, document.querySelector('#{talk}').scrollWidth]")
+        page.save_screenshot(Rails.root.join("tmp/talk-#{width}.png").to_s)
+        assert_accessible within: talk
+      end
+      page.current_window.resize_to(1280, 800)
+      click_on "Type instead"
+      assert_equal "pl-talk-input", evaluate_script("document.activeElement.id")
+      page.save_screenshot(Rails.root.join("tmp/talk-typing.png").to_s)
+      talk_to_the_potter
+      assert_field "Your reply, in Pali"
+      click_on "Speak instead"
+      assert_equal "Speak", evaluate_script("document.activeElement.getAttribute('aria-label')")
     end
   end
 

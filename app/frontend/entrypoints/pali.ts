@@ -61,6 +61,8 @@ if (root) {
       writing,
       player: JSON.parse(data.player!),
       bag: JSON.parse(data.bag ?? "[]"),
+      people: JSON.parse(data.people ?? "[]"),
+      journal: JSON.parse(data.journal ?? "{}"),
       meditated: data.meditated === "true",
       slept: data.slept === "asleep" || data.slept === "awake" || data.slept === "fainted" ? data.slept : null,
       coins: Number(data.coins) || 0,

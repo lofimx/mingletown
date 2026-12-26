@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "Ready, steady…"
+title_fr: "Un, deux, trois… partez !"
 starts: [ ga_turbo ]
 done: >-
   The learner counted Turbo down, and he broke his record. It was his own record.

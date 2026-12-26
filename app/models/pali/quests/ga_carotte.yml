@@ -3,11 +3,13 @@
 era: dream
 region: gallia
 name: "The grumpiest bunny"
+title_fr: "Le lapin grognon"
 starts: [ ga_grognon ]
 done: >-
   The learner brought back Grognon's enormous carrot. He smiled. He asks them not to tell anyone.
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_grognon ]
     events: [ step_done ]
     tell: >-

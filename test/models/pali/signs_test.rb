@@ -9,8 +9,17 @@ class Pali::SignsTest < ActiveSupport::TestCase
     end
   end
 
-  test "every word in the glossary is on a sign" do
-    used = Pali::Signs.all.values.flat_map { Pali::Signs.words(it) }.map { it["text"] }
+  # Quests' titles and hints, where they're in French (Pali::Journal).
+  def quest_texts = Pali::Quest.all.flat_map { [ it.title_fr, *it.steps.map(&:hint_fr) ] }.compact + [ "Lis la carte de Biscotte." ]
+
+  test "every word of a quest's French title or hint has its meaning, and every quest in the dream has a title" do
+    words = quest_texts.flat_map { Pali::Signs.words(Pali::Signs.spaced(it), also: Pali::Journal.names) }.select { it["text"].match?(/\p{L}/) }
+    assert_empty words.reject { it.values_at("lemma", "gloss", "grammar").all?(&:present?) }.map { it["text"] }
+    assert_empty Pali::Quest.all.select { it.era.dream? && it.name && !it.title_fr }.map(&:id)
+  end
+
+  test "every word in the glossary is on a sign or in a quest" do
+    used = (Pali::Signs.all.values + quest_texts).flat_map { Pali::Signs.words(Pali::Signs.spaced(it)) }.map { it["text"] }
     assert_empty Pali::Signs.glossary.keys.reject { |key| used.any? { it.casecmp?(key) } }
   end
 

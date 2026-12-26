@@ -4,12 +4,15 @@
 era: dream
 region: gallia
 name: "The lost bunny"
+title_fr: "Le lapin perdu"
 starts: [ ga_pompon, ga_biscotte ]
 done: >-
-  The learner found little Noisette behind the giant flowers. Pompon and Biscotte gave them the key
-  to the gate, and Noisette is already hiding again.
+  The learner found little Noisette behind the giant flowers, and brought her back. Pompon and
+  Biscotte gave them the key to the gate, and Noisette is with her brother and sister now.
+escort: { npc: ga_noisette, from: find, to: ga_pompon, map: lapin-perdu, x: 9, z: 7 }
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_pompon, ga_biscotte ]
     events: [ step_done ]
     tell: >-
@@ -21,13 +24,16 @@ steps:
       The learner agreed, or answered in any way that shows they understood that someone or
       something is lost, in any words (oui is enough).
   - id: find
+    hidden: true # she is hiding: no mark over her head
+    easy: true
+    hint: "Look for Noisette behind the giant flowers."
+    hint_fr: "Cherche Noisette derrière les fleurs."
     npcs: [ ga_noisette ]
     events: [ step_done ]
     tell: >-
       You're hiding behind the giant flowers, very quietly. The learner has found you! Giggle,
-      whisper « Chut ! », and ask who they are. Once they've said hello, said your name, or told you
-      that Pompon and Biscotte are looking for you, be delighted, tell them you'll come (« J'arrive
-      ! »), and add the event step_done with quest "ga_lapin" and step "find".
+      and whisper « Chut ! ». Whatever they say, even one word, be delighted to be found, tell them
+      you're coming with them (« Bravo ! J'arrive ! »), and add the event step_done with quest "ga_lapin" and step "find".
     judge: >-
       The learner greeted Noisette, said her name, or told her someone is looking for her, in any
       words.
@@ -35,13 +41,15 @@ steps:
       Noisette is still lost, and the learner is looking. Suggest, simply, the corner behind the big
       flowers (derrière les fleurs, là-bas).
   - id: tell
+    easy: true
+    hint: "Take Noisette back to Pompon and Biscotte."
+    hint_fr: "Retourne voir Pompon et Biscotte."
     npcs: [ ga_pompon, ga_biscotte ]
     gives: cle-barriere
     events: [ give_item, step_done ]
     tell: >-
-      The learner has been looking for Noisette. Ask them where she is (Où est Noisette ?). As soon
-      as they tell you anything about having found her, however simply (« là », « derrière les
-      fleurs », « oui »), be overjoyed, give them the little golden key (la clé) to the gate (la
+      The learner has found Noisette: here she is, right behind them! Whatever they say, even one word,
+      be overjoyed (« Noisette ! »), thank them, give them the little golden key (la clé) to the gate (la
       barrière), tell them it opens the way to the square, and add the event give_item with item
       "cle-barriere".
     judge: >-

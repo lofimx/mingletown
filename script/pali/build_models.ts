@@ -1,9 +1,9 @@
 // Builds Pali's models into public/pali/assets/ (committed, like Kenney
 // Mini's): the atlas every model is painted from, the characters (Kenney's
 // rig repainted, with extras and gestures), the animals, Kenney props
-// repainted, and the objects generated in code.
+// repainted, the objects generated in code, and the pictures of everyday words.
 //
-//   node script/pali/build_models.ts [characters|animals|creatures|objects ...]   (default: all)
+//   node script/pali/build_models.ts [characters|animals|creatures|objects|pictures ...]   (default: all)
 //
 // The Kenney sources come from script/pali/import_kenney.sh. Afterwards,
 // `node script/pali/render_models.ts previews` renders the character
@@ -18,6 +18,7 @@ import { ANIMALS } from "./models/animals.ts";
 import { CREATURES, HERDS, MONSTERS, REPAINTED_MONSTERS } from "./models/creatures.ts";
 import { writeModel, writeRepainted, writeRig } from "./models/glb.ts";
 import { GENERATED, REPAINTED } from "./models/objects/index.ts";
+import { PICTURES } from "./models/pictures.ts";
 import { byTable } from "./models/remap.ts";
 import { ATLAS, atlasPixels } from "./models/palette.ts";
 
@@ -93,7 +94,13 @@ async function objects(): Promise<number> {
   return Object.keys(GENERATED).length + Object.keys(REPAINTED).length;
 }
 
-const STEPS: Record<string, () => Promise<number>> = { characters, animals, creatures, objects };
+/** Everyday words' pictures. */
+async function pictures(): Promise<number> {
+  for (const [key, make] of Object.entries(PICTURES)) await writeModel(join(ASSETS, `pictures/${key}.glb`), ASSETS, key, make(), {});
+  return Object.keys(PICTURES).length;
+}
+
+const STEPS: Record<string, () => Promise<number>> = { characters, animals, creatures, objects, pictures };
 
 const wanted = process.argv.slice(2);
 await atlas();

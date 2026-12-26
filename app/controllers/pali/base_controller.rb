@@ -18,6 +18,12 @@ module Pali
       head :forbidden unless space_access.enter
     end
 
+    # A quest step done here, for the page: the journal goes ahead of it, on the player's own stream.
+    def news(outcome)
+      Journal.tell(player) if outcome
+      outcome&.as_wire
+    end
+
     def require_character
       redirect_to new_pali_character_path(back: request.fullpath) unless player.character_chosen?
     end

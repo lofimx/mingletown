@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "Read it like you mean it"
+title_fr: "Lis à voix haute"
 starts: [ ga_vermicelle ]
 done: >-
   The learner read aloud on the stage, beautifully. You cried. You gave them the book of riddles.

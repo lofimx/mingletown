@@ -85,6 +85,29 @@ class Pali::QuestsTest < ActiveSupport::TestCase
     assert_equal "a clay bowl from Bhaddā the potter's wheel", quests.scene(persona("farmer")).split(": ").last.delete_suffix(".")
   end
 
+  # Rae says +text+ to +npc+ in French, and they answer (with +events+).
+  def french(npc, text, *events, status: "ok")
+    conversation = Pali::Conversation.with(@player, persona(npc))
+    conversation.utterances.create!(speaker: "learner", language: "fr", text:)
+    conversation.utterances.create!(speaker: "npc", language: "fr", text: "Oh !", status:, events: events.map { |type, fields| { "type" => type, **(fields || {}).stringify_keys } })
+  end
+
+  test "an easy step is done by any real answer: no event, no judge" do
+    asked = quests.apply(french("ga_pompon", "Bonjour"))
+    assert_equal [ [ "ga_lapin", "ask", [ 1, 3 ] ] ], asked.map { it.to_h.values_at(:quest, :step, :progress) }
+    assert_empty quests.apply(french("ga_pompon", "Oui")), "Noisette's step isn't Pompon's"
+    assert_equal [ "find" ], quests.apply(french("ga_noisette", "chat")).map(&:step)
+    told = quests.apply(french("ga_biscotte", "là")).sole
+    assert_equal [ "tell", true, %w[ cle-barriere ] ], [ told.step, told.done, told.given ]
+  end
+
+  test "an easy step isn't done in English, nor when nobody really answered" do
+    assert_empty quests.apply(french("ga_pompon", "hello", [ "english" ]))
+    assert_empty quests.apply(french("ga_pompon", "Bonjour", status: "fallback"))
+    assert_empty quests.apply(french("ga_pompon", "Bonjour", status: "tired"))
+    assert_nil state("ga_lapin")
+  end
+
   test "an event is refused if it's not the NPC's to give, not yet, or the item isn't there" do
     assert_empty quests.apply(answer("daughter", [ "step_done", { quest: "goat", step: "bring" } ])), "not found yet"
     assert_empty quests.apply(answer("daughter", [ "give_item", { item: "bowl" } ])), "not yet"

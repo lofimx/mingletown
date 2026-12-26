@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "Ice cream magic"
+title_fr: "La glace magique"
 starts: [ ga_vanille ]
 done: >-
   The learner ordered an ice cream politely, and Vanille told them her secret: « Glace ! » is a

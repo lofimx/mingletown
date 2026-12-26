@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "A magic word"
+title_fr: "Un mot magique"
 starts: [ ga_eglantine ]
 done: >-
   Églantine taught the learner the magic word « Lumière ! ». She's very proud of them.

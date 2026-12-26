@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "The sheriff's star"
+title_fr: "L'étoile du shérif"
 starts: [ ga_galopin ]
 done: >-
   The learner solved the first case in the history of Oreillac. The star has never shone so
@@ -18,6 +19,8 @@ steps:
     judge: >-
       The learner agreed to help, or asked or said anything about the star, in any words.
   - id: star
+    hint: "Ask Madame Aurore about the star."
+    hint_fr: "Parle de l'étoile à Aurore."
     npcs: [ ga_aurore ]
     gives: etoile
     events: [ give_item, step_done ]

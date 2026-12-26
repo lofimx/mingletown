@@ -116,8 +116,7 @@ class PaliCountriesTest < ApplicationSystemTestCase
       end
       assert_equal %w[ maple-candy ], pali_player("Alice").bag
       assert pali_player("Alice").quest_states.find_by!(quest: "qc_tuque").done?
-      pali_menu do
-        click_on "Bag"
+      pali_character "Bag" do
         assert_selector "li[data-item=maple-candy] [lang=fr-CA]", text: "sucre d'érable"
       end
     end

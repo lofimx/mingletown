@@ -63,10 +63,12 @@ export interface QuestOutcome {
   /** A finished quest's name, and what to show for it (Pali::Quest#trophies). */
   readonly name: string | null;
   readonly trophies: readonly Item[];
+  /** How many of the quest's steps are done now, of how many; none for an errand, or no quest. */
+  readonly progress: readonly [done: number, of: number] | null;
 }
 
 /** Something that came into the bag for no quest. */
-export const found = (item: Item): QuestOutcome => ({ quest: "", step: "", done: false, given: [item], taken: [], by: null, coins: 0, fed: false, name: null, trophies: [] });
+export const found = (item: Item): QuestOutcome => ({ quest: "", step: "", done: false, given: [item], taken: [], by: null, coins: 0, fed: false, name: null, trophies: [], progress: null });
 
 export function parseItem(json: unknown): Item | null {
   if (typeof json !== "object" || json === null) return null;
@@ -91,6 +93,7 @@ export function parseOutcome(json: unknown): QuestOutcome | null {
     quest: o.quest, step: o.step, done: o.done === true,
     given: parseItems(o.given), taken: parseItems(o.taken), by: typeof o.by === "string" ? o.by : null,
     coins: Number(o.coins) || 0, fed: o.fed === true, name: typeof o.name === "string" ? o.name : null, trophies: parseItems(o.trophies),
+    progress: Array.isArray(o.progress) && o.progress.length === 2 ? [Number(o.progress[0]) || 0, Number(o.progress[1]) || 0] : null,
   };
 }
 

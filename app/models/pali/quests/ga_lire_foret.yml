@@ -1,0 +1,33 @@
+# Cards to read (Pali::Reading), held up in Chanterelle.
+era: dream
+region: gallia
+reading: true
+name: "Reading: the forest"
+title_fr: "La forêt"
+starts: [ ga_girolle ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ ga_girolle ]
+    text: "un arbre vert"
+    picture: arbre
+    others: [ fleur, montagne ]
+  - id: card_2
+    action: card
+    npcs: [ ga_girolle ]
+    text: "une feuille tombe"
+    picture: feuille
+    others: [ pluie, nuage ]
+  - id: card_3
+    action: card
+    npcs: [ ga_girolle ]
+    text: "trois œufs dans un nid"
+    picture: nid
+    others: [ boîte, seau ]
+  - id: card_4
+    action: card
+    npcs: [ ga_girolle ]
+    text: "un escargot sur la salade"
+    picture: escargot
+    others: [ grenouille, serpent ]
+    coins: 5

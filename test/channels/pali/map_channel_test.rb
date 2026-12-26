@@ -34,6 +34,28 @@ class Pali::MapChannelTest < ActionCable::Channel::TestCase
     assert_match(/Speak Pali!/, sign["text"])
   end
 
+  test "a card: read, then its picture chosen; only within reach" do
+    warren = pali_map("lapin-perdu")
+    biscotte = warren.map_data["objects"].find { it["npc"] == "ga_biscotte" }
+    x, z = biscotte.values_at("x", "z")
+    near = { "x" => x.to_f, "z" => z + 1.0, "facing" => Math::PI }
+    Pali::Player.for(@name).update!(map: warren)
+    subscribe map_id: warren.id
+
+    perform :read_card, x:, z:, text: "le lion", at: near
+    perform :read_card, x:, z:, text: "Le chat !", typed: true, at: near
+    assert_equal [ false, true ], transmissions.select { it["type"] == "card_read" }.map { it["read"] }
+    perform :choose_card, x:, z:, picture: "souris", at: near
+    assert_equal "souris", transmissions.last["picture"]
+    perform :choose_card, x:, z:, picture: "chat", at: near
+    assert_equal [ "journal", "quest" ], transmissions.last(2).map { it["type"] }
+    assert_equal "un canard", transmissions[-2]["cards"]["ga_biscotte"]["text"]
+    assert_equal [ 1, 4 ], transmissions.last["progress"]
+
+    perform :read_card, x:, z:, text: "un canard", at: { "x" => 1.0, "z" => 14.0, "facing" => 0.0 }
+    assert_equal "out_of_reach", transmissions.last["type"]
+  end
+
   test "you need a character" do
     Pali::Player.for(@name).update!(character: nil)
     subscribe map_id: @map.id
@@ -122,7 +144,7 @@ class Pali::MapChannelTalkTest < ActionCable::Channel::TestCase
     fake = FakeOpenRouter.new.on("chat/completions", body: FakeOpenRouter.sse(ScriptedLlm.reply("Namo")), content_type: "text/event-stream")
                          .on("models", body: { data: [] })
     with_open_router(fake) do
-      assert_broadcasts(Pali::Conversation.stream(@player), 4) do # started, two words, the reply
+      assert_broadcasts(Pali::Conversation.stream(@player), 5) do # started, two words, the reply, and where they are with their quests
         perform_enqueued_jobs { perform :say, **POTTER, language: "pi", text: "Namo", at: NEAR }
       end
     end
@@ -145,6 +167,16 @@ class Pali::MapChannelLearningTest < ActionCable::Channel::TestCase
   end
 
   def join(slug) = subscribe(map_id: pali_map(slug).id)
+
+  test "Noisette, brought back, is talked to beside Pompon, and no longer where she hid" do
+    Pali::QuestState.create!(player: @player, quest: "ga_lapin", step: 3, done_at: Time.current)
+    @player.update!(map: pali_map("lapin-perdu"))
+    join "lapin-perdu"
+    perform :talk, x: 9, z: 7, at: { "x" => 9.0, "z" => 8.0, "facing" => Math::PI }
+    assert_equal [ "ga_noisette" ], sent("conversation").map { it["npc"] }
+    perform :talk, x: 18, z: 2, at: { "x" => 18.0, "z" => 3.0, "facing" => Math::PI }
+    assert_equal 1, sent("conversation").size
+  end
 
   def sent(type) = transmissions.select { it["type"] == type }
 

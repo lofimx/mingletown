@@ -1,0 +1,26 @@
+# Cards to read (Pali::Reading), held up in Montebello.
+era: modern
+region: quebec
+reading: true
+name: "Reading: the menu"
+starts: [ qc_snackbar ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ qc_snackbar ]
+    text: "une grosse frite"
+    picture: frites
+    others: [ pizza, soupe ]
+  - id: card_2
+    action: card
+    npcs: [ qc_snackbar ]
+    text: "une soupe bien chaude"
+    picture: soupe
+    others: [ salade, jus ]
+  - id: card_3
+    action: card
+    npcs: [ qc_snackbar ]
+    text: "Un jus d'orange, s'il vous plaît."
+    picture: jus
+    others: [ miel, eau ]
+    coins: 3

@@ -3,12 +3,14 @@
 era: dream
 region: gallia
 name: "The picnic"
+title_fr: "Le pique-nique"
 starts: [ ga_mirabelle ]
 done: >-
   The learner brought the baguette, the cheese and the tea. Mirabelle packed them a basket of their
   own for the road, and is having her picnic at last.
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_mirabelle ]
     events: [ step_done ]
     tell: >-

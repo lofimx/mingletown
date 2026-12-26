@@ -1,0 +1,26 @@
+# Cards to read (Pali::Reading), held up in Champignelles.
+era: modern
+region: france
+reading: true
+name: "Reading: on the farm"
+starts: [ fr_farmer ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ fr_farmer ]
+    text: "Le cheval court dans le pré."
+    picture: cheval
+    others: [ canard, chat ]
+  - id: card_2
+    action: card
+    npcs: [ fr_farmer ]
+    text: "J'ai deux moutons blancs."
+    picture: mouton
+    others: [ cochon, oiseau ]
+  - id: card_3
+    action: card
+    npcs: [ fr_farmer ]
+    text: "Il y a un seau d'eau devant la porte."
+    picture: seau
+    others: [ bouteille, verre ]
+    coins: 3

@@ -196,29 +196,106 @@ body.pl:has(.pl-picker) { background: #f3e9d2; }
 .pl-menu-button .pl-preview { width: 32px; height: 32px; }
 
 /*
- * Talking with someone (pali/ui/ConversationPanel): a modal dialog on the
- * right, the world still visible beside it (a light backdrop), in the sign's
- * plaster and terracotta. NPC words are buttons that look like words, with a
- * dotted underline; their gloss opens in a popover.
+ * Talking with someone (pali/ui/ConversationPanel): a modal dialog over the
+ * world, which shows between its two panels: the person, live, on the left,
+ * and the chat on the right, in the sign's plaster and terracotta. On a
+ * phone, one above the other. NPC words are buttons that look like words,
+ * with a dotted underline; their gloss opens in a popover.
  */
 .pl-talk {
-  position: fixed; inset: 1rem 1rem 1rem auto; margin: 0; width: min(26rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
-  padding: 0.9rem 1rem; box-sizing: border-box; color: var(--pl-text); background: var(--pl-panel);
-  border: 1px solid var(--pl-border); border-top: 10px solid #ba5626; border-radius: 14px;
+  position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 1rem; box-sizing: border-box; overflow: auto;
+  color: var(--pl-text); background: transparent; border: 0;
+}
+.pl-talk[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 28rem) minmax(0, 28rem); justify-content: space-between; gap: 1rem; }
+.pl-talk::backdrop { background: rgba(0, 0, 0, 0.2); }
+.pl-talk__person, .pl-talk__chat {
+  box-sizing: border-box; background: var(--pl-panel); border: 1px solid var(--pl-border); border-radius: 14px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
 }
-.pl-talk[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto; gap: 0.6rem; }
-.pl-talk::backdrop { background: rgba(0, 0, 0, 0.15); }
-@media (max-width: 640px) { .pl-talk { inset: auto 0.5rem 0.5rem 0.5rem; width: auto; max-height: 70dvh; } }
+.pl-talk__person { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); grid-auto-rows: 42%; min-height: 0; overflow: hidden; background: linear-gradient(#e9def5, #f7ecd6); }
+.pl-talk__figure { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; overflow: hidden; }
+/* What's being talked about: a white window under the person (beside them on a phone). Always light, as the pictures are drawn for it. */
+.pl-picture {
+  position: relative; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0.3rem; margin: 0 0.8rem 0.8rem; padding: 0.4rem; min-height: 0; box-sizing: border-box;
+  color: #33261c; background: #fffdf7; border: 3px solid #ba5626; border-radius: 14px;
+}
+.pl-picture[hidden], .pl-picture__next[hidden] { display: none; }
+.pl-picture__frame { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; }
+.pl-picture__stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-picture__still { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.pl-picture__still[hidden] { display: none; }
+.pl-picture[data-live="true"] .pl-picture__still { visibility: hidden; }
+.pl-picture__word {
+  justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; max-width: 100%; padding: 0 0.8rem; box-sizing: border-box;
+  font: inherit; font-size: 1.4rem; font-weight: 700; line-height: 1.15; color: inherit; background: none; border: 0; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere;
+}
+.pl-picture__word:hover { background: #f3e9d2; }
+.pl-picture__word .pl-icon { flex: none; width: 22px; height: 22px; }
+.pl-picture__next { position: absolute; top: 0.3rem; right: 0.3rem; color: inherit; }
+/* A card to read: large, plain letters, then three pictures. */
+.pl-talk__book { position: absolute; right: 0.8rem; bottom: 0.8rem; width: 4.5rem; height: 4.5rem; color: #fff; background: #8f3f18; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.pl-talk__book[hidden] { display: none; }
+.pl-talk__book .pl-icon { width: 2.5rem; height: 2.5rem; }
+.pl-talk__book[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #8f3f18; }
+.pl-talk__person:has(.pl-card:not([hidden])) { grid-auto-rows: 60%; }
+.pl-card {
+  position: relative; display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 0.4rem; margin: 0 0.8rem 0.8rem; padding: 0.6rem; min-height: 0; box-sizing: border-box; overflow: auto;
+  color: #1c1511; background: #fffdf7; border: 4px solid #8f3f18; border-radius: 14px; text-align: center;
+}
+.pl-card[hidden], .pl-card__choices[hidden] { display: none; }
+.pl-card__progress { margin: 0; min-height: 44px; font-size: 0.95rem; line-height: 44px; }
+.pl-card__text { margin: 0; align-self: center; font-size: 3rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.02em; word-spacing: 0.12em; overflow-wrap: anywhere; }
+.pl-card[data-length="long"] .pl-card__text { font-size: 1.9rem; }
+.pl-card__hear { position: absolute; top: 0.4rem; right: 0.4rem; color: inherit; }
+.pl-card__choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.pl-card__choice { min-height: 44px; padding: 0.3rem; background: #f3e9d2; border: 3px solid #8a7660; border-radius: 12px; cursor: pointer; }
+.pl-card__choice:hover { border-color: #8f3f18; background: #fff6dd; }
+.pl-card__choice:disabled { opacity: 0.35; cursor: default; }
+.pl-card__choice img { display: block; width: 100%; height: auto; }
+/* Little height (a phone on its side, or 200%): the card has nearly all of it, and scrolls. */
+@media (max-height: 560px) and (min-width: 501px) {
+  .pl-talk__person:has(.pl-card:not([hidden])) { grid-template-rows: minmax(4.7rem, 1fr); grid-auto-rows: auto; }
+  .pl-talk__book { bottom: 0.1rem; }
+  .pl-card { padding: 0.3rem; gap: 0.2rem; }
+  .pl-card .pl-card__text, .pl-card[data-length="long"] .pl-card__text { font-size: 1.2rem; padding: 0 0.3rem; }
+  .pl-card__progress { min-height: 0; line-height: 1.5; }
+  .pl-card__hear { top: 0; right: 0; }
+  .pl-card__choices { width: min(100%, 16rem); justify-self: center; }
+}
+.pl-talk__book:focus-visible, .pl-card :focus-visible { outline: 3px solid #ba5626; outline-offset: 2px; }
+.pl-picture :focus-visible { outline: 3px solid #ba5626; outline-offset: 1px; }
+.pl-talk__person[data-speaking="true"] { outline: 5px solid #ffd02e; }
+.pl-talk__stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-talk__portrait { width: min(60%, 16rem); height: auto; }
+.pl-talk__person[data-live="true"] .pl-talk__portrait { visibility: hidden; }
+.pl-talk__chat { display: grid; grid-template-rows: auto auto minmax(4rem, 1fr) auto auto auto; gap: 0.6rem; min-height: 0; padding: 0.9rem 1rem; border-top: 10px solid #ba5626; }
+.pl-talk__chat > [hidden] { display: none; }
+.pl-talk__chat > header { grid-row: 1; }
+.pl-talk__chat > .pl-talk__log { grid-row: 3; }
+.pl-talk__chat > .pl-talk__typing { grid-row: 4; }
+.pl-talk__chat > .pl-talk__status { grid-row: 5; }
+.pl-talk__chat > :is(.pl-talk__speak, .pl-talk__form) { grid-row: 6; }
+@media (max-width: 500px), (max-width: 640px) and (max-aspect-ratio: 1) {
+  .pl-talk { padding: 0.5rem; }
+  .pl-talk[open] { grid-template: minmax(7rem, 32%) minmax(18rem, 1fr) / minmax(0, 1fr); gap: 0.5rem; }
+  .pl-talk__person { grid-auto-flow: column; grid-auto-rows: auto; grid-auto-columns: 55%; }
+  .pl-talk[open]:has(.pl-card:not([hidden])) { grid-template-rows: minmax(13rem, 45%) minmax(15rem, 1fr); }
+  .pl-talk__person:has(.pl-card:not([hidden])) { grid-auto-rows: auto; grid-auto-columns: 72%; }
+  .pl-talk__book { right: 0.4rem; bottom: 0.4rem; width: 3.5rem; height: 3.5rem; }
+  .pl-card { margin: 0.4rem 0.4rem 0.4rem 0; padding: 0.3rem; }
+  .pl-card__text { font-size: 1.9rem; }
+  .pl-card[data-length="long"] .pl-card__text { font-size: 1.25rem; }
+  .pl-picture { margin: 0.4rem 0.4rem 0.4rem 0; padding: 0.2rem; }
+  .pl-picture__word { font-size: 1.1rem; padding: 0 0.3rem; }
+}
 .pl-talk__header { display: flex; align-items: center; gap: 0.7rem; }
-.pl-talk__portrait { width: 56px; height: 56px; border-radius: 12px; background: #f3e9d2; }
 .pl-talk__title { margin: 0; flex: 1; font-size: 1.3rem; }
 .pl-talk__title:focus { outline: none; }
 .pl-talk__languages { display: flex; gap: 1rem; margin: 0; padding: 0; border: 0; }
 .pl-talk__language { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; }
 .pl-talk__language input { accent-color: var(--pl-accent); width: 1.1rem; height: 1.1rem; }
 .pl-talk__language:has(input:focus-visible) { outline: 3px solid var(--pl-accent); outline-offset: 2px; border-radius: 4px; }
-.pl-talk__log { list-style: none; margin: 0; padding: 0 0.2rem 0 0; overflow-y: auto; min-height: 6rem; display: grid; align-content: start; gap: 0.55rem; }
+.pl-talk__log { list-style: none; margin: 0; padding: 0 0.2rem 0 0; overflow-y: auto; min-height: 0; display: grid; align-content: start; gap: 0.55rem; }
 .pl-talk__line { margin: 0; font-size: 1.1rem; line-height: 1.6; overflow-wrap: anywhere; }
 .pl-talk__line--learner { color: var(--pl-muted); }
 .pl-talk__who { font-weight: 700; }
@@ -239,10 +316,25 @@ body.pl:has(.pl-picker) { background: #f3e9d2; }
 @media (prefers-reduced-motion: reduce) { .pl-talk__thinking span { animation: none; opacity: 0.7; } }
 .pl-talk__status { margin: 0; min-height: 1.2em; font-size: 0.9rem; }
 .pl-talk__form { display: grid; grid-template-columns: 1fr auto auto; gap: 0.3rem 0.5rem; align-items: center; }
-.pl-talk__form:has(.pl-talk__mic[hidden]) { grid-template-columns: 1fr auto; }
-/* Voice (phase 7): the microphone shows it's listening by more than colour (its icon turns to a stop square). */
-.pl-talk__mic { box-shadow: inset 0 0 0 2px var(--pl-muted); }
-.pl-talk__mic[aria-pressed="true"] { background: var(--pl-accent); color: var(--pl-accent-on, #fff); box-shadow: none; }
+.pl-talk__form:has(.pl-talk__swap[hidden]) { grid-template-columns: 1fr auto; }
+/* Speaking: a large microphone, with the keyboard beside it. That it's listening shows in its icon (a stop square), words, and a border round the whole chat that brightens slowly (0.6 a second; steady under reduced motion). */
+.pl-talk__speak { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: start; gap: 0.8rem; padding: 0.4rem 0; }
+.pl-talk__speak::before { content: ""; }
+.pl-talk__speak .pl-talk__mic { width: 6.5rem; height: 6.5rem; color: #fff; background: var(--pl-accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.pl-talk__speak .pl-talk__mic .pl-icon { width: 3.4rem; height: 3.4rem; }
+.pl-talk__mic:hover { filter: brightness(1.15); }
+.pl-talk__mic[aria-pressed="true"] { box-shadow: 0 0 0 calc(4px + var(--level, 0) * 22px) rgba(255, 208, 46, 0.75); transition: box-shadow 0.08s linear; }
+.pl-talk__chat[data-hearing] .pl-talk__mic { opacity: 0.55; }
+.pl-talk__swap { box-shadow: inset 0 0 0 2px var(--pl-muted); }
+.pl-talk__swap[aria-pressed="true"] { background: var(--pl-accent); color: #fff; box-shadow: none; }
+.pl-talk__chat[data-listening="true"] { outline: 8px solid #ffd02e; outline-offset: -2px; }
+.pl-talk__chat[data-listening="true"] .pl-talk__status { font-size: 1.15rem; font-weight: 700; color: var(--pl-text); text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .pl-talk__chat[data-listening="true"] { animation: pl-listening 1.7s ease-in-out infinite; }
+  @keyframes pl-listening { 50% { outline-color: #fff3b8; box-shadow: 0 0 46px 14px rgba(255, 208, 46, 0.85); } }
+}
+@media (prefers-reduced-motion: reduce) { .pl-talk__mic[aria-pressed="true"] { transition: none; box-shadow: 0 0 0 6px rgba(255, 208, 46, 0.75); } }
+@media (max-height: 560px) { .pl-talk__speak .pl-talk__mic { width: 4.5rem; height: 4.5rem; } .pl-talk__speak .pl-talk__mic .pl-icon { width: 2.4rem; height: 2.4rem; } }
 .pl-talk__voice[aria-pressed="false"] { color: var(--pl-muted); }
 .pl-talk__option { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
 .pl-talk__option input { accent-color: var(--pl-accent); width: 1.1rem; height: 1.1rem; }
@@ -430,3 +522,78 @@ ruby rt { font-size: 0.55em; color: inherit; }
 .pl-shop__wall img { display: block; width: 100%; height: auto; box-sizing: border-box; border: 6px solid #d9a21b; background: #fff; }
 .pl-shop__wall blockquote { margin: 0; padding: 0.8rem; min-height: 6rem; box-sizing: border-box; border: 6px solid #d9a21b; background: #fff; overflow-wrap: anywhere; }
 .pl-shop__wall figcaption { margin-top: 0.3rem; font-weight: 600; }
+
+/* The Character Screen (pali/ui/CharacterDialog): you, your bag, your quests. */
+.pl-character[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 0.6rem; height: min(36rem, calc(100dvh - 2rem)); }
+.pl-tabs { display: flex; gap: 0.25rem; border-bottom: 2px solid var(--pl-border); }
+.pl-tabs__tab {
+  display: flex; flex: 1; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.1rem 0.4rem; min-height: 48px; padding: 0.3rem; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--pl-text); background: transparent; border: 0; border-bottom: 4px solid transparent; border-radius: 10px 10px 0 0;
+}
+.pl-tabs__tab:hover { background: var(--pl-border); }
+.pl-tabs__tab[aria-selected="true"] { border-bottom-color: var(--pl-accent-text); font-weight: 800; }
+.pl-tabs__tab:focus-visible, .pl-character__panel:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: -3px; }
+.pl-character__panel { overflow-y: auto; min-height: 0; padding: 0.3rem; }
+.pl-character__panel[hidden] { display: none; }
+#pl-character-character:not([hidden]) { display: grid; grid-template-rows: minmax(10rem, 1fr) auto auto; justify-items: center; gap: 0.4rem; }
+.pl-character__figure { position: relative; display: grid; place-items: center; width: 100%; }
+.pl-character__figure canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-character__figure .pl-preview { width: 160px; height: 160px; background: transparent; }
+.pl-character[data-live="true"] .pl-character__figure .pl-preview { visibility: hidden; }
+.pl-character__name { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.pl-character a.pl-button { text-decoration: none; }
+
+.pl-quests__place { margin: 0.6rem 0 0.4rem; font-size: 1.15rem; }
+.pl-quests__count { color: var(--pl-muted); font-size: 0.95rem; }
+.pl-quests__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.pl-quests__quest { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.5rem; border: 2px solid var(--pl-border); border-radius: 12px; }
+.pl-quests__quest--current { border-color: var(--pl-accent-text); }
+.pl-quests__badge { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; font-size: 1.3rem; font-weight: 900; color: #fff; background: var(--pl-accent); }
+.pl-quests__badge .mt-icon { width: 1.3rem; height: 1.3rem; }
+.pl-quests__quest--done .pl-quests__badge { color: #3a2a00; background: #e8b82f; }
+.pl-quests__words p { margin: 0; }
+.pl-quests__title { font-weight: 800; font-size: 1.1rem; }
+.pl-quests__steps { letter-spacing: 0.15em; color: var(--pl-accent-text); }
+.pl-quests__pictures { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.2rem; max-width: 6.8rem; }
+.pl-quests__pictures img, .pl-next img { object-fit: contain; border-radius: 10px; background: #f3e9d2; }
+.pl-quests__unknown { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pl-quests__secret { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px dashed var(--pl-muted); border-radius: 12px; color: var(--pl-muted); font-weight: 800; font-size: 1.2rem; }
+
+/* What's next, on the HUD; it opens the quests. */
+.pl-next {
+  display: flex; align-items: center; gap: 0.5rem; max-width: 17rem; min-height: 44px; margin-top: 0.4rem; padding: 0.3rem 0.6rem 0.3rem 0.3rem; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+  color: var(--pl-text); background: transparent; border: 2px solid var(--pl-accent-text); border-radius: 12px;
+}
+.pl-next[hidden] { display: none; }
+.pl-next:hover { background: var(--pl-border); }
+.pl-next:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+.pl-next__pictures { display: flex; flex: none; max-width: 5.5rem; flex-wrap: wrap; gap: 0.2rem; }
+.pl-next img { display: block; }
+@media (max-width: 640px) { .pl-next { font-size: 0.85rem; } }
+@media (max-width: 380px) { .pl-hud--top-left { max-width: calc(100vw - 178px); } } /* clear of the buttons */
+
+/* Pointed at; and marks over people's heads: "!" for who's next, a book for something to read. */
+.pl-label--pointed { background: #ffe08a; color: #2b211a; font-size: 14px; font-weight: 800; }
+.pl-label[data-mark]::before {
+  position: absolute; left: 50%; bottom: calc(100% + 3px); width: 26px; height: 26px; margin-left: -13px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%;
+  display: grid; place-items: center; font-size: 19px; font-weight: 900; line-height: 1; color: #2b211a; background: #ffd02e center / 16px no-repeat; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); content: "!" / "";
+}
+.pl-label[data-mark="read"]::before {
+  content: "" / ""; background-color: #bfe3ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b211a' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3 5v13.5c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5V20'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-label[data-mark="next"]::before { animation: pl-mark 1.4s ease-in-out infinite; }
+  @keyframes pl-mark { 50% { transform: translateY(-5px); } }
+}
+
+/* A step done: a smaller card, its stars. */
+.pl-quest--step { width: min(20rem, calc(100vw - 2rem)); padding: 0.8rem 1rem; }
+.pl-quest--step .pl-quest__things { min-height: 0; }
+.pl-quest--step img { border-radius: 12px; background: #f3e9d2; }
+.pl-quest__stars { font-size: 2.2rem; line-height: 1; letter-spacing: 0.1em; color: #b98600; }
+@media (prefers-color-scheme: dark) { .pl-quest__stars { color: #ffd02e; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pl-quest__new { display: inline-block; animation: pl-star 0.6s cubic-bezier(0.2, 1.8, 0.5, 1); }
+  @keyframes pl-star { from { transform: scale(0) rotate(-90deg); } }
+}

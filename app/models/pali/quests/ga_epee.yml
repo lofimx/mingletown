@@ -3,6 +3,7 @@ era: dream
 region: gallia
 errand: true
 name: "A sword worth the money"
+title_fr: "Une grande épée"
 starts: [ ga_enclume ]
 done: >-
   The learner bought your best sword. You told them not to scratch it.

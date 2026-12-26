@@ -8,8 +8,10 @@ const CATCH_UP = 4; // closes 1/4 s of the gap per frame-second
 const TURN_RATE = 8;
 
 /**
- * An animal led on a rope (an item that follows you: Kāḷī): it trails
- * behind you, walking while it catches up and grazing when you stop. It
+ * An animal led on a rope (an item that follows you: Kāḷī), or someone a
+ * quest has you bring along (Noisette): it trails
+ * behind you, walking while it catches up and grazing (or standing) when
+ * you stop. It
  * goes where you went, so it needs no path of its own.
  */
 export class Follower {
@@ -19,8 +21,13 @@ export class Follower {
   private rest: AnimationAction | null = null;
   private current: AnimationAction | null = null;
 
-  constructor(at: Vec2) {
-    this.root.position.set(at.x, 0, at.z + BEHIND);
+  /** +behind+: how far, in cells (whoever comes second keeps further back). */
+  constructor(at: Vec2, private readonly behind = BEHIND) {
+    this.root.position.set(at.x, 0, at.z + behind);
+  }
+
+  get position(): Vec2 {
+    return { x: this.root.position.x, z: this.root.position.z };
   }
 
   async load(library: ModelLibrary, model: string): Promise<void> {
@@ -40,7 +47,7 @@ export class Follower {
 
   /** Each frame: towards a point behind +leader+ (facing +facing+); +still+ (reduced motion) moves without the walk. */
   update(leader: Vec2, facing: number, dt: number, still: boolean): void {
-    const goal = { x: leader.x - Math.sin(facing) * BEHIND, z: leader.z - Math.cos(facing) * BEHIND };
+    const goal = { x: leader.x - Math.sin(facing) * this.behind, z: leader.z - Math.cos(facing) * this.behind };
     const dx = goal.x - this.root.position.x;
     const dz = goal.z - this.root.position.z;
     const gap = Math.hypot(dx, dz);

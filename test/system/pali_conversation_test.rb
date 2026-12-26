@@ -54,8 +54,7 @@ class PaliConversationTest < ApplicationSystemTestCase
       enter_by_the_potter
       press :space
       within "dialog[data-testid=conversation][open]" do
-        fill_in "Your reply, in Pali", with: "Namo"
-        click_on "Say"
+        pali_reply "Namo", language: "Pali"
         assert_selector "[data-testid=thinking]"
         assert_selector "[role=status]", text: "Bhaddā is thinking…"
       end
@@ -72,9 +71,8 @@ class PaliConversationTest < ApplicationSystemTestCase
         assert_selector "h2", text: "Bhaddā"
         assert_no_text "AI model"
         assert_selector "input[type=radio][value=pi]:checked", visible: :all
-        assert evaluate_script("document.activeElement.id === 'pl-talk-input'"), "focus should start in the reply box"
-        fill_in "Your reply, in Pali", with: "Namo"
-        click_on "Say"
+        assert_equal "Speak", evaluate_script("document.activeElement.getAttribute('aria-label')"), "focus should start on the microphone"
+        pali_reply "Namo", language: "Pali"
 
         assert_selector "[role=log] p", text: "You: Namo"
         assert_selector "[role=log] p", text: "Bhaddā: Namo, sahāya! Idha ajā. points at the yard"
@@ -96,8 +94,7 @@ class PaliConversationTest < ApplicationSystemTestCase
       within "dialog[data-testid=conversation][open]" do
         choose "Sanskrit", allow_label_click: true
         assert_selector "h2", text: "Bhadrā"
-        fill_in "Your reply, in Sanskrit", with: "Namaḥ"
-        click_on "Say"
+        pali_reply "Namaḥ", language: "Sanskrit"
         assert_selector "[role=log] p", text: "Bhadrā: Namaḥ. smiles"
       end
       assert_equal "sa", evaluate_script("localStorage.getItem('pali.language.ancient')")
@@ -113,6 +110,9 @@ class PaliConversationTest < ApplicationSystemTestCase
       request = @fake.sent("chat/completions").first.json
       assert_equal [ true, 4000, nil ], [ request["stream"], request["max_tokens"], request["reasoning"] ] # only what the model's providers take
 
+      press :space
+      assert evaluate_script("document.activeElement.id === 'pl-talk-input'"), "typing is remembered, and focus starts there"
+      press :escape
       press :space # reopens where it left off, in Sanskrit, without reading it all out again
       within "dialog[data-testid=conversation][open]" do
         assert_selector "[role=log] p", count: 4
@@ -132,8 +132,7 @@ class PaliConversationTest < ApplicationSystemTestCase
       press :space
       within "dialog[data-testid=conversation][open]" do
         assert_selector "h2[lang=pi-Deva]", text: "भद्दा"
-        fill_in "Your reply, in Pali", with: "Namo"
-        click_on "Say"
+        pali_reply "Namo", language: "Pali"
         assert_selector "[role=log] p [lang=pi-Deva] button.pl-word", text: "अजा"
       end
       assert_accessible within: "dialog[data-testid=conversation]"

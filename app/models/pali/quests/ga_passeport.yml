@@ -3,6 +3,7 @@ era: dream
 region: gallia
 errand: true
 name: "Papers, please"
+title_fr: "Un passeport, s'il vous plaît !"
 starts: [ ga_garde, ga_gardemanger ]
 done: >-
   The learner has a passport for Capharnaüm, and may go in and out as they please.

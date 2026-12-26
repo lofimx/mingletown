@@ -3,6 +3,7 @@ import { phonemise } from "./phonemise";
 import type { KittenSettings } from "./KittenEngine";
 import { kittenInWorker } from "./kittenWorker";
 import { localeOf, speakRequest, worldChoice, worldEngines, type NpcVoice, type Said, type WorldSpeech } from "./core/Speaking";
+import { Silence } from "./core/Silence";
 import { Recorder } from "./Recorder";
 import { Cancelled, type Speech, type TtsEngine } from "./types";
 import { WebSpeechEngine } from "./WebSpeechEngine";
@@ -38,8 +39,8 @@ export class WorldVoice {
     return this.choose(code) !== null;
   }
 
-  /** +onWait+ hears true while the line is being made (seconds, for Kitten Mini), and false once it sounds, or won't. */
-  async speak(said: Said, voice: NpcVoice | null, { slow = false, onWait }: { slow?: boolean; onWait?: (waiting: boolean) => void } = {}): Promise<void> {
+  /** +onSound+ hears true as a line of ours begins to sound, and false as it ends or is stopped. +onWait+ hears true while the line is being made (seconds, for Kitten Mini), and false once it sounds, or won't. */
+  async speak(said: Said, voice: NpcVoice | null, { slow = false, onWait, onSound }: { slow?: boolean; onWait?: (waiting: boolean) => void; onSound?: (sounding: boolean) => void } = {}): Promise<void> {
     this.stop();
     const turn = ++this.turn;
     try {
@@ -51,6 +52,7 @@ export class WorldVoice {
       if (turn !== this.turn || !speech.audio) return; // cut short, or the device spoke it itself
       this.url = URL.createObjectURL(speech.audio);
       this.audio = new Audio(this.url);
+      for (const [event, sounding] of [["playing", true], ["ended", false], ["pause", false]] as const) this.audio.addEventListener(event, () => onSound?.(sounding));
       await this.audio.play();
     } catch (error) {
       if (!(error instanceof Cancelled)) console.warn("[Pali] couldn't speak", error); // the line is still written
@@ -149,14 +151,28 @@ export class Ears {
     return this.recorder.recording;
   }
 
-  /** Starts listening; +onLimit+ runs if the clip reaches its longest. */
-  async start(onLimit: () => void): Promise<void> {
+  /**
+   * Starts listening. +onStop+ runs once you've finished ("finished": you
+   * spoke, then were quiet, or the clip is at its longest) or never began
+   * ("nothing"); +onLevel+ hears how loud you are.
+   */
+  async start(onStop: (why: "finished" | "nothing") => void, onLevel: (level: number) => void = () => {}): Promise<void> {
+    let silence = Silence.start;
+    let over = false;
+    const stop = (why: "finished" | "nothing") => {
+      if (!over) onStop(why);
+      over = true;
+    };
     try {
-      await this.recorder.start();
+      await this.recorder.start((level, ms) => {
+        onLevel(level);
+        silence = silence.hear(level, ms);
+        if (silence.state !== "listening") stop(silence.state);
+      });
     } catch {
       throw new Error("microphone");
     }
-    this.timer = window.setTimeout(onLimit, this.maxSeconds * 1000 - 250);
+    this.timer = window.setTimeout(() => stop("finished"), this.maxSeconds * 1000 - 250);
   }
 
   /** Stops listening, and asks the server what it heard. */

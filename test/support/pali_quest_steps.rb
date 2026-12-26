@@ -45,8 +45,7 @@ module PaliQuestSteps
   def talk(text, language:)
     press :space
     within "dialog[data-testid=conversation][open]" do
-      fill_in "Your reply, in #{language}", with: text
-      click_on "Say"
+      pali_reply text, language: language
       yield
     end
     press :escape

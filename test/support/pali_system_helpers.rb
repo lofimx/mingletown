@@ -35,6 +35,22 @@ module PaliSystemHelpers
     within("#pl-menu", &)
   end
 
+  # The Character Screen, on +tab+ ("Character", "Bag", "Quests").
+  def pali_character(tab = nil, &)
+    find("[data-testid=character-button]").click
+    within "dialog[data-testid=character][open]" do
+      find("[role=tab]", text: tab).click if tab
+      yield
+    end
+  end
+
+  # Answers whoever you're talking to, typed (opening the text box first, if the microphone is there).
+  def pali_reply(text, language:)
+    click_on "Type instead" if has_button?("Type instead", wait: 0)
+    fill_in "Your reply, in #{language}", with: text
+    click_on "Say"
+  end
+
   # Holds a movement key until the player has moved to another cell.
   def pali_walk(key)
     start = pali_cell

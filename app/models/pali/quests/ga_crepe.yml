@@ -3,6 +3,7 @@ era: dream
 region: gallia
 errand: true
 name: "Hop, a crêpe!"
+title_fr: "Hop, une crêpe !"
 starts: [ ga_suzette ]
 steps:
   - id: eat

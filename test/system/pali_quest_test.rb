@@ -42,8 +42,7 @@ class PaliQuestTest < ApplicationSystemTestCase
       assert_selector "[data-testid=action-prompt]", text: "Lead Kāḷī the goat"
       press :space
       assert_announced "Kāḷī the goat follows you."
-      pali_menu do
-        click_on "Bag"
+      pali_character "Bag" do
         assert_selector "[data-bag] li[data-item=goat]", text: /ajā\s*·\s*ajā/
       end
       press :escape
@@ -51,16 +50,14 @@ class PaliQuestTest < ApplicationSystemTestCase
       stand(19.0, 6.0, Math::PI / 2) # beside Nandā, Kāḷī still behind you
       press :space
       within "dialog[data-testid=conversation][open]" do
-        fill_in "Your reply, in Pali", with: "Kāḷī idha!"
-        click_on "Say"
+        pali_reply "Kāḷī idha!", language: "Pali"
         assert_selector ".pl-talk__line--note", text: "Nandā takes Kāḷī the goat."
         assert_selector ".pl-talk__line--note", text: "Nandā gives you a clay bowl."
       end
       press :escape
       assert pali_player("Alice").quest_states.find_by!(quest: "goat").done?
 
-      pali_menu do
-        click_on "Bag"
+      pali_character "Bag" do
         assert_selector "[data-bag] li[data-item=bowl]", text: /pāti\s*·\s*pātrī/
         assert_no_selector "[data-bag] li[data-item=goat]"
       end
@@ -86,8 +83,7 @@ class PaliQuestTest < ApplicationSystemTestCase
       press :space
       within "dialog[data-testid=conversation][open]" do
         choose "Pali"
-        fill_in "Your reply, in Pali", with: "Idaṃ pāti."
-        click_on "Say"
+        pali_reply "Idaṃ pāti.", language: "Pali"
         assert_selector ".pl-talk__line--note", text: "Sunītā Rāī takes the clay bowl."
       end
       assert_empty pali_player("Alice").bag

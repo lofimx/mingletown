@@ -1,23 +1,28 @@
 import type { MapUsable } from "../../framework/grid/Usables";
-import { chooseLanguage, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
+import { chooseLanguage, gestureClip, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
 import { LANGUAGE_NAMES, type LanguageCode } from "../core/Languages";
 import type { EraKey, RegionKey } from "../core/MapData";
+import { pictureOf, picturesIn, type Named } from "../core/Pictures";
+import type { Cards } from "../core/Reading";
 import { langOf, langOfTyped, plainName, spaced, written, writtenName, isWord, type Word, type Writing, type Written } from "../core/Writing";
 import { hearingTrouble, parseVoice, VOICE_KEY, voiceOn, type NpcVoice, type Said } from "../speech/core/Speaking";
+import type { Stage, Studio } from "../render/Studio";
 import { drawWritten, runNodes } from "./drawWritten";
+import { CardReader } from "./CardReader";
+import { PictureWindow } from "./PictureWindow";
 import { WordGloss } from "./WordGloss";
 
 /** What speaks NPC lines aloud (speech/WorldVoice). */
 export interface PanelVoice {
   canSpeak(code: LanguageCode): boolean;
-  speak(said: Said, voice: NpcVoice | null, options?: { slow?: boolean; onWait?: (waiting: boolean) => void }): Promise<void>;
+  speak(said: Said, voice: NpcVoice | null, options?: { slow?: boolean; onWait?: (waiting: boolean) => void; onSound?: (sounding: boolean) => void }): Promise<void>;
   stop(): void;
 }
 
 /** What hears the learner (speech/WorldVoice's Ears). */
 export interface PanelEars {
   readonly listening: boolean;
-  start(onLimit: () => void): Promise<void>;
+  start(onStop: (why: "finished" | "nothing") => void, onLevel?: (level: number) => void): Promise<void>;
   hear(code: LanguageCode, npc: string): Promise<{ canonical: string }>;
   cancel(): void;
 }
@@ -62,13 +67,18 @@ export interface Setting {
 const MAX_MESSAGE = 300; // Pali::TalkConfig max_message
 /** Whether what push-to-talk hears is said at once ("now") or put in the box to check (anything else), per browser. */
 const SEND_KEY = "pali.voice.send";
+/** How you last answered: speaking or typing, per browser. */
+const ENTRY_KEY = "pali.entry";
 const QUIET_MS = 1000;
 /** A voice quicker than this isn't worth saying it's coming. */
 const WAIT_MS = 400;
 
 /**
  * Talking with an NPC (plans/2026-12-24-pali-first-pass.md, phase 5): a
- * native modal dialog, like signs, beside the world. Its header names the
+ * native modal dialog, in front of the world: on the left (above, on a
+ * phone) the person themselves, live (render/Studio), or their portrait; on
+ * the right the chat. When they say something there's a picture of, it's
+ * shown beneath them (PictureWindow); so is a word looked up. Its header names the
  * NPC in the chosen language and script, with the two languages spoken here as a
  * radio group (remembered per browser per era, and per country). The conversation is a
  * role=log of finished lines; a reply streams in word by word below it (not
@@ -77,17 +87,34 @@ const WAIT_MS = 400;
  * Every NPC word is a button opening its gloss (WordGloss). Escape closes the gloss, then the dialog,
  * and focus goes back to the world.
  *
+ * Someone with a card to read (a reading quest) has a book button beside
+ * them. While their card is up (CardReader), what's spoken or typed is a
+ * try at reading it, not something said to them.
+ *
  * Voice (phase 7), never required: NPC replies are spoken as they finish
  * (a switch in the header turns voices off, remembered per browser), and
- * each NPC line can be heard again, slowly. The microphone button records
- * what the learner says (press, speak, press again); what was heard goes
- * is said straight away, or, with "Review Before Sending" checked (under the
- * box, off by default, remembered per browser), goes into the text box, in
- * their script, for them to check and Say.
- * Typing always works.
+ * each NPC line can be heard again, slowly. A large microphone comes first:
+ * press it, speak, and it stops by itself when you do (or press it again).
+ * What was heard is said straight away, or, with "Review Before Sending"
+ * checked (under the text box, off by default, remembered per browser),
+ * goes into the text box, in their script, for them to check and Say.
+ * The keyboard button shows the text box in the microphone's place, whose
+ * small button brings the large one back; which of the two is remembered per
+ * browser. Typing always works, and is all there is where nothing listens.
  */
 export class ConversationPanel {
   private readonly dialog: HTMLDialogElement;
+  private readonly person: HTMLDivElement;
+  private readonly chat: HTMLDivElement;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly picture: PictureWindow;
+  private readonly card: CardReader;
+  private readonly book: HTMLButtonElement;
+  private cards: Cards = {};
+  /** Who may be talked about here, and what quests are after. */
+  private people: readonly Named[] = [];
+  private wanted: readonly string[] = [];
+  private stage: Stage | null = null;
   private readonly portrait: HTMLImageElement;
   private readonly title: HTMLElement;
   private readonly languages: HTMLFieldSetElement;
@@ -100,6 +127,8 @@ export class ConversationPanel {
   private readonly gloss: WordGloss;
   private readonly voiceSwitch: HTMLButtonElement;
   private readonly mic: HTMLButtonElement;
+  private readonly voiceEntry: HTMLDivElement;
+  private entry: "voice" | "text";
   private readonly review: HTMLInputElement;
   private speaking: boolean;
   private hearing = false;
@@ -133,10 +162,22 @@ export class ConversationPanel {
     this.dialog.dataset.testid = "conversation";
     this.dialog.addEventListener("close", () => this.closed());
 
-    const header = el("header", "pl-talk__header");
+    this.person = el("div", "pl-talk__person");
     this.portrait = el("img", "pl-talk__portrait");
     this.portrait.alt = "";
-    this.portrait.width = this.portrait.height = 56;
+    this.portrait.width = this.portrait.height = 160;
+    this.canvas = el("canvas", "pl-talk__stage");
+    this.canvas.setAttribute("aria-hidden", "true");
+    const figure = el("div", "pl-talk__figure");
+    figure.append(this.portrait, this.canvas);
+    this.picture = new PictureWindow(assetsUrl, () => this.writing, (word, code) => this.sayWord(word, code));
+    this.card = new CardReader(assetsUrl, () => this.writing, (card) => this.sayWord(card.text, card.language), (picture) => this.npc && this.perform("choose_card", { x: this.npc.x, z: this.npc.z, picture }));
+    this.book = iconButton("Read a card", "book", "pl-talk__book", () => this.holdCard(this.card.reading === null));
+    this.book.hidden = true;
+    figure.append(this.book);
+    this.person.append(figure, this.picture.element, this.card.element);
+    this.chat = el("div", "pl-talk__chat");
+    const header = el("header", "pl-talk__header");
     this.title = el("h2", "pl-talk__title");
     this.title.id = "pl-talk-title";
     this.title.tabIndex = -1;
@@ -152,9 +193,10 @@ export class ConversationPanel {
     this.voiceSwitch.hidden = voice === null;
     this.voiceSwitch.addEventListener("click", () => this.setSpeaking(!this.speaking));
     this.renderVoiceSwitch();
-    header.append(this.portrait, this.title, this.voiceSwitch, close);
+    header.append(this.title, this.voiceSwitch, close);
 
     this.languages = el("fieldset", "pl-talk__languages");
+    this.languages.hidden = setting.languages.length < 2; // nothing to choose
     const legend = el("legend", "mt-sr-only");
     legend.textContent = "Speak in";
     this.languages.append(legend);
@@ -193,14 +235,14 @@ export class ConversationPanel {
     const say = el("button", "pl-button pl-talk__say");
     say.type = "submit";
     say.textContent = "Say";
-    this.mic = el("button", "pl-icon-button pl-talk__mic");
-    this.mic.type = "button";
-    this.mic.setAttribute("aria-label", "Speak");
-    this.mic.title = "Speak: press, say your line, press again";
+    this.mic = iconButton("Speak", "mic", "pl-talk__mic", () => void this.toggleListening());
+    this.mic.title = "Speak: press, and say your line";
     this.mic.setAttribute("aria-pressed", "false");
-    this.mic.append(icon("mic"));
-    this.mic.hidden = ears === null;
-    this.mic.addEventListener("click", () => void this.toggleListening());
+    this.voiceEntry = el("div", "pl-talk__speak");
+    this.voiceEntry.append(this.mic, iconButton("Type instead", "keyboard", "pl-talk__swap", () => this.enterBy("text", true)));
+    const useMic = iconButton("Speak instead", "mic", "pl-talk__swap", () => this.enterBy("voice", true));
+    useMic.hidden = ears === null;
+    this.entry = ears === null || this.read(ENTRY_KEY) === "text" ? "text" : "voice";
     // Spoken lines are said at once (the default), or go into the box to review (checked).
     const option = el("label", "pl-talk__option");
     this.review = el("input");
@@ -209,21 +251,82 @@ export class ConversationPanel {
     this.review.addEventListener("change", () => this.write(SEND_KEY, this.review.checked ? "check" : "now"));
     option.append(this.review, " Review Before Sending");
     option.hidden = ears === null;
-    this.form.append(this.inputLabel, this.input, this.mic, say, option);
+    this.form.append(this.inputLabel, this.input, useMic, say, option);
     this.form.addEventListener("submit", (e) => {
       e.preventDefault();
       this.send();
     });
 
-    this.gloss = new WordGloss("pl-gloss", () => this.writing, (language, lemma) => this.perform("glossed", { language, lemma }));
+    this.gloss = new WordGloss("pl-gloss", () => this.writing, (language, lemma) => {
+      this.perform("glossed", { language, lemma });
+      this.picture.show([pictureOf(lemma, language) ?? []].flat(), language);
+    });
 
     // The AI notice is in Account settings (the Pali section).
-    this.dialog.append(header, this.languages, this.log, this.typing, this.status, this.form, this.gloss.element);
+    this.chat.append(header, this.languages, this.log, this.typing, this.status, this.voiceEntry, this.form);
+    this.dialog.append(this.person, this.chat, this.gloss.element);
     host.append(this.dialog);
+    this.renderEntry();
   }
 
   get isOpen(): boolean {
     return this.dialog.open;
+  }
+
+  /** From now on, people are shown live, and so are pictures: +actor+ (your character's model) acts out verbs. */
+  live(studio: Studio, actor: string): void {
+    this.stage = studio.stage(this.canvas);
+    this.picture.live(studio, actor);
+  }
+
+  /** Who may be talked about here. */
+  knows(people: readonly Named[]): void {
+    this.people = people;
+  }
+
+  /** The cards to read on this map now: the one being read may be done, and the next one up. */
+  holds(cards: Cards): void {
+    this.cards = cards;
+    if (!this.dialog.open) return;
+    const reading = this.card.reading;
+    const next = this.npc ? cards[this.npc.id] : undefined;
+    if (reading) this.holdCard(next?.quest === reading.quest);
+    this.renderBook();
+  }
+
+  /** Holds up the card of whoever you're talking to (+up+), or puts it away. */
+  private holdCard(up: boolean): void {
+    const card = (up && this.npc && this.cards[this.npc.id]) || null;
+    if (!this.card.show(card)) return;
+    if (card) this.picture.hide();
+    if (this.ears?.listening) this.stopListening();
+    this.say(card ? "Read the card aloud, or type it." : "");
+    this.input.value = "";
+    this.renderBook();
+    this.renderEntry();
+    this.renderHeader();
+    if (this.dialog.open) this.focusEntry();
+  }
+
+  private renderBook(): void {
+    this.book.hidden = !this.npc || (!this.cards[this.npc.id] && !this.card.reading);
+    this.book.setAttribute("aria-pressed", String(this.card.reading !== null));
+  }
+
+  /** A try at the card was heard by the server: on to its pictures, or again (hearing it first). */
+  private cardRead(read: boolean): void {
+    const card = this.card.reading;
+    if (!card) return;
+    const words = this.card.tried(read);
+    this.renderEntry();
+    if (!this.card.awaitsReading) this.card.focusChoices();
+    else if (this.speaking) this.sayWord(card.text, card.language);
+    this.say(words);
+  }
+
+  /** What quests are after now (item keys): pictured before anything else. */
+  wants(items: readonly string[]): void {
+    this.wanted = items;
   }
 
   /** Opens the conversation with +npc+ and asks the server for what was said before. */
@@ -234,15 +337,47 @@ export class ConversationPanel {
       this.pending = false;
       this.log.replaceChildren();
       this.renderTyping();
+      this.picture.hide();
     }
+    this.card.show(null);
     this.npc = npc;
+    this.renderBook();
+    this.renderEntry();
     this.portrait.src = `${this.assetsUrl}/characters/previews/${npc.id}.png`;
     this.renderHeader();
     this.say("");
     if (!this.dialog.open) this.dialog.showModal();
-    this.input.focus();
+    this.showPerson(npc);
+    this.focusEntry();
     this.quietLog();
     this.perform("talk", { x: npc.x, z: npc.z });
+  }
+
+  /** The person themselves, over their portrait (which stays if they can't be drawn). */
+  private showPerson(npc: Npc): void {
+    this.person.dataset.live = "false";
+    void this.stage?.put(`characters/npc/${npc.id}`).then((there) => {
+      if (there && this.npc?.id === npc.id) this.person.dataset.live = "true";
+    });
+  }
+
+  /** Speaking or typing: chosen by you, it's remembered. */
+  private enterBy(entry: "voice" | "text", chosen: boolean): void {
+    if (this.ears?.listening) this.stopListening();
+    this.entry = entry;
+    if (chosen) this.write(ENTRY_KEY, entry);
+    this.renderEntry();
+    this.focusEntry();
+  }
+
+  private renderEntry(): void {
+    const choosing = this.card.reading !== null && !this.card.awaitsReading;
+    this.voiceEntry.hidden = choosing || this.entry !== "voice";
+    this.form.hidden = choosing || this.entry !== "text";
+  }
+
+  private focusEntry(): void {
+    (this.entry === "voice" ? this.mic : this.input).focus();
   }
 
   private get languageKey(): string {
@@ -254,6 +389,7 @@ export class ConversationPanel {
     this.writing = writing;
     if (!this.npc) return;
     this.renderHeader();
+    this.picture.redraw();
     this.log.replaceChildren(...this.lines.map((line) => this.lineItem(line)));
     this.renderTyping();
   }
@@ -293,6 +429,15 @@ export class ConversationPanel {
         return true;
       case "npc_busy":
         if (this.showing(msg)) this.say(`Wait for ${this.plainName()} to answer.`);
+        return true;
+      case "card_read":
+        if (this.showing(msg) && msg.step === this.card.reading?.step) this.cardRead(msg.read === true);
+        return true;
+      case "card_wrong":
+        if (this.showing(msg) && msg.step === this.card.reading?.step) {
+          this.card.wrong(String(msg.picture));
+          this.say("Not that one. Try another!");
+        }
         return true;
       case "not_said":
         if (this.showing(msg)) this.say(msg.reason === "language" ? "Choose a language to speak in." : `Write something to say, up to ${MAX_MESSAGE} characters.`);
@@ -337,6 +482,8 @@ export class ConversationPanel {
     this.quietLog();
     this.lines = Array.isArray(msg.lines) ? msg.lines.flatMap((l) => parseLine(l) ?? []) : [];
     this.log.replaceChildren(...this.lines.map((line) => this.lineItem(line)));
+    const last = this.lines.filter((l) => l.speaker === "npc").at(-1);
+    if (last) this.showPictures(last);
     this.pending = msg.pending === true;
     if (this.pending) this.started();
     this.log.scrollTop = this.log.scrollHeight;
@@ -360,6 +507,8 @@ export class ConversationPanel {
     if (!line || typeof msg.npc !== "string") return;
     this.onReply(msg.npc, line);
     if (!this.showing(msg)) return;
+    const clip = gestureClip(line.gesture);
+    if (clip) this.stage?.gesture(clip);
     this.pending = false;
     this.streaming = [];
     this.renderTyping();
@@ -369,8 +518,23 @@ export class ConversationPanel {
       this.lines = this.lines.map((l) => (l.id === heard.id ? { ...l, tokens } : l));
     }
     this.add(line);
+    this.showPictures(line);
     this.say(msg.status === "tired" ? `${this.plainName()} is tired. Come back tomorrow.` : "");
     if (this.speaking && !this.ears?.listening) this.speak(line);
+  }
+
+  private showPictures(line: Line): void {
+    if (this.card.reading) return;
+    const others = this.people.filter((p) => p.id !== this.npc?.id);
+    this.picture.show(picturesIn(line.tokens, line.language, others, this.wanted), line.language);
+  }
+
+  /** Says a picture's word, in the voice of whoever you're talking to. */
+  private sayWord(word: string, code: LanguageCode): void {
+    if (!this.voice?.canSpeak(code) || !this.npc || this.ears?.listening) return;
+    this.spoken += 1; // whatever was being said is over
+    this.person.dataset.speaking = "false";
+    void this.voice.speak({ text: word, code }, this.npc.voice, { slow: true });
   }
 
   /** Says an NPC line aloud (if anything can speak its language). */
@@ -384,8 +548,12 @@ export class ConversationPanel {
       if (waiting) timer = window.setTimeout(() => turn === this.spoken && this.awaitVoice(line.id), WAIT_MS);
       else if (turn === this.spoken) this.awaitVoice(null);
     };
+    const onSound = (sounding: boolean) => {
+      if (turn === this.spoken) this.person.dataset.speaking = String(sounding);
+    };
     this.awaitVoice(null);
-    void this.voice.speak({ text: line.text, code: line.language, tokens: line.tokens }, this.npc.voice, { slow, onWait });
+    onSound(false);
+    void this.voice.speak({ text: line.text, code: line.language, tokens: line.tokens }, this.npc.voice, { slow, onWait, onSound });
   }
 
   /** Shows that line +id+'s voice is on its way (its words are already there), or that none is. */
@@ -425,28 +593,39 @@ export class ConversationPanel {
     this.voiceSwitch.replaceChildren(icon(this.speaking ? "voice" : "voice-off"));
   }
 
-  /** The microphone: press to listen, press again to have it heard. */
+  /** The microphone: press to listen; it's heard when you stop speaking, or press again. */
   private async toggleListening(): Promise<void> {
     if (!this.ears || !this.npc || this.hearing) return;
     if (!this.ears.listening) {
+      if (this.pending && !this.card.reading) return this.say(`Wait for ${this.plainName()} to answer.`);
       this.voice?.stop();
       try {
-        await this.ears.start(() => void this.toggleListening());
+        await this.ears.start((why) => {
+          if (why === "finished") return void this.toggleListening();
+          this.stopListening();
+          this.say(hearingTrouble(why));
+        }, (level) => this.chat.style.setProperty("--level", String(Math.min(1, level * 6).toFixed(2))));
       } catch (error) {
         return this.say(hearingTrouble((error as Error).message));
       }
       this.renderMic(true);
-      return this.say("Listening… Press the microphone again when you've finished.");
+      return this.say("Listening… It stops by itself when you do.");
     }
     this.hearing = true;
     this.renderMic(false);
+    this.chat.dataset.hearing = "true";
     this.say("Hearing what you said…");
     try {
-      const heard = await this.ears.hear(this.language, this.npc.id);
-      this.input.value = written({ text: heard.canonical }, this.language, this.writing).text;
-      this.input.focus();
-      if (this.review.checked) this.say("Heard. Check it, then Say.");
-      else {
+      const card = this.card.reading;
+      const language = card?.language ?? this.language;
+      const heard = await this.ears.hear(language, this.npc.id);
+      if (this.card.reading !== card) return this.say(""); // it was put away meanwhile
+      if (card) return this.tryCard(heard.canonical, false);
+      this.input.value = written({ text: heard.canonical }, language, this.writing).text;
+      if (this.review.checked) {
+        this.enterBy("text", false);
+        this.say("Heard. Check it, then Say.");
+      } else {
         this.say("");
         this.send();
       }
@@ -454,10 +633,20 @@ export class ConversationPanel {
       this.say(hearingTrouble((error as Error).message));
     } finally {
       this.hearing = false;
+      delete this.chat.dataset.hearing;
     }
   }
 
+  /** Stops listening, and forgets what was said. */
+  private stopListening(): void {
+    this.ears?.cancel();
+    this.renderMic(false);
+    this.say("");
+  }
+
   private renderMic(listening: boolean): void {
+    this.chat.dataset.listening = String(listening);
+    this.chat.style.removeProperty("--level");
     this.mic.setAttribute("aria-pressed", String(listening));
     this.mic.setAttribute("aria-label", listening ? "Stop, and have it heard" : "Speak");
     this.mic.replaceChildren(icon(listening ? "stop" : "mic"));
@@ -474,10 +663,21 @@ export class ConversationPanel {
     if (!this.npc) return;
     const text = this.input.value.trim();
     if (text === "") return this.say("Write something to say first.");
+    if (this.card.reading) return this.tryCard(text, true);
     if (this.pending) return this.say(`Wait for ${this.plainName()} to answer.`);
     this.voice?.stop();
     this.perform("say", { x: this.npc.x, z: this.npc.z, language: this.language, text });
     this.input.value = "";
+    if (this.entry === "text" && this.ears && this.read(ENTRY_KEY) !== "text") this.enterBy("voice", false); // only here to check what was heard
+  }
+
+  /** What was read of the card, heard or +typed+: the server says whether it's near enough. */
+  private tryCard(text: string, typed: boolean): void {
+    if (!this.npc) return;
+    this.voice?.stop();
+    this.say("");
+    this.input.value = "";
+    this.perform("read_card", { x: this.npc.x, z: this.npc.z, text, typed });
   }
 
   private chooseLanguage(code: LanguageCode): void {
@@ -490,8 +690,9 @@ export class ConversationPanel {
     if (!this.npc) return;
     drawWritten(this.title, this.nameOf(this.npc));
     for (const radio of this.languages.querySelectorAll<HTMLInputElement>("input")) radio.checked = radio.value === this.language;
-    this.inputLabel.textContent = `Your reply, in ${LANGUAGE_NAMES[this.language]}`;
-    this.input.lang = this.language === "hi" ? "hi-Deva" : langOf(this.language, this.writing);
+    const card = this.card.reading, language = card?.language ?? this.language;
+    this.inputLabel.textContent = card ? `Type the card, in ${LANGUAGE_NAMES[language]}` : `Your reply, in ${LANGUAGE_NAMES[language]}`;
+    this.input.lang = language === "hi" ? "hi-Deva" : langOf(language, this.writing);
   }
 
   /** One line of the log: who, what (NPC words as gloss buttons), and what they did. */
@@ -574,6 +775,8 @@ export class ConversationPanel {
   private closed(): void {
     this.gloss.close();
     this.voice?.stop();
+    this.card.show(null);
+    this.person.dataset.speaking = "false";
     if (this.ears?.listening) this.ears.cancel();
     this.renderMic(false);
     this.onClose();
@@ -600,6 +803,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ""): HTML
   const element = document.createElement(tag);
   if (className) element.className = className;
   return element;
+}
+
+function iconButton(name: string, picture: string, className: string, onClick: () => void): HTMLButtonElement {
+  const button = el("button", `pl-icon-button ${className}`);
+  button.type = "button";
+  button.setAttribute("aria-label", name);
+  button.title = name;
+  button.append(icon(picture));
+  button.addEventListener("click", onClick);
+  return button;
 }
 
 function closeIcon(): SVGSVGElement {

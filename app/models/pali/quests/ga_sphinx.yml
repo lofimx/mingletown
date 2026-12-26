@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "The sphinx's three riddles"
+title_fr: "Les trois énigmes"
 starts: [ ga_enigme ]
 done: >-
   The learner answered the sphinx's three riddles. She's delighted, and would never admit it.
@@ -20,6 +21,8 @@ steps:
       The learner answered a candle: bougie, chandelle or cierge, whatever the spelling, or «
       candle ».
   - id: echo
+    hint: "Answer the second riddle."
+    hint_fr: "Réponds à l'énigme."
     npcs: [ ga_enigme ]
     events: [ step_done ]
     tell: >-
@@ -30,6 +33,8 @@ steps:
     judge: >-
       The learner answered an echo: écho or echo, whatever the spelling.
   - id: shadow
+    hint: "Answer the third riddle."
+    hint_fr: "Réponds à l'énigme."
     npcs: [ ga_enigme ]
     gives: cle-ciel
     events: [ give_item, step_done ]

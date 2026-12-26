@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "Which cheese?"
+title_fr: "Quel fromage ?"
 starts: [ ga_tomme ]
 done: >-
   The learner chose a cheese, and chose well. Madame Tomme approves of them.

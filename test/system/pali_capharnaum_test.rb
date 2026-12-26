@@ -144,12 +144,11 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
   test "choosing which weapon to hold, in the bag" do
     dream "baton", "epee"
     stand("Alice", 2, 9, EAST, map: "pont")
-    pali_menu do
-      click_on "Bag"
+    pali_character "Bag" do
       find("button[data-hold=baton]").click
       assert_selector "button[data-hold=baton][aria-pressed=true]:focus"
       assert_selector "button[data-hold=epee][aria-pressed=false]"
-      assert_accessible within: "#pl-menu"
+      assert_accessible within: "dialog[data-testid=character]"
       assert_equal "baton", alice.reload.wielding
       find("button[data-hold=baton]").click
       assert_selector "button[data-hold=baton][aria-pressed=false]"

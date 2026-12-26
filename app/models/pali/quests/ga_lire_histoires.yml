@@ -1,0 +1,33 @@
+# Cards to read (Pali::Reading), held up in the bazaar in Capharnaüm.
+era: dream
+region: gallia
+reading: true
+name: "Reading: funny stories"
+title_fr: "Les drôles d'histoires"
+starts: [ ga_aubergine ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ ga_aubergine ]
+    text: "Le lion a perdu sa chaussette."
+    picture: chaussette
+    others: [ lunettes, chapeau ]
+  - id: card_2
+    action: card
+    npcs: [ ga_aubergine ]
+    text: "Un éléphant joue du piano."
+    picture: éléphant
+    others: [ lion, souris ]
+  - id: card_3
+    action: card
+    npcs: [ ga_aubergine ]
+    text: "La grenouille mange une glace dans l'avion."
+    picture: grenouille
+    others: [ canard, poisson ]
+  - id: card_4
+    action: card
+    npcs: [ ga_aubergine ]
+    text: "L'ours cherche ses lunettes, mais elles sont sur son nez."
+    picture: ours
+    others: [ cochon, tortue ]
+    coins: 8

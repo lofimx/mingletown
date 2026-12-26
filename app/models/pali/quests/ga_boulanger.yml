@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "The sleeping baker"
+title_fr: "Le boulanger endormi"
 starts: [ ga_levain ]
 done: >-
   The learner woke Monsieur Levain and got a warm baguette. He's gone back to sleep, smiling.
@@ -18,6 +19,8 @@ steps:
     judge: >-
       The learner greeted the baker, called his name, shouted, or told him to wake up, in any words.
   - id: buy
+    hint: "Ask Monsieur Levain for a baguette."
+    hint_fr: "Demande une baguette."
     npcs: [ ga_levain ]
     gives: baguette
     events: [ give_item, step_done ]

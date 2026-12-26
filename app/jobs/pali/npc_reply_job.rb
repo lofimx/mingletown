@@ -1,7 +1,7 @@
 module Pali
   # Answers a learner's line (Pali::NpcTurn) and accepts what the answer
   # proposes for the learner's quests (Pali::Quests), telling the learner
-  # what changed (quest {quest, step, done, given, taken, by}); then folds
+  # what changed (journal: Pali::Journal; quest {quest, step, done, given, taken, by}); then folds
   # older turns into the conversation's summary when enough have piled up
   # (Pali::Summary).
   class NpcReplyJob < ApplicationJob
@@ -12,7 +12,7 @@ module Pali
     def perform(utterance_id)
       said = Utterance.find(utterance_id)
       answer = NpcTurn.call(said)
-      quests(answer) if answer&.events.present?
+      quests(answer) if answer
       Summary.update(said.conversation)
     end
 
@@ -20,9 +20,9 @@ module Pali
 
     def quests(answer)
       player = answer.conversation.player
-      Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer).each do |outcome|
-        ActionCable.server.broadcast(Conversation.stream(player), { type: "quest", **outcome.as_wire })
-      end
+      outcomes = Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer)
+      Journal.tell(player) # first: the quest's card shows what's next
+      outcomes.each { ActionCable.server.broadcast(Conversation.stream(player), { type: "quest", **it.as_wire }) }
     end
   end
 end

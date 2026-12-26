@@ -1,0 +1,26 @@
+# Cards to read (Pali::Reading), held up in Champignelles.
+era: modern
+region: france
+reading: true
+name: "Reading: at the bakery"
+starts: [ fr_baker ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ fr_baker ]
+    text: "Je voudrais du pain."
+    picture: pain
+    others: [ poisson, tomate ]
+  - id: card_2
+    action: card
+    npcs: [ fr_baker ]
+    text: "Un gâteau au chocolat ?"
+    picture: gâteau
+    others: [ soupe, salade ]
+  - id: card_3
+    action: card
+    npcs: [ fr_baker ]
+    text: "Le beurre est dans la cuisine."
+    picture: beurre
+    others: [ savon, miel ]
+    coins: 3

@@ -1,0 +1,26 @@
+# Cards to read (Pali::Reading), held up in Montebello.
+era: modern
+region: quebec
+reading: true
+name: "Reading: dressed for winter"
+starts: [ qc_kid ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ qc_kid ]
+    text: "Il fait froid."
+    picture: neige
+    others: [ soleil, fleur ]
+  - id: card_2
+    action: card
+    npcs: [ qc_kid ]
+    text: "Où est mon manteau ?"
+    picture: manteau
+    others: [ robe, chemise ]
+  - id: card_3
+    action: card
+    npcs: [ qc_kid ]
+    text: "Je porte une écharpe rouge."
+    picture: écharpe
+    others: [ gant, chapeau ]
+    coins: 3

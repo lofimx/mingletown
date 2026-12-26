@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "No fire without coal"
+title_fr: "Du charbon pour le feu"
 starts: [ ga_enclume ]
 done: >-
   The learner brought coal, and Enclume made them a lantern. He says it was nothing. It took him

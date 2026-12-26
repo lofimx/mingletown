@@ -1,0 +1,33 @@
+# Cards to read (Pali::Reading), held up in Lapin-Perdu.
+era: dream
+region: gallia
+reading: true
+name: "Reading: the animals"
+title_fr: "Les animaux"
+starts: [ ga_biscotte ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ ga_biscotte ]
+    text: "le chat"
+    picture: chat
+    others: [ souris, canard ]
+  - id: card_2
+    action: card
+    npcs: [ ga_biscotte ]
+    text: "un canard"
+    picture: canard
+    others: [ cochon, abeille ]
+  - id: card_3
+    action: card
+    npcs: [ ga_biscotte ]
+    text: "la souris"
+    picture: souris
+    others: [ lion, tortue ]
+  - id: card_4
+    action: card
+    npcs: [ ga_biscotte ]
+    text: "le cochon"
+    picture: cochon
+    others: [ cheval, chat ]
+    coins: 4

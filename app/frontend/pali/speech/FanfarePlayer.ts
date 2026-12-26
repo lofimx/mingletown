@@ -1,6 +1,6 @@
 import { hertz, type Tune } from "../core/Fanfare";
 
-const LOUDNESS = 0.16;
+const LOUDNESS = 0.42; // held back by the compressor when several notes sound at once
 
 /** Plays a fanfare (core/Fanfare) with Web Audio: nothing to download. Silent where the browser has no sound, or won't play yet. */
 export class FanfarePlayer {
@@ -15,7 +15,7 @@ export class FanfarePlayer {
       const soft = context.createBiquadFilter();
       soft.type = "lowpass";
       soft.frequency.value = 3800;
-      out.connect(soft).connect(context.destination);
+      out.connect(soft).connect(context.createDynamicsCompressor()).connect(context.destination);
       const start = context.currentTime + 0.03;
       for (const note of tune.notes) this.note(context, out, tune, start + note.at, note.for, hertz(note.pitch));
     } catch (error) {

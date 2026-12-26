@@ -2,6 +2,7 @@
 era: dream
 region: gallia
 name: "A story for the phoenix"
+title_fr: "Une histoire pour le phénix"
 starts: [ ga_cendrillon ]
 done: >-
   The learner gave Cendrillon a story to keep. She has it by heart, for the next hundred years.

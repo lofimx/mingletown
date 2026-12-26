@@ -1,0 +1,33 @@
+# Cards to read (Pali::Reading), held up in Quatre-Vents.
+era: dream
+region: gallia
+reading: true
+name: "Reading: the sky"
+title_fr: "Le ciel"
+starts: [ ga_zephyr ]
+steps:
+  - id: card_1
+    action: card
+    npcs: [ ga_zephyr ]
+    text: "Le soleil est jaune."
+    picture: soleil
+    others: [ lune, pluie ]
+  - id: card_2
+    action: card
+    npcs: [ ga_zephyr ]
+    text: "Il y a un gros nuage."
+    picture: nuage
+    others: [ soleil, montagne ]
+  - id: card_3
+    action: card
+    npcs: [ ga_zephyr ]
+    text: "La lune dort."
+    picture: lune
+    others: [ soleil, fleur ]
+  - id: card_4
+    action: card
+    npcs: [ ga_zephyr ]
+    text: "Prends ton parapluie, il pleut !"
+    picture: parapluie
+    others: [ chapeau, échelle ]
+    coins: 6

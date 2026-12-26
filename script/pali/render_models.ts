@@ -6,6 +6,8 @@
 //       → public/pali/assets/characters/previews/<id>.png (every characters/*.glb)
 //   node script/pali/render_models.ts items
 //       → public/pali/assets/items/<key>.png (each item in catalogue.json, from its model)
+//   node script/pali/render_models.ts pictures
+//       → public/pali/assets/pictures/<key>.png (each picture made for an everyday word)
 //   node script/pali/render_models.ts sheet <out.png> [key[@clip[@seconds]] ...]
 //       → one image of the models (keys like "village/house"; default: all of them;
 //         SHEET_SIZE and SHEET_COLUMNS set the tile size and columns)
@@ -128,6 +130,13 @@ async function main(): Promise<void> {
         await writeFile(join(out, `${key}.png`), decode(png));
       }
       console.log(`items written to ${relative(ROOT, out)}`);
+    } else if (command === "pictures") {
+      const keys = (await glbs(join(ASSETS, "pictures"))).filter((k) => k.startsWith("pictures/"));
+      for (const key of keys) {
+        const png = await page.evaluate(([u]) => (window as unknown as { renderModel: (...a: unknown[]) => Promise<string> }).renderModel(u, 128, null, false), [asset(key)]);
+        await writeFile(join(ASSETS, `${key}.png`), decode(png));
+      }
+      console.log(`${keys.length} pictures written`);
     } else if (command === "sheet") {
       const [out, ...keys] = args;
       const list = keys.length ? keys : await glbs(ASSETS);
@@ -142,7 +151,7 @@ async function main(): Promise<void> {
       await writeFile(out, decode(png));
       console.log(`${items.length} models → ${out}`);
     } else {
-      throw new Error("usage: render_models.ts previews | items | sheet <out.png> [key ...]");
+      throw new Error("usage: render_models.ts previews | items | pictures | sheet <out.png> [key ...]");
     }
   } finally {
     await browser.close();

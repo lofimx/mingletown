@@ -20,6 +20,8 @@
         period: @map.setting,
         player: player.as_wire.to_json,
         bag: player.bag(era).map { Pali::Catalogue.item(it).as_wire }.to_json,
+        journal: Pali::Journal.new(player, @map).as_wire.to_json,
+        people: Pali::Persona.all.select { it.era == era && it.region == @map.region }.map { { id: it.id, names: it.names } }.to_json,
         coins: player.coins,
         wielding: player.wielding,
         recitals_url: pali_recitals_path,
@@ -50,10 +52,12 @@
   </div>
 
   <div class="pl-hud pl-hud--top-right">
-    <button type="button" class="pl-menu-button" popovertarget="pl-menu" aria-label="Menu"
-            title="Menu" data-testid="menu-button">
+    <button type="button" class="pl-menu-button" aria-haspopup="dialog" aria-label="<%= current_username %>: character, bag and quests"
+            title="Character, bag and quests" data-testid="character-button">
       <%= pl_character_preview(player.character, era: era, size: 32) %>
       <span class="pl-menu-button__name"><%= current_username %></span>
+    </button>
+    <button type="button" class="pl-icon-button" popovertarget="pl-menu" aria-label="Menu" title="Menu" data-testid="menu-button">
       <%= pl_icon(:menu) %>
     </button>
   </div>
@@ -83,8 +87,8 @@
           </button>
         </li>
         <li>
-          <button type="button" class="pl-menu__item" data-submenu="bag" aria-controls="pl-menu-bag">
-            <%= pl_icon(:bag) %><span>Bag</span><span class="pl-menu__chevron" aria-hidden="true">›</span>
+          <button type="button" class="pl-menu__item" data-character-open aria-haspopup="dialog">
+            <%= pl_icon(:character) %><span>Character</span>
           </button>
         </li>
         <% if @map.beds? %>
@@ -95,7 +99,6 @@
           </li>
         <% end %>
         <li><%= link_to pali_space_beginning_path(space, back: request.path), class: "pl-menu__item" do %><%= pl_icon(:begin) %><span>Begin somewhere else</span><% end %></li>
-        <li><%= link_to new_pali_character_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:character) %><span>Change character</span><% end %></li>
         <li><%= link_to settings_path(back: request.path), class: "pl-menu__item" do %><%= pl_icon(:settings) %><span>Account settings</span><% end %></li>
         <li><%= link_to worlds_path, class: "pl-menu__item pl-menu__item--exit" do %><%= pl_icon(:exit) %><span>Change world</span><% end %></li>
       </ul>
@@ -126,16 +129,34 @@
         <% end %>
       </ul>
     </div>
+  </nav>
 
-    <%# What you carry (pali/PaliGame fills it, and keeps it up to date): each thing's picture and word. %>
-    <div class="pl-menu__page" id="pl-menu-bag" data-menu-page="bag" hidden>
-      <div class="pl-menu__subhead">
-        <button type="button" class="pl-menu__back" data-submenu-back><span aria-hidden="true">‹</span> Back</button>
-        <h2 class="pl-menu__title" id="pl-menu-bag-title">Bag</h2>
+  <%# The Character Screen (pali/ui/CharacterDialog): you, what you carry (pali/PaliGame fills it, and keeps it up to date), and your quests (pali/ui/QuestList). %>
+  <dialog id="pl-character" class="pl-sheet pl-character" aria-labelledby="pl-character-title" data-testid="character">
+    <header class="pl-sheet__header">
+      <h2 class="pl-sheet__title" id="pl-character-title"><%= current_username %></h2>
+      <button type="button" class="pl-icon-button" aria-label="Close" title="Close" data-close><%= pl_icon(:close) %></button>
+    </header>
+    <div class="pl-tabs" role="tablist" aria-label="About you">
+      <% [ [ "character", :character, "Character" ], [ "bag", :bag, "Bag" ], [ "quests", :star, "Quests" ] ].each_with_index do |(id, icon, name), i| %>
+        <button type="button" class="pl-tabs__tab" role="tab" id="pl-tab-<%= id %>" aria-controls="pl-character-<%= id %>" aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>">
+          <%= pl_icon(icon) %><span><%= name %></span>
+        </button>
+      <% end %>
+    </div>
+    <div class="pl-character__panel" role="tabpanel" id="pl-character-character" aria-labelledby="pl-tab-character" tabindex="0">
+      <div class="pl-character__figure">
+        <%= pl_character_preview(player.character, era: era, size: 160) %>
+        <canvas data-character-stage aria-hidden="true"></canvas>
       </div>
-      <ul class="pl-bag" aria-labelledby="pl-menu-bag-title" data-bag></ul>
+      <p class="pl-character__name"><%= Pali::Character.label(player.character) %></p>
+      <%= link_to "Change character", new_pali_character_path(back: request.path), class: "pl-button pl-button--quiet" %>
+    </div>
+    <div class="pl-character__panel" role="tabpanel" id="pl-character-bag" aria-labelledby="pl-tab-bag" tabindex="0" hidden>
+      <ul class="pl-bag" aria-labelledby="pl-tab-bag" data-bag></ul>
       <p class="pl-bag__empty" data-bag-empty>Nothing yet.</p>
     </div>
-  </nav>
+    <div class="pl-character__panel" role="tabpanel" id="pl-character-quests" aria-labelledby="pl-tab-quests" tabindex="0" hidden></div>
+  </dialog>
   <div class="pl-overlay" id="pl-overlay" hidden></div>
 <% end %>

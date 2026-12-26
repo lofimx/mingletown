@@ -13,13 +13,14 @@ module Pali
   class Quests
     # A finished step, for the learner's notes: items by key; by is the
     # persona who finished it (nil for an action).
-    # coins are what it paid (less than none: what it cost); fed: hearts full again; trophies what to show for a finished quest (Quest#trophies).
-    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by, :coins, :fed, :trophies) do
-      def initialize(coins: 0, fed: false, trophies: [], **) = super
+    # coins are what it paid (less than none: what it cost); fed: hearts full again; trophies what to show for a finished quest (Quest#trophies);
+    # progress how many of its steps are done now, of how many.
+    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by, :coins, :fed, :trophies, :progress) do
+      def initialize(coins: 0, fed: false, trophies: [], progress: nil, **) = super
 
       def as_wire
         items = ->(keys) { keys.map { Catalogue.item(it).as_wire } }
-        { quest:, step:, done:, given: items.(given), taken: items.(taken), by:, coins:, fed:, **(done ? { name: Quest.fetch(quest).name, trophies: items.(trophies) } : {}) }
+        { quest:, step:, done:, given: items.(given), taken: items.(taken), by:, coins:, fed:, progress:, **(done ? { name: Quest.fetch(quest).name, trophies: items.(trophies) } : {}) }
       end
     end
 
@@ -43,10 +44,10 @@ module Pali
     end
 
     # Accepts, in order, what +answer+ (an NPC's utterance) proposes; the
-    # steps it finished.
+    # steps it finished. If none, an easy step the learner tried is done.
     def apply(answer)
       persona = answer.conversation.npc
-      answer.events.filter_map { |event| accept(event, persona, answer) }
+      answer.events.filter_map { |event| accept(event, persona, answer) }.presence || [ tried(persona, answer) ].compact
     end
 
     # An action in the world (+action+ "take", of +item+; or "read",
@@ -61,12 +62,31 @@ module Pali
       nil
     end
 
+    # A card of a reading quest, read and understood (Pali::Reading): the step it finishes, if it's the next one.
+    def card(quest, step)
+      finish(quest, step, by: step.npcs.first) if !done?(quest) && quest.open_steps(at(quest)).include?(step) && step.card
+    end
+
     def done?(quest) = !quest.errand? && @states[quest.id]&.done? || false
 
     # Whether +action+ is what one of the player's quests waits for now.
     def awaits?(action) = Quest.all.any? { |quest| !done?(quest) && quest.open_steps(at(quest)).any? { it.action == action } }
 
     private
+
+    # An easy step of +persona+'s that any real answer finishes: +answer+
+    # followed something the learner said in the language, not in English.
+    def tried(persona, answer)
+      return unless answer.status.in?(%w[ ok retried ]) && answer.events.none? { it["type"] == "english" }
+
+      Quest.all.each do |quest|
+        next if done?(quest) || quest.era != persona.era || quest.region != persona.region
+
+        step = quest.open_steps(at(quest)).find { it.easy && told?(it, persona) } or next
+        return finish(quest, step, by: persona.id)
+      end
+      nil
+    end
 
     def at(quest) = quest.errand? ? 0 : @states[quest.id]&.step || 0
 
@@ -105,7 +125,7 @@ module Pali
     def facts?(step, answer)
       return false unless @player.carries_all?(step.takes) && @player.coins >= step.cost
 
-      step.judge.nil? || judged?(step, answer)
+      step.judge.nil? || step.easy || judged?(step, answer)
     end
 
     def judged?(step, answer)
@@ -137,7 +157,8 @@ module Pali
         next_step = quest.index(step) + 1
         state.update!(step: next_step, done_at: state.done_at || (Time.current if next_step == quest.size))
         done = state.done? && !again && quest.name.present?
-        Outcome.new(quest: quest.id, step: step.id, done:, given:, taken:, by:, coins: step.coins - step.cost, fed: step.feeds, trophies: done ? quest.trophies : [])
+        Outcome.new(quest: quest.id, step: step.id, done:, given:, taken:, by:, coins: step.coins - step.cost, fed: step.feeds, trophies: done ? quest.trophies : [],
+                    progress: ([ next_step, quest.size ] unless quest.errand?))
       end
     end
   end

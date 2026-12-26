@@ -3,6 +3,7 @@
 era: dream
 region: gallia
 name: "Peace, great dragon"
+title_fr: "La paix avec la dragonne"
 starts: [ ga_graoully ]
 done: >-
   The learner made peace with you. You gave them the lost crown of Gallia, and they're your

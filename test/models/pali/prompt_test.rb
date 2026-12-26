@@ -85,6 +85,14 @@ class Pali::PromptTest < ActiveSupport::TestCase
     assert_includes pali, "speak only Pali"
   end
 
+  test "French prompts list the words there are pictures of, within the part that never changes" do
+    content = messages(language: "fr", persona: Pali::Persona.fetch("ga_pompon")).first[:content]
+    assert_includes content, "pomme, poire,"
+    assert_includes content, "rouge, bleu,"
+    assert_not_includes content, "{{"
+    assert_operator content.index("pomme, poire"), :<, content.index("# Who you are")
+  end
+
   test "a persona speaks only its own era's languages" do
     assert_raises(ArgumentError) { messages(language: "hi") }
   end

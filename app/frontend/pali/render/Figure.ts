@@ -1,13 +1,16 @@
-import { AnimationMixer, Box3, DoubleSide, Group, LoopOnce, Mesh, MeshBasicMaterial, RingGeometry, type AnimationAction } from "three";
+import { AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, type AnimationAction } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { angleDelta } from "../../framework/grid/Movement";
 import type { PlayerState, Vec2 } from "../../framework/grid/types";
 import type { ModelLibrary } from "../../framework/three/ModelLibrary";
+import type { Mark } from "../core/Journal";
 
 const TURN_RATE = 12; // radians/sec toward target facing
 const REMOTE_FOLLOW = 10; // remote players close 1/10 s of their gap per frame-second
 const LABEL_AT = 0.95; // over a person's head
 const ABOVE = 0.16; // of a label over a head
+const NONE = new Color(0);
+const GLOW = new Color("#6b4a10"); // added to the body you point at
 const FADE = 0.2; // seconds to blend between standing and walking
 
 /**
@@ -29,6 +32,9 @@ export class Figure {
   private gesturing: AnimationAction | null = null;
   /** Seated (to meditate) until they walk or get up. */
   private sitting = false;
+  /** How tall they are, once loaded. */
+  height = 0.8;
+  private readonly glowing: MeshStandardMaterial[] = [];
   private readonly label: HTMLElement;
   private readonly labelObject: CSS2DObject;
 
@@ -60,6 +66,13 @@ export class Figure {
       // Someone much taller or shorter than a person (a unicorn, a bunny) wears their name over their own head.
       const top = new Box3().setFromObject(object).max.y;
       if (Number.isFinite(top) && Math.abs(top + ABOVE - LABEL_AT) > 0.12) this.labelObject.position.y = Math.max(0.55, top + ABOVE);
+      if (Number.isFinite(top) && top > 0) this.height = top;
+      object.traverse((o) => { // a body of its own to light up (clones share their materials)
+        if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return;
+        o.material = o.material.clone();
+        this.glowing.push(o.material);
+      });
+      this.ring.scale.setScalar(Math.max(1, Math.min(2.2, this.height)));
       this.root.add(object);
       this.mixer = new AnimationMixer(object);
       this.mixer.addEventListener("finished", (e) => {
@@ -136,9 +149,17 @@ export class Figure {
     if (Math.hypot(dx, dz) > 0.01) this.targetFacing = Math.atan2(dx, dz);
   }
 
-  /** The "you can call this player" aura. */
+  /** The "you can call them" (or talk to them) aura: a ring, a glow, and their name in relief. */
   setHighlighted(on: boolean): void {
     this.ring.visible = on;
+    this.label.classList.toggle("pl-label--pointed", on);
+    for (const material of this.glowing) material.emissive.copy(on ? GLOW : NONE);
+  }
+
+  /** A mark over their head (core/Journal): drawn by the stylesheet, so their name is still only their name. */
+  setMark(mark: Mark | undefined): void {
+    if (mark) this.label.dataset.mark = mark;
+    else delete this.label.dataset.mark;
   }
 
   private play(name: string, restart = false): void {
