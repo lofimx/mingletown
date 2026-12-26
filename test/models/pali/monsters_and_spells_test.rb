@@ -24,8 +24,8 @@ class Pali::MonstersAndSpellsTest < ActiveSupport::TestCase
 
   test "wounds heal when it's left alone, and a beaten one comes back" do
     now = Time.current
-    assert_equal 2, Pali::Monster.wounds_now(2, now - 5, now:)
-    assert_equal 0, Pali::Monster.wounds_now(2, now - 31, now:)
+    assert_equal 2, Pali::Monster.fetch("gobelin").wounds_now(2, now - 5, now:)
+    assert_equal 0, Pali::Monster.fetch("gobelin").wounds_now(2, now - 31, now:)
     assert_not Pali::Monster.back?(now - 9.minutes, now:)
     assert Pali::Monster.back?(now - 10.minutes, now:)
   end

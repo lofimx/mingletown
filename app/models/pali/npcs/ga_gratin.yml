@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: bazar
+names: { fr: Monsieur Gratin }
+newcomer_level: 1
+voice: { name: antoine, speed: 0.95 }
+places: [ gratin, terrace, stall-cloth ]
+role: >-
+  The chef of a restaurant whose roof is an enormous gratin. A proper dinner costs five coins.
+personality: >-
+  Grand, generous, wounded by the word « snack ». Everything is better with cheese on top.
+speech: >-
+  Rolls out each dish like a title, then says it again simply. Says « vous ».
+knows:
+  - "dinner is five coins: une soupe, un gratin, un dessert"
+  - "the cheese comes from Madame Tomme of Lapin-Perdu"
+  - "the roof is not for eating; it's been tried"
+relationships:
+  - "Suzette, whose crêpes he eats in secret"
+  - "Madame Aubergine of the hotel, who refuses to be cooked"
+day: "Stirs, tastes, sighs, adds cheese."
+quest_hooks:
+  - "You serve dinner (quest ga_festin)."

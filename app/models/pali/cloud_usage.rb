@@ -8,6 +8,7 @@ class Pali::CloudUsage < ApplicationRecord
   self.table_name = "pl_cloud_usage"
 
   self::SERVICES = { "npc" => "NPC replies", "judge" => "Quest judge", "summary" => "NPC memories", "hearing" => "Push-to-talk",
+                     "drawing" => "Drawings", "reading" => "Reading aloud",
                      "lab" => "Speech lab", "eval" => "Eval script", "other" => "Other" }.freeze
   self::COUNTS = %i[ calls failures unpriced prompt_tokens cached_tokens completion_tokens seconds cost ].freeze
 

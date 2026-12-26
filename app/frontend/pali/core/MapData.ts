@@ -21,6 +21,8 @@ export interface ObjectPlacement extends Placement {
   readonly blocks: boolean;
   /** In the way until this spell (an item key) is cast by it: core/Spells. */
   readonly spell?: string;
+  /** Someone who isn't there until what's at another cell is done (the great dragon, once a friend). */
+  readonly awaits?: Vec2;
 }
 
 /** Walking onto this cell takes you to another map. */
@@ -73,6 +75,7 @@ export class MapData {
       ...placement(o, `objects[${i}]`),
       blocks: asRecord(o, `objects[${i}]`).blocks !== false,
       ...(typeof (o as Record<string, unknown>).spell === "string" ? { spell: (o as Record<string, unknown>).spell as string } : {}),
+      ...awaits((o as Record<string, unknown>).awaits),
     }));
     const portals = asArray(data.portals ?? [], "portals").map((p, i) => {
       const r = asRecord(p, `portals[${i}]`);
@@ -90,6 +93,11 @@ export class MapData {
   modelKeys(): string[] {
     return [...new Set([...this.ground, ...this.objects].map((p) => p.model))].sort();
   }
+}
+
+function awaits(value: unknown): { awaits?: Vec2 } {
+  const { x, z } = (value ?? {}) as Record<string, unknown>;
+  return Number.isInteger(x) && Number.isInteger(z) ? { awaits: { x: x as number, z: z as number } } : {};
 }
 
 function place(value: unknown): Place | null {

@@ -14,7 +14,7 @@ class Pali::LlmTest < ActiveSupport::TestCase
     assert_equal "vendor/model", body[:model]
     assert_equal MESSAGES, body[:messages]
     assert_equal({ type: "json_schema", json_schema: { name: "npc_reply", strict: true, schema: Pali::Reply::SCHEMA } }, body[:response_format])
-    assert_equal({ require_parameters: true }, body[:provider])
+    assert_equal({ require_parameters: true, zdr: true, data_collection: "deny" }, body[:provider])
     assert_equal({ include: true }, body[:usage])
     assert_equal [ 0.7, 900 ], body.values_at(:temperature, :max_tokens)
   end
@@ -27,7 +27,7 @@ class Pali::LlmTest < ActiveSupport::TestCase
   test "without a schema, no response format is asked for; options left nil are left out" do
     body = Pali::Llm.request_body(model: "m", messages: MESSAGES, temperature: nil)
     assert_not body.key?(:response_format)
-    assert_not body.key?(:provider)
+    assert_not body[:provider].key?(:require_parameters)
     assert_not body.key?(:temperature)
   end
 
@@ -93,5 +93,11 @@ class Pali::LlmStreamTest < ActiveSupport::TestCase
       error = assert_raises(Pali::Llm::Error) { Pali::Llm.configured.stream(model: "m", messages: MESSAGES) { } }
       assert_match "provider fell over", error.message
     end
+  end
+
+  test "players' words go only to hosts that keep nothing and train on nothing; the lab's go anywhere" do
+    assert_equal({ zdr: true, data_collection: "deny" }, Pali::Llm.request_body(model: "m", messages: MESSAGES)[:provider])
+    assert_equal({ require_parameters: true, zdr: true, data_collection: "deny" }, Pali::Llm.request_body(model: "m", messages: MESSAGES, schema: {})[:provider])
+    assert_not Pali::Llm.request_body(model: "m", messages: MESSAGES, private: false).key?(:provider)
   end
 end

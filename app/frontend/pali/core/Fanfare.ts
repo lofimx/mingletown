@@ -49,6 +49,12 @@ const WALTZ = line(0.16, [[67, 1], [72, 1], [76, 1], [79, 2], [76, 1], [84, 5]],
 const RAGA = line(0.17, [[62, 1], [66, 1], [69, 1], [71, 1], [69, 1], [74, 5]]);
 const GOTONSHI = line(0.15, [[69, 1], [71, 1], [74, 1], [76, 1], [78, 1], [81, 5]], [74]);
 
+const BELL: Instrument = { name: "bell", wave: "sine", partials: [[1, 0.7], [2.01, 0.35], [2.98, 0.22], [5.4, 0.08]], attack: 0.004, decay: 1.8, vibrato: [0, 0] };
+
+/** The temple stairs' bells, by their notes (a map object's note). */
+const BELLS: Readonly<Record<string, number>> = { soleil: 76, lune: 69, etoile: 81 };
+export const chime = (note: string): Tune => ({ instrument: BELL, notes: [{ at: 0, for: 1.6, pitch: BELLS[note] ?? 72 }] });
+
 const TUNES: Readonly<Record<LanguageCode, Tune>> = {
   fr: { instrument: ACCORDION, notes: WALTZ },
   hi: { instrument: BANSURI, notes: RAGA },

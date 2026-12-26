@@ -7,14 +7,18 @@ module Pali
   # take names the item it gives (Catalogue items), with the item's verb
   # ("lead" an animal). A place to meditate says where meditating there can
   # take you (travel: [{to, label, flag}]; the arrival points stay on the server).
+  # A sign in French brings its words, to look up (Pali::Signs).
   module Usables
     def self.describe(object)
       model = Catalogue.model(object["model"]) or return nil
       return { "kind" => "enchanted", "name" => model.name, "verb" => "use magic on" } if object["spell"]
+      return { "kind" => "locked", "name" => model.name, "verb" => "look at" } if object["guard"] || object["tune"]
+      return { "kind" => "bell", "name" => model.name, "verb" => "ring", "note" => object["note"] } if object["note"]
       case model.use
       when nil then nil
       when "npc" then npc(object)
       when "take" then take(object)
+      when "sign" then { "kind" => "sign", "name" => model.name, **Signs.describe(object.dig("sign", "text")) }
       else
         travel = model.use == "meditate" ? Travel.offered(object) : []
         { "kind" => model.use, "name" => model.name, **({ "verb" => model.verb } if model.verb),

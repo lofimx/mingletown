@@ -50,6 +50,18 @@ describe("ActionButton", () => {
     expect(sent).toEqual([["use", { x: 3, z: 2 }]]);
   });
 
+  it("a new list with the same thing in it doesn't repeat the prompt over other news", () => {
+    button.update({ x: 2, z: 2 }, EAST, 0);
+    expect(spoken()).toBe("F: open the chest.");
+    announcer.say("News.");
+    button.setUsables([chest]);
+    button.update({ x: 2, z: 2 }, EAST, 0);
+    expect(spoken()).toBe("News.");
+    button.setUsables([]);
+    button.update({ x: 2, z: 2 }, EAST, 0);
+    expect(button.element.hidden).toBe(true);
+  });
+
   it("hides the prompt with nothing in reach, and says so if you press anyway", () => {
     button.update({ x: 0, z: 0 }, EAST, 0);
     expect(button.element.hidden).toBe(true);

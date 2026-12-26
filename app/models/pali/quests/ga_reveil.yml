@@ -1,0 +1,22 @@
+# The boulder (the four winds): a hundred years of news, in one word or more.
+era: dream
+region: gallia
+name: "Good morning, boulder"
+starts: [ ga_rocaille ]
+done: >-
+  The learner told Rocaille some news. He's still thinking about it, and will be for a year or
+  two.
+steps:
+  - id: news
+    npcs: [ ga_rocaille ]
+    coins: 2
+    events: [ step_done ]
+    tell: >-
+      You've been asleep for a hundred years, and you want news of the world (Quoi de neuf ?). Any
+      news will do: the weather, a friend, something to eat, a machine. Offer two simple choices
+      if they're stuck (Il fait beau ou il pleut ?). When they've told you anything at all, be
+      amazed, give them two gold coins you'd been sleeping on, and add the event step_done with
+      quest "ga_reveil" and step "news".
+    judge: >-
+      The learner told him anything about the world, themselves or the weather, in any words (one
+      word is enough).

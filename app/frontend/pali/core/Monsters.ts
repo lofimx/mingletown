@@ -1,5 +1,6 @@
 import { advance, facingFor } from "../../framework/grid/Movement";
 import type { Vec2 } from "../../framework/grid/types";
+import { parseBreath, type BreathSpec } from "./Breath";
 import type { Walkability } from "../../framework/grid/Walkability";
 
 /** How far from its home cell a monster follows you (Pali::Monster::LEASH). */
@@ -22,6 +23,12 @@ export interface MonsterSpec {
   readonly speed: number;
   readonly sight: number;
   readonly exit: string;
+  /** How far its body reaches, in cells. */
+  readonly size: number;
+  /** It can only be won over, with the right words, on its last heart. */
+  readonly boss: boolean;
+  /** Fire (core/Breath). */
+  readonly breath: BreathSpec | null;
 }
 
 export function parseMonsters(json: unknown): MonsterSpec[] {
@@ -32,6 +39,7 @@ export function parseMonsters(json: unknown): MonsterSpec[] {
     return [{
       x: r.x as number, z: r.z as number, id: String(r.id), name: r.name, model: r.model, words: (r.words ?? {}) as Record<string, string>,
       hearts: Number(r.hearts) || 1, speed: Number(r.speed) || 1, sight: Number(r.sight) || 3, exit: typeof r.exit === "string" ? r.exit : "",
+      size: Number(r.size) || 0, boss: r.boss === true, breath: parseBreath(r.breath),
     }];
   });
 }
@@ -78,10 +86,10 @@ export class Monster {
     const left = this.left - dt;
     if (this.mode === "windup") {
       if (left > 0) return this.now("windup", facing, left);
-      return { monster: new Monster(spec, this.position, facing, "rest", REST), struck: near <= LANDS };
+      return { monster: new Monster(spec, this.position, facing, "rest", REST), struck: near <= LANDS + spec.size };
     }
     if (this.mode === "rest" && left > 0) return this.now("rest", facing, left);
-    if (near <= TOUCH) return this.now("windup", facing, WINDUP);
+    if (near <= TOUCH + spec.size) return this.now("windup", facing, WINDUP);
     const position = advance(this.position, { x: you.x - this.position.x, z: you.z - this.position.z }, dt, walk, spec.speed);
     return { monster: new Monster(spec, position, facing, "chase", 0), struck: false };
   }
@@ -110,16 +118,28 @@ export interface Fought {
   readonly beaten: boolean;
   readonly coins: number;
   readonly magicOnly: boolean;
+  /** Worn down: only the right words will do now. */
+  readonly lastHeart: boolean;
+  /** A friend, for good. */
+  readonly befriended: boolean;
+  /** What it guarded, open now. */
+  readonly opened: readonly Vec2[];
 }
 
 export function parseFought(json: unknown): Fought | null {
   const f = (json ?? {}) as Record<string, unknown>;
   if (!Number.isInteger(f.x) || !Number.isInteger(f.z)) return null;
-  return { x: f.x as number, z: f.z as number, hit: f.hit === true, hearts: Number(f.hearts) || 0, beaten: f.beaten === true, coins: Number(f.coins) || 0, magicOnly: f.magic_only === true };
+  return { x: f.x as number, z: f.z as number, hit: f.hit === true, hearts: Number(f.hearts) || 0, beaten: f.beaten === true, coins: Number(f.coins) || 0, magicOnly: f.magic_only === true,
+    lastHeart: f.last_heart === true, befriended: f.befriended === true,
+    opened: Array.isArray(f.opened) ? (f.opened as Vec2[]).filter((c) => Number.isInteger(c?.x) && Number.isInteger(c?.z)) : [],
+  };
 }
 
 export function foughtWords(f: Fought, spec: Pick<MonsterSpec, "name" | "hearts" | "exit">): string {
-  if (f.beaten) return `${spec.exit} You find ${coinWords(f.coins)}.`;
+  const open = f.opened.length > 0 ? " Behind it, a lock clicks: the way is open." : "";
+  if (f.befriended) return spec.exit;
+  if (f.beaten) return `${spec.exit}${f.coins > 0 ? ` You find ${coinWords(f.coins)}.` : ""}${open}`;
+  if (f.lastHeart) return `The ${spec.name} is worn out: one heart left, and no blow will take it. Say the words that make peace!`;
   if (f.hit) return `You hit the ${spec.name}. ${f.hearts} of ${spec.hearts} hearts left.`;
   return f.magicOnly ? `It goes straight through the ${spec.name}! Try magic.` : `You missed the ${spec.name}.`;
 }

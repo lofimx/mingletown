@@ -45,3 +45,63 @@ feu-follet:
   speed: 1.9
   sight: 4
   exit: It goes out with a tiny puff.
+chauve-souris:
+  name: bat
+  words: { fr: chauve-souris }
+  model: monsters/chauve-souris
+  hearts: 3
+  weak: lumiere
+  coins: 2
+  speed: 2.2
+  sight: 3.5
+  exit: It squeaks, bumps into the ceiling, and flaps off.
+gargouille:
+  name: gargoyle
+  words: { fr: gargouille }
+  model: monsters/gargouille
+  hearts: 6
+  weak: glace
+  coins: 3
+  speed: 1.2
+  sight: 4
+  exit: It sighs, sits down, and turns back into a statue somewhere else.
+loup:
+  name: wolf
+  words: { fr: loup }
+  model: monsters/loup
+  hearts: 5
+  weak: feu
+  coins: 3
+  speed: 2
+  sight: 4
+  exit: It looks at you for a long moment, and trots away into the dark.
+spectre:
+  name: ghost
+  words: { fr: spectre }
+  model: monsters/spectre
+  hearts: 5
+  weak: lumiere
+  magic_only: true
+  coins: 3
+  speed: 1.3
+  sight: 4
+  exit: It says « Bouh », without much conviction, and goes through the wall.
+# The great dragon under the mountain, once of Metz. The one boss: weapons
+# and spells wear her down to her last heart; peace (finish) does the rest.
+#   size: how far her body reaches, in cells; heals: seconds left alone until
+#   she's well again; breath: fire on a circle radius cells wide, marked warn
+#   seconds before it lands, every so many seconds, within range.
+graoully:
+  name: great dragon
+  words: { fr: grand dragon }
+  model: monsters/graoully
+  hearts: 12
+  weak: glace
+  finish: grande-paix
+  coins: 0
+  speed: 0.7
+  sight: 6
+  size: 1.2
+  heals: 180
+  breath: { every: 5, warn: 1.8, radius: 1.6, range: 8 }
+  exit: She lies down, with a sound like a hill getting comfortable, and puts out her fire.

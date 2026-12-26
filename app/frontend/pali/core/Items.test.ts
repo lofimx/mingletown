@@ -4,7 +4,7 @@ import { bagAfter, itemPhrase, itemSources, notTakenWords, outcomeWords, parseIt
 const BOWL: Item = { key: "bowl", name: "clay bowl", words: { pi: "pāti", sa: "pātrī", hi: "kaṭorā" }, model: "clay-bowl", picture: "items/bowl.png", follows: false, verb: "take" };
 const GOAT: Item = { key: "goat", name: "Kāḷī the goat", words: { pi: "ajā" }, model: "animals/goat", picture: "items/goat.png", follows: true, verb: "lead" };
 
-const PLAIN = { coins: 0, name: null, trophies: [] };
+const PLAIN = { coins: 0, fed: false, name: null, trophies: [] };
 
 describe("items", () => {
   it("parses items, dropping the malformed", () => {
@@ -14,7 +14,7 @@ describe("items", () => {
 
   it("parses a quest outcome", () => {
     expect(parseOutcome({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter" }))
-      .toEqual({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter", coins: 0, name: null, trophies: [] });
+      .toEqual({ quest: "goat", step: "bring", done: false, given: [], taken: [GOAT], by: "daughter", coins: 0, fed: false, name: null, trophies: [] });
     expect(parseOutcome({ quest: "goat" })).toBeNull();
     expect(parseOutcome({ quest: "goat", step: "find", given: [GOAT] })?.by).toBeNull();
   });
@@ -43,6 +43,13 @@ describe("items", () => {
     expect(outcomeWords({ quest: "bowl", step: "bring", done: true, given: [], taken: [BOWL], by: "cook", ...PLAIN }, "Sunītā Rāī"))
       .toEqual(["Sunītā Rāī takes the clay bowl."]);
     expect(outcomeWords({ quest: "x", step: "y", done: false, given: [BOWL], taken: [], by: null, ...PLAIN }, null)).toEqual(["You have a clay bowl."]);
+  });
+
+  it("says what you paid, and that you've eaten", () => {
+    const bought = parseOutcome({ quest: "ga_crepe", step: "eat", coins: -1, fed: true })!;
+    expect(outcomeWords(bought, "Suzette")).toEqual(["You pay a gold coin.", "Delicious! Your hearts are full."]);
+    const spell: Item = { ...BOWL, name: "peace", words: { fr: "faisons la paix" }, spell: true };
+    expect(outcomeWords({ quest: "x", step: "y", done: false, given: [spell], taken: [], by: "ga_bric", ...PLAIN }, "Madame Bric")).toEqual(["Madame Bric teaches you some magic words: peace!"]);
   });
 
   it("finds the things on the map to take", () => {

@@ -24,7 +24,7 @@ module Pali
       "village" => { name: "Village", video_mode: "explicit", capacity: nil },
       "jetavana" => { name: "Jetavana", video_mode: "explicit", capacity: nil },
       "sineru" => { name: "Dhamma Sineru", video_mode: "explicit", capacity: nil },
-      **Quebec::MAPS, **France::MAPS, **Japan::MAPS, **Gallia::MAPS
+      **Quebec::MAPS, **France::MAPS, **Japan::MAPS, **Gallia::MAPS, **Capharnaum::MAPS
     }.freeze
 
     SIGNS = {
@@ -57,17 +57,16 @@ module Pali
     end
 
     # Puts every seed map back as the code draws it, overwriting any edits
-    # (bin/rails pali:reseed, after a layout change in development). Keeps
-    # each map's id, name and settings; makes any that are missing. Returns
-    # the slugs it rewrote.
+    # (bin/rails pali:reseed, after a layout change). Keeps each map's id and
+    # settings; makes any that are missing. Returns the slugs it rewrote.
     def self.reseed!
       seed!
       space = Space.find_by!(town: true)
-      MAPS.keys.each { |slug| space.maps.find_by!(slug: slug).update!(map_data: draw(slug)) }
+      MAPS.keys.each { |slug| space.maps.find_by!(slug: slug).update!(name: MAPS.dig(slug, :name), map_data: draw(slug)) }
     end
 
     # The map +slug+'s map_data.
-    def self.draw(slug) = [ self, Quebec, France, Japan, Gallia ].find { it.respond_to?(slug.underscore) }.public_send(slug.underscore)
+    def self.draw(slug) = [ self, Quebec, France, Japan, Gallia, Capharnaum ].find { it.respond_to?(slug.underscore) }.public_send(slug.underscore)
 
     # The 16 meditation cells round a pagoda, numbered clockwise from the
     # north-west, each open towards the pagoda: [number, x, z, rot]. The

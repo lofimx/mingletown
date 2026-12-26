@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -610,6 +610,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
     t.index ["username_key"], name: "index_pl_dm_locks_on_username_key", unique: true
   end
 
+  create_table "pl_drawings", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "story", null: false
+    t.binary "image"
+    t.text "words"
+    t.text "seen", null: false
+    t.datetime "removed_at"
+    t.string "removed_by"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "story"], name: "index_pl_drawings_on_player_id_and_story", unique: true
+    t.index ["story", "updated_at"], name: "index_pl_drawings_on_story_and_updated_at"
+  end
+
   create_table "pl_hearings", force: :cascade do |t|
     t.bigint "player_id", null: false
     t.string "language", null: false
@@ -642,6 +656,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["space_id", "slug"], name: "index_pl_maps_on_space_id_and_slug", unique: true
+  end
+
+  create_table "pl_model_choices", force: :cascade do |t|
+    t.string "use", null: false
+    t.string "model", null: false
+    t.string "chosen_by"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["use"], name: "index_pl_model_choices_on_use", unique: true
   end
 
   create_table "pl_moderators", force: :cascade do |t|
@@ -873,6 +896,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_200000) do
   add_foreign_key "kt_treasure_rolls", "kt_maps", column: "map_id"
   add_foreign_key "pl_conversations", "pl_players", column: "player_id"
   add_foreign_key "pl_deeds", "pl_players", column: "player_id", on_delete: :cascade
+  add_foreign_key "pl_drawings", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_hearings", "pl_players", column: "player_id"
   add_foreign_key "pl_inventory_items", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_maps", "pl_spaces", column: "space_id"

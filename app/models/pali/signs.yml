@@ -1,0 +1,271 @@
+# The signs of Insomnia (Pali::Signs), in simple French, as they're written:
+# a space before : ! ? as in France (non-breaking). (Where two languages are
+# spoken, France and Québec among them, signs are in English: Steven, 2026-12-25.) Every word and phrase on
+# them is in the glossary below (the test says which isn't), so whoever reads
+# one can look it up.
+signs:
+  welcome: |-
+    Bienvenue à Insomnia, le pays des rêves !
+    Ici, on parle français, et les erreurs sont permises.
+    Dites « Bonjour ! » pour commencer.
+    Pour vous réveiller, allez au lit.
+  fountain: |-
+    Place de la Carotte
+    La fontaine marche. L'horloge, non.
+    Personne n'est en retard.
+  road: |-
+    Nord : la forêt
+    Sud : Toulapin
+    Est : les quatre vents
+    Ouest : Lapin-Perdu
+  toulapin: |-
+    Toulapin
+    Des lapins, toute la journée !
+  forest: |-
+    La forêt de Brocélidort
+    Le chemin est sûr. Ailleurs, les habitants sont grognons : prenez un bâton, ou un mot magique.
+    Zéro cœur ? Vous vous réveillez au dernier village.
+  winds: |-
+    Les quatre vents
+    Nord : Oreillac-la-Licorne
+    Sud : Chanterelle-sous-Bois
+    Ouest : la route des Songes
+    Est : le pont du troll, puis Capharnaüm
+    (Le rocher est réveillé. Dites-lui bonjour.)
+  oreillac: |-
+    Oreillac-la-Licorne
+    Ne touchez pas les cornes, merci.
+  chanterelle: |-
+    Chanterelle-sous-Bois
+    Ce soir, la fête ! Tous les soirs, la fête !
+  bridge: |-
+    Le pont du troll
+    Péage : un rubis, une seule fois.
+    Ensuite, vous passez quand vous voulez.
+  gate: |-
+    Capharnaüm
+    Pour entrer : un passeport.
+    Un passeport : vingt pièces d'or.
+    Pour sortir : rien du tout.
+  bazaar: |-
+    Le bazar
+    Nord : les ruelles
+    Sud : le cirque
+    Est : la cathédrale
+    Surveillez vos affaires. Toutes vos affaires.
+  alleys: |-
+    Les ruelles, de gauche à droite
+    La forge
+    Bric-à-Brac : magie d'occasion
+    Au Ver-Livre : lisez à voix haute, gagnez un livre
+    Le Tome de Chèvre : une histoire, et du papier pour dessiner
+  circus: |-
+    Tohu-Bohu !
+    Le cirque le plus grand, le plus bruyant et le plus mal rangé de Gallia.
+    Ce soir : quelque chose. Peut-être.
+  graves: |-
+    Le cimetière
+    Personne n'est enterré ici.
+    Quand un rêve fait trop peur, il finit ici. Puis on se lève.
+  mountain: |-
+    La montagne
+    Est : les grottes. Elles sont noires et gardées : il faut se battre.
+    Nord : les mille marches. Pas de combat : des cloches et des énigmes, c'est tout.
+  bells: |-
+    « D'abord le jour, puis la nuit, puis un vœu. »
+  lair: |-
+    « Prière de sonner. »
+    Gravé dans le rocher :
+    Personne ne peut battre la dragonne. Mais quand elle est fatiguée, on peut lui parler.
+    Le sol devient rouge ? Bougez !
+
+# word or phrase: [ dictionary form, meaning here, grammar ]. Capitals don't
+# matter, unless both are here (Est, est).
+glossary:
+  # Places and names
+  Insomnia: [ Insomnia, "Insomnia, the land of dreams", nom propre ]
+  Gallia: [ Gallia, "Gallia, the dream France", nom propre ]
+  Place: [ place, square (in a town), n. f. sg. ]
+  Carotte: [ carotte, carrot, n. f. sg. ]
+  Toulapin: [ Toulapin, "a village (it sounds like tout lapin: all rabbit)", nom propre ]
+  Lapin-Perdu: [ Lapin-Perdu, "a village (lapin perdu: lost rabbit)", nom propre ]
+  Brocélidort: [ Brocélidort, "a forest (like Brocéliande, the forest of legends, and dort: sleeps)", nom propre ]
+  Oreillac-la-Licorne: [ Oreillac-la-Licorne, "a village (oreille: ear; licorne: unicorn)", nom propre ]
+  Chanterelle-sous-Bois: [ Chanterelle-sous-Bois, "a village (chanterelle: a mushroom; sous bois: under the trees)", nom propre ]
+  Capharnaüm: [ Capharnaüm, "a city (un capharnaüm: a great big mess)", nom propre ]
+  Bric-à-Brac: [ Bric-à-Brac, "a shop (bric-à-brac: odds and ends)", nom propre ]
+  Au Ver-Livre: [ Au Ver-Livre, "a bookshop (ver: worm; livre: book; it sounds like vers libre, free verse)", nom propre ]
+  Tome de Chèvre: [ Tome de Chèvre, "a bookshop (tome: a volume; it sounds like tomme de chèvre, goat's cheese)", nom propre ]
+  Tohu-Bohu: [ Tohu-Bohu, "the circus (tohu-bohu: hubbub)", nom propre ]
+  # Little words
+  le: [ le, the, art. déf. m. sg. ]
+  la: [ le, the, art. déf. f. sg. ]
+  l': [ le, the, art. déf. sg. ]
+  les: [ le, the, art. déf. pl. ]
+  un: [ un, "a, one", art. indéf. m. sg. ]
+  une: [ un, "a, one", art. indéf. f. sg. ]
+  de: [ de, "of, from", prép. ]
+  d': [ de, of, prép. ]
+  du: [ de, "of the; some", de + le ]
+  des: [ de, "of the; some", "de + les, or art. indéf. pl." ]
+  à: [ à, to, prép. ]
+  au: [ à, "to the, in the", à + le ]
+  dans: [ dans, in, prép. ]
+  pour: [ pour, "to, in order to", prép. ]
+  et: [ et, and, conj. ]
+  ou: [ ou, or, conj. ]
+  mais: [ mais, but, conj. ]
+  quand: [ quand, when, conj. ]
+  puis: [ puis, then, adv. ]
+  ensuite: [ ensuite, "after that", adv. ]
+  d'abord: [ d'abord, first, adv. ]
+  ici: [ ici, here, adv. ]
+  ailleurs: [ ailleurs, elsewhere, adv. ]
+  plus: [ plus, "most (le plus grand: the greatest)", adv. ]
+  mal: [ mal, badly, adv. ]
+  peut-être: [ peut-être, "perhaps", adv. ]
+  non: [ non, "no; not", adv. ]
+  ne: [ ne, "not (with pas); no (with personne)", adv. ]
+  n': [ ne, "no (with personne)", adv. ]
+  pas: [ pas, not, adv. ]
+  pas de: [ pas, "no, not any", adv. ]
+  merci: [ merci, thank you, interj. ]
+  bonjour: [ bonjour, "hello, good day", interj. ]
+  bienvenue: [ bienvenue, welcome, interj. ]
+  "on": [ "on", "we, you, people", pron. ]
+  il: [ il, it, pron. m. sg. ]
+  elle: [ elle, she, pron. f. sg. ]
+  elles: [ elle, they, pron. f. pl. ]
+  lui: [ lui, to her, pron. sg. ]
+  vous: [ vous, "you; yourself", pron. ]
+  se: [ se, "oneself", pron. ]
+  vos: [ votre, your, dét. poss. pl. ]
+  ce: [ ce, this, dét. dém. m. sg. ]
+  tous: [ tout, "all, every", dét. m. pl. ]
+  toute: [ tout, "all, the whole", dét. f. sg. ]
+  toutes: [ tout, all, dét. f. pl. ]
+  personne: [ personne, nobody, pron. ]
+  rien du tout: [ rien, nothing at all, pron. ]
+  quelque chose: [ quelque chose, something, pron. ]
+  c'est tout: [ c'est tout, that's all, expression ]
+  en retard: [ en retard, late, loc. adv. ]
+  à voix haute: [ à voix haute, "aloud", loc. adv. ]
+  # Numbers
+  zéro: [ zéro, "zero, no", dét. ]
+  quatre: [ quatre, four, dét. num. ]
+  vingt: [ vingt, twenty, dét. num. ]
+  mille: [ mille, a thousand, dét. num. ]
+  # Which way
+  nord: [ nord, north, n. m. sg. ]
+  sud: [ sud, south, n. m. sg. ]
+  Est: [ est, east, n. m. sg. ]
+  ouest: [ ouest, west, n. m. sg. ]
+  gauche: [ gauche, left, n. f. sg. ]
+  droite: [ droite, right, n. f. sg. ]
+  # Things
+  affaires: [ affaires, "things, belongings", n. f. pl. ]
+  bâton: [ bâton, stick, n. m. sg. ]
+  bazar: [ bazar, "bazaar, market; also: a mess", n. m. sg. ]
+  cathédrale: [ cathédrale, cathedral, n. f. sg. ]
+  chemin: [ chemin, path, n. m. sg. ]
+  cimetière: [ cimetière, graveyard, n. m. sg. ]
+  cirque: [ cirque, circus, n. m. sg. ]
+  cloches: [ cloche, bells, n. f. pl. ]
+  cœur: [ cœur, heart, n. m. sg. ]
+  combat: [ combat, fighting, n. m. sg. ]
+  cornes: [ corne, horns, n. f. pl. ]
+  dragonne: [ dragonne, "dragon, a she-dragon", n. f. sg. ]
+  énigmes: [ énigme, riddles, n. f. pl. ]
+  erreurs: [ erreur, mistakes, n. f. pl. ]
+  fête: [ fête, party, n. f. sg. ]
+  fois: [ fois, time, n. f. sg. ]
+  fontaine: [ fontaine, fountain, n. f. sg. ]
+  forêt: [ forêt, forest, n. f. sg. ]
+  forge: [ forge, "forge, the blacksmith's", n. f. sg. ]
+  français: [ français, French, n. m. sg. ]
+  grottes: [ grotte, caves, n. f. pl. ]
+  habitants: [ habitant, "locals, the people who live there", n. m. pl. ]
+  histoire: [ histoire, story, n. f. sg. ]
+  horloge: [ horloge, clock, n. f. sg. ]
+  jour: [ jour, day, n. m. sg. ]
+  journée: [ journée, "day, all day long", n. f. sg. ]
+  lapins: [ lapin, rabbits, n. m. pl. ]
+  lit: [ lit, bed, n. m. sg. ]
+  livre: [ livre, book, n. m. sg. ]
+  magie: [ magie, magic, n. f. sg. ]
+  d'occasion: [ d'occasion, second-hand, loc. adj. ]
+  marches: [ marche, steps, n. f. pl. ]
+  montagne: [ montagne, mountain, n. f. sg. ]
+  mot: [ mot, word, n. m. sg. ]
+  nuit: [ nuit, night, n. f. sg. ]
+  or: [ or, gold, n. m. sg. ]
+  papier: [ papier, paper, n. m. sg. ]
+  passeport: [ passeport, passport, n. m. sg. ]
+  pays: [ pays, "country, land", n. m. sg. ]
+  péage: [ péage, "toll (it's also the troll's name)", n. m. sg. ]
+  pièces: [ pièce, coins, n. f. pl. ]
+  pont: [ pont, bridge, n. m. sg. ]
+  prière de: [ prière de, "please (word for word: prayer to)", expression ]
+  rêve: [ rêve, dream, n. m. sg. ]
+  rêves: [ rêve, dreams, n. m. pl. ]
+  songes: [ songe, "dreams (an old word for rêves)", n. m. pl. ]
+  rocher: [ rocher, "rock, boulder", n. m. sg. ]
+  route: [ route, road, n. f. sg. ]
+  rubis: [ rubis, ruby, n. m. sg. ]
+  ruelles: [ ruelle, alleys, n. f. pl. ]
+  soir: [ soir, evening, n. m. sg. ]
+  soirs: [ soir, evenings, n. m. pl. ]
+  sol: [ sol, "ground, floor", n. m. sg. ]
+  troll: [ troll, troll, n. m. sg. ]
+  vents: [ vent, winds, n. m. pl. ]
+  village: [ village, village, n. m. sg. ]
+  vœu: [ vœu, wish, n. m. sg. ]
+  # What they're like
+  bruyant: [ bruyant, "noisy, loud", adj. m. sg. ]
+  dernier: [ dernier, last, adj. m. sg. ]
+  enterré: [ enterrer, buried, p. passé m. sg. ]
+  fatiguée: [ fatigué, tired, adj. f. sg. ]
+  gardées: [ garder, guarded, p. passé f. pl. ]
+  grand: [ grand, "big, great", adj. m. sg. ]
+  gravé: [ graver, carved, p. passé m. sg. ]
+  grognons: [ grognon, grumpy, adj. m. pl. ]
+  magique: [ magique, magic, adj. m. sg. ]
+  noires: [ noir, "black, dark", adj. f. pl. ]
+  permises: [ permis, allowed, adj. f. pl. ]
+  rangé: [ ranger, "tidied (mal rangé: untidy)", p. passé m. sg. ]
+  réveillé: [ réveiller, awake, p. passé m. sg. ]
+  rouge: [ rouge, red, adj. m. sg. ]
+  seule: [ seul, "single, only", adj. f. sg. ]
+  sûr: [ sûr, safe, adj. m. sg. ]
+  # What they do
+  allez: [ aller, go, 2 pl. impér. ]
+  battre: [ battre, beat, inf. ]
+  se battre: [ se battre, "to fight", inf. ]
+  bougez: [ bouger, move, 2 pl. impér. ]
+  commencer: [ commencer, "to start", inf. ]
+  dessiner: [ dessiner, "to draw", inf. ]
+  devient: [ devenir, "turns, becomes", 3 sg. prés. ]
+  dites: [ dire, say, 2 pl. impér. ]
+  dites-lui: [ dire, "say to him", 2 pl. impér. + pron. ]
+  entrer: [ entrer, "to go in", inf. ]
+  est: [ être, is, 3 sg. prés. ]
+  sont: [ être, are, 3 pl. prés. ]
+  fait trop peur: [ faire peur, "is too scary", 3 sg. prés. ]
+  finit: [ finir, "ends", 3 sg. prés. ]
+  gagnez: [ gagner, win, 2 pl. impér. ]
+  il faut: [ falloir, "you have to", 3 sg. prés. ]
+  lève: [ lever, "gets up (with se)", 3 sg. prés. ]
+  lisez: [ lire, read, 2 pl. impér. ]
+  marche: [ marcher, "works (word for word: walks)", 3 sg. prés. ]
+  parle: [ parler, "speak, speaks", 3 sg. prés. ]
+  parler: [ parler, "speak, talk", inf. ]
+  passez: [ passer, "cross, go past", 2 pl. prés. ]
+  peut: [ pouvoir, can, 3 sg. prés. ]
+  prenez: [ prendre, take, 2 pl. impér. ]
+  réveiller: [ réveiller, "to wake up (with vous)", inf. ]
+  réveillez: [ réveiller, "wake up (with vous)", 2 pl. prés. ]
+  sonner: [ sonner, "to ring", inf. ]
+  sortir: [ sortir, "to go out", inf. ]
+  surveillez: [ surveiller, "watch, look after", 2 pl. impér. ]
+  touchez: [ toucher, touch, 2 pl. impér. ]
+  voulez: [ vouloir, "want, like", 2 pl. prés. ]

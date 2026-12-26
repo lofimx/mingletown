@@ -1,0 +1,18 @@
+<% content_for :title, "Models · Pali" %>
+
+<section class="mt-card">
+  <h1>Pali models</h1>
+  <p>Which cloud model does what. A change is used from the next reply on: nothing needs restarting. Players' words, drawings and voices only go to hosts that say they keep nothing and train on nothing.</p>
+  <% @uses.each do |use| %>
+    <% current = @chosen.fetch(use.id, use.default) %>
+    <%= form_with url: pali_admin_models_path, method: :patch, class: "mt-form", id: "model-#{use.id}" do |form| %>
+      <%= form.hidden_field :use, value: use.id, id: nil %>
+      <%= form.label :model, use.name, for: "model-for-#{use.id}" %>
+      <%= form.select :model, use.offered.map { |id, name| [ id == use.default ? "#{name}: the default" : name, id ] }, { selected: current },
+                      id: "model-for-#{use.id}", "aria-describedby": "model-now-#{use.id}" %>
+      <p id="model-now-<%= use.id %>">Now: <%= use.name_of(current) %></p>
+      <%= form.submit "Switch", "aria-label": "Switch the model for: #{use.name}", id: nil %>
+    <% end %>
+  <% end %>
+  <p><%= link_to "Conversations", pali_admin_conversations_path %> · <%= link_to "Cloud usage", pali_admin_usage_path %> · <%= link_to "Speech lab", pali_admin_speech_path %> · <%= link_to "Admin", admin_path %></p>
+</section>

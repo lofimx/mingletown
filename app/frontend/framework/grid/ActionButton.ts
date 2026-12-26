@@ -54,9 +54,10 @@ export class ActionButton {
     host.append(this.element);
   }
 
+  /** What's on the map now. What you're at stays the target if it's still there, so it isn't announced again over other news. */
   setUsables(usables: readonly MapUsable[]): void {
     this.usables = usables;
-    this.target = null;
+    if (this.target && !usables.includes(this.target)) this.target = null;
     this.render();
   }
 

@@ -1,0 +1,19 @@
+# What time is it? (the cathedral).
+era: dream
+region: gallia
+name: "Almost noon"
+starts: [ ga_quasi ]
+done: >-
+  The learner told Quasi the time. He rang it. It was almost right.
+steps:
+  - id: time
+    npcs: [ ga_quasi ]
+    coins: 2
+    events: [ step_done ]
+    tell: >-
+      The cathedral's clock has stopped and you don't know how many times to ring. Ask the learner
+      (Quelle heure est-il ?). Any hour will do; help with an example (Il est trois heures). When
+      they say a time or a number, ring it: count the bells aloud, « Ding ! Dong ! », give them
+      two gold coins, and add the event step_done with quest "ga_quasi" and step "time".
+    judge: >-
+      The learner said a time or a number, in words or figures.

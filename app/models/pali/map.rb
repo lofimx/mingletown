@@ -15,10 +15,16 @@ module Pali
   # its language (with its kana reading, in Japanese), shown in the player's
   # script.
   # In the dream realm (era dream; plans/2026-12-25-insomnia-gallia.md) also:
-  #   refuge: true           a village: out of hearts, you wake at its spawn
+  #   refuge: true           a village: out of hearts, you wake there, at its spawn
+  #                          (or, if it has one, its wake: {x, z})
+  #   refuge: "<slug>"       a wild place, whose refuge is that map
   #   a portal's needs       [item keys]: a gate, closed to whoever lacks one
   #   an object's spell      an item key: in the way until that spell is cast by it
   #   an object's monster    a Pali::Monster id: its home cell
+  #   an object's guard      {x, z}: in the way until the monster that lives there is beaten
+  #   an object's note       a bell's: and a door's tune, [notes]: in the way until they're
+  #                          rung in that order
+  #   an object's awaits     {x, z}: not there until what's at that cell is done (a Pali::Deed)
   # and a bed anywhere may have a twin ({to, arrive}: Pali::Dreams).
   # Models are catalogue keys (Pali::Catalogue); rot is in quarter turns.
   class Map < ApplicationRecord
@@ -31,17 +37,31 @@ module Pali
     # What's spoken here, the first chosen unless the player picks the other.
     def languages = region.languages(era)
 
-    def refuge? = map_data["refuge"] == true
+    # The map you wake on when you run out of hearts here (its slug), or nil: the last one reached.
+    def refuge = map_data["refuge"] == true ? slug : map_data["refuge"].presence
+
+    # Where you wake on this map, out of hearts elsewhere.
+    def wake = map_data["wake"] || spawn
 
     # map_data as players see it, with what its gates need and what its monsters are.
     def player_map_data
       super.merge("portals" => visible_portals.map { |p| p["needs"] ? p.merge("needs" => p["needs"].map { Catalogue.item(it).as_wire }) : p },
+                  "library" => Library.on(self),
                   "monsters" => monsters.map { { x: it["x"], z: it["z"], **Monster.fetch(it["monster"]).as_wire } })
     end
 
     def monsters = map_data.fetch("objects", []).select { it["monster"] }
 
     def monster_at(x, z) = monsters.find { it["x"] == x && it["z"] == z }&.then { Monster.fetch(it["monster"]) }
+
+    # What's in the way until the monster at +x+, +z+ is beaten.
+    def guarded_by(x, z) = map_data.fetch("objects", []).select { it["guard"] == { "x" => x, "z" => z } }
+
+    # What opens to the last of +notes+ rung, or nil.
+    def opened_by(notes) = map_data.fetch("objects", []).find { it["tune"] && notes.last(it["tune"].size) == it["tune"] }
+
+    # The object at +x+, +z+ that waits for a deed, or nil.
+    def awaiting_at(x, z) = map_data.fetch("objects", []).find { it["x"] == x && it["z"] == z && it["awaits"] }
 
     # The bed at +x+, +z+.
     def bed_at(x, z) = map_data.fetch("objects", []).find { it["x"] == x && it["z"] == z && Catalogue.model(it["model"])&.use == "sleep" }

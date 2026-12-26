@@ -10,8 +10,10 @@ import { tooltip } from "../framework/ui/Tooltip";
 import { parseItem, type Item } from "./core/Items";
 import type { LanguageCode } from "./core/Languages";
 import { distance, foughtWords, Monster, parseFought, type MonsterSpec } from "./core/Monsters";
+import { Breath } from "./core/Breath";
 import { said } from "./core/Spells";
 import { Figure } from "./render/Figure";
+import { FireMark } from "./render/FireMark";
 import type { PaliView } from "./render/PaliView";
 import type { SpellBook } from "./ui/SpellBook";
 
@@ -28,6 +30,12 @@ export interface Dreamer {
   note(sentences: readonly string[]): void;
   /** A thing on the map is gone for this player: a spell cleared it, or they took it. */
   remove(x: number, z: number): void;
+  /** What waited at +x+, +z+ is done: whoever was waiting for it comes. */
+  reveal(x: number, z: number): void;
+  /** A bell sounds. */
+  chime(note: string): void;
+  /** The weapon in your hand, by its item (null: whichever's best). */
+  held(weapon: string | null): void;
 }
 
 interface Living {
@@ -35,6 +43,8 @@ interface Living {
   readonly figure: Figure;
   /** When it's back (ms), once beaten. */
   backAt: number | null;
+  /** A great dragon's fire, and where it will land. */
+  readonly fire: { breath: Breath; readonly mark: FireMark } | null;
 }
 
 /**
@@ -75,7 +85,9 @@ export class Dreamland {
       figure.setLabel(name, spec.words[language] ? language : "en");
       void figure.load(library, spec.model);
       view.add(figure.root);
-      this.living.set(`${spec.x},${spec.z}`, { monster: Monster.at(spec), figure, backAt: null });
+      const fire = spec.breath ? { breath: Breath.of(spec.breath), mark: new FireMark(spec.breath.radius) } : null;
+      if (fire) view.add(fire.mark.root);
+      this.living.set(`${spec.x},${spec.z}`, { monster: Monster.at(spec), figure, backAt: null, fire });
     }
   }
 
@@ -89,6 +101,7 @@ export class Dreamland {
       }
       each.figure.root.visible = each.backAt === null;
       if (each.backAt === null && !paused) this.move(each, dt);
+      this.breathe(each, paused ? 0 : dt, still);
       each.figure.update(paused ? 0 : dt, still);
     }
     this.renderHearts(now);
@@ -116,7 +129,8 @@ export class Dreamland {
       case "deeds":
         for (const deed of (Array.isArray(msg.deeds) ? msg.deeds : []) as { x: number; z: number; kind: string; back_at?: number }[]) {
           const living = this.living.get(`${deed.x},${deed.z}`);
-          if (deed.kind !== "beaten") this.you.remove(deed.x, deed.z);
+          if (deed.kind === "befriended") this.befriended(deed);
+          else if (deed.kind !== "beaten") this.you.remove(deed.x, deed.z);
           else if (living) living.backAt = deed.back_at ?? null;
         }
         return true;
@@ -133,19 +147,37 @@ export class Dreamland {
         if (cleared) {
           this.you.remove(cleared.x, cleared.z);
           this.you.note(["It works! The way is open."]);
-        } else if (msg.fought) this.fought(msg.fought);
+        } else if (msg.fought) this.fought(msg.fought, true);
         else this.you.note(["Pretty sparkles… but nothing here needed that word."]);
         return true;
       }
       case "fizzled":
         this.you.note([msg.reason === "resting" ? "Catch your breath, and say it again." : "Nothing happens. That isn't a magic word you know."]);
         return true;
+      case "held":
+        this.you.held(typeof msg.weapon === "string" ? msg.weapon : null);
+        return true;
+      case "rang": {
+        this.you.chime(String(msg.note));
+        this.sparkle(msg as unknown as Vec2, "bell");
+        const opened = msg.opened as Vec2 | null;
+        if (opened) {
+          this.you.remove(opened.x, opened.z);
+          this.you.note(["The stone door grinds open."]);
+        } else this.announcer.say("The bell rings, long and clear.");
+        return true;
+      }
       case "hurt":
         this.hurt = { hearts: Number(msg.hearts), refill_at: Number(msg.refill_at) };
         this.announcer.say(`Ouch! You have ${heartsLabel(this.hurt.hearts)}.`);
         return true;
     }
     return false;
+  }
+
+  /** You've eaten: every heart is back. */
+  fed(): void {
+    this.hurt = { hearts: MAX_HEARTS };
   }
 
   private cast(cast: { spell: string } | { text: string }): void {
@@ -169,7 +201,29 @@ export class Dreamland {
     if (struck) this.you.perform("struck", { x: monster.spec.x, z: monster.spec.z });
   }
 
-  private fought(json: unknown): void {
+  /** The great dragon's fire: the ground glows where you stand, and then it lands. */
+  private breathe(each: Living, dt: number, still: boolean): void {
+    const { fire, monster, figure } = each;
+    if (!fire) return;
+    const { breath, marked, landed } = fire.breath.step(figure.position, this.you.figure.position, dt, each.backAt === null && monster.after);
+    fire.breath = each.backAt === null ? breath : Breath.of(breath.spec);
+    if (marked) {
+      figure.gesture("emote-no");
+      this.announcer.say("The ground glows red under you. Move!");
+    }
+    if (landed === "hit") this.you.perform("struck", { x: monster.spec.x, z: monster.spec.z });
+    fire.mark.show(fire.breath.mark, fire.breath.heat, still);
+  }
+
+  /** A friend now: no longer a monster, but someone to talk to. */
+  private befriended(at: Vec2): void {
+    const living = this.living.get(`${at.x},${at.z}`);
+    if (living) living.backAt = Infinity;
+    this.button.hidden = [...this.living.values()].every((l) => l.backAt === Infinity);
+    this.you.reveal(at.x, at.z);
+  }
+
+  private fought(json: unknown, magic = false): void {
     const fought = parseFought(json);
     const each = fought && this.living.get(`${fought.x},${fought.z}`);
     if (!fought || !each) return;
@@ -177,18 +231,21 @@ export class Dreamland {
       each.monster = each.monster.dazed();
       each.figure.gesture("emote-no");
     }
-    const words = foughtWords(fought, each.monster.spec);
+    const { spec } = each.monster;
+    const words = magic && spec.boss && !fought.hit ? `The ${spec.name} doesn't hear you. She isn't tired enough to talk.` : foughtWords(fought, spec);
+    for (const { x, z } of fought.opened) this.you.remove(x, z);
     if (fought.beaten) {
       this.sparkle(each.figure.position, "beaten");
       each.backAt = Number((json as Record<string, unknown>).back_at) || Infinity;
       this.you.figure.gesture("emote-yes");
     }
+    if (fought.befriended) this.befriended(fought);
     this.you.note([words]);
   }
 
   private nearest(within: number): Living | undefined {
     const at = this.you.figure.position;
-    return [...this.living.values()].filter((l) => l.backAt === null && distance(l.figure.position, at) <= within)
+    return [...this.living.values()].filter((l) => l.backAt === null && distance(l.figure.position, at) <= within + l.monster.spec.size)
       .sort((a, b) => distance(a.figure.position, at) - distance(b.figure.position, at))[0];
   }
 

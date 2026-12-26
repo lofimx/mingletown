@@ -1,0 +1,43 @@
+# Three riddles (the thousand steps), for the key of the phoenix's temple. Wrong answers cost
+# nothing.
+era: dream
+region: gallia
+name: "The sphinx's three riddles"
+starts: [ ga_enigme ]
+done: >-
+  The learner answered the sphinx's three riddles. She's delighted, and would never admit it.
+steps:
+  - id: candle
+    npcs: [ ga_enigme ]
+    events: [ step_done ]
+    tell: >-
+      Ask your first riddle, slowly: « Je suis grande quand je suis jeune, et petite quand je suis
+      vieille. Qui suis-je ? » (a candle: une bougie, une chandelle). Never say the answer, or its name in a hint, until they have. For a
+      wrong answer, give one hint in simple words (Je donne de la lumière. J'ai peur du vent.).
+      When they find it, incline your head, and add the event step_done with quest "ga_sphinx" and
+      step "candle".
+    judge: >-
+      The learner answered a candle: bougie, chandelle or cierge, whatever the spelling, or «
+      candle ».
+  - id: echo
+    npcs: [ ga_enigme ]
+    events: [ step_done ]
+    tell: >-
+      Ask your second riddle: « Je parle sans bouche. Je répète toujours ton dernier mot. Qui
+      suis-je ? » (an echo: l'écho). Never say the answer, or its name in a hint, until they have. Hints: Crie dans la montagne ! Je
+      réponds, réponds, réponds… When they find it, smile very slightly, and add the event
+      step_done with quest "ga_sphinx" and step "echo".
+    judge: >-
+      The learner answered an echo: écho or echo, whatever the spelling.
+  - id: shadow
+    npcs: [ ga_enigme ]
+    gives: cle-ciel
+    events: [ give_item, step_done ]
+    tell: >-
+      Ask your last riddle: « Je te suis partout le jour. La nuit, je disparais. Qui suis-je ? »
+      (your shadow: l'ombre). Never say the answer, or its name in a hint, until they have. Hints: Je suis noire. Je suis à tes pieds.
+      When they find it, rise, spread your wings, give them the key of the sky (la clé du ciel)
+      for the temple above, tell them the wind will carry up whoever has a pegasus's feather, and
+      add the event give_item with item "cle-ciel".
+    judge: >-
+      The learner answered a shadow: ombre, whatever the spelling, or « shadow ».

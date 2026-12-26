@@ -45,6 +45,30 @@ class PaliDreamTest < ApplicationSystemTestCase
     assert_equal "village", pali_player("Alice").reload.map.slug
   end
 
+  test "a sign reads in French, and its words can be looked up, by keyboard or on a phone" do
+    dream
+    stand("Alice", 13, 9, NORTH, map: "route")
+    assert_selector "[data-testid=action-prompt]", text: "Read the sign"
+    press :space
+    assert_selector "dialog[data-testid=sign][open] .mt-sign__text[lang=fr-FR]", text: "Nord"
+    assert_equal "Close", evaluate_script("document.activeElement.textContent")
+    assert_accessible within: "dialog[data-testid=sign]"
+    press "Shift+Tab" # back from Close to the last word
+    press :enter
+    within("[data-testid=gloss]") { assert_selector "dd", text: "a village (lapin perdu: lost rabbit)" }
+    assert_accessible within: "[data-testid=gloss]"
+    press :escape
+    assert_no_selector "[data-testid=gloss]"
+    assert_equal "Lapin-Perdu", evaluate_script("document.activeElement.textContent")
+    page.current_window.resize_to(320, 640)
+    find("dialog[data-testid=sign] button.pl-word", text: "forêt").click
+    within("[data-testid=gloss]") { assert_selector "dd", text: "forest" }
+    assert_operator evaluate_script("document.querySelector('[data-testid=gloss]').getBoundingClientRect().right"), :<=, 320
+    press :escape
+    press :escape
+    assert_no_selector "dialog[data-testid=sign][open]"
+  end
+
   test "Noisette is found: the card and the key, and the gate opens" do
     pompon = npc_reply([ [ "Merci", "thank you" ] ], [ { type: "give_item", item: "cle-barriere" } ])
     with_chatty_open_router(scripted("Pompon" => [ pompon ])) do
@@ -66,7 +90,7 @@ class PaliDreamTest < ApplicationSystemTestCase
       stand("Alice", 20, 9, EAST, map: "lapin-perdu")
       assert_selector "button[data-portal=lapin-perdu-place]", text: "→"
       find("button[data-portal=lapin-perdu-place]").click
-      assert_selector ".pl-hud__map", text: "Lapin-Perdu, the square", wait: PALI_LOAD
+      assert_selector ".pl-hud__map", text: "Lapin-Perdu, la place", wait: PALI_LOAD
       assert_accessible
     end
   end

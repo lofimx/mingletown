@@ -117,4 +117,48 @@ class Pali::QuestsTest < ActiveSupport::TestCase
                    picture: "items/goat.png", follows: true, verb: "lead" },
                  wire[:given].sole)
   end
+
+  def yes = ScriptedLlm.new(*Array.new(4) { verdict(true) })
+
+  def bought(npc, quest, step, llm: yes) = quests(llm:).apply(answer(npc, [ "step_done", { quest:, step: } ], language: "fr"))
+
+  test "a passport costs twenty coins: not a coin less, and not twice while you carry it" do
+    @player.update!(coins: 19)
+    assert_match "It costs twenty gold coins", quests.scene(persona("ga_garde"))
+    assert_match "The learner has 19 gold coins", quests.scene(persona("ga_garde"))
+    assert_empty bought("ga_garde", "ga_passeport", "buy")
+
+    @player.update!(coins: 21)
+    outcome = bought("ga_garde", "ga_passeport", "buy").sole
+    assert_equal [ true, -20, [ "passeport" ] ], [ outcome.done, outcome.coins, outcome.given ]
+    assert_equal 1, @player.reload.coins
+    @player.update!(coins: 40)
+    assert_match "may go in and out", quests.scene(persona("ga_garde"))
+    assert_empty bought("ga_garde", "ga_passeport", "buy")
+  end
+
+  test "the fox gets a passport only from someone who clearly says yes; the guards sell another, without a fanfare" do
+    assert_nil quests.scene(persona("ga_renard"))&.match(/passport for your collection|you'd love to have it/)
+    @player.update!(coins: 45)
+    bought("ga_garde", "ga_passeport", "buy")
+    assert_match "you'd love to have it", quests.scene(persona("ga_renard"))
+    assert_empty bought("ga_renard", "ga_renard", "charm", llm: ScriptedLlm.new(verdict(false)))
+    assert @player.reload.carries?("passeport")
+
+    assert_equal [ [ "passeport" ], false ], bought("ga_renard", "ga_renard", "charm").sole.then { [ it.taken, it.done ] }
+    assert_not @player.reload.carries?("passeport")
+    again = bought("ga_gardemanger", "ga_passeport", "buy").sole
+    assert_equal [ [ "passeport" ], false ], [ again.given, again.done ]
+  end
+
+  test "a crêpe costs a coin and fills your hearts, as often as you like" do
+    @player.update!(coins: 2)
+    2.times do |i|
+      @player.update_columns(hearts: 1, last_hit_at: Time.current)
+      outcome = bought("ga_suzette", "ga_crepe", "eat").sole
+      assert_equal [ true, i.zero? ], [ outcome.fed, outcome.done ]
+      assert_equal Framework::Health::MAX, @player.reload.hearts
+    end
+    assert_empty bought("ga_suzette", "ga_crepe", "eat"), "no more coins"
+  end
 end

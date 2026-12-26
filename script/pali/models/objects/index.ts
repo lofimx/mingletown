@@ -4,6 +4,7 @@ import type { Model } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
 import * as france from "./france.ts";
 import * as gallia from "./gallia.ts";
+import * as capharnaum from "./capharnaum.ts";
 import * as japan from "./japan.ts";
 import * as jetavana from "./jetavana.ts";
 import * as quebec from "./quebec.ts";
@@ -69,6 +70,24 @@ export const GENERATED: Readonly<Record<string, () => Model>> = {
   "herbe-bleue": gallia.herb("herb-blue"), "herbe-rouge": gallia.herb("herb-red"), "herbe-argent": gallia.herb("herb-silver"), "tambour": gallia.drum,
   "plume": gallia.featherOf, "rubis": gallia.ruby, "etoile": gallia.sheriffStar, "baton": gallia.stick,
   "arc": gallia.bow, "epee": gallia.sword,
+  // Capharnaüm and the mountain
+  ...capharnaum.ground,
+  "bridge-rail": capharnaum.bridgeRail, kettle: capharnaum.kettle, "city-wall": capharnaum.cityWall, "capharnaum-gate": capharnaum.cityGate,
+  "house-rose": capharnaum.houseRose, "house-honey": capharnaum.houseHoney, "house-teal": capharnaum.houseTeal, "hotel-aubergine": capharnaum.hotel,
+  smithy: capharnaum.smithy, anvil: capharnaum.anvil, "bric-a-brac": capharnaum.bricABrac, "ver-livre": capharnaum.verLivre,
+  "tome-de-chevre": capharnaum.tomeDeChevre, gratin: capharnaum.gratin, terrace: capharnaum.terrace, "crepe-stand": capharnaum.crepeStand,
+  "stall-fruit": capharnaum.stallFruit, "stall-cloth": capharnaum.stallCloth, "stall-fish": capharnaum.stallFish, "stall-cheese": capharnaum.stallCheese,
+  crates: capharnaum.crates, "street-lamp": capharnaum.streetLamp, laundry: capharnaum.laundry, stairs: capharnaum.stairs,
+  stage: capharnaum.stage, "story-book": capharnaum.storyBook, easel: capharnaum.easel, gallery: capharnaum.gallery,
+  "big-top": capharnaum.bigTop, cannon: capharnaum.cannon, "circus-ball": capharnaum.circusBall,
+  cathedral: capharnaum.cathedral, tombstone: capharnaum.tombstone, "tomb-cross": capharnaum.tombCross, railings: capharnaum.railings,
+  crag: capharnaum.crag, "snow-crag": capharnaum.snowCrag, "cave-wall": capharnaum.caveWall, stalagmite: capharnaum.stalagmite, crystal: capharnaum.crystal,
+  bones: capharnaum.bones, "cave-mouth": capharnaum.mouth, "iron-gate": capharnaum.ironGate, hoard: capharnaum.hoard, brazier: capharnaum.brazier,
+  column: capharnaum.column, "bell-sun": capharnaum.bellSun, "bell-moon": capharnaum.bellMoon, "bell-star": capharnaum.bellStar,
+  "stone-door": capharnaum.stoneDoor, "phoenix-temple": capharnaum.temple, cloud: capharnaum.cloud,
+  caillou: capharnaum.trollPebble, passeport: capharnaum.passport, charbon: capharnaum.coal, lanterne: capharnaum.lantern, toile: capharnaum.cobweb,
+  "plume-noire": capharnaum.blackFeather, colombe: capharnaum.dove, enigmes: capharnaum.riddleBook, clochette: capharnaum.goatBell, "nez-rouge": capharnaum.redNose,
+  "cle-ciel": capharnaum.skyKey, "plume-feu": capharnaum.firePlume, couronne: capharnaum.crown, "grande-epee": capharnaum.longSword,
   bed: gallia.bed, futon: gallia.futon, "sleeping-mat": gallia.sleepingMat,
 };
 

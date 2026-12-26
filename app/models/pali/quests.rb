@@ -13,13 +13,13 @@ module Pali
   class Quests
     # A finished step, for the learner's notes: items by key; by is the
     # persona who finished it (nil for an action).
-    # coins are what it paid; trophies what to show for a finished quest (Quest#trophies).
-    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by, :coins, :trophies) do
-      def initialize(coins: 0, trophies: [], **) = super
+    # coins are what it paid (less than none: what it cost); fed: hearts full again; trophies what to show for a finished quest (Quest#trophies).
+    Outcome = Data.define(:quest, :step, :done, :given, :taken, :by, :coins, :fed, :trophies) do
+      def initialize(coins: 0, fed: false, trophies: [], **) = super
 
       def as_wire
         items = ->(keys) { keys.map { Catalogue.item(it).as_wire } }
-        { quest:, step:, done:, given: items.(given), taken: items.(taken), by:, coins:, **(done ? { name: Quest.fetch(quest).name, trophies: items.(trophies) } : {}) }
+        { quest:, step:, done:, given: items.(given), taken: items.(taken), by:, coins:, fed:, **(done ? { name: Quest.fetch(quest).name, trophies: items.(trophies) } : {}) }
       end
     end
 
@@ -38,6 +38,7 @@ module Pali
       lines = Quest.all.select { it.era == persona.era && it.region == persona.region }.flat_map { part(it, persona) }
       carried = @player.bag(persona.era).map { Catalogue.item(it).carried_in(persona.era) }
       lines << "The learner is carrying: #{carried.join('; ')}." if carried.any?
+      lines << "The learner has #{@player.coins} gold coins (pièces d'or)." if persona.era.dream?
       lines.join("\n\n").presence
     end
 
@@ -48,26 +49,29 @@ module Pali
       answer.events.filter_map { |event| accept(event, persona, answer) }
     end
 
-    # An action in the world (+action+ "take", of +item+): the step it
-    # finishes, or nil if no quest wants it now.
-    def act(action, item:)
+    # An action in the world (+action+ "take", of +item+; or "read",
+    # "befriend"…): the step it finishes, or nil if no quest wants it now.
+    def act(action, item: nil)
       Quest.all.each do |quest|
         next if done?(quest)
 
-        step = quest.open_steps(at(quest)).find { it.action == action && it.gives == item } or next
+        step = quest.open_steps(at(quest)).find { it.action == action && (item.nil? || it.gives == item) } or next
         return finish(quest, step, by: nil)
       end
       nil
     end
 
-    def done?(quest) = @states[quest.id]&.done? || false
+    def done?(quest) = !quest.errand? && @states[quest.id]&.done? || false
+
+    # Whether +action+ is what one of the player's quests waits for now.
+    def awaits?(action) = Quest.all.any? { |quest| !done?(quest) && quest.open_steps(at(quest)).any? { it.action == action } }
 
     private
 
-    def at(quest) = @states[quest.id]&.step || 0
+    def at(quest) = quest.errand? ? 0 : @states[quest.id]&.step || 0
 
     def part(quest, persona)
-      return (quest.people.include?(persona.id) && quest.done_tell ? [ quest.done_tell ] : []) if done?(quest)
+      return (quest.people.include?(persona.id) && quest.done_tell ? [ quest.done_tell ] : []) if done?(quest) || served?(quest)
 
       open = quest.open_steps(at(quest))
       mine = open.select { told?(it, persona) }
@@ -80,11 +84,14 @@ module Pali
     end
 
     # Whether +persona+ is told to do +step+: it's theirs, and what it takes is here.
-    def told?(step, persona) = step.npcs.include?(persona.id) && step.tell.present? && @player.carries_all?(step.takes)
+    def told?(step, persona) = step.npcs.include?(persona.id) && step.tell.present? && @player.carries_all?(step.takes) && @player.coins >= step.cost
+
+    # Whether an errand's thing is still in the learner's bag: no need of another.
+    def served?(quest) = quest.errand? && quest.steps.any? { it.gives && @player.carries?(it.gives) }
 
     def accept(event, persona, answer)
       Quest.all.each do |quest|
-        next if done?(quest) || quest.era != persona.era || quest.region != persona.region
+        next if done?(quest) || served?(quest) || quest.era != persona.era || quest.region != persona.region
 
         step = quest.open_steps(at(quest)).find { it.finished_by?(event, persona.id, quest.id) } or next
         return nil unless facts?(step, answer)
@@ -96,7 +103,7 @@ module Pali
     end
 
     def facts?(step, answer)
-      return false unless @player.carries_all?(step.takes)
+      return false unless @player.carries_all?(step.takes) && @player.coins >= step.cost
 
       step.judge.nil? || judged?(step, answer)
     end
@@ -119,13 +126,18 @@ module Pali
 
     def finish(quest, step, by:)
       QuestState.transaction do
+        next unless @player.pay(step.cost)
+
         state = @states[quest.id] ||= QuestState.create_or_find_by!(player: @player, quest: quest.id)
+        again = state.done?
         taken = step.takes.select { @player.hand_over(it) }
         given = step.gives && @player.keep(step.gives) ? [ step.gives ] : []
         Player.update_counters(@player.id, coins: step.coins) if step.coins.positive?
+        @player.rest! if step.feeds
         next_step = quest.index(step) + 1
-        state.update!(step: next_step, done_at: (Time.current if next_step == quest.size))
-        Outcome.new(quest: quest.id, step: step.id, done: state.done?, given:, taken:, by:, coins: step.coins, trophies: state.done? ? quest.trophies : [])
+        state.update!(step: next_step, done_at: state.done_at || (Time.current if next_step == quest.size))
+        done = state.done? && !again && quest.name.present?
+        Outcome.new(quest: quest.id, step: step.id, done:, given:, taken:, by:, coins: step.coins - step.cost, fed: step.feeds, trophies: done ? quest.trophies : [])
       end
     end
   end

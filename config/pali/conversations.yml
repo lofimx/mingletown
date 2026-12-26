@@ -11,6 +11,20 @@ shared:
     ja: anthropic/claude-haiku-5.5
   summary_model: anthropic/claude-haiku-5.5
   judge_model: anthropic/claude-haiku-5.5 # decides quest steps the server can't check (Pali::Quests)
+  drawing_model: deepseek/deepseek-v4.1-flash-1214 # looks at drawings (Pali::Drawing::Check)
+  reading_model: xiaomi/mimo-v2.6-flash # hears passages read aloud (Pali::Recital)
+  # What an admin may switch each of these to (Pali::ModelUse), without a deploy.
+  offered:
+    talk:
+      anthropic/claude-haiku-5.5: Claude Haiku 5.5
+      deepseek/deepseek-v4.1-flash-1214: DeepSeek v4.1 Flash (open weights)
+    drawing:
+      deepseek/deepseek-v4.1-flash-1214: DeepSeek v4.1 Flash (open weights)
+      anthropic/claude-haiku-5.5: Claude Haiku 5.5
+    reading:
+      xiaomi/mimo-v2.6-flash: MiMo v2.6 Flash (open weights)
+      google/gemini-3.5-flash-lite: Gemini 3.5 Flash Lite
+      google/gemini-3.8-flash: Gemini 3.8 Flash
   # Sent with every NPC call (OpenRouter drops what a provider doesn't take).
   npc_options:
     max_tokens: 4000   # word-by-word annotation is long
@@ -21,6 +35,14 @@ shared:
   judge_options:
     max_tokens: 300
     reasoning: { effort: low }
+  drawing_options:
+    max_tokens: 800
+    reasoning: { effort: low }
+  drawing_timeout: 30
+  reading_options:
+    max_tokens: 1200
+    reasoning: { effort: low }
+  reading_timeout: 40
   # Seconds allowed for each model call of a reply, the whole call: past it
   # the NPC is puzzled at once, without trying again (the learner has waited
   # long enough). Haiku's replies took a median 5 s and at most 11 s with a

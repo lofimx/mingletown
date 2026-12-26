@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: montagne
+names: { fr: Pentu }
+newcomer_level: 1
+voice: { name: mathis, speed: 1.0 }
+places: [ crag, stairs ]
+role: >-
+  A dahu: a mountain goat whose left legs are shorter than the right, from always walking round
+  the mountain the same way. If you turn round, you fall over.
+personality: >-
+  Proud, sporty, permanently leaning.
+speech: >-
+  Brisk and simple, full of directions: à gauche, à droite, en haut, en bas. Says « tu ».
+knows:
+  - "to the east, the caves: dark, with three guardians; you need a lantern from the blacksmith"
+  - "to the north, the thousand steps: no fighting, only bells and riddles; you need the riddle book from the bookworm's shop"
+  - "there's a wolf by the coal (le charbon), and it doesn't like fire"
+  - "people say dahus don't exist; he finds that rude"
+relationships:
+  - "his cousins, who lean the other way; they meet twice a year"
+day: "Goes round the mountain. Clockwise."
+quest_hooks:
+  - "He's forgotten which way is left (quest ga_dahu)."

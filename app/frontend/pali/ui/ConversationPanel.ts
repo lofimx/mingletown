@@ -1,11 +1,11 @@
 import type { MapUsable } from "../../framework/grid/Usables";
 import { chooseLanguage, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
-import { lemmaReading, romaji } from "../core/Japanese";
 import { LANGUAGE_NAMES, type LanguageCode } from "../core/Languages";
 import type { EraKey, RegionKey } from "../core/MapData";
 import { langOf, langOfTyped, plainName, spaced, written, writtenName, isWord, type Word, type Writing, type Written } from "../core/Writing";
 import { hearingTrouble, parseVoice, VOICE_KEY, voiceOn, type NpcVoice, type Said } from "../speech/core/Speaking";
 import { drawWritten, runNodes } from "./drawWritten";
+import { WordGloss } from "./WordGloss";
 
 /** What speaks NPC lines aloud (speech/WorldVoice). */
 export interface PanelVoice {
@@ -74,8 +74,7 @@ const WAIT_MS = 400;
  * role=log of finished lines; a reply streams in word by word below it (not
  * live: the finished line is read once), with "… is speaking" in the
  * dialog's own status region (the page's announcer is inert behind a modal).
- * Every NPC word is a button opening its gloss (word, a Japanese word's
- * reading and rōmaji, dictionary form, meaning, grammar) in a popover. Escape closes the gloss, then the dialog,
+ * Every NPC word is a button opening its gloss (WordGloss). Escape closes the gloss, then the dialog,
  * and focus goes back to the world.
  *
  * Voice (phase 7), never required: NPC replies are spoken as they finish
@@ -98,12 +97,9 @@ export class ConversationPanel {
   private readonly form: HTMLFormElement;
   private readonly input: HTMLInputElement;
   private readonly inputLabel: HTMLLabelElement;
-  private readonly gloss: HTMLDivElement;
+  private readonly gloss: WordGloss;
   private readonly voiceSwitch: HTMLButtonElement;
   private readonly mic: HTMLButtonElement;
-  private glossFor: HTMLButtonElement | null = null;
-  /** What each word button says, for its gloss. */
-  private readonly words = new WeakMap<HTMLButtonElement, { token: Token; code: LanguageCode }>();
   private readonly review: HTMLInputElement;
   private speaking: boolean;
   private hearing = false;
@@ -176,8 +172,6 @@ export class ConversationPanel {
     this.log = el("div", "pl-talk__log");
     this.log.setAttribute("role", "log");
     this.log.addEventListener("click", (e) => {
-      const word = (e.target as Element).closest<HTMLButtonElement>("button.pl-word");
-      if (word) this.showGloss(word);
       const again = (e.target as Element).closest<HTMLButtonElement>("button.pl-talk__replay");
       if (again) this.replay(again);
     });
@@ -221,22 +215,10 @@ export class ConversationPanel {
       this.send();
     });
 
-    this.gloss = el("div", "pl-gloss");
-    this.gloss.popover = "auto";
-    this.gloss.id = "pl-gloss";
-    this.gloss.setAttribute("role", "dialog");
-    this.gloss.setAttribute("aria-labelledby", "pl-gloss-word");
-    this.gloss.tabIndex = -1;
-    this.gloss.dataset.testid = "gloss";
-    this.gloss.addEventListener("toggle", (e) => {
-      if ((e as ToggleEvent).newState === "open") return;
-      this.glossFor?.setAttribute("aria-expanded", "false");
-      if (this.gloss.contains(document.activeElement) || document.activeElement === this.gloss) this.glossFor?.focus();
-      this.glossFor = null;
-    });
+    this.gloss = new WordGloss("pl-gloss", () => this.writing, (language, lemma) => this.perform("glossed", { language, lemma }));
 
     // The AI notice is in Account settings (the Pali section).
-    this.dialog.append(header, this.languages, this.log, this.typing, this.status, this.form, this.gloss);
+    this.dialog.append(header, this.languages, this.log, this.typing, this.status, this.form, this.gloss.element);
     host.append(this.dialog);
   }
 
@@ -548,19 +530,8 @@ export class ConversationPanel {
     const spaces = spaced(tokens.map((t) => t.text), code, this.writing);
     tokens.forEach((token, i) => {
       if (spaces[i]) into.append(" ");
-      const nodes = runNodes(written(token, code, this.writing).runs);
-      if (!isWord(token.text) || !token.gloss) {
-        into.append(...nodes);
-        return;
-      }
-      const word = el("button", "pl-word");
-      word.type = "button";
-      word.append(...nodes);
-      word.setAttribute("aria-haspopup", "dialog");
-      word.setAttribute("aria-expanded", "false");
-      word.setAttribute("aria-controls", "pl-gloss");
-      this.words.set(word, { token, code });
-      into.append(word);
+      if (isWord(token.text) && token.gloss) into.append(this.gloss.button(token, code));
+      else into.append(...runNodes(written(token, code, this.writing).runs));
     });
   }
 
@@ -582,50 +553,6 @@ export class ConversationPanel {
     this.typing.append(who, " ", said, el("span", "pl-talk__cursor"));
   }
 
-  private showGloss(word: HTMLButtonElement): void {
-    if (this.glossFor === word && this.gloss.matches(":popover-open")) return this.gloss.hidePopover();
-    const said = this.words.get(word);
-    if (!said) return;
-    const { token, code } = said;
-    const heading = el("p", "pl-gloss__word");
-    heading.id = "pl-gloss-word";
-    drawWritten(heading, written(token, code, this.writing));
-    const list = el("dl", "pl-gloss__facts");
-    const fact = (term: string, value: string | Written | null) => {
-      if (!value) return;
-      const dt = el("dt");
-      dt.textContent = term;
-      const dd = el("dd");
-      if (typeof value === "string") dd.textContent = value;
-      else drawWritten(dd, value);
-      list.append(dt, dd);
-    };
-    if (token.reading) {
-      fact("Reading", { runs: [{ text: token.reading, ruby: null }], text: token.reading, lang: "ja" });
-      if (this.writing.ja !== "latn") fact("Rōmaji", { runs: [{ text: romaji(token.reading, token.grammar), ruby: null }], text: "", lang: "ja-Latn" });
-    }
-    if (token.lemma) {
-      const reading = code === "ja" ? lemmaReading(token.lemma, token.text, token.reading) : null;
-      fact("Dictionary form", written({ text: token.lemma, reading, lemma: token.lemma }, code, this.writing));
-    }
-    fact("Meaning", token.gloss);
-    fact("Grammar", token.grammar);
-    this.gloss.replaceChildren(heading, list);
-
-    if (this.glossFor !== word && token.lemma) this.perform("glossed", { language: code, lemma: token.lemma }); // the learner model
-    this.glossFor?.setAttribute("aria-expanded", "false");
-    this.glossFor = word;
-    word.setAttribute("aria-expanded", "true");
-    if (!this.gloss.matches(":popover-open")) this.gloss.showPopover();
-    const at = word.getBoundingClientRect();
-    const box = this.gloss.getBoundingClientRect();
-    const left = Math.max(8, Math.min(window.innerWidth - box.width - 8, at.left + at.width / 2 - box.width / 2));
-    const above = at.top - box.height - 8;
-    this.gloss.style.left = `${left}px`;
-    this.gloss.style.top = `${above >= 8 ? above : at.bottom + 8}px`;
-    this.gloss.focus();
-  }
-
   /** What the status region says ("" clears it). */
   private say(text: string): void {
     this.status.textContent = text;
@@ -645,7 +572,7 @@ export class ConversationPanel {
   }
 
   private closed(): void {
-    if (this.gloss.matches(":popover-open")) this.gloss.hidePopover();
+    this.gloss.close();
     this.voice?.stop();
     if (this.ears?.listening) this.ears.cancel();
     this.renderMic(false);

@@ -1,0 +1,20 @@
+# The dance (the bazaar): calling the steps, in the imperative.
+era: dream
+region: gallia
+name: "Jump, turn, stop!"
+starts: [ ga_gigue ]
+done: >-
+  The learner called the steps, and Gigue danced them all. She has nearly sat down.
+steps:
+  - id: call
+    npcs: [ ga_gigue ]
+    coins: 2
+    events: [ step_done ]
+    tell: >-
+      You need someone to call the steps for you! Teach them: saute (jump), tourne (turn), tape
+      des mains (clap). Ask the learner to give you orders. Dance each one they call. After two
+      different steps, bow, give them two gold coins, and add the event step_done with quest
+      "ga_gigue" and step "call".
+    judge: >-
+      The learner called at least two steps or movements in French, over the conversation (saute,
+      tourne, danse, tape, stop, or similar), whatever the spelling.

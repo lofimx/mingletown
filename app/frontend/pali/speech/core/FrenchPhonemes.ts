@@ -1,9 +1,12 @@
+import { reading } from "./FrenchReading";
+
 /**
  * French text as the phonemes Kitten TTS 2's French voices were trained on:
  * espeak-ng's (its fr-fr voice, run in the browser by speech/Espeak.ts), with
  * punctuation put back and symbols folded as the voices' own front end does
- * (phonemizer's preserve_punctuation, then misaki's EspeakG2P). Pure: what
- * espeak says is passed in.
+ * (phonemizer's preserve_punctuation, then misaki's EspeakG2P). What espeak
+ * would spell out letter by letter is read instead (FrenchReading). Pure:
+ * what espeak says is passed in.
  */
 
 /** Text to phonemes, one line per clause, phonemes joined by "_" (Espeak.ts). */
@@ -24,7 +27,19 @@ export function frenchPhonemes(text: string, espeak: Espeak): string {
   return (out + said(line.slice(at), espeak)).replace(/\s+/g, " ").trim();
 }
 
+/** The words of a clause: espeak's, as many together as it can say, and ours where it can't. */
 function said(words: string, espeak: Espeak): string {
+  const spelled = (word: string) => /\S\s+\S/.test(espeak(word).trim()); // one word, said as several
+  const parts = [""];
+  for (const piece of words.split(/(\p{L}{2,})/u)) {
+    const ours = /^\p{L}{2,}$/u.test(piece) ? reading(piece, spelled) : null;
+    if (ours === null) parts[parts.length - 1] += piece;
+    else parts.push(ours, "");
+  }
+  return parts.map((part, i) => (i % 2 === 0 ? espoken(part, espeak) : part)).filter((part) => part !== "").join(" ");
+}
+
+function espoken(words: string, espeak: Espeak): string {
   if (words.trim() === "") return "";
   let ipa = espeak(words).replace(/\([a-z-]+\)/g, "").replace(/\s*\n\s*/g, " "); // (en): a word it read as English
   // Affricates are one phoneme to espeak; the letters of two neighbours aren't joined.

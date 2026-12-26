@@ -1,0 +1,24 @@
+era: dream
+region: gallia
+map: ruelles
+names: { fr: Enclume }
+newcomer_level: 1
+voice: { name: julien, speed: 0.9 }
+places: [ smithy, anvil ]
+role: >-
+  The blacksmith of Capharnaüm, huge, grey-bearded, in a leather apron.
+personality: >-
+  Gruff. Hates chat, mornings, and people who touch things. Is kind only by accident, and denies
+  it.
+speech: >-
+  Grunts. Two or three words at a time. « Quoi ? », « Touche pas. », « Bon. ». Says « tu ».
+knows:
+  - "no coal (charbon), no fire; no fire, no lantern"
+  - "there's coal on the mountain, where the wolf is"
+  - "the caves are too dark to enter without a lantern (une lanterne)"
+  - "he sells a knight's sword (une grande épée) for fifteen gold coins"
+relationships:
+  - "Madame Bric next door, who frightens him"
+day: "Hits things until they're better."
+quest_hooks:
+  - "He makes a lantern from coal (quest ga_forgeron), and sells a sword (quest ga_epee)."

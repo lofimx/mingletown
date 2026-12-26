@@ -1,0 +1,26 @@
+# A passport for the city (the gate): sold again whenever it has been given away.
+era: dream
+region: gallia
+errand: true
+name: "Papers, please"
+starts: [ ga_garde, ga_gardemanger ]
+done: >-
+  The learner has a passport for Capharnaüm, and may go in and out as they please.
+steps:
+  - id: buy
+    npcs: [ ga_garde, ga_gardemanger ]
+    gives: passeport
+    cost: 20
+    events: [ give_item, step_done ]
+    tell: >-
+      The learner has enough gold for a passport: twenty coins (vingt pièces d'or). Offer it. Ask
+      for their name (Votre nom ? : any name, not a real one, will do). When they ask for the
+      passport, agree or give a name, take the coins, stamp it (TAMPON !), and add the event
+      give_item with item "passeport".
+    judge: >-
+      The learner asked for a passport, agreed to buy it, or gave a name, in any words (oui is
+      enough).
+    meanwhile: >-
+      No passport (passeport), no city. It costs twenty gold coins (vingt pièces d'or), and the
+      learner hasn't got that many yet. Say how many they have. People in the villages pay for
+      help, and the monsters off the forest path drop coins.

@@ -1,0 +1,21 @@
+# A crêpe (the bazaar): one coin, and full hearts, as often as you like.
+era: dream
+region: gallia
+errand: true
+name: "Hop, a crêpe!"
+starts: [ ga_suzette ]
+steps:
+  - id: eat
+    npcs: [ ga_suzette ]
+    cost: 1
+    feeds: true
+    events: [ step_done ]
+    tell: >-
+      Offer a crêpe for one coin: au sucre, au citron ou au chocolat ? When the learner chooses or
+      says yes, toss it, hand it over (Bon appétit !), and add the event step_done with quest
+      "ga_crepe" and step "eat".
+    judge: >-
+      The learner asked for a crêpe, chose one, or said yes to one, in any words.
+    meanwhile: >-
+      The learner has no coins left. Crêpes cost one gold coin (une pièce d'or). Be sorry about
+      it.

@@ -925,10 +925,12 @@
    "name": "snow",
    "ground": true,
    "eras": [
-    "modern"
+    "modern",
+    "dream"
    ],
    "regions": [
-    "quebec"
+    "quebec",
+    "gallia"
    ],
    "words": {
     "pi": "hima",
@@ -2999,6 +3001,1026 @@
     "ja": "宿",
     "ja-Hira": "やど"
    }
+  },
+  "ground/cobble": {
+   "name": "cobbles",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "pavés"
+   }
+  },
+  "ground/plaza": {
+   "name": "flagstones",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "dalles"
+   }
+  },
+  "ground/boards": {
+   "name": "planks",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "planches"
+   }
+  },
+  "ground/sawdust": {
+   "name": "sawdust",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "sciure"
+   }
+  },
+  "ground/crag": {
+   "name": "mountain path",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "sentier"
+   }
+  },
+  "ground/cave": {
+   "name": "cave floor",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "sol de la grotte"
+   }
+  },
+  "ground/lava": {
+   "name": "hot rock",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "roche chaude"
+   }
+  },
+  "ground/marble": {
+   "name": "marble",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "marbre"
+   }
+  },
+  "kettle": {
+   "name": "kettle",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "bouilloire"
+   }
+  },
+  "city-wall": {
+   "name": "city wall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "muraille"
+   }
+  },
+  "house-rose": {
+   "name": "pink house",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "maison rose"
+   }
+  },
+  "house-honey": {
+   "name": "yellow house",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "maison jaune"
+   }
+  },
+  "house-teal": {
+   "name": "green house",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "maison verte"
+   }
+  },
+  "hotel-aubergine": {
+   "name": "aubergine hotel",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "hôtel"
+   }
+  },
+  "smithy": {
+   "name": "smithy",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "forge"
+   }
+  },
+  "anvil": {
+   "name": "anvil",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "enclume"
+   }
+  },
+  "bric-a-brac": {
+   "name": "magic shop",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "magasin de magie"
+   }
+  },
+  "ver-livre": {
+   "name": "bookshop of three books",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "librairie"
+   }
+  },
+  "tome-de-chevre": {
+   "name": "goat's cheese bookshop",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "librairie"
+   }
+  },
+  "gratin": {
+   "name": "restaurant",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "restaurant"
+   }
+  },
+  "terrace": {
+   "name": "café table",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "table"
+   }
+  },
+  "crepe-stand": {
+   "name": "crêpe stand",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "crêperie"
+   }
+  },
+  "stall-fruit": {
+   "name": "fruit stall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "étal de fruits"
+   }
+  },
+  "stall-cloth": {
+   "name": "cloth stall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "étal de tissus"
+   }
+  },
+  "stall-fish": {
+   "name": "fish stall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "étal de poissons"
+   }
+  },
+  "stall-cheese": {
+   "name": "cheese stall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "étal de fromages"
+   }
+  },
+  "crates": {
+   "name": "crates",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "caisses"
+   }
+  },
+  "street-lamp": {
+   "name": "street lamp",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "réverbère"
+   }
+  },
+  "big-top": {
+   "name": "big top",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "chapiteau"
+   }
+  },
+  "cannon": {
+   "name": "circus cannon",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "canon"
+   }
+  },
+  "circus-ball": {
+   "name": "circus ball",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "ballon"
+   }
+  },
+  "cathedral": {
+   "name": "cathedral",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "cathédrale"
+   }
+  },
+  "tombstone": {
+   "name": "gravestone",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "tombe"
+   }
+  },
+  "tomb-cross": {
+   "name": "old gravestone",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "tombe"
+   }
+  },
+  "railings": {
+   "name": "railings",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "grille"
+   }
+  },
+  "crag": {
+   "name": "rock",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "rocher"
+   }
+  },
+  "snow-crag": {
+   "name": "snowy rock",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "rocher enneigé"
+   }
+  },
+  "cave-wall": {
+   "name": "cave wall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "paroi"
+   }
+  },
+  "stalagmite": {
+   "name": "stalagmite",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "stalagmite"
+   }
+  },
+  "crystal": {
+   "name": "crystal",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "cristal"
+   }
+  },
+  "bones": {
+   "name": "old bones",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "os"
+   }
+  },
+  "cave-mouth": {
+   "name": "cave mouth",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "entrée de la grotte"
+   }
+  },
+  "iron-gate": {
+   "name": "iron gate",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "grille en fer"
+   }
+  },
+  "hoard": {
+   "name": "dragon's hoard",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "trésor"
+   }
+  },
+  "brazier": {
+   "name": "brazier",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "brasero"
+   }
+  },
+  "column": {
+   "name": "column",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "colonne"
+   }
+  },
+  "stone-door": {
+   "name": "stone door",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "porte en pierre"
+   }
+  },
+  "phoenix-temple": {
+   "name": "temple of the phoenix",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "temple"
+   }
+  },
+  "cloud": {
+   "name": "cloud",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "nuage"
+   }
+  },
+  "bridge-rail": {
+   "name": "bridge railing",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "parapet"
+   }
+  },
+  "capharnaum-gate": {
+   "name": "city gate",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "porte de la ville"
+   }
+  },
+  "laundry": {
+   "name": "washing line",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "linge"
+   }
+  },
+  "stairs": {
+   "name": "steps",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "escalier"
+   }
+  },
+  "bell-sun": {
+   "name": "sun bell",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "cloche du soleil"
+   }
+  },
+  "bell-moon": {
+   "name": "moon bell",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "cloche de la lune"
+   }
+  },
+  "bell-star": {
+   "name": "star bell",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "cloche de l'étoile"
+   }
+  },
+  "stage": {
+   "name": "reading stage",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "estrade"
+   },
+   "use": "recital",
+   "verb": "read aloud on"
+  },
+  "story-book": {
+   "name": "story book",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "livre"
+   },
+   "use": "story",
+   "verb": "read"
+  },
+  "easel": {
+   "name": "easel",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "chevalet"
+   },
+   "use": "draw",
+   "verb": "draw at"
+  },
+  "gallery": {
+   "name": "wall of drawings",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "dessins"
+   },
+   "use": "gallery",
+   "verb": "look at"
+  },
+  "animals/badaud": {
+   "name": "passer-by",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "words": {
+    "fr": "badaud"
+   }
+  },
+  "caillou": {
+   "name": "troll's pebble",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "caillou"
+   }
+  },
+  "passeport": {
+   "name": "passport",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "passeport"
+   }
+  },
+  "charbon": {
+   "name": "lump of coal",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "charbon"
+   },
+   "use": "take"
+  },
+  "lanterne": {
+   "name": "lantern",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lanterne"
+   }
+  },
+  "toile": {
+   "name": "cobweb",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "toile d'araignée"
+   },
+   "use": "take"
+  },
+  "plume-noire": {
+   "name": "black feather",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "plume noire"
+   },
+   "use": "take"
+  },
+  "colombe": {
+   "name": "dove",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "colombe"
+   }
+  },
+  "enigmes": {
+   "name": "book of riddles",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "livre d'énigmes"
+   }
+  },
+  "clochette": {
+   "name": "goat's bell",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "clochette"
+   }
+  },
+  "nez-rouge": {
+   "name": "red nose",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "nez rouge"
+   },
+   "use": "take"
+  },
+  "cle-ciel": {
+   "name": "key of the sky",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "clé du ciel"
+   }
+  },
+  "plume-feu": {
+   "name": "phoenix feather",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "plume de phénix"
+   }
+  },
+  "couronne": {
+   "name": "crown of Gallia",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "couronne"
+   }
+  },
+  "grande-epee": {
+   "name": "knight's sword",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "grande épée"
+   }
+  },
+  "ground/river": {
+   "name": "river",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "rivière"
+   }
+  },
+  "animals/passante": {
+   "name": "passer-by",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "words": {
+    "fr": "passante"
+   }
   }
  },
  "items": {
@@ -3429,6 +4451,177 @@
    "verb": "take",
    "quest": true,
    "weapon": "sword"
+  },
+  "caillou": {
+   "name": "troll's pebble",
+   "model": "caillou",
+   "words": {
+    "fr": "caillou"
+   },
+   "carried": {
+    "dream": "a pebble with a face, from the troll at the bridge: it means they may always cross"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "passeport": {
+   "name": "passport",
+   "model": "passeport",
+   "words": {
+    "fr": "passeport"
+   },
+   "carried": {
+    "dream": "a purple passport for the city of Capharnaüm"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "charbon": {
+   "name": "lump of coal",
+   "model": "charbon",
+   "words": {
+    "fr": "charbon"
+   },
+   "carried": {
+    "dream": "a lump of black coal"
+   },
+   "verb": "take",
+   "quest": false,
+   "phrase": "some coal"
+  },
+  "lanterne": {
+   "name": "lantern",
+   "model": "lanterne",
+   "words": {
+    "fr": "lanterne"
+   },
+   "carried": {
+    "dream": "a lantern the blacksmith made"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "toile": {
+   "name": "cobweb",
+   "model": "toile",
+   "words": {
+    "fr": "toile d'araignée"
+   },
+   "carried": {
+    "dream": "a cobweb with its spider still in it"
+   },
+   "verb": "take",
+   "quest": false
+  },
+  "plume-noire": {
+   "name": "black feather",
+   "model": "plume-noire",
+   "words": {
+    "fr": "plume noire"
+   },
+   "carried": {
+    "dream": "a black feather from a crow"
+   },
+   "verb": "take",
+   "quest": false
+  },
+  "grande-paix": {
+   "name": "peace",
+   "model": "colombe",
+   "words": {
+    "fr": "faisons la paix, grand dragon"
+   },
+   "carried": {
+    "dream": "the magic sentence for making peace with a dragon"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "enigmes": {
+   "name": "book of riddles",
+   "model": "enigmes",
+   "words": {
+    "fr": "livre d'énigmes"
+   },
+   "carried": {
+    "dream": "a green book of riddles"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "clochette": {
+   "name": "goat's bell",
+   "model": "clochette",
+   "words": {
+    "fr": "clochette"
+   },
+   "carried": {
+    "dream": "a goat's bell on a blue ribbon, Blanquette's"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "nez-rouge": {
+   "name": "red nose",
+   "model": "nez-rouge",
+   "words": {
+    "fr": "nez rouge"
+   },
+   "carried": {
+    "dream": "a clown's red nose"
+   },
+   "verb": "take",
+   "quest": false
+  },
+  "cle-ciel": {
+   "name": "key of the sky",
+   "model": "cle-ciel",
+   "words": {
+    "fr": "clé du ciel"
+   },
+   "carried": {
+    "dream": "the sky-blue key of the phoenix's temple"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "plume-feu": {
+   "name": "phoenix feather",
+   "model": "plume-feu",
+   "words": {
+    "fr": "plume de phénix"
+   },
+   "carried": {
+    "dream": "a feather of the phoenix, still warm"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "couronne": {
+   "name": "crown of Gallia",
+   "model": "couronne",
+   "words": {
+    "fr": "couronne"
+   },
+   "carried": {
+    "dream": "the lost crown of Gallia, a present from the great dragon"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "grande-epee": {
+   "name": "knight's sword",
+   "model": "grande-epee",
+   "words": {
+    "fr": "grande épée"
+   },
+   "carried": {
+    "dream": "a knight's long sword from the blacksmith"
+   },
+   "verb": "take",
+   "quest": true,
+   "weapon": "long_sword"
   }
  },
  "characters": {

@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: cathedrale
+names: { fr: Quasi }
+newcomer_level: 1
+voice: { name: julien, speed: 0.95 }
+places: [ cathedral, street-lamp ]
+role: >-
+  The bell-ringer of Capharnaüm's cathedral. You're almost always almost right: hence the name.
+  You ring for the hour, but the clock has stopped.
+personality: >-
+  Shy, tender, strong, fond of the gargoyles, some of whom have gone off up the mountain.
+speech: >-
+  Speaks a bit loud, from all the bells. Adds « presque » (almost) to everything. Says « tu ».
+knows:
+  - "who runs out of hearts beyond the villages wakes up in the graveyard here, quite well"
+  - "the mountain is east, through the graveyard road: caves for fighters, stairs for thinkers"
+  - "never ask the bells' age"
+relationships:
+  - "the gargoyles, who come home for the holidays"
+day: "Rings the hour, whichever it is."
+quest_hooks:
+  - "He needs somebody to tell him the time (quest ga_quasi)."

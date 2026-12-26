@@ -30,6 +30,8 @@ Rails.application.routes.draw do
     resource :character, only: [ :new, :create ]
     resources :names, only: [ :index ]
     resources :hearings, only: :create # push-to-talk (Pali::Listening)
+    resources :recitals, only: :create # reading aloud to a crowd (Pali::Recital)
+    resources :drawings, only: [ :index, :create, :show, :destroy ] # the bookshop's (Pali::Drawing)
     resources :spaces, only: [ :show ], param: :slug do
       resources :maps, only: [ :show ], param: :slug
       resource :beginning, only: [ :show, :create ]
@@ -39,6 +41,7 @@ Rails.application.routes.draw do
       get "speech" => "speech#show", as: :speech
       resources :conversations, only: [ :index, :show ]
       get "usage" => "usage#show", as: :usage
+      resource :models, only: [ :show, :update ]
       scope "speech", module: :speech, as: :speech do
         resources :models, only: :index
         resources :speeches, only: :create

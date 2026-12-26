@@ -1,0 +1,21 @@
+# The toll (the bridge): one ruby, once, from the party at Chanterelle.
+era: dream
+region: gallia
+name: "Halt! Who goes there?"
+starts: [ ga_peage ]
+done: >-
+  The learner paid the toll with a ruby. They may cross for ever, and are expected for tea.
+steps:
+  - id: pay
+    npcs: [ ga_peage ]
+    takes: [ rubis ]
+    gives: caillou
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has a ruby! Ask for it (Le rubis, s'il te plaît !), admire how red it is, make
+      them a friend of the bridge for ever, give them your lucky pebble (mon petit caillou), which
+      means they may always cross, and add the event give_item with item "caillou".
+    meanwhile: >-
+      Nobody crosses without paying: one ruby (un rubis, rouge et brillant). Say « HALTE ! », then
+      say it simply. The mushroom people of Chanterelle-sous-Bois have one, if the learner helps
+      with their party.

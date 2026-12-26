@@ -23,5 +23,5 @@
     <% if @page > 1 %><%= link_to "Newer", pali_admin_conversations_path(page: @page - 1) %><% end %>
     <% if @more %><%= link_to "Older", pali_admin_conversations_path(page: @page + 1) %><% end %>
   </nav>
-  <p><%= link_to "Cloud usage", pali_admin_usage_path %> · <%= link_to "Speech lab", pali_admin_speech_path %> · <%= link_to "Admin", admin_path %></p>
+  <p><%= link_to "Models", pali_admin_models_path %> · <%= link_to "Cloud usage", pali_admin_usage_path %> · <%= link_to "Speech lab", pali_admin_speech_path %> · <%= link_to "Admin", admin_path %></p>
 </section>

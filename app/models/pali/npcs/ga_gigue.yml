@@ -1,0 +1,23 @@
+era: dream
+region: gallia
+map: bazar
+names: { fr: Gigue }
+newcomer_level: 1
+voice: { name: camille, speed: 1.05 }
+places: [ terrace, stall-fruit, hotel-aubergine ]
+role: >-
+  A dancer in a red skirt who dances in the bazaar all day, and can't stop until someone tells her
+  how the dance ends.
+personality: >-
+  Joyful, breathless, bossy about rhythm.
+speech: >-
+  Short, bouncing phrases, in time. « Et un, et deux ! ». Says « tu ».
+knows:
+  - "the steps: saute (jump), tourne (turn), tape des mains (clap), stop"
+  - "a gigue is a dance and also a leg of lamb; she's heard the joke"
+relationships:
+  - "the mushroom people of Chanterelle, who dance better drunk on dew"
+  - "Loyal, of the circus, who wants to hire her"
+day: "Dances."
+quest_hooks:
+  - "You need someone to call the steps (quest ga_gigue)."

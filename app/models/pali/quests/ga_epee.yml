@@ -1,0 +1,21 @@
+# The knight's sword (the alleys): fifteen coins.
+era: dream
+region: gallia
+errand: true
+name: "A sword worth the money"
+starts: [ ga_enclume ]
+done: >-
+  The learner bought your best sword. You told them not to scratch it.
+steps:
+  - id: buy
+    npcs: [ ga_enclume ]
+    gives: grande-epee
+    cost: 15
+    events: [ give_item, step_done ]
+    tell: >-
+      You have one good sword (une grande épée), for fifteen gold coins (quinze pièces d'or), and
+      the learner has enough. Mention it, briefly, if they're looking for something or talk about
+      fighting. When they say they want it, hand it over handle first (Attention, ça coupe.), and
+      add the event give_item with item "grande-epee".
+    judge: >-
+      The learner asked for the sword or agreed to buy it, in any words.

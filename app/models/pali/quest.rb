@@ -2,14 +2,20 @@
 # (an event from Pali::Reply's closed list, which the server checks) or by
 # an action in the world. See goat.yml for the format. Pure: Pali::Quests
 # runs them. A step may take several items (takes: a list), all at once, and
-# give coins as well as an item.
+# give coins as well as an item, cost coins (never more than you have), and
+# feed you (your hearts are full again).
+#
+# An errand (errand: true) is a quest of one step that's always there to be
+# done again: buying something (not while you carry one), or eating. It's
+# celebrated the first time only, and never if it has no name.
 class Pali::Quest
   DIR = Rails.root.join("app/models/pali/quests")
 
-  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :coins, :judge, :optional) do
+  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :coins, :cost, :feeds, :judge, :optional) do
     def self.from(data)
       new(id: data.fetch("id"), npcs: Array(data["npcs"]).freeze, at: data["at"], tell: data["tell"], meanwhile: data["meanwhile"],
           events: Array(data["events"]).freeze, action: data["action"], takes: Array(data["takes"]).freeze, gives: data["gives"], coins: data.fetch("coins", 0),
+          cost: data.fetch("cost", 0), feeds: data["feeds"] == true,
           judge: data["judge"], optional: data["optional"] == true)
     end
 
@@ -39,11 +45,14 @@ class Pali::Quest
     @id = id
     @era = Pali::Era.fetch(data.fetch("era"))
     @region = Pali::Region.fetch(data.fetch("region", Pali::Region::DEFAULT))
-    @name = data.fetch("name")
+    @errand = data["errand"] == true
+    @name = @errand ? data["name"] : data.fetch("name")
     @starts = Array(data["starts"]).freeze
     @steps = data.fetch("steps").map { Step.from(it) }.freeze
     @done_tell = data["done"]
   end
+
+  def errand? = @errand
 
   # Everyone with a part in it: its starters and the NPCs of its steps.
   def people = (starts + steps.flat_map(&:npcs)).uniq

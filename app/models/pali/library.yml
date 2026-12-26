@@ -1,0 +1,82 @@
+# What's read in Capharnaüm's bookshops (Pali::Library), in simple French
+# (France's), with English to look at when stuck. All of it is in the public
+# domain: the passages are quoted, and the story is our own short retelling
+# of Alphonse Daudet's "La Chèvre de monsieur Seguin" (1866).
+passages:
+  - id: corbeau
+    title: Le Corbeau et le Renard
+    author: Jean de La Fontaine
+    level: 1
+    text: |-
+      Maître Corbeau, sur un arbre perché,
+      Tenait en son bec un fromage.
+      Maître Renard, par l'odeur alléché,
+      Lui tint à peu près ce langage :
+      « Hé ! bonjour, Monsieur du Corbeau.
+      Que vous êtes joli ! que vous me semblez beau ! »
+    english: >-
+      Master Crow, perched on a tree, held a cheese in his beak. Master Fox, drawn by the smell, spoke
+      to him more or less like this: "Hey! Good day, Sir Crow. How pretty you are! How handsome you look to me!"
+    tone: The fox is a flatterer. Make him sound very, very sweet.
+  - id: cigale
+    title: La Cigale et la Fourmi
+    author: Jean de La Fontaine
+    level: 2
+    text: |-
+      La Cigale, ayant chanté
+      Tout l'été,
+      Se trouva fort dépourvue
+      Quand la bise fut venue :
+      Pas un seul petit morceau
+      De mouche ou de vermisseau.
+    english: >-
+      The cicada, having sung all summer, found herself with nothing at all when the cold wind came: not
+      one single little bit of fly or worm.
+    tone: She was happy all summer. Now it's cold, and she's very hungry.
+  - id: aube
+    title: Demain, dès l'aube
+    author: Victor Hugo
+    level: 3
+    text: |-
+      Demain, dès l'aube, à l'heure où blanchit la campagne,
+      Je partirai. Vois-tu, je sais que tu m'attends.
+      J'irai par la forêt, j'irai par la montagne.
+      Je ne puis demeurer loin de toi plus longtemps.
+    english: >-
+      Tomorrow, at dawn, at the hour when the countryside turns white, I will leave. You see, I know that
+      you are waiting for me. I will go through the forest, I will go over the mountain. I cannot stay far
+      from you any longer.
+    tone: Quiet, slow and sad. He's going to see someone he misses very much.
+story:
+  id: seguin
+  title: La Chèvre de monsieur Seguin
+  author: d'après Alphonse Daudet
+  pages:
+    - french: Monsieur Seguin aime beaucoup ses chèvres. Mais elles partent toutes dans la montagne. Et là-haut, il y a le loup.
+      english: Monsieur Seguin loves his goats very much. But they all go off to the mountain. And up there, there is the wolf.
+    - french: Sa nouvelle chèvre s'appelle Blanquette. Elle est petite, blanche et très jolie. Monsieur Seguin l'attache à une longue corde, dans un pré plein de fleurs.
+      english: His new goat is called Blanquette. She is small, white and very pretty. Monsieur Seguin ties her to a long rope, in a meadow full of flowers.
+    - french: Blanquette regarde la montagne. « Comme on doit être bien, là-haut ! » Elle ne mange plus. Elle est triste.
+      english: Blanquette looks at the mountain. "How nice it must be, up there!" She stops eating. She is sad.
+    - french: "« Monsieur Seguin, je veux aller dans la montagne. — Mais, ma petite, le loup te mangera ! — Ça ne fait rien. Je veux être libre. »"
+      english: '"Monsieur Seguin, I want to go to the mountain." "But, little one, the wolf will eat you!" "I don''t mind. I want to be free."'
+    - french: Monsieur Seguin a peur pour elle. Il l'enferme dans une étable toute noire. Mais il oublie la fenêtre. Hop ! Blanquette est partie.
+      english: Monsieur Seguin is afraid for her. He shuts her in a dark stable. But he forgets the window. Hop! Blanquette is gone.
+    - french: Quelle belle journée ! Plus de corde. Elle court, elle saute, elle mange des fleurs. La montagne est à elle.
+      english: What a beautiful day! No more rope. She runs, she jumps, she eats flowers. The mountain is hers.
+    - french: Puis le soir tombe. En bas, monsieur Seguin l'appelle avec sa trompe. « Reviens ! Reviens ! » Blanquette pense à la corde. Elle reste.
+      english: Then evening falls. Down below, Monsieur Seguin calls her with his horn. "Come back! Come back!" Blanquette thinks of the rope. She stays.
+    - french: Derrière elle, une feuille bouge. Deux oreilles. Deux yeux qui brillent. C'est le loup. Il n'est pas pressé.
+      english: Behind her, a leaf moves. Two ears. Two shining eyes. It is the wolf. He is in no hurry.
+    - french: Blanquette sait qu'elle est trop petite. Mais elle baisse la tête, les cornes en avant. Elle se bat toute la nuit, sous les étoiles. « Pourvu que je tienne jusqu'à l'aube ! »
+      english: Blanquette knows that she is too small. But she lowers her head, horns forward. She fights all night, under the stars. "If only I can last until dawn!"
+    - french: Le matin arrive. Un coq chante. « Enfin ! » dit Blanquette, et elle se couche dans l'herbe. Alors le loup la mange.
+      english: Morning comes. A cock crows. "At last!" says Blanquette, and she lies down in the grass. Then the wolf eats her.
+  question: De quoi parle cette histoire, pour toi ?
+  question_english: What is this story about, for you?
+  # For the model that looks at what players draw or write (Pali::Drawing::Check).
+  about: >-
+    A little white goat, Blanquette, leaves her kind owner, his rope and his safe meadow for the
+    mountain, because she wants to be free. She has one marvellous day. At night she fights the wolf,
+    bravely, until dawn, and then he eats her. It is about freedom and what it costs, safety and
+    danger, courage, or growing up.

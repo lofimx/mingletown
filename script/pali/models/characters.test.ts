@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CREATURES } from "./creatures.ts";
 import { NPCS, PLAYERS, painter, playerCharacter } from "./characters.ts";
 
 const at = (swatch: string, bone: string | null, x = 0, y = 0.3, z = 0) => ({ swatch, bone, x, y, z });
@@ -63,7 +64,7 @@ describe("characters", () => {
 
   it("has a character for every human persona (creatures.test.ts has the rest)", async () => {
     const { readdirSync } = await import("node:fs");
-    const personas = readdirSync("app/models/pali/npcs").map((f) => f.replace(/\.yml$/, "")).filter((id) => !id.startsWith("ga_")).sort();
+    const personas = readdirSync("app/models/pali/npcs").map((f) => f.replace(/\.yml$/, "")).filter((id) => !(id in CREATURES)).sort();
     expect(Object.keys(NPCS).sort()).toEqual(personas);
   });
 });

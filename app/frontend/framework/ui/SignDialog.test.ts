@@ -44,6 +44,16 @@ describe("SignDialog", () => {
     expect(el().querySelector(".mt-sign__text")!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("a world may draw the text its own way; then opening starts at Close, not in the text", () => {
+    dialog.onText = (text, at) => text.replaceChildren(Object.assign(document.createElement("button"), { textContent: `${at.x},${at.z}` }));
+    dialog.receive(sign({ dynamic: false, can_write: false }));
+    expect(el().querySelector(".mt-sign__text button")!.textContent).toBe("2,3");
+    expect(el().querySelector<HTMLButtonElement>(".mt-sign__close")!.autofocus).toBe(true);
+    dialog.onText = () => {};
+    dialog.receive(sign({ dynamic: false, can_write: false }));
+    expect(el().querySelector<HTMLButtonElement>(".mt-sign__close")!.autofocus).toBe(false);
+  });
+
   it("never links off the site, whatever arrives", () => {
     for (const path of ["https://example.com", "//example.com", "/\\example.com", "javascript:alert(1)"]) {
       dialog.receive(sign({ dynamic: false, can_write: false, link: { label: "Go", path } }));

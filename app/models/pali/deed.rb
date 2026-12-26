@@ -1,10 +1,10 @@
 module Pali
   # What one player has done at one cell of a map: a spell cleared what was
   # in the way (cleared), they took what lay there (taken), or they fought
-  # the monster that lives there (wounded, then beaten). Kept per player, so
+  # the monster that lives there (wounded, then beaten; or befriended, for good). Kept per player, so
   # everyone finds the dream realm new.
   class Deed < ApplicationRecord
-    KINDS = %w[ cleared taken wounded beaten ].freeze
+    KINDS = %w[ cleared taken wounded beaten befriended ].freeze
 
     belongs_to :player
 

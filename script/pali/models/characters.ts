@@ -2,7 +2,7 @@
 // every swatch paints (its "role"), and each character's clothes as colours
 // for those roles, plus rigid extras hung from the rig (a robe's drape, a
 // turban, an alms bowl, an apron). Players have an outfit for each era.
-import { box, dome, lathe, move, turnZ, type Part } from "./geometry.ts";
+import { box, dome, lathe, move, prism, turnX, turnZ, type Part } from "./geometry.ts";
 import type { Colour } from "./palette.ts";
 import type { Painter, Vertex } from "./remap.ts";
 
@@ -127,6 +127,14 @@ function beret(colour: Colour): Part[] {
   return [move(turnZ(box(0.4, 0.08, 0.33, colour, 0.035), 0.1), 0.02, 0.24, 0), move(box(0.03, 0.03, 0.03, colour, 0.006), 0, 0.32, 0)];
 }
 
+/** A guard's helmet, with a brush on top. */
+function helmet(metal: Colour, brush: Colour): Part[] {
+  return [move(box(0.43, 0.09, 0.34, metal, 0.03), 0, 0.19, 0), move(dome(0.235, 0.2, metal, 10, 4), 0, 0.26, -0.01), move(box(0.04, 0.12, 0.02, metal, 0.004), 0, 0.12, 0.175), move(box(0.05, 0.12, 0.3, brush, 0.02), 0, 0.43, -0.02)];
+}
+
+/** A breastplate that has been polished too often. */
+const breastplate = (metal: Colour): Part[] => [move(box(0.32, 0.17, 0.29, metal, 0.03), 0, -0.005, -0.012), move(box(0.34, 0.05, 0.3, "leather", 0.01), 0, -0.05, -0.012)];
+
 /** A nightcap: a soft white band, and a long tip that flops over with its bobble. */
 function nightcap(colour: Colour): Part[] {
   return [move(box(0.44, 0.08, 0.35, "white", 0.03), 0, 0.2, 0), move(turnZ(box(0.4, 0.12, 0.31, colour, 0.045), -0.08), 0, 0.27, 0), move(turnZ(box(0.24, 0.16, 0.2, colour, 0.045), -0.9), 0.06, 0.4, 0), move(dome(0.055, 0.09, "white", 7, 3), 0.25, 0.36, 0)];
@@ -194,6 +202,18 @@ export const NPCS: Readonly<Record<string, CharacterDef>> = {
   jp_driver: { base: "male-c", outfit: { skin: "skin-5", top: "cloth-khaki", cap: "roof-green", accent: "white", bottom: "steel-dark", belt: "leather", hair: "hair-grey", soles: "tyre" }, extras: { torso: scarf("roof-green") } },
   // Mutsuzawa
   jp_clerk: { base: "female-b", outfit: { skin: "skin-5", top: "shop-stripe", accent: "shop-stripe", bottom: "timber", hair: "hair", shoes: "white" }, extras: { torso: samue("shop-stripe", "white") } },
+  // Capharnaüm, in the dream realm
+  ga_garde: { base: "male-d", outfit: { skin: "skin-5", top: "deep-blue", bottom: "cloth-grey", collar: "horn-gold", accent: "horn-gold", hair: "hair" }, extras: { head: helmet("steel", "ruby"), torso: breastplate("steel") }, scale: 1.08 },
+  ga_gardemanger: { base: "male-b", outfit: { skin: "skin-1", top: "deep-blue", bottom: "cloth-grey", beard: "carrot", hair: "carrot", shoes: "timber" }, extras: { head: helmet("steel", "carrot"), torso: [...breastplate("steel"), move(turnZ(box(0.05, 0.34, 0.05, "crust", 0.02), 0.5), 0.2, -0.1, 0.12)] }, scale: 1.05 },
+  ga_aubergine: { base: "female-e", outfit: { skin: "skin-2", top: "aubergine", accent: "horn-gold", belt: "horn-gold", bottom: "aubergine", hair: "hair", shoes: "timber" }, extras: { head: [move(dome(0.15, 0.14, "aubergine", 10, 3), 0, 0.32, 0), move(prism(6, 0.05, 0.07, "leaf", 0.03), 0, 0.45, 0)], torso: apron("cream") } },
+  ga_suzette: { base: "female-b", outfit: { skin: "skin-5", top: "white", accent: "white", bottom: "roof-blue", hair: "flower", shoes: "timber" }, extras: { head: [move(box(0.3, 0.09, 0.2, "white", 0.03), 0, 0.33, 0.02), move(box(0.22, 0.14, 0.05, "white", 0.02), 0, 0.38, 0.06)], torso: apron("roof-blue") } },
+  ga_gratin: { base: "male-b", outfit: { skin: "skin-5", top: "white", bottom: "timber", beard: "hair", hair: "hair", shoes: "timber" }, extras: { head: [move(box(0.38, 0.1, 0.32, "white", 0.03), 0, 0.27, 0), move(lathe([[0.17, 0], [0.24, 0.1], [0.22, 0.2], [0, 0.25]], 10, "white"), 0, 0.35, 0)], torso: apron("awning") }, scale: 1.05 },
+  ga_gigue: { base: "female-c", outfit: { skin: "skin-3", top: "ruby", accent: "horn-gold", bottom: "ruby", hair: "hair", soles: "horn-gold" }, extras: { head: [move(box(0.44, 0.05, 0.33, "horn-gold", 0.015), 0, 0.17, 0), move(dome(0.05, 0.06, "mane-pink", 7, 2), 0.17, 0.2, 0.14)], torso: [move(prism(12, 0.32, 0.12, "ruby", 0.17), 0, -0.16, 0), move(prism(12, 0.335, 0.03, "horn-gold"), 0, -0.17, 0)] } },
+  ga_enclume: { base: "male-b", outfit: { skin: "skin-4", top: "timber", bottom: "timber", beard: "hair-grey", hair: "hair-grey", shoes: "leather" }, extras: { head: headband("cloth-red"), torso: apron("leather") }, scale: 1.15 },
+  ga_bric: { base: "female-d", outfit: { skin: "zombie-green", top: "shadow-2", bottom: "shadow-1", collar: "horn-gold", hair: "hair-grey", shoes: "timber" }, extras: { head: [move(prism(12, 0.33, 0.03, "shadow-1"), 0, 0.25, 0), move(turnX(prism(10, 0.17, 0.2, "shadow-1", 0.1), -0.1), 0, 0.27, 0), move(turnX(prism(9, 0.11, 0.2, "shadow-1", 0.01), -0.6), 0, 0.45, -0.02), move(prism(12, 0.175, 0.04, "horn-gold"), 0, 0.275, 0)], torso: scarf("aubergine") } },
+  ga_loyal: { base: "male-d", outfit: { skin: "skin-2", top: "cloth-red", bottom: "white", collar: "white", accent: "horn-gold", hair: "hair" }, extras: { head: [move(prism(12, 0.26, 0.025, "timber"), 0, 0.29, 0), move(prism(12, 0.17, 0.24, "timber", 0.19), 0, 0.3, 0), move(prism(12, 0.176, 0.05, "cloth-red"), 0, 0.32, 0), ...[-1, 1].map((s) => move(turnZ(box(0.12, 0.025, 0.02, "hair", 0.006), s * 0.35), s * 0.06, 0.075, 0.17))], torso: [...[-0.05, 0.05].flatMap((x) => [0, 0.06].map((y) => move(box(0.025, 0.025, 0.015, "horn-gold", 0.004), x, y, 0.142)))] }, scale: 1.08 },
+  ga_patatras: { base: "male-a", outfit: { skin: "white", top: "wisp-blue", bottom: "horn-gold", belt: "ruby", hair: "carrot", shoes: "ruby" }, extras: { head: [...[-1, 1].map((s) => move(dome(0.13, 0.2, "carrot", 9, 3), s * 0.21, 0.08, -0.02)), move(prism(10, 0.07, 0.12, "carrot-top", 0.02), 0.06, 0.32, 0), box(0.16, 0.03, 0.012, "ruby", 0.005)].map((p, i) => (i === 3 ? move(p, 0, 0.055, 0.17) : p)), torso: [move(prism(14, 0.24, 0.05, "white"), 0, 0.14, 0), ...[0, 0.07].map((y) => move(dome(0.03, 0.03, "ruby", 7, 2), 0, y - 0.02, 0.135))] } },
+  ga_quasi: { base: "male-a", outfit: { skin: "skin-5", top: "moss-dark", bottom: "sal", belt: "leather", hair: "carrot", shoes: "leather" }, extras: { torso: [move(box(0.24, 0.17, 0.15, "moss-dark", 0.05), 0.04, 0.06, -0.16), ...scarf("house-honey")] }, scale: 0.96 },
   jp_farmer: { base: "female-d", outfit: { skin: "skin-1", top: "cloth-rose", bottom: "indigo", collar: "cloth-cream", hair: "hair-grey", shoes: "tyre" }, extras: { head: headband("white"), torso: apron("indigo") } },
 };
 

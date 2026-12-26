@@ -17,6 +17,8 @@ export interface Item {
   readonly verb: string;
   /** A magic word of the dream realm (core/Spells): saying its word casts it. */
   readonly spell?: true;
+  /** A weapon to fight with in the dream realm (a Framework::Weapons kind). */
+  readonly weapon?: string;
 }
 
 /** Something on the map to take (usables of kind take), and the item it gives (and whether it would follow you). */
@@ -36,6 +38,8 @@ export function itemSources(usables: unknown): ItemSource[] {
   });
 }
 
+const goldCoins = (n: number): string => (n === 1 ? "a gold coin" : `${n} gold coins`);
+
 /** Why something couldn't be taken (the channel's not_taken reason), in English: +name+ is what the map calls it. */
 export function notTakenWords(reason: string, name: string, follows: boolean): string {
   const it = /^\p{Lu}/u.test(name) ? name : `the ${name}`;
@@ -52,15 +56,17 @@ export interface QuestOutcome {
   readonly given: readonly Item[];
   readonly taken: readonly Item[];
   readonly by: string | null;
-  /** Gold coins it paid. */
+  /** Gold coins it paid; less than none: what it cost. */
   readonly coins: number;
+  /** You ate: your hearts are full again. */
+  readonly fed: boolean;
   /** A finished quest's name, and what to show for it (Pali::Quest#trophies). */
   readonly name: string | null;
   readonly trophies: readonly Item[];
 }
 
 /** Something that came into the bag for no quest. */
-export const found = (item: Item): QuestOutcome => ({ quest: "", step: "", done: false, given: [item], taken: [], by: null, coins: 0, name: null, trophies: [] });
+export const found = (item: Item): QuestOutcome => ({ quest: "", step: "", done: false, given: [item], taken: [], by: null, coins: 0, fed: false, name: null, trophies: [] });
 
 export function parseItem(json: unknown): Item | null {
   if (typeof json !== "object" || json === null) return null;
@@ -70,7 +76,7 @@ export function parseItem(json: unknown): Item | null {
   if (typeof i.words === "object" && i.words !== null) {
     for (const [code, word] of Object.entries(i.words)) if (typeof word === "string") words[code] = word;
   }
-  return { key: i.key, name: i.name, ...(typeof i.phrase === "string" ? { phrase: i.phrase } : {}), words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take", ...(i.spell === true ? { spell: true } : {}) };
+  return { key: i.key, name: i.name, ...(typeof i.phrase === "string" ? { phrase: i.phrase } : {}), words, model: i.model, picture: i.picture, follows: i.follows === true, verb: typeof i.verb === "string" ? i.verb : "take", ...(i.spell === true ? { spell: true } : {}), ...(typeof i.weapon === "string" ? { weapon: i.weapon } : {}) };
 }
 
 export function parseItems(json: unknown): Item[] {
@@ -84,7 +90,7 @@ export function parseOutcome(json: unknown): QuestOutcome | null {
   return {
     quest: o.quest, step: o.step, done: o.done === true,
     given: parseItems(o.given), taken: parseItems(o.taken), by: typeof o.by === "string" ? o.by : null,
-    coins: Number(o.coins) || 0, name: typeof o.name === "string" ? o.name : null, trophies: parseItems(o.trophies),
+    coins: Number(o.coins) || 0, fed: o.fed === true, name: typeof o.name === "string" ? o.name : null, trophies: parseItems(o.trophies),
   };
 }
 
@@ -110,10 +116,11 @@ export function itemPhrase(item: Item): string {
 export function outcomeWords(outcome: QuestOutcome, by: string | null): string[] {
   const taken = outcome.taken.map((item) => `${by ?? "Someone"} takes ${item.follows ? item.name : `the ${item.name}`}.`);
   const given = outcome.given.map((item) => {
-    if (item.spell) return `${by ?? "Someone"} teaches you a magic word: ${item.name}!`;
+    if (item.spell) return `${by ?? "Someone"} teaches you ${Object.values(item.words).some((w) => w.includes(" ")) ? "some magic words" : "a magic word"}: ${item.name}!`;
     if (by) return `${by} gives you ${itemPhrase(item)}.`;
     return item.follows ? `${item.name} follows you.` : `You have ${itemPhrase(item)}.`;
   });
-  const coins = outcome.coins > 0 ? [`${by ?? "Someone"} gives you ${outcome.coins === 1 ? "a gold coin" : `${outcome.coins} gold coins`}.`] : [];
-  return [...taken, ...given, ...coins];
+  const paid = outcome.coins < 0 ? [`You pay ${goldCoins(-outcome.coins)}.`] : [];
+  const coins = outcome.coins > 0 ? [`${by ?? "Someone"} gives you ${goldCoins(outcome.coins)}.`] : [];
+  return [...paid, ...taken, ...given, ...coins, ...(outcome.fed ? ["Delicious! Your hearts are full."] : [])];
 }

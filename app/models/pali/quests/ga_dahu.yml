@@ -1,0 +1,20 @@
+# Left and right (the mountain).
+era: dream
+region: gallia
+name: "The leaning goat"
+starts: [ ga_pentu ]
+done: >-
+  The learner told Pentu which way to go. He's off round the mountain, leaning.
+steps:
+  - id: turn
+    npcs: [ ga_pentu ]
+    coins: 2
+    events: [ step_done ]
+    tell: >-
+      You're standing at a fork and you've forgotten which way is which. Ask the learner: à gauche
+      ou à droite ? Explain with your short legs (left) and your long ones (right). Whichever they
+      choose, set off that way, wobble, come back, declare it excellent, give them two gold coins,
+      and add the event step_done with quest "ga_dahu" and step "turn".
+    judge: >-
+      The learner told him a direction (gauche, droite, là, tout droit, en haut, or similar), in
+      any words.

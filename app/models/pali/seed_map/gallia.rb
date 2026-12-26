@@ -7,36 +7,22 @@ module Pali
     #   - the road of dreams (route), Toulapin to its south, the forest of
     #     Brocélidort (foret) to its north;
     #   - the crossroads of the four winds (quatre-vents), Oreillac-la-Licorne
-    #     (oreillac) and Chanterelle-sous-Bois (chanterelle). The road on, to
-    #     Capharnaüm, is closed for now by a boulder that won't wake up.
+    #     (oreillac) and Chanterelle-sous-Bois (chanterelle). The road on
+    #     leads to Capharnaüm and the mountain (Pali::SeedMap::Capharnaum).
     # The main road is always safe; monsters keep to the forest's corners.
     module Gallia
       EAST, WEST, NORTH, SOUTH = [ 23, 9 ], [ 0, 9 ], [ 12, 0 ], [ 12, 17 ]
       CHANTERELLE_BED = [ 14, 14 ].freeze # by the inn; its twin is in Champignelles (France)
 
       MAPS = {
-        "lapin-perdu" => { name: "Lapin-Perdu, the park", video_mode: "explicit", capacity: nil },
-        "lapin-perdu-place" => { name: "Lapin-Perdu, the square", video_mode: "explicit", capacity: nil },
-        "route" => { name: "The road of dreams", video_mode: "explicit", capacity: nil },
+        "lapin-perdu" => { name: "Lapin-Perdu, le parc", video_mode: "explicit", capacity: nil },
+        "lapin-perdu-place" => { name: "Lapin-Perdu, la place", video_mode: "explicit", capacity: nil },
+        "route" => { name: "La route des Songes", video_mode: "explicit", capacity: nil },
         "toulapin" => { name: "Toulapin", video_mode: "explicit", capacity: nil },
-        "foret" => { name: "The forest of Brocélidort", video_mode: "explicit", capacity: nil },
-        "quatre-vents" => { name: "The four winds", video_mode: "explicit", capacity: nil },
+        "foret" => { name: "La forêt de Brocélidort", video_mode: "explicit", capacity: nil },
+        "quatre-vents" => { name: "Les Quatre-Vents", video_mode: "explicit", capacity: nil },
         "oreillac" => { name: "Oreillac-la-Licorne", video_mode: "explicit", capacity: nil },
         "chanterelle" => { name: "Chanterelle-sous-Bois", video_mode: "explicit", capacity: nil }
-      }.freeze
-
-      SIGNS = {
-        "welcome" => "Welcome to Insomnia, a land of dreams! Everyone here speaks French, and nobody minds mistakes. Say « Bonjour ! » to start. " \
-                     "To wake up, lie down in a bed.",
-        "fountain" => "Place de la Carotte. The fountain works. The clock doesn't, and nobody is late.",
-        "road" => "North: the forest. South: Toulapin. East: the four winds. West: Lapin-Perdu.",
-        "toulapin" => "Toulapin. All bunnies, all day.",
-        "forest" => "The forest of Brocélidort. The path is safe. Off the path, some of the locals are grumpy: bring a stick, or a magic word. " \
-                    "If you run out of hearts, you wake up in the last village.",
-        "winds" => "The four winds. North: Oreillac-la-Licorne. South: Chanterelle-sous-Bois. West: the road of dreams. " \
-                   "East: Capharnaüm (closed: the boulder is asleep, and nobody dares).",
-        "oreillac" => "Oreillac-la-Licorne. Please don't touch the horns.",
-        "chanterelle" => "Chanterelle-sous-Bois. Party tonight! Party every night!"
       }.freeze
 
       NPCS = {
@@ -45,7 +31,7 @@ module Pali
         "route" => [ [ "ga_braisillon", 7, 7, 0 ] ],
         "toulapin" => [ [ "ga_vanille", 9, 6, 0 ], [ "ga_grognon", 17, 11, 3 ], [ "ga_turbo", 7, 12, 1 ] ],
         "foret" => [ [ "ga_fournaise", 19, 2, 0 ] ],
-        "quatre-vents" => [ [ "ga_zephyr", 8, 6, 0 ] ],
+        "quatre-vents" => [ [ "ga_zephyr", 8, 6, 0 ], [ "ga_rocaille", 20, 8, 3 ] ],
         "oreillac" => [ [ "ga_galopin", 6, 9, 0 ], [ "ga_aurore", 12, 7, 0 ] ],
         "chanterelle" => [ [ "ga_girolle", 10, 8, 0 ], [ "ga_cep", 13, 7, 0 ] ]
       }.freeze
@@ -222,8 +208,8 @@ module Pali
         b = meadow("lapin-perdu") { |x, z| z == 9 && x > 3 }
         (1..16).each { |z| b.object(z == 9 ? "flower-arch" : "pickets", 21, z, rot: 1) }
         b.object("bed-dream", 3, 8)
-        b.sign(5, 8, SIGNS["welcome"])
-        way(b, EAST, "lapin-perdu-place", "Lapin-Perdu, the square", WEST, needs: %w[ cle-barriere ])
+        b.sign(5, 8, Signs.fetch("welcome"))
+        way(b, EAST, "lapin-perdu-place", WEST, needs: %w[ cle-barriere ])
         finish(b, "lapin-perdu", "Lapin-Perdu", spawn: [ 3, 9 ], refuge: true)
       end
 
@@ -237,9 +223,9 @@ module Pali
         b.object("menthe", 3, 15, "item" => "menthe")
         b.object("bed-dream", 21, 14)
         b.object("animals/lapereau", 13, 12, rot: 3)
-        b.sign(9, 7, SIGNS["fountain"])
-        way(b, WEST, "lapin-perdu", "Lapin-Perdu, the park", EAST, by: 3) # inside the park's gate
-        way(b, EAST, "route", "The road of dreams", WEST, needs: %w[ panier ])
+        b.sign(9, 7, Signs.fetch("fountain"))
+        way(b, WEST, "lapin-perdu", EAST, by: 3) # inside the park's gate
+        way(b, EAST, "route", WEST, needs: %w[ panier ])
         finish(b, "lapin-perdu-place", "Lapin-Perdu", spawn: [ 9, 12 ], refuge: true)
       end
 
@@ -247,11 +233,11 @@ module Pali
         b = meadow("route") { |x, z| z == 9 || x == 12 }
         b.big("rainbow", 18, 5, 3, 1)
         b.object("baton", 15, 12, "item" => "baton")
-        b.sign(13, 8, SIGNS["road"])
-        way(b, WEST, "lapin-perdu-place", "Lapin-Perdu", EAST)
-        way(b, NORTH, "foret", "The forest of Brocélidort", SOUTH)
-        way(b, SOUTH, "toulapin", "Toulapin", NORTH)
-        way(b, EAST, "quatre-vents", "The four winds", WEST)
+        b.sign(13, 8, Signs.fetch("road"))
+        way(b, WEST, "lapin-perdu-place", EAST)
+        way(b, NORTH, "foret", SOUTH)
+        way(b, SOUTH, "toulapin", NORTH)
+        way(b, EAST, "quatre-vents", WEST)
         finish(b, "route", "La route des Songes", spawn: [ 2, 9 ])
       end
 
@@ -262,8 +248,8 @@ module Pali
         b.object("ice-cream-cart", 8, 5)
         b.object("bed-dream", 20, 9)
         [ [ 14, 9, 0 ], [ 16, 6, 3 ], [ 10, 11, 1 ] ].each { |x, z, rot| b.object("animals/lapereau", x, z, rot:) }
-        b.sign(13, 2, SIGNS["toulapin"])
-        way(b, NORTH, "route", "The road of dreams", SOUTH)
+        b.sign(13, 2, Signs.fetch("toulapin"))
+        way(b, NORTH, "route", SOUTH)
         finish(b, "toulapin", "Toulapin", spawn: [ 12, 3 ], refuge: true)
       end
 
@@ -278,22 +264,22 @@ module Pali
         b.object("tambour", 10, 2, "item" => "tambour")
         b.object("carotte", 22, 13, "item" => "carotte")
         { "gelee" => [ 17, 14 ], "gobelin" => [ 4, 13 ], "zombie" => [ 18, 8 ], "feu-follet" => [ 7, 2 ] }.each { |id, (x, z)| b.object("monster", x, z, "monster" => id) }
-        b.sign(13, 15, SIGNS["forest"])
-        way(b, SOUTH, "route", "The road of dreams", NORTH)
-        way(b, WEST, "chanterelle", "Chanterelle-sous-Bois", EAST)
+        b.sign(13, 15, Signs.fetch("forest"))
+        way(b, SOUTH, "route", NORTH)
+        way(b, WEST, "chanterelle", EAST)
         finish(b, "foret", "La forêt de Brocélidort", spawn: [ 12, 15 ])
       end
 
       def quatre_vents
         b = meadow("quatre-vents") { |x, z| z == 9 || x == 12 }
         b.object("crossroads", 13, 8)
-        b.object("roadblock", 21, 9)
         [ [ 5, 5, 1 ], [ 6, 12, 0 ], [ 16, 6, 3 ] ].each { |x, z, rot| b.object("animals/pegasus", x, z, rot:) }
         { "herbe-bleue" => [ 3, 14 ], "herbe-rouge" => [ 18, 13 ], "herbe-argent" => [ 17, 2 ] }.each { |item, (x, z)| b.object(item, x, z, "item" => item) }
-        b.sign(11, 11, SIGNS["winds"])
-        way(b, WEST, "route", "The road of dreams", EAST)
-        way(b, NORTH, "oreillac", "Oreillac-la-Licorne", SOUTH)
-        way(b, SOUTH, "chanterelle", "Chanterelle-sous-Bois", NORTH)
+        b.sign(11, 11, Signs.fetch("winds"))
+        way(b, WEST, "route", EAST)
+        way(b, NORTH, "oreillac", SOUTH)
+        way(b, SOUTH, "chanterelle", NORTH)
+        way(b, EAST, "pont", WEST)
         finish(b, "quatre-vents", "Les Quatre-Vents", spawn: [ 2, 9 ])
       end
 
@@ -304,8 +290,8 @@ module Pali
         b.big("unicorn-house", 18, 7, 3, 2)
         b.big("unicorn-house", 5, 13, 3, 2)
         b.object("bed-dream", 19, 13)
-        b.sign(13, 14, SIGNS["oreillac"])
-        way(b, SOUTH, "quatre-vents", "The four winds", NORTH)
+        b.sign(13, 14, Signs.fetch("oreillac"))
+        way(b, SOUTH, "quatre-vents", NORTH)
         finish(b, "oreillac", "Oreillac-la-Licorne", spawn: [ 12, 14 ], refuge: true)
       end
 
@@ -317,9 +303,9 @@ module Pali
         b.big("mushroom-inn", 17, 13, 3, 3)
         b.object("bed-dream", *CHANTERELLE_BED, "twin" => { "to" => "champignelles", "arrive" => { "x" => France::CHAMPIGNELLES_BED[0] + 1, "z" => France::CHAMPIGNELLES_BED[1] } })
         [ [ 9, 10, 1 ], [ 14, 10, 3 ], [ 11, 5, 0 ] ].each { |x, z, rot| b.object("animals/champignon", x, z, rot:) }
-        b.sign(20, 8, SIGNS["chanterelle"])
-        way(b, EAST, "foret", "The forest of Brocélidort", WEST)
-        way(b, NORTH, "quatre-vents", "The four winds", SOUTH)
+        b.sign(20, 8, Signs.fetch("chanterelle"))
+        way(b, EAST, "foret", WEST)
+        way(b, NORTH, "quatre-vents", SOUTH)
         finish(b, "chanterelle", "Chanterelle-sous-Bois", spawn: [ 13, 12 ], refuge: true)
       end
 
@@ -331,11 +317,11 @@ module Pali
         b
       end
 
-      # A way out at +from+, arriving +by+ cells inside the other map's +side+.
-      def way(b, from, to, label, side, by: 1, needs: nil)
+      # A way out at +from+ to the map +to+ (called what it is), arriving +by+ cells inside its +side+.
+      def way(b, from, to, side, by: 1, needs: nil)
         x, z = side
         arrive = [ x + by * { 0 => 1, 23 => -1 }.fetch(x, 0), z + by * { 0 => 1, 17 => -1 }.fetch(z, 0) ]
-        b.portal(*from, to:, label:, arrive:, needs:)
+        b.portal(*from, to:, label: SeedMap::MAPS.fetch(to)[:name], arrive:, needs:)
       end
 
       def finish(b, slug, place, spawn:, refuge: false)

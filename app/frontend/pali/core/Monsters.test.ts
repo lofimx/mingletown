@@ -4,7 +4,7 @@ import { distance, foughtWords, LEASH, Monster, parseFought, parseMonsters, type
 
 const cells = Array.from({ length: 20 * 5 }, (_, i) => ({ x: i % 20, z: Math.floor(i / 20) }));
 const walk = Walkability.fromMap({ width: 20, height: 5, ground: cells, objects: [] });
-const SPEC: MonsterSpec = { x: 5, z: 2, id: "gelee", name: "jelly", words: {}, model: "m", hearts: 2, speed: 1, sight: 3, exit: "It goes splat." };
+const SPEC: MonsterSpec = { x: 5, z: 2, id: "gelee", name: "jelly", words: {}, model: "m", hearts: 2, speed: 1, sight: 3, exit: "It goes splat.", size: 0, boss: false, breath: null };
 
 /** Runs +seconds+ with you at +you+; counts the blows that land. */
 function run(monster: Monster, you: { x: number; z: number }, seconds: number) {
@@ -44,6 +44,12 @@ describe("a monster", () => {
     expect(run(monster.dazed(), { x: 5.5, z: 2 }, 0.9).blows).toBe(0);
   });
 
+  it("reaches further the bigger it is", () => {
+    const you = { x: 7.2, z: 2 };
+    expect(run(Monster.at({ ...SPEC, size: 1.5, speed: 0.01 }), you, 1.5).blows).toBe(1);
+    expect(run(Monster.at({ ...SPEC, speed: 0.01 }), you, 1.5).blows).toBe(0);
+  });
+
   it("gives up when you leave its place, and goes home", () => {
     const { monster } = run(Monster.at(SPEC), { x: 7.5, z: 2 }, 2);
     const back = run(monster, { x: 5 + LEASH + 1, z: 2 }, 5).monster;
@@ -59,6 +65,11 @@ describe("what a fight says", () => {
     expect(foughtWords(fought({}), SPEC)).toBe("You missed the jelly.");
     expect(foughtWords(fought({ magic_only: true }), SPEC)).toContain("Try magic");
     expect(foughtWords(fought({ hit: true, beaten: true, hearts: 0, coins: 1 }), SPEC)).toBe("It goes splat. You find a gold coin.");
+  });
+  it("a guard's end opens its gate; a boss is worn down, then won over", () => {
+    expect(foughtWords(fought({ hit: true, beaten: true, hearts: 0, coins: 1, opened: [{ x: 1, z: 1 }] }), SPEC)).toContain("the way is open");
+    expect(foughtWords(fought({ hit: true, last_heart: true }), SPEC)).toContain("Say the words that make peace");
+    expect(foughtWords(fought({ hit: true, beaten: true, befriended: true }), SPEC)).toBe("It goes splat.");
   });
   it("reads only what's well formed", () => {
     expect(parseFought({})).toBeNull();

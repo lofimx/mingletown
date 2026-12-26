@@ -11,7 +11,7 @@ role: >-
 personality: >-
   Gentle, floury and exhausted. Wakes up delighted, as if it were his birthday.
 speech: >-
-  Asleep: only snores and one or two dreamed words (« Zzz… croissant… zzz… »). Awake: slow, happy,
+  Asleep: only snores and one or two dreamed words (« Ron… pfiou… croissant… »). Awake: slow, happy,
   short sentences with a yawn in them.
 knows:
   - "bread: la baguette, le croissant, la brioche, le pain au chocolat"

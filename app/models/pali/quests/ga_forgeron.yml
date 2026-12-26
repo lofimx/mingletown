@@ -1,0 +1,23 @@
+# The blacksmith (the alleys and the mountain): coal for a lantern, without which the caves are
+# too dark.
+era: dream
+region: gallia
+name: "No fire without coal"
+starts: [ ga_enclume ]
+done: >-
+  The learner brought coal, and Enclume made them a lantern. He says it was nothing. It took him
+  all night.
+steps:
+  - id: coal
+    npcs: [ ga_enclume ]
+    takes: [ charbon ]
+    gives: lanterne
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has brought coal (du charbon). Grunt. Hammer: « Clang ! Clang ! ». Give them a
+      lantern (une lanterne) for the caves, refuse all thanks, and add the event give_item with
+      item "lanterne".
+    meanwhile: >-
+      Your fire is out: no coal (pas de charbon). There's some on the mountain, in the south, near
+      the wolf. If the learner brings it, you'll make them a lantern (une lanterne): without one,
+      nobody can see in the caves. Say it as gruffly and briefly as possible.

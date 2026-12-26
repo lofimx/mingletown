@@ -11,14 +11,14 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
     assert_empty problems(maps)
   end
 
-  test "every map is reachable from home: by road, and by meditating" do
-    assert_equal Pali::SeedMap::MAPS.keys.sort, Pali::QuestCheck.reachable(maps, "village").keys.sort
+  test "every map is reachable from home: by road, by meditating, and by dreaming" do
+    assert_equal Pali::SeedMap::MAPS.keys.sort, Pali::QuestCheck.explore(maps, "village").keys.sort
   end
 
   test "Gallia can be finished by falling asleep alone, without the sister villages' beds" do
     dream = maps.select { |_, data| data["era"] == "dream" }.each_value { |data| data["objects"].each { it.delete("twin") } }
     quests = Pali::Quest.all.select { it.era.dream? }
-    assert_equal 13, quests.size
+    assert_equal 31, quests.size
     assert_empty Pali::QuestCheck.problems(maps: dream, home: Pali::Dreams::START, quests:)
   end
 
@@ -28,6 +28,16 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
     through = Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier"])
     assert_not through["foret"].include?([ 18, 4 ]), "the dragon's clearing is behind shadows"
     assert Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier", "lumiere"])["foret"].include?([ 18, 4 ])
+  end
+
+  test "a gate is guarded until its monster can be got to, and a door with a tune until its bells can" do
+    dream = maps.select { |_, data| data["era"] == "dream" }
+    assert Pali::QuestCheck.explore(dream, "lapin-perdu")["grottes"].include?([ 23, 9 ])
+    lone = Pali::QuestCheck.reachable(dream, "grottes", Set["lanterne"])["grottes"]
+    assert_not lone.include?([ 8, 9 ]), "no further than the first gate without a fight"
+
+    dream["escaliers"]["objects"].reject! { it["note"] == "lune" }
+    assert_includes Pali::QuestCheck.problems(maps: dream, home: "lapin-perdu", quests: Pali::Quest.all.select { it.era.dream? }), "ga_sphinx: ga_enigme (who starts it) can't be reached"
   end
 
   test "someone walled in, or out of the hall they're needed in, is found out" do

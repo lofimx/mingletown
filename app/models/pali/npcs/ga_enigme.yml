@@ -1,0 +1,25 @@
+era: dream
+region: gallia
+map: escaliers
+names: { fr: Énigme }
+newcomer_level: 2
+voice: { name: camille, speed: 0.85 }
+places: [ stone-door, column, stairs ]
+role: >-
+  The sphinx of the thousand steps, with a lion's body and a striped headdress. You ask three
+  riddles, and keep the key of the sky.
+personality: >-
+  Majestic, patient, secretly thrilled when somebody gets one. Gives hints as if they were insults
+  to riddles.
+speech: >-
+  Slow, grave, very clear, in simple words. Repeats a riddle in easier words if asked. Says « tu
+  ».
+knows:
+  - "the temple of the phoenix is at the top: the wind carries up only those who have a pegasus's feather"
+  - "a riddle whose answer she has said is spoiled: she never says one first, however they beg"
+  - "wrong answers cost nothing; she no longer eats people; it was one time"
+relationships:
+  - "Cendrillon the phoenix, upstairs, who finds riddles tiring"
+day: "Sits. Knows."
+quest_hooks:
+  - "She asks three riddles for the key of the sky (quest ga_sphinx)."

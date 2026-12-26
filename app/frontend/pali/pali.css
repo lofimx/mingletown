@@ -175,6 +175,7 @@ body.pl:has(.pl-picker) { background: #f3e9d2; }
   border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px);
 }
 .pl-sign .mt-sign__byline, .pl-sign .mt-sign__note-empty, .pl-sign .mt-sign__hint { color: var(--pl-muted); }
+.pl-sign__words { line-height: 1.8; } /* room to press one word and not the next line's */
 .pl-sign .mt-sign__error { color: #b3261e; }
 @media (prefers-color-scheme: dark) { .pl-sign .mt-sign__error { color: #ff8a80; } }
 .pl-sign .mt-sign__box { background: transparent; color: var(--pl-text); border-color: var(--pl-border); }
@@ -385,3 +386,47 @@ ruby rt { font-size: 0.55em; color: inherit; }
   .pl-sparkle span { animation-name: pl-sparkle; }
   @keyframes pl-sparkle { from { transform: rotate(var(--turn)) translateY(0); } to { transform: rotate(var(--turn)) translateY(-54px); opacity: 0; } }
 }
+.pl-sparkle[data-kind="bell"] { color: #b98600; }
+
+/* Which weapon is in your hand. */
+.pl-bag__hold { margin-left: auto; min-width: 44px; min-height: 44px; }
+.pl-bag__hold[aria-pressed="true"] { background: var(--pl-accent); color: #fff; }
+
+/* Capharnaüm's bookshops (pali/Bookshops): the stage, the story, the easel and the wall. */
+.pl-shop[open] { display: flex; flex-direction: column; gap: 0.7rem; overflow-y: auto; }
+.pl-shop > * { flex: none; margin-block: 0; }
+.pl-shop > .pl-button { align-self: start; }
+.pl-shop__french { margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.5; }
+.pl-shop__verse { white-space: pre-line; font-size: 1.15rem; }
+.pl-shop--story .pl-shop__page { min-height: 11rem; }
+.pl-shop__english summary { min-height: 1.8rem; cursor: pointer; color: var(--pl-accent-text); font-weight: 600; }
+.pl-shop__english summary:focus-visible { outline: 3px solid var(--pl-accent); outline-offset: 2px; }
+.pl-shop__english p { margin: 0.2rem 0 0; }
+.pl-shop__count { color: var(--pl-muted); }
+.pl-shop__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pl-shop__buttons [hidden] { display: none; }
+.pl-shop__form { display: grid; gap: 0.4rem; justify-items: start; }
+.pl-shop__form label { font-weight: 600; }
+.pl-shop__form textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.pl-shop__status:empty { display: none; }
+.pl-shop__status { font-weight: 600; }
+.pl-shop__shout { font-size: 1.15rem; }
+.pl-shop__recording { background: #a3201b; }
+.pl-shop fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pl-shop legend { padding: 0; font-weight: 600; }
+.pl-shop__choices label { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; cursor: pointer; }
+.pl-shop__by { color: var(--pl-muted); }
+.pl-shop__swatches { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.pl-shop__swatches label { position: relative; display: grid; place-items: center; width: 34px; height: 34px; cursor: pointer; }
+.pl-shop__swatches input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pl-shop__swatches span { width: 26px; height: 26px; border-radius: 50%; background: var(--swatch, transparent); border: 1px solid var(--pl-muted); display: grid; place-items: center; }
+.pl-shop__swatches--line span::before { content: ""; width: var(--thick); height: var(--thick); border-radius: 50%; background: var(--pl-text); }
+.pl-shop__swatches input:checked + span { outline: 3px solid var(--pl-text); outline-offset: 2px; }
+.pl-shop__swatches input:focus-visible + span { box-shadow: 0 0 0 7px var(--pl-accent); }
+.pl-shop__paper { width: 100%; aspect-ratio: 4 / 3; box-sizing: border-box; border: 1px solid var(--pl-muted); border-radius: 6px; background: #fff; touch-action: none; cursor: crosshair; }
+.pl-shop--gallery { width: min(52rem, calc(100vw - 2rem)); }
+.pl-shop__wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: 0.8rem; }
+.pl-shop__wall figure { margin: 0 0 0.4rem; }
+.pl-shop__wall img { display: block; width: 100%; height: auto; box-sizing: border-box; border: 6px solid #d9a21b; background: #fff; }
+.pl-shop__wall blockquote { margin: 0; padding: 0.8rem; min-height: 6rem; box-sizing: border-box; border: 6px solid #d9a21b; background: #fff; overflow-wrap: anywhere; }
+.pl-shop__wall figcaption { margin-top: 0.3rem; font-weight: 600; }

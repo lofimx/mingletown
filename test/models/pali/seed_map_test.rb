@@ -6,9 +6,9 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
 
   def blocked(data) = data["objects"].select { it["blocks"] }.map { [ it["x"], it["z"] ] }.to_set
 
-  # Every cell you can walk to from the spawn (4-way, as a body must pass), once every spell is known.
+  # Every cell you can walk to from the spawn (4-way, as a body must pass), once every spell is known, every guardian beaten and every tune rung.
   def reachable(data)
-    open = data["ground"].map { [ it["x"], it["z"] ] }.to_set - blocked(data.merge("objects" => data["objects"].reject { it["spell"] }))
+    open = data["ground"].map { [ it["x"], it["z"] ] }.to_set - blocked(data.merge("objects" => data["objects"].reject { it["spell"] || it["guard"] || it["tune"] }))
     seen = Set[data["spawn"].values_at("x", "z")]
     queue = seen.to_a
     while (x, z = queue.shift)
@@ -74,7 +74,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
   test "each country has its centre and village, by road; other countries only by meditating" do
     regions = MAPS.group_by { |_, data| data["region"] }.transform_values { |maps| maps.map(&:first) }
     assert_equal({ "india" => %w[ village jetavana sineru ], "quebec" => %w[ suttama montebello ], "france" => %w[ mahi champignelles ], "japan" => %w[ adicca mutsuzawa ],
-                   "gallia" => %w[ lapin-perdu lapin-perdu-place route toulapin foret quatre-vents oreillac chanterelle ] }, regions)
+                   "gallia" => %w[ lapin-perdu lapin-perdu-place route toulapin foret quatre-vents oreillac chanterelle pont portes bazar ruelles cirque cathedrale montagne grottes antre escaliers temple ] }, regions)
     MAPS.each_value { |data| data["portals"].each { assert_equal data["region"], MAPS.fetch(it["to"])["region"] } }
   end
 
@@ -92,7 +92,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
   end
 
   test "every village and centre has a bed you can walk up to and lie down in; so does every village of the dream realm" do
-    MAPS.select { |_, data| data["era"] != "dream" || data["refuge"] }.each do |slug, data|
+    MAPS.select { |_, data| data["era"] != "dream" || data["refuge"] == true }.each do |slug, data|
       beds = data["objects"].select { Pali::Catalogue.model(it["model"]).use == "sleep" }
       assert_not_empty beds, "no bed on #{slug}"
       beds.each { assert_includes reachable(data), it.values_at("x", "z"), "the bed on #{slug}" }
@@ -105,9 +105,22 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     MAPS.each_value { |data| data["objects"].filter_map { it["twin"] }.each { assert_includes reachable(MAPS.fetch(it["to"])), it["arrive"].values_at("x", "z") } }
   end
 
+  test "a wild map past the city sends you to the graveyard to wake, on a cell you can walk from" do
+    wild = MAPS.select { |_, data| data["refuge"] == "cathedrale" }.keys
+    assert_equal %w[ montagne grottes antre escaliers temple ], wild
+    assert_includes reachable(MAPS["cathedrale"]), MAPS["cathedrale"]["wake"].values_at("x", "z")
+  end
+
+  test "two ways up the mountain: guards all along one, and not a monster on the other" do
+    guards = ->(slug) { MAPS[slug]["objects"].count { it["guard"] } }
+    assert_equal [ 3, 0 ], %w[ grottes escaliers ].map(&guards)
+    assert_empty %w[ escaliers temple ].flat_map { |slug| MAPS[slug]["objects"].select { it["monster"] } }
+  end
+
   test "no monster can come near the main road" do
     MAPS.each_value do |data|
       road = data["ground"].select { it["model"] == "ground/dream-path" }
+      next if road.empty? # the mountain, where the signs say so
       data["objects"].select { it["monster"] }.each do |home|
         nearest = road.map { Math.hypot(it["x"] - home["x"], it["z"] - home["z"]) }.min
         assert_operator nearest, :>, Pali::Monster.fetch(home["monster"]).sight, home["monster"]

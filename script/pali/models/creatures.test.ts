@@ -6,8 +6,8 @@ import { CREATURES } from "./creatures.ts";
 const people = readdirSync("app/models/pali/npcs").map((f) => f.replace(".yml", ""));
 
 describe("creatures", () => {
-  it("has a body for everyone in the dream realm, and for nobody else", () => {
-    expect(Object.keys(CREATURES).sort()).toEqual(people.filter((id) => id.startsWith("ga_")).sort());
+  it("has a body for everyone in the dream realm who isn't human (characters.ts), and for nobody else", () => {
+    expect(Object.keys(CREATURES).sort()).toEqual(people.filter((id) => id.startsWith("ga_") && !(id in NPCS)).sort());
   });
 
   it("shares no name with the people", () => {

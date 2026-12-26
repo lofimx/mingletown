@@ -1,0 +1,22 @@
+# The fox (the bazaar): asks for your passport, very nicely. Only a clear yes gives it away; the
+# guards sell another.
+era: dream
+region: gallia
+errand: true
+starts: [ ga_renard ]
+steps:
+  - id: charm
+    npcs: [ ga_renard ]
+    takes: [ passeport ]
+    events: [ ask_for, step_done ]
+    tell: >-
+      The learner has a passport, and you'd love to have it for your collection. Pay them one
+      compliment, then ask for it openly, in simple words (Tu me donnes ton passeport ?), so that
+      they understand exactly what you want. If they say no, or hesitate, bow and praise their
+      good sense; do not insist more than once. ONLY if they clearly agree to give you the
+      passport, take it with a flourish, tell them the guards sell others, and add the event
+      step_done with quest "ga_renard" and step "charm".
+    judge: >-
+      The learner clearly and knowingly agreed to give the fox their passport. A plain « oui »
+      counts only as the answer to a direct request for the passport. If they said no, asked a
+      question, were unsure, or were answering something else, it is not done.

@@ -45,6 +45,8 @@ export class SignDialog {
   private readonly dialog: HTMLDialogElement;
   private sign: Sign | null = null;
   private error: HTMLElement | null = null;
+  /** The sign's text is on the page, at x, z: a world may draw it its own way (words to look up). */
+  onText: (text: HTMLElement, at: { readonly x: number; readonly z: number }) => void = () => {};
 
   constructor(
     host: HTMLElement,
@@ -137,6 +139,8 @@ export class SignDialog {
     close.append(button);
     parts.push(close);
     this.dialog.replaceChildren(...parts);
+    this.onText(text, sign);
+    button.autofocus = text.querySelector("button") !== null; // you came to read it, not to press its first word
   }
 
   private noteSection(sign: Sign): HTMLElement {

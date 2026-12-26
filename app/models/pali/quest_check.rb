@@ -5,13 +5,15 @@
 #   - someone who can finish it stands on a map of the quest's era and
 #     region (a quest never leaves its country), within
 #     reach of where a player can walk, and inside the hall it names (at);
-#   - something it's done to in the world (take) lies within reach;
+#   - what it's done to in the world lies within reach: a thing to take, or
+#     somewhere to read, a story, a drawing board, a boss to befriend (USES);
 #   - what it takes can be had: an earlier step or another quest gives it,
 #     or something on a map does.
 # In the dream realm the way itself depends on quests: gates need items and
 # some things in the way need spells. So it's walked in rounds (explore):
 # what can be reached and done so far gives items, which open more, until
-# nothing changes. The quest's starters must be reachable too. Returns the problems, in
+# nothing changes. What a monster guards opens once a player can get to it,
+# and a door with a tune once they can get to its bells. The quest's starters must be reachable too. Returns the problems, in
 # English (none: every quest can be finished).
 #
 # What NPCs talk about is checked the same way (#persona_problems): each
@@ -19,6 +21,8 @@
 # be in (at), and every place they mention (places: models) is on their
 # map, near where a player can walk.
 module Pali::QuestCheck
+  # What the actions besides "take" are done at: a catalogue use.
+  USES = { "read" => "recital", "story" => "story", "draw" => "draw" }.freeze
   STEPS = [ [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ] ].freeze
 
   module_function
@@ -48,11 +52,22 @@ module Pali::QuestCheck
     items = Set[]
     loop do
       walkable = reachable(maps, home, items)
-      more = items | had(maps, walkable, quests, items)
+      more = items | had(maps, walkable, quests, items) | opened(maps, walkable)
       return walkable if more == items
 
       items = more
     end
+  end
+
+  # What's no longer in the way, as [slug, x, z]: its monster, or its bells, can be got to.
+  def opened(maps, walkable)
+    maps.flat_map do |slug, data|
+      data["objects"].select do |o|
+        next walkable[slug].include?(o["guard"].values_at("x", "z")) if o["guard"]
+
+        o["tune"]&.all? { |note| data["objects"].any? { it["note"] == note && in_reach?(walkable[slug], it, "bell") } }
+      end.map { [ slug, it["x"], it["z"] ] }
+    end.to_set
   end
 
   # The items to be had from +walkable+, holding +items+ (or having held them).
@@ -60,7 +75,7 @@ module Pali::QuestCheck
     lying = maps.flat_map { |slug, data| data["objects"].select { it["item"] && in_reach?(walkable[slug], it, "take") }.map { it["item"] } }
     given = quests.flat_map do |quest|
       done = quest.steps.take_while do |step|
-        step.optional || ((step.takes - items.to_a).empty? && (step.action ? lying.include?(step.gives) : step.npcs.any? { stands?(it, step.at, maps, walkable) }))
+        step.optional || ((step.takes - items.to_a).empty? && (step.action ? doable?(step, maps, walkable) : step.npcs.any? { stands?(it, step.at, maps, walkable) }))
       end
       done.filter_map(&:gives)
     end
@@ -70,7 +85,7 @@ module Pali::QuestCheck
   # Every cell a player can stand on, by map, starting from +home+'s spawn, with +items+.
   def reachable(maps, home, items = Set[])
     seen = Hash.new { |h, k| h[k] = Set.new }
-    open = maps.transform_values { open_cells(it, items) }
+    open = maps.to_h { |slug, data| [ slug, open_cells(data, items, slug) ] }
     ways = maps.transform_values { ways_on(maps, it) }
     queue = [ [ home, maps.fetch(home)["spawn"].values_at("x", "z") ] ]
     while (slug, cell = queue.shift)
@@ -100,8 +115,8 @@ module Pali::QuestCheck
   end
 
   # The cells with ground and nothing in the way; a spell among +items+ clears what waits for it.
-  def open_cells(data, items = Set[])
-    data["ground"].map { [ it["x"], it["z"] ] }.to_set - data["objects"].select { it["blocks"] && !items.include?(it["spell"]) }.map { [ it["x"], it["z"] ] }
+  def open_cells(data, items = Set[], slug = nil)
+    data["ground"].map { [ it["x"], it["z"] ] }.to_set - data["objects"].select { it["blocks"] && !items.include?(it["spell"]) && !items.include?([ slug, it["x"], it["z"] ]) }.map { [ it["x"], it["z"] ] }
   end
 
   def quest_problems(quest, maps, walkable, quests)
@@ -113,7 +128,7 @@ module Pali::QuestCheck
       if step.npcs.any? && step.npcs.none? { stands?(it, step.at, era_maps, walkable) }
         found << "#{at}: none of #{step.npcs.join(', ')} can be reached#{" inside the #{step.at}" if step.at}"
       end
-      found << "#{at}: nothing to #{step.action} gives #{step.gives}" if step.action && !source?(step.gives, era_maps, walkable)
+      found << "#{at}: nothing to #{step.action}#{" gives #{step.gives}" if step.gives}" if step.action && !doable?(step, era_maps, walkable)
       step.takes.reject { obtainable?(it, quest, i, quests, maps, walkable) }.each { found << "#{at}: nothing gives #{it} to bring" }
     end
     found
@@ -131,6 +146,19 @@ module Pali::QuestCheck
     maps.any? do |slug, data|
       data["objects"].any? do |o|
         o["npc"] == persona && in_reach?(walkable[slug], o, "npc") && (hall.nil? || inside?(data, hall, o))
+      end
+    end
+  end
+
+  # Whether +step+'s action can be done: what it's done to is in reach.
+  def doable?(step, maps, walkable)
+    return source?(step.gives, maps, walkable) if step.action == "take"
+
+    maps.any? do |slug, data|
+      data["objects"].any? do |o|
+        next walkable[slug].include?(o.values_at("x", "z")) if step.action == "befriend" && o["monster"] && Pali::Monster.fetch(o["monster"]).finish
+
+        USES.key?(step.action) && Pali::Catalogue.model(o["model"])&.use == USES[step.action] && in_reach?(walkable[slug], o, nil)
       end
     end
   end

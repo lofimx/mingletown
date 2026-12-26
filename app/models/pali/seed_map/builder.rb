@@ -59,10 +59,11 @@ module Pali
         @portals << { "x" => x, "z" => z, "to" => to, "label" => label, "arrive" => { "x" => arrive[0], "z" => arrive[1] }, **(needs ? { "needs" => needs } : {}) }
       end
 
+      # +refuge+: true, or the slug of the map you wake on instead; +wake+: the cell.
       # +place+: its name in Pali, or as the map keeps it ({"text", "lang", "reading"}).
-      def map_data(era:, place:, spawn:, region: Region::DEFAULT, refuge: false)
+      def map_data(era:, place:, spawn:, region: Region::DEFAULT, refuge: false, wake: nil)
         place = { "text" => place, "lang" => "pi" } if place.is_a?(String)
-        { "version" => 1, "era" => era, "region" => region, "place" => place, **(refuge ? { "refuge" => true } : {}), "width" => WIDTH, "height" => HEIGHT,
+        { "version" => 1, "era" => era, "region" => region, "place" => place, **(refuge ? { "refuge" => refuge } : {}), **(wake ? { "wake" => { "x" => wake[0], "z" => wake[1] } } : {}), "width" => WIDTH, "height" => HEIGHT,
           "spawn" => { "x" => spawn[0], "z" => spawn[1] }, "ground" => @ground.values, "objects" => @objects, "portals" => @portals }
       end
     end

@@ -17,7 +17,9 @@ Pali::Speech::Config = Data.define(:browser, :cloud, :defaults, :local_asr_url) 
 
   def stt_language(language) = cloud.dig("stt_language", language.code)
 
-  def cleanup_model = cloud.fetch("cleanup_model")
+  def cleanup_model = Pali::ModelChoice.chosen.fetch("cleanup", default_cleanup_model)
+
+  def default_cleanup_model = cloud.fetch("cleanup_model")
 
   # Seconds the lab allows each cloud call, the whole call (a slow model
   # once took five minutes).

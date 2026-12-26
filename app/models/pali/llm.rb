@@ -1,6 +1,11 @@
 # OpenRouter chat completions for the NPCs, the judge and the speech lab's
 # audio-in models and clean-up (over Pali::OpenRouter).
+#
+# Players' words, drawings and voices go only to hosts that say they keep
+# nothing and train on nothing (PRIVATE: OpenRouter's provider preferences).
+# The speech lab, where only admins speak, tries models anywhere (private: false).
 class Pali::Llm
+  PRIVATE = { zdr: true, data_collection: "deny" }.freeze
   Completion = Data.define(:content, :model, :prompt_tokens, :completion_tokens, :cached_tokens, :cost, :ms)
   Error = Pali::OpenRouter::Error
 
@@ -10,11 +15,12 @@ class Pali::Llm
     new(client:) if client
   end
 
-  def self.request_body(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
+  def self.request_body(model:, messages:, schema: nil, schema_name: "npc_reply", private: true, **options)
     body = { model:, messages:, usage: { include: true } }
+    body[:provider] = PRIVATE if private
     if schema
       body[:response_format] = { type: "json_schema", json_schema: { name: schema_name, strict: true, schema: } }
-      body[:provider] = { require_parameters: true } # only providers that honour response_format
+      body[:provider] = { require_parameters: true, **body[:provider].to_h } # only providers that honour response_format
     end
     body.merge(options.compact)
   end
@@ -34,12 +40,13 @@ class Pali::Llm
                    cached_tokens: usage.dig("prompt_tokens_details", "cached_tokens"), cost: usage["cost"], ms:)
   end
 
-  def initialize(client:)
+  def initialize(client:, private: true)
     @client = client
+    @private = private
   end
 
   def complete(model:, messages:, schema: nil, schema_name: "npc_reply", **options)
-    response = @client.post("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, **options))
+    response = @client.post("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, private: @private, **options))
     self.class.parse_response(response.status, response.body, ms: response.ms)
   end
 
@@ -50,7 +57,7 @@ class Pali::Llm
     content = +""
     usage = {}
     served_by = model
-    response = @client.stream("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, stream: true, **options)) do |chunk|
+    response = @client.stream("chat/completions", self.class.request_body(model:, messages:, schema:, schema_name:, private: @private, stream: true, **options)) do |chunk|
       sse.feed(chunk).each do |data|
         event = JSON.parse(data) rescue next
         raise Error.new("stream: #{event.dig("error", "message")}", retryable: true) if event["error"]

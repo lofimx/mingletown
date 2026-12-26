@@ -16,7 +16,7 @@ module Pali
       @errors << "The region must be one of #{Region::ALL.map(&:key).join(', ')}." unless @region
       @errors << "#{@region.name} has no places in #{@era.name}." if @era && @region && !@region.era?(@era)
       place = place_name
-      refuge = { "refuge" => true } if @data["refuge"] == true
+      refuge = wild_refuge
       result = super
       return result unless result.ok?
 
@@ -24,6 +24,15 @@ module Pali
     end
 
     private
+
+    # Whether it's a refuge (true), or whose is (a slug), and where on it you wake.
+    def wild_refuge
+      refuge, wake = @data.values_at("refuge", "wake")
+      return error("The refuge must be a map of this space.") unless [ nil, false, true ].include?(refuge) || @destinations.key?(refuge)
+      return error("The place to wake must be a cell.") unless wake.nil? || (wake.is_a?(Hash) && wake.values_at("x", "z").all?(Integer))
+
+      { "refuge" => refuge.presence, "wake" => wake&.slice("x", "z") }.compact
+    end
 
     def place_name
       p = @data["place"] or return nil
@@ -60,12 +69,15 @@ module Pali
       return error("The object at #{placed['x']}, #{placed['z']} is ground.") if model.ground
 
       placed = placed.merge("blocks" => p.key?("blocks") ? p["blocks"] == true : model.blocks)
-      return npc(placed, p["npc"]) if model.use == "npc"
+      return npc(placed, p["npc"], p["awaits"]) if model.use == "npc"
       return with_item(placed, p["item"]) if model.use == "take"
       return travel(placed, p["travel"]) if model.use == "meditate" && p.key?("travel")
       return twin(placed, p["twin"]) if model.use == "sleep" && p.key?("twin")
       return monster(placed, p["monster"]) if model.key == "monster"
       return enchanted(placed, p["spell"]) if p.key?("spell")
+      return guarded(placed, p["guard"]) if p.key?("guard")
+      return placed.merge("note" => p["note"].to_s.first(MAX_LABEL)) if p.key?("note")
+      return placed.merge("blocks" => true, "tune" => Array(p["tune"]).map(&:to_s)) if p.key?("tune")
 
       with_sign(placed, p)
     end
@@ -131,6 +143,15 @@ module Pali
       placed.merge("blocks" => true, "spell" => spell)
     end
 
+    # In the way until the monster that lives at +home+ is beaten.
+    def guarded(placed, home)
+      return error("What's at #{placed['x']}, #{placed['z']} must be guarded by the monster at a cell.") unless lair?(home)
+
+      placed.merge("blocks" => true, "guard" => home.slice("x", "z"))
+    end
+
+    def lair?(home) = home.is_a?(Hash) && list("objects").any? { it["monster"] && it.values_at("x", "z") == home.values_at("x", "z") }
+
     # A gate is a portal that needs items.
     def portal(p, floors, blocked)
       portal = super or return nil
@@ -143,14 +164,16 @@ module Pali
     end
 
     # Someone to talk to: a persona of this map's era and region, always in the way.
-    def npc(placed, id)
+    def npc(placed, id, awaits = nil)
       persona = Persona.all.find { it.id == id }
       at = "#{placed['x']}, #{placed['z']}"
       return error("The person at #{at} needs to be someone (one of #{Persona.all.map(&:id).join(', ')}).") unless persona
       return error("#{persona.name(Language.fetch('pi'))} (at #{at}) doesn't live in #{@era.name}.") if @era && persona.era != @era
       return error("#{persona.name(Language.fetch('pi'))} (at #{at}) doesn't live in #{@region.name}.") if @region && persona.region != @region
 
-      placed.merge("blocks" => true, "npc" => persona.id)
+      return error("#{persona.id} (at #{at}) waits for a monster that isn't there.") if awaits && !lair?(awaits)
+
+      placed.merge("blocks" => true, "npc" => persona.id, **(awaits ? { "awaits" => awaits.slice("x", "z") } : {}))
     end
   end
 end

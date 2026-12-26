@@ -1,0 +1,13 @@
+# The great dragon (the lair): worn down, then made peace with, in words (Pali::Monster's
+# finish).
+era: dream
+region: gallia
+name: "Peace, great dragon"
+starts: [ ga_graoully ]
+done: >-
+  The learner made peace with you. You gave them the lost crown of Gallia, and they're your
+  friend.
+steps:
+  - id: peace
+    action: befriend
+    gives: couronne

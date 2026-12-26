@@ -52,6 +52,9 @@ export const COLOURS = {
   "unicorn-tan": "#C99A6B", "dragon-green": "#63B27B", "dragon-belly": "#F1E3A6", "dragon-red": "#C4574F", "dragon-wing": "#F0A35E", "mushroom-red": "#D94B45", "mushroom-stem": "#F5E9D6", "mushroom-gold": "#E9A84C",
   "shadow-1": "#2E2647", "shadow-2": "#463A68", ice: "#CDEBF7", "stream-blue": "#6FB9DD", thorn: "#6D3F54", "goblin-green": "#8DB255", "zombie-green": "#A8C7A0", "jelly-pink": "#EC7FA9", "wisp-blue": "#7FD5F2",
   "wisp-pale": "#E3F8FF", cheese: "#F4CF5E", "cheese-dark": "#DDB040", ruby: "#D42A4C", mouse: "#C9B7AB", "cloud-white": "#F4F2FB", feather: "#DCE8FF", "herb-blue": "#5F86E0", "herb-silver": "#C5D2DC", "herb-red": "#D8566A",
+  // Capharnaüm and the mountain: warm crooked houses, cobbles, an aubergine hotel; caves, embers, marble at dawn.
+  cobble: "#B9A9A6", "cobble-dark": "#9A8A8C", plaza: "#DCCFC4", aubergine: "#5A3568", "house-rose": "#E3A08F", "house-honey": "#E9C27A", "house-teal": "#7FB3AE", "roof-plum": "#7A4A6A", "roof-blue": "#4F6C94",
+  cave: "#4A4358", "cave-light": "#665D78", crag: "#8E869B", "crag-dark": "#6C6480", ember: "#F2622E", "lava-dark": "#5B2A35", marble: "#F3EEF2", "marble-shade": "#D8CEDA", "dragon-night": "#3C4A7A", "wolf-grey": "#6B6F7C", sawdust: "#E9D9B4", river: "#8CC4E8",
 } as const satisfies Record<string, string>;
 
 export type Colour = keyof typeof COLOURS;

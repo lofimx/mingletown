@@ -26,12 +26,33 @@ module Pali
 
     def carries_all?(items) = (items - inventory_items.where(item: items).pluck(:item)).empty?
 
+    # Whether something with this catalogue +use+ is in reach of where it stands.
+    def near_use?(use)
+      return false unless map && x
+
+      map.map_data.fetch("objects", []).any? do |o|
+        Catalogue.model(o["model"])&.use == use && Framework::Reach.within?({ "x" => x, "z" => z }, o["x"], o["z"])
+      end
+    end
+
+    # Pays +coins+, if it has that many: false if not, and nothing's paid.
+    def pay(coins)
+      return true if coins.zero?
+
+      paid = self.class.where(id:).where(coins: coins..).update_all([ "coins = coins - ?", coins ]) == 1
+      self.coins -= coins if paid
+      paid
+    end
+
+    # All its hearts back.
+    def rest! = update_columns(hearts: Framework::Health::MAX, last_hit_at: nil)
+
     def enter(target, at: nil)
       left = map if map && map.era.dream? != target.era.dream?
       spot = { "map" => left.slug, "x" => x, "z" => z } if left && x
       super
       update!((left.era.dream? ? :dream_spot : :waking_spot) => spot) if spot
-      update!(refuge: target.slug) if target.refuge? && refuge != target.slug
+      update!(refuge: target.refuge) if target.refuge && refuge != target.refuge
     end
 
     def carries?(item) = inventory_items.exists?(item:)

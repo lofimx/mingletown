@@ -18,6 +18,8 @@ module Pali
   #   travel {x, z, to, at}: meditating at a place that opens your eyes on
   #       other maps, to one of them → travel {to}, and the page for it
   #       places you there (Pali::MapsController); or out_of_reach
+  #   finished_story {x, z, at}: they read the story there to its end → quest {...}
+  #       if a quest waited for it (Pali::Library)
   #   glossed {language, lemma}: they looked a word up (Pali::Vocab)
   #   words {} → words {languages: [{code, level, words: [{lemma, reading, gloss, from, known}]}]}
   #       for the languages spoken here, newest first
@@ -89,6 +91,16 @@ module Pali
       transmit({ type: "travel", to: way["to"] }) if way && space.maps.live.where(slug: way["to"]).exists?
     end
 
+    def finished_story(data)
+      return unless joined?
+
+      arrive(data)
+      return out_of_reach(data) unless reachable(data)&.dig("kind") == "story"
+
+      outcome = Quests.new(@player.reload).act("story")
+      transmit({ type: "quest", **outcome.as_wire }) if outcome
+    end
+
     def glossed(data)
       return unless joined?
 
@@ -141,10 +153,16 @@ module Pali
     # The persona of the person at {x, z}, if they're within reach.
     def person(data)
       usable = reachable(data)
-      return Persona.fetch(usable["npc"]) if usable&.dig("kind") == "npc"
+      return Persona.fetch(usable["npc"]) if usable&.dig("kind") == "npc" && here?(usable)
 
       out_of_reach(data) unless usable
       nil
+    end
+
+    # Whether someone who only comes once something's done has come (an object's awaits).
+    def here?(usable)
+      awaits = @map.awaiting_at(usable["x"], usable["z"])&.fetch("awaits") or return true
+      Deed.at(@player, @map, awaits["x"], awaits["z"])&.kind.in?(%w[ befriended cleared ])
     end
 
     def not_said(persona, reason) = transmit({ type: "not_said", npc: persona.id, reason: })

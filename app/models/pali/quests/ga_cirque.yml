@@ -1,0 +1,20 @@
+# The clown's nose (the circus and the alleys).
+era: dream
+region: gallia
+name: "The nose goes on"
+starts: [ ga_loyal, ga_patatras ]
+done: >-
+  The learner found Patatras's nose. The show began, collapsed, and was a triumph.
+steps:
+  - id: nose
+    npcs: [ ga_loyal, ga_patatras ]
+    takes: [ nez-rouge ]
+    coins: 3
+    events: [ ask_for, step_done ]
+    tell: >-
+      The learner has found the clown's red nose! Put it on (pouët !), announce the show, which
+      collapses at once (patatras !), pay them three gold coins, and add the event step_done with
+      quest "ga_cirque" and step "nose".
+    meanwhile: >-
+      There's no show tonight: Patatras has lost his nose (le nez rouge). It's red and round, and
+      it fell off in the alleys (les ruelles), behind some crates. Ask the learner to look for it.

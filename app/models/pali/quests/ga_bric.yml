@@ -1,0 +1,35 @@
+# Second-hand magic (the alleys, the graveyard, the mountain): a cobweb and a black feather for
+# the words that make peace with a dragon.
+era: dream
+region: gallia
+name: "The old woman's shopping"
+starts: [ ga_bric ]
+done: >-
+  The learner brought la vieille her cobweb and her feather, and knows the sentence that makes
+  peace with a dragon: « Faisons la paix, grand dragon ! »
+steps:
+  - id: ask
+    npcs: [ ga_bric ]
+    events: [ step_done ]
+    tell: >-
+      You knew the learner was coming. You need two things for your soup, or your hat, you forget:
+      a cobweb (une toile d'araignée), from the graveyard, and a black feather (une plume noire),
+      from the top of the mountain, in the west. In exchange: words for dragons. Once they agree
+      or repeat either thing, and add the event step_done with quest "ga_bric" and step "ask".
+    judge: >-
+      The learner agreed, or mentioned the cobweb, the spider or the feather, in any words.
+  - id: bring
+    npcs: [ ga_bric ]
+    takes: [ toile, plume-noire ]
+    gives: grande-paix
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has brought the cobweb and the black feather! Greet the spider by name. In
+      exchange, teach them the sentence that makes peace with a dragon: « Faisons la paix, grand
+      dragon ! » (let's make peace, great dragon). Say it very clearly, twice. It works only when
+      the dragon is tired out, on her last heart. Then add the event give_item with item
+      "grande-paix".
+    meanwhile: >-
+      You're waiting for two things: a cobweb (une toile d'araignée), in the graveyard beside the
+      cathedral, and a black feather (une plume noire), high on the mountain, in the west. Say
+      which one is still missing, in your strange way.

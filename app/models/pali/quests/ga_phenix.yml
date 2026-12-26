@@ -1,0 +1,22 @@
+# The phoenix (the temple): she wants the learner's own story, in the past if they can.
+era: dream
+region: gallia
+name: "A story for the phoenix"
+starts: [ ga_cendrillon ]
+done: >-
+  The learner gave Cendrillon a story to keep. She has it by heart, for the next hundred years.
+steps:
+  - id: story
+    npcs: [ ga_cendrillon ]
+    gives: plume-feu
+    coins: 10
+    events: [ give_item, step_done ]
+    tell: >-
+      You lose your stories each time you begin again, and you'd like a new one: the learner's
+      own. Ask what they've seen on their way here, one simple question at a time: Qui as-tu
+      rencontré ? Qu'est-ce que tu as aimé ? As soon as they've told you two things, however small, even in one line, ask nothing more: say them back as a
+      tiny beautiful story, give them a feather of fire (une plume de feu) and ten gold coins, and
+      add the event give_item with item "plume-feu".
+    judge: >-
+      The learner told her, over the conversation, at least two things about their journey, the
+      people they met, or what they liked, in any words, however simple.

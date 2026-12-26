@@ -1,0 +1,24 @@
+# Monsieur Seguin's goat (the alleys): read the story, then draw what it is about.
+# Pali::Drawing::Check looks at the drawing.
+era: dream
+region: gallia
+name: "Monsieur Seguin's goat"
+starts: [ ga_chouette ]
+done: >-
+  The learner read the story of Blanquette and made something about it, which hangs on your board.
+  You gave them Blanquette's bell.
+steps:
+  - id: read
+    action: story
+    meanwhile: >-
+      You'd love the learner to read a story: La Chèvre de monsieur Seguin. It's on the stand
+      outside your shop (le livre est là, devant la boutique). It's short, and a little sad.
+      Afterwards you'd like to know what they think it's about.
+  - id: draw
+    action: draw
+    gives: clochette
+    meanwhile: >-
+      The learner has read the story of Blanquette. Ask what they think it's about (De quoi parle
+      cette histoire, pour toi ?), and take any answer seriously. Then show them the paper on the
+      easel (le chevalet) outside: they can draw it, or write it in words. The drawing will hang
+      on your board for everyone to see. You have a present for them: Blanquette's bell.

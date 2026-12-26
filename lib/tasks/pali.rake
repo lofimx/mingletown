@@ -4,7 +4,7 @@ namespace :pali do
     maps = Pali::SeedMap::MAPS.keys.join(", ")
     puts <<~WARNING
       This replaces the layout of every Pali seed map (#{maps}) in the
-      #{Rails.env} database with the one Pali::SeedMap draws now: its ground,
+      #{Rails.env} database with the one Pali::SeedMap draws now: its name, ground,
       objects, people, signs and portals. Any change made to those maps since
       they were seeded is lost. Use it after changing seed_map.rb, as
       bin/rails mingletown:seed only creates maps that are missing.

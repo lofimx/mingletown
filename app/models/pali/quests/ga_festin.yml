@@ -1,0 +1,22 @@
+# Dinner (the bazaar): five coins, three choices.
+era: dream
+region: gallia
+errand: true
+name: "Dinner is served"
+starts: [ ga_gratin ]
+steps:
+  - id: eat
+    npcs: [ ga_gratin ]
+    cost: 5
+    feeds: true
+    events: [ step_done ]
+    tell: >-
+      A real dinner costs five gold coins (cinq pièces d'or). Say so, then ask, one at a time:
+      soupe à l'oignon ou soupe de carottes ? gratin ou gratin ? (there's only gratin) tarte ou
+      glace ? When they've ordered at least one thing, serve it all grandly, and add the event
+      step_done with quest "ga_festin" and step "eat".
+    judge: >-
+      The learner ordered or chose at least one thing to eat, in any words.
+    meanwhile: >-
+      Dinner costs five gold coins (cinq pièces d'or), and the learner hasn't enough. Suzette's
+      crêpes, across the square, cost one.

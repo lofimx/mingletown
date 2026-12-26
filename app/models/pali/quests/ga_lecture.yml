@@ -1,0 +1,17 @@
+# Reading aloud (the alleys): on the stage outside Au Ver-Livre, for a free book. Pali::Recital
+# decides.
+era: dream
+region: gallia
+name: "Read it like you mean it"
+starts: [ ga_vermicelle ]
+done: >-
+  The learner read aloud on the stage, beautifully. You cried. You gave them the book of riddles.
+steps:
+  - id: read
+    action: read
+    gives: enigmes
+    meanwhile: >-
+      Whoever reads aloud (lire à voix haute) on the little stage outside your shop gets a book
+      free: a book of riddles (un livre d'énigmes), good for the mountain. Invite the learner to
+      go up and choose a text. It doesn't need to be perfect: it needs feeling! You can't hear
+      them from here; the stage is outside, by the open book.

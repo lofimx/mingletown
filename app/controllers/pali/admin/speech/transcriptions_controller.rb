@@ -32,7 +32,7 @@ module Pali
 
         # [the clean-up, nil], or [nil, why it failed].
         def clean(heard)
-          [ Pali::Speech::Cleanup.clean(Pali::Llm.new(client: openrouter), model: speech_config.cleanup_model, language:, heard:, expected:, known:), nil ]
+          [ Pali::Speech::Cleanup.clean(Pali::Llm.new(client: openrouter, private: false), model: speech_config.cleanup_model, language:, heard:, expected:, known:), nil ]
         rescue Pali::OpenRouter::Error => e
           [ nil, e.message ]
         end
@@ -53,7 +53,7 @@ module Pali
           when "chat"
             raise Pali::OpenRouter::Error.new("not an audio chat model in config/pali/speech.yml", retryable: false) unless speech_config.chat_models.include?(model_id)
 
-            Pali::Speech::AudioChat.transcribe(Pali::Llm.new(client: openrouter), model: model_id, language:, audio:, format: "wav", expected:, known:)
+            Pali::Speech::AudioChat.transcribe(Pali::Llm.new(client: openrouter, private: false), model: model_id, language:, audio:, format: "wav", expected:, known:)
           when "local"
             local = Pali::Speech::LocalHttp.configured or raise Pali::OpenRouter::Error.new("no local ASR server (PALI_LOCAL_ASR_URL)", retryable: false)
             local.transcribe(audio:, language:, prompt: expected)
