@@ -4,7 +4,7 @@ Which recogniser gives the best Hindi (the living language) and Sanskrit
 and Pali (the learning goal), with the least customisation and training?
 The plan is `doc/bort/plans/2026-12-24-pali-first-pass.md` ("ASR
 comparison"). These scripts run unattended on an NVIDIA GPU machine, with
-no Claude Code and no network after the first stage, and write a report to
+no network after the first stage, and write a report to
 bring back to `doc/bort/research/`.
 
 ## What it compares

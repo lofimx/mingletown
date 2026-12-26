@@ -31,6 +31,14 @@ module Pali
       { quests: shown.map { entry(it) }, marks:, up:, cards: Reading.wire(@player, @map.era, @map.region), escorts: Escort.of(@player).map(&:as_wire) }
     end
 
+    # What happened in a quest, for the page, with what's next in it: the two
+    # go together, as messages sent one after another may arrive the other
+    # way round (Action Cable hands them to several threads).
+    def told(outcome)
+      quest = Quest.fetch(outcome.quest)
+      { **outcome.as_wire, next: (following(quest) if @map && state(quest) == "current") }
+    end
+
     # Who to mark on this map's people, and how.
     def marks
       here = Quest.all.select { local?(it) }

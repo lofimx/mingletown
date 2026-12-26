@@ -18,10 +18,12 @@ module Pali
       head :forbidden unless space_access.enter
     end
 
-    # A quest step done here, for the page: the journal goes ahead of it, on the player's own stream.
+    # A quest step done here, for the page; where that leaves them goes to all the player's tabs, on their own stream.
     def news(outcome)
-      Journal.tell(player) if outcome
-      outcome&.as_wire
+      return unless outcome
+
+      Journal.tell(player)
+      Journal.new(player, player.map).told(outcome)
     end
 
     def require_character

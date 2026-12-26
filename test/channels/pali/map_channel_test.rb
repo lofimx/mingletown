@@ -51,6 +51,7 @@ class Pali::MapChannelTest < ActionCable::Channel::TestCase
     assert_equal [ "journal", "quest" ], transmissions.last(2).map { it["type"] }
     assert_equal "un canard", transmissions[-2]["cards"]["ga_biscotte"]["text"]
     assert_equal [ 1, 4 ], transmissions.last["progress"]
+    assert_equal [ "ga_biscotte" ], transmissions.last["next"]["people"].map { it["id"] }, "with what's next, whichever arrives first"
 
     perform :read_card, x:, z:, text: "un canard", at: { "x" => 1.0, "z" => 14.0, "facing" => 0.0 }
     assert_equal "out_of_reach", transmissions.last["type"]

@@ -21,8 +21,11 @@ module Pali
     def quests(answer)
       player = answer.conversation.player
       outcomes = Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer)
-      Journal.tell(player) # first: the quest's card shows what's next
-      outcomes.each { ActionCable.server.broadcast(Conversation.stream(player), { type: "quest", **it.as_wire }) }
+      Journal.tell(player)
+      return if outcomes.empty?
+
+      journal = Journal.new(player, player.map)
+      outcomes.each { ActionCable.server.broadcast(Conversation.stream(player), { type: "quest", **journal.told(it) }) }
     end
   end
 end

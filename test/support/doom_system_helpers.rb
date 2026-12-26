@@ -39,14 +39,20 @@ module DoomSystemHelpers
 
   def doom_view = find("#dm-game canvas[role=application]")
 
-  # Holds a key until the player has moved to another cell.
+  # Once connected, the page says who else is here, over whatever it said last:
+  # wait for it before doing anything whose announcement matters.
+  def assert_doom_joined(map) = assert_announced(/\AYou're in #{map}/)
+
+  # Holds a key until the player has moved to another cell, and stopped there.
   def doom_walk(key = :arrow_up)
     start = doom_cell
     key_down(key)
     assert_no_selector "#dm-game[data-self-cell='#{start}']", wait: 15
   ensure
     key_up(key)
-    sleep 0.5 # let the final position report land
+    settled = 0
+    last = nil
+    wait_until(timeout: 15) { settled = doom_cell == last ? settled + 1 : 0; last = doom_cell; sleep 0.2; settled >= 4 } # the last steps are drawn, and reported
   end
 
   def doom_player(name) = Doom::Player.find_by!(username_key: name.downcase)

@@ -1,5 +1,5 @@
 # Quest-step checks for the judge model, with the right answer, so they're
-# scored automatically. Transcripts drafted by bort; graders may review.
+# scored automatically. The transcripts are drafts; graders may review.
 - id: j-pi-1
   language: pi
   rubric: The learner asked the farmer whether he has seen the goat.

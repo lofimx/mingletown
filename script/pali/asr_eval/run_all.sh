@@ -2,7 +2,7 @@
 # The whole ASR comparison, unattended and resumable (each finished stage
 # leaves a marker in $OUT/markers; run it again to carry on after a
 # failure; delete a marker to run that stage again). Everything is logged
-# to $OUT/log.txt. No network after prepare, and no Claude Code.
+# to $OUT/log.txt. No network after prepare.
 #
 #   LAB=pali-speech-20270110.tar.gz FLEURS=1 script/pali/asr_eval/run_all.sh
 #   SMOKE=1 OUT=/tmp/asr-smoke script/pali/asr_eval/run_all.sh   # seconds, on CPU

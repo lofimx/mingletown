@@ -10,7 +10,7 @@
 #   error:    the learner's line has a deliberate mistake; this explains it
 #   events:   event types a good reply would propose (scored automatically)
 #
-# The learner lines were drafted by bort and await the graders' review.
+# The learner lines are drafts, and await the graders' review.
 
 ancient:
   - id: a01

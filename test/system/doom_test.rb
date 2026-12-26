@@ -16,7 +16,7 @@ class DoomTest < ApplicationSystemTestCase
 
     doom_walk :arrow_up
     moved_to = doom_cell
-    wait_until { doom_player("Alice").z.round < 8 }
+    wait_until { doom_player("Alice").then { "#{it.x.round},#{it.z.round}" } == moved_to } # the server has them there too
 
     visit worlds_path
     go_into_doom_office
@@ -82,6 +82,7 @@ class DoomTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Choose a world"
     visit "/doom/spaces/town/maps/open-plan"
     assert_doom_ready
+    assert_doom_joined "Open Plan"
     press :space
     assert_announced "It opens."
     sleep 1.5 # the door rises

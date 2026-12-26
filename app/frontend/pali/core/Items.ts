@@ -65,10 +65,12 @@ export interface QuestOutcome {
   readonly trophies: readonly Item[];
   /** How many of the quest's steps are done now, of how many; none for an errand, or no quest. */
   readonly progress: readonly [done: number, of: number] | null;
+  /** What's next in the quest, as sent (Journal's parseNext reads it). */
+  readonly next: unknown;
 }
 
 /** Something that came into the bag for no quest. */
-export const found = (item: Item): QuestOutcome => ({ quest: "", step: "", done: false, given: [item], taken: [], by: null, coins: 0, fed: false, name: null, trophies: [], progress: null });
+export const found = (item: Item): QuestOutcome => ({ quest: "", step: "", done: false, given: [item], taken: [], by: null, coins: 0, fed: false, name: null, trophies: [], progress: null, next: null });
 
 export function parseItem(json: unknown): Item | null {
   if (typeof json !== "object" || json === null) return null;
@@ -94,6 +96,7 @@ export function parseOutcome(json: unknown): QuestOutcome | null {
     given: parseItems(o.given), taken: parseItems(o.taken), by: typeof o.by === "string" ? o.by : null,
     coins: Number(o.coins) || 0, fed: o.fed === true, name: typeof o.name === "string" ? o.name : null, trophies: parseItems(o.trophies),
     progress: Array.isArray(o.progress) && o.progress.length === 2 ? [Number(o.progress[0]) || 0, Number(o.progress[1]) || 0] : null,
+    next: o.next ?? null,
   };
 }
 

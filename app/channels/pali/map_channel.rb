@@ -170,10 +170,10 @@ module Pali
       [ card, persona ]
     end
 
-    # A quest step done: where that leaves you (first: its card shows what's next), then what happened.
+    # A quest step done: where that leaves you, and what happened.
     def quest(outcome)
       journal
-      transmit({ type: "quest", **outcome.as_wire })
+      transmit({ type: "quest", **Journal.new(@player, @map).told(outcome) })
     end
 
     def journal = transmit({ type: "journal", **Journal.new(@player, @map).as_wire })

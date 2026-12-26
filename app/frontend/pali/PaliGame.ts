@@ -41,7 +41,7 @@ import { FanfarePlayer } from "./speech/FanfarePlayer";
 import { Ears, WorldVoice } from "./speech/WorldVoice";
 import { bagAfter, found, itemPhrase, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
 import { chime, fanfare, stepChime } from "./core/Fanfare";
-import { parseJournal, stepWords, type Journal } from "./core/Journal";
+import { parseJournal, parseNext, stepWords, type Journal } from "./core/Journal";
 import { pointedAt } from "./core/Pointing";
 import { parseLibrary } from "./core/Library";
 import { MapData, missingFor, type EraKey, type Portal } from "./core/MapData";
@@ -837,7 +837,7 @@ export class PaliGame {
     const by = npc ? this.plainNameOf(npc) : null;
     const sentences = outcomeWords(outcome, by);
     const pictures = [...outcome.taken, ...outcome.given].map((i) => i.picture);
-    const next = this.journal.quests.find((q) => q.id === outcome.quest)?.next ?? null;
+    const next = parseNext(outcome.next); // not the journal's: that may not have come yet
     if (outcome.done && outcome.name) sentences.push(celebrated(outcome.name, outcome.trophies, outcome.coins));
     else if (outcome.progress && !outcome.done) sentences.push(stepWords(outcome.progress, next));
     else if (sentences.length === 0) sentences.push("Well done!");
