@@ -67,9 +67,11 @@ export class Dreamland {
     private readonly you: Dreamer, monsters: readonly MonsterSpec[], library: ModelLibrary, language: LanguageCode,
   ) {
     this.button = Object.assign(document.createElement("button"), { type: "button", className: "mt-attack-button", hidden: monsters.length === 0 });
-    this.button.setAttribute("aria-label", "Attack");
+    this.button.setAttribute("aria-label", "Attaquer");
+    this.button.setAttribute("aria-description", "Attack");
+    this.button.lang = "fr";
     this.button.dataset.testid = "attack";
-    tooltip(this.button, "Attack");
+    tooltip(this.button, "Attaquer");
     this.button.append(icon("sword"));
     this.button.addEventListener("pointerdown", (e) => e.preventDefault()); // keep focus in the world
     this.button.addEventListener("click", () => this.attack());

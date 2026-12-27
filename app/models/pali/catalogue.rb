@@ -43,7 +43,8 @@ module Pali
     # In the dream realm an item may be a weapon (weapon: a Framework::Weapons
     # kind, used in fights) or a spell (spell: true; its word casts it: Pali::Spells).
     # Something to eat (eat: "meal" or "snack": the train's, Pali::Galley) also has
-    # its French name as it's served ("une pizza").
+    # its French name as it's served ("une pizza"); so do things people in the
+    # dream realm ask for ("de la menthe"), as they're handed over.
     Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest, :weapon, :spell, :eat, :serving) do
       def word(language, region = nil) = Catalogue.word(words, language, region)
 
@@ -51,6 +52,12 @@ module Pali
 
       # Whether it's to be had in +era+ at all.
       def in?(era) = carried.key?(era.key)
+
+      # Whether it can be held out to somebody (Pali::Gift): not magic words, nor weapons.
+      def giveable? = !spell && !weapon
+
+      # What you say as you hold it out, in French.
+      def offer = "Voici #{serving || "quelque chose pour toi : #{words["fr"]}"} !"
 
       def picture = "items/#{key}.png"
 

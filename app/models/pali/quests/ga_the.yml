@@ -20,6 +20,7 @@ steps:
     judge: >-
       The learner agreed, or said anything about the tea or the mint, in any words.
   - id: bring
+    easy: true
     npcs: [ ga_eglantine ]
     takes: [ menthe ]
     gives: the

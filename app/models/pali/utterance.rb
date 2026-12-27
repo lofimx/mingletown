@@ -19,6 +19,9 @@ module Pali
     def learner? = speaker == "learner"
     def npc? = speaker == "npc"
 
+    # What the learner held out as they said it (Pali::Gift), or nil.
+    def gift = Gift.from(events)
+
     def lemmas = tokens.filter_map { it["lemma"] if it["text"].to_s.match?(/\p{L}/) }
 
     # As the conversation panel shows it.

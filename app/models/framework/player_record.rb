@@ -18,6 +18,9 @@ module Framework
       def for(username)
         find_or_create_by!(username_key: username.key) { |p| p.username = username.display }
       end
+
+      # When +username+ was last on a map of this world (entering it, or walking), or nil.
+      def last_played(username) = where.not(map_id: nil).where(username_key: username.key).pick(:updated_at)
     end
 
     def character_chosen? = character.present?
@@ -34,6 +37,7 @@ module Framework
       elsif map_id != map.id || x.nil?
         update!(map: map, x: map.spawn["x"], z: map.spawn["z"], facing: map.spawn["facing"] || 0.0)
       end
+      touch # they're playing here now (last_played), even where they were already
     end
 
     # A move reported on +on+ (the map whose channel sent it). It's ignored,

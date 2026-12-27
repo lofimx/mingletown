@@ -8,6 +8,7 @@ done: >-
   The learner found Patatras's nose. The show began, collapsed, and was a triumph.
 steps:
   - id: nose
+    easy: true
     npcs: [ ga_loyal, ga_patatras ]
     takes: [ nez-rouge ]
     coins: 3

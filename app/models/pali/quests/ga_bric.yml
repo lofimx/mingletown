@@ -20,6 +20,7 @@ steps:
     judge: >-
       The learner agreed, or mentioned the cobweb, the spider or the feather, in any words.
   - id: bring
+    easy: true
     npcs: [ ga_bric ]
     takes: [ toile, plume-noire ]
     gives: grande-paix

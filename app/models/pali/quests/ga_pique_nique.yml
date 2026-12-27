@@ -21,6 +21,7 @@ steps:
     judge: >-
       The learner agreed, or mentioned the bread, the cheese, the tea or the picnic, in any words.
   - id: bring
+    easy: true
     npcs: [ ga_mirabelle ]
     takes: [ baguette, fromage, the ]
     gives: panier

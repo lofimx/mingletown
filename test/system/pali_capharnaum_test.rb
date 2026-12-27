@@ -64,8 +64,8 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
     end
     within sheet("recital") do
       choose "La Cigale et la Fourmi", allow_label_click: true
-      fill_in "Or type it", with: Pali::Library.passage("cigale").text
-      click_on "Perform it"
+      fill_in "Ou écris-le", with: Pali::Library.passage("cigale").text
+      click_on "Présenter"
       assert_selector "[role=status]", text: "Accuracy: 100%. The crowd loves it!"
     end
     assert_selector "[data-testid=quest-card]", text: "Read it like you mean it"
@@ -90,14 +90,14 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
       stand("Alice", 20, 9, NORTH, map: "ruelles")
       press :space
       within sheet("drawing") do
-        click_on "Hang up my drawing"
+        click_on "Accrocher mon dessin"
         assert_selector "[role=status]", text: "still blank"
-        choose "red", allow_label_click: true, visible: :all
+        choose "rouge", allow_label_click: true, visible: :all
         paper = find("canvas")
         drag_on(paper, dx: 80, dy: 40)
         assert_accessible within: "dialog[data-testid=drawing]"
         page.save_screenshot(Rails.root.join("tmp/drawing.png").to_s)
-        click_on "Hang up my drawing"
+        click_on "Accrocher mon dessin"
         assert_selector "[role=status]", text: "It's on the wall!"
       end
       assert_selector "[data-testid=quest-card]", text: "Monsieur Seguin's goat"
@@ -112,8 +112,8 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
         assert_text "Alice"
         assert_accessible within: "dialog[data-testid=gallery]"
         page.save_screenshot(Rails.root.join("tmp/gallery.png").to_s)
-        click_on "Take down"
-        click_on "Really take it down?"
+        click_on "Décrocher"
+        click_on "Vraiment décrocher ?"
         assert_text "The wall is empty"
       end
       assert_equal 0, Pali::Drawing.hung.count
@@ -133,8 +133,8 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
         page.save_screenshot(Rails.root.join("tmp/drawing-#{width}.png").to_s)
       end
       within sheet("drawing") do
-        fill_in "Or say it in words, in French if you can", with: "La liberté."
-        click_on "Hang up my words"
+        fill_in "Ou dis-le avec des mots", with: "La liberté."
+        click_on "Accrocher mes mots"
         assert_selector "[role=status]", text: "It's on the wall!"
       end
       assert_equal "La liberté.", Pali::Drawing.hung.sole.words
@@ -188,8 +188,8 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
     stand("Alice", 9, 9, EAST, map: "antre")
     assert_no_selector ".pl-label", text: "Graoully", visible: true
     find("[data-testid=magic]").click
-    fill_in "Or say one, in French", with: "Faisons la paix, grand dragon !"
-    within("dialog[data-testid=spells]") { click_on "Say" }
+    fill_in "Ou dis-en un", with: "Faisons la paix, grand dragon !"
+    within("dialog[data-testid=spells]") { click_on "Dire" }
     assert_selector "[data-testid=quest-card]", text: "Peace, great dragon", visible: :all # it closes itself after 6 s, sooner than a busy computer looks
     assert alice.reload.carries?("couronne")
     assert_selector ".pl-label", text: "Graoully"

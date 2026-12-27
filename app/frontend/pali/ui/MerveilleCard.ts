@@ -27,7 +27,7 @@ export class MerveilleCard {
     this.still.src = `${this.assetsUrl}/${pictureOf(m)}`;
     const name = el("span", { lang: "fr", textContent: m.name });
     const title = this.hear
-      ? el("button", { type: "button", className: "pl-merveille__name", title: "Hear it" }, el("span", { className: "mt-sr-only", textContent: "Hear: " }), voice(), name)
+      ? el("button", { type: "button", className: "pl-merveille__name", title: "Hear it" }, el("span", { className: "mt-sr-only", lang: "fr", textContent: "Écouter : " }), voice(), name)
       : el("p", { className: "pl-merveille__name" }, name);
     if (this.hear) title.addEventListener("click", () => this.hear?.(`${m.name}. ${m.line}`));
     this.words.replaceChildren(title, el("p", { lang: "fr", className: "pl-merveille__kind", textContent: m.kind }), el("p", { lang: "fr", textContent: m.line }), inEnglish(`${m.name}: ${m.en}. ${m.lineEn} (${m.from})`));

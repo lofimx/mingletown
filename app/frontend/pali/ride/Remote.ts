@@ -39,7 +39,7 @@ export class Remote {
       const b = this.buttons.get(gift)!, why = journey.refusal(gift);
       set(b, "aria-disabled", String(why !== null));
       set(b, "data-why", why ?? "");
-      const name = b.dataset.name! + (why === "early" ? " (from halfway)" : why === "had" ? " (you've had this trip's)" : "");
+      const name = b.dataset.name! + (why === "early" ? " (à mi-chemin)" : why === "had" ? " (déjà reçu)" : "");
       set(b, "aria-label", name);
       set(b, "data-tooltip", name);
     }

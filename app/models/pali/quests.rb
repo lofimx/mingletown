@@ -35,19 +35,24 @@ module Pali
 
     # +persona+'s part in the learner's quests and what the learner
     # carries, in English, for their prompt; nil if there's nothing.
-    def scene(persona)
+    # +gift+: what the learner is holding out to them (Pali::Gift).
+    def scene(persona, gift: nil)
       lines = Quest.all.select { it.era == persona.era && it.region == persona.region }.flat_map { part(it, persona) }
       carried = @player.bag(persona.era).map { Catalogue.item(it).carried_in(persona.era) }
       lines << "The learner is carrying: #{carried.join('; ')}." if carried.any?
       lines << "The learner has #{@player.coins} gold coins (pièces d'or)." if persona.era.dream?
+      lines << gift.scene(wanted: wants?(persona, gift.item.key)) if gift
       lines.join("\n\n").presence
     end
 
     # Accepts, in order, what +answer+ (an NPC's utterance) proposes; the
-    # steps it finished. If none, an easy step the learner tried is done.
-    def apply(answer)
+    # steps it finished. What the learner held out (+gift+) is taken by whoever
+    # wants it, whatever they answered. If neither, an easy step the learner tried is done.
+    def apply(answer, gift: nil)
       persona = answer.conversation.npc
-      answer.events.filter_map { |event| accept(event, persona, answer) }.presence || [ tried(persona, answer) ].compact
+      outcomes = answer.events.filter_map { |event| accept(event, persona, answer) }
+      outcomes += handed_over(gift.item.key, persona) if gift
+      outcomes.presence || [ tried(persona, answer) ].compact
     end
 
     # An action in the world (+action+ "take", of +item+; or "read",
@@ -86,6 +91,28 @@ module Pali
         return finish(quest, step, by: persona.id)
       end
       nil
+    end
+
+    # +item+ held out to +persona+: the steps up to the one that takes it, if
+    # all that's left to do for it is easy, and all it takes is here.
+    def handed_over(item, persona)
+      wanting(item, persona).each do |quest, steps|
+        return steps.map { finish(quest, it, by: persona.id) } if steps.all? { it.easy && told?(it, persona) }
+      end
+      []
+    end
+
+    def wants?(persona, item) = wanting(item, persona).any? { |_, steps| told?(steps.last, persona) }
+
+    # The quests in which +persona+ takes +item+, now or soon, each with its steps from where it is to that one.
+    def wanting(item, persona)
+      Quest.all.filter_map do |quest|
+        next if quest.errand? || done?(quest) || quest.era != persona.era || quest.region != persona.region
+
+        steps = quest.steps.drop(at(quest))
+        last = steps.index { it.takes.include?(item) && it.npcs.include?(persona.id) } or next
+        [ quest, steps.first(last + 1) ]
+      end
     end
 
     def at(quest) = quest.errand? ? 0 : @states[quest.id]&.step || 0

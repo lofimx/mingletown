@@ -17,7 +17,7 @@ module Pali
       FLOOR = [ 5..18, 7..11 ].freeze # x, z
       MANHOLES = { "lapin-perdu" => [ 6, 12 ], "chanterelle" => [ 10, 14 ] }.freeze
 
-      LEGEND = { "#" => "sewer-wall", "=" => "coaster-track", "~" => "stream", "o" => "sewer-pipe", "l" => "sewer-lamp",
+      LEGEND = { "#" => "sewer-wall", "=" => [ "coaster-track", 1 ], "~" => "stream", "o" => "sewer-pipe", "l" => "sewer-lamp",
                  "d" => "rubber-duck", "L" => "lantern-mushroom", "m" => "toadstools" }.freeze
 
       ART = {

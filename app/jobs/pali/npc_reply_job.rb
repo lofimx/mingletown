@@ -12,15 +12,15 @@ module Pali
     def perform(utterance_id)
       said = Utterance.find(utterance_id)
       answer = NpcTurn.call(said)
-      quests(answer) if answer
+      quests(answer, said.gift) if answer
       Summary.update(said.conversation)
     end
 
     private
 
-    def quests(answer)
+    def quests(answer, gift)
       player = answer.conversation.player
-      outcomes = Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer)
+      outcomes = Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer, gift:)
       Journal.tell(player)
       return if outcomes.empty?
 

@@ -462,6 +462,12 @@ export class PaliGame {
         if (item) this.ate(item);
         return;
       }
+      case "gave": {
+        const item = parseItem(msg.item);
+        const npc = this.npcs.get(String(msg.npc))?.npc;
+        if (item) this.gave(item, npc ? this.plainNameOf(npc) : "them");
+        return;
+      }
       case "following":
         this.companionKey = merveille(msg.merveille)?.key ?? null;
         this.syncCompanion();
@@ -769,7 +775,7 @@ export class PaliGame {
   /** The dream realm's monsters, magic and hearts. */
   private dreamUp(monsters: unknown): void {
     const language = this.config.languages[0];
-    this.spells = new SpellBook(this.root, this.config.assetsUrl, language, LANGUAGE_NAMES[language], (item) => item.words[language] ?? item.name, this.ears());
+    this.spells = new SpellBook(this.root, this.config.assetsUrl, language, (item) => item.words[language] ?? item.name, this.ears());
     this.spells.dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
     const game = this;
     this.dream = new Dreamland(this.root, this.announcer, this.view, this.spells, {
@@ -852,6 +858,15 @@ export class PaliGame {
     if (!this.character.dialog.open) return;
     const buttons = [...this.root.querySelectorAll<HTMLElement>(".pl-bag button")]; // the one you pressed is gone
     (buttons[Math.min(at, buttons.length - 1)] ?? this.root.querySelector<HTMLElement>("#pl-tab-bag"))?.focus();
+  }
+
+  /** You gave +item+ to +someone+, as a present. */
+  private gave(item: Item, someone: string): void {
+    this.bag = this.bag.filter((i) => i.key !== item.key);
+    this.renderBag();
+    const words = [`You give ${someone} ${itemPhrase(item)}.`];
+    if (this.talk.isOpen) this.talk.note(words, [item.picture]);
+    else this.showNote(words, [item.picture]);
   }
 
   /** Fades the world to light (+out+) and then calls +done+, or back in from light; at once under reduced motion. */
@@ -1028,6 +1043,7 @@ export class PaliGame {
     }
     if (empty) empty.hidden = this.bag.length > 0 || this.coins > 0;
     this.spells?.setSpells(spellsIn(this.bag));
+    this.talk.carries(this.map.era === "dream" ? this.bag.filter((i) => !i.spell && !i.weapon) : []);
     for (const button of this.root.querySelectorAll<HTMLElement>(".pl-portal")) {
       const gate = this.map.portals.find((p) => p.to === button.dataset.portal && p.needs.length > 0);
       if (gate) this.drawGate(button, gate);
@@ -1037,8 +1053,10 @@ export class PaliGame {
   /** A weapon's button in the bag: in your hand, or not. With none chosen, you fight with the best you have. */
   private holdButton(item: Item): HTMLButtonElement {
     const held = this.wielding === item.key;
-    const button = Object.assign(document.createElement("button"), { type: "button", className: "pl-icon-button pl-bag__hold", title: held ? "In your hand" : "Hold it" });
-    button.setAttribute("aria-label", `Fight with the ${item.name}`);
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "pl-icon-button pl-bag__hold", title: held ? "Dans ta main" : "Prendre en main" });
+    button.lang = "fr";
+    button.setAttribute("aria-label", `Se battre avec : ${item.words.fr ?? item.name}`);
+    button.setAttribute("aria-description", `Fight with the ${item.name}`);
     button.setAttribute("aria-pressed", String(held));
     button.dataset.hold = item.key;
     button.append(icon("sword"));
@@ -1048,8 +1066,8 @@ export class PaliGame {
 
   /** Something to eat: eaten, it's gone, and your hearts are full. */
   private eatButton(item: Item): HTMLButtonElement {
-    const button = Object.assign(document.createElement("button"), { type: "button", className: "pl-button pl-bag__eat", textContent: "Eat" });
-    button.setAttribute("aria-label", `Eat the ${item.name}`);
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "pl-button pl-bag__eat", title: `Eat the ${item.name}`, lang: "fr", textContent: "Manger" });
+    button.setAttribute("aria-label", `Manger : ${item.words.fr ?? item.name}`);
     button.addEventListener("click", () => this.performAction("eat", { item: item.key }));
     return button;
   }

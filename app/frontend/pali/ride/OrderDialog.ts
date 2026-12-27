@@ -1,7 +1,7 @@
 import { tooltip } from "../../framework/ui/Tooltip";
 import { hearingTrouble } from "../speech/core/Speaking";
 import type { Ears } from "../speech/WorldVoice";
-import { button, el, sheet, statusLine } from "../ui/sheet";
+import { button, el, inFrench, sheet, statusLine } from "../ui/sheet";
 
 /** A sentence of the train's: French, with its English. */
 export interface Line {
@@ -45,9 +45,11 @@ export class OrderDialog {
     this.heading.lang = this.thanks.lang = "fr";
     this.thanks.title = "Thank you!";
     const send = el("button", { type: "submit", className: "pl-icon-button" }, icon("send"));
-    send.setAttribute("aria-label", "Order it");
-    tooltip(send, "Order it");
-    const form = el("form", { className: "pl-order__form" }, el("label", { htmlFor: this.input.id, textContent: "Or anything else, in French or English:" }), el("div", { className: "pl-order__row" }, this.input, ...(ears ? [this.mic] : []), send));
+    send.lang = "fr";
+    send.setAttribute("aria-label", "Commander");
+    send.setAttribute("aria-description", "Order it");
+    tooltip(send, "Commander");
+    const form = el("form", { className: "pl-order__form" }, el("label", { htmlFor: this.input.id, lang: "fr", title: "Or anything else, in French or English", textContent: "Ou autre chose, en français ou en anglais :" }), el("div", { className: "pl-order__row" }, this.input, ...(ears ? [this.mic] : []), send));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = this.input.value.trim();
@@ -56,7 +58,7 @@ export class OrderDialog {
     this.mic.addEventListener("click", () => void this.listen());
     this.renderMic(false);
     const close = el("button", { type: "button", className: "pl-icon-button pl-order__close" }, icon("close"));
-    close.setAttribute("aria-label", "Close");
+    inFrench(close, "Close").setAttribute("aria-label", "Fermer");
     close.addEventListener("click", () => this.dialog.close());
     this.dialog.prepend(el("header", { className: "pl-sheet__header" }, this.heading, close));
     this.choices.append(this.list, form);
@@ -132,7 +134,8 @@ export class OrderDialog {
 
   private renderMic(listening: boolean): void {
     this.mic.setAttribute("aria-pressed", String(listening));
-    this.mic.setAttribute("aria-label", listening ? "Stop, and have it heard" : "Say it, in French");
+    this.mic.setAttribute("aria-label", listening ? "Terminer" : "Parler");
+    inFrench(this.mic, listening ? "Stop, and have it heard" : "Say it, in French");
     this.mic.replaceChildren(icon(listening ? "stop" : "mic"));
   }
 }

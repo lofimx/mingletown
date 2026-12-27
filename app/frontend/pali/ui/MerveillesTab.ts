@@ -1,7 +1,7 @@
 import { MERVEILLES, pictureOf, type Merveille } from "../core/Merveilles";
 import type { Studio } from "../render/Studio";
 import { MerveilleCard } from "./MerveilleCard";
-import { button, el } from "./sheet";
+import { bouton, el } from "./sheet";
 
 /**
  * The Character Screen's merveilles (in the dream realm): the one you
@@ -12,7 +12,7 @@ export class MerveillesTab {
   private readonly count = el("p", { className: "pl-merveilles__count" });
   private readonly list = el("ul", { className: "pl-merveilles__list" });
   private readonly card: MerveilleCard;
-  private readonly follow = button("Follow me", () => this.chosen && this.onFollow(this.companion === this.chosen.key ? null : this.chosen.key), true);
+  private readonly follow = bouton("Suis-moi", "Follow me", () => this.chosen && this.onFollow(this.companion === this.chosen.key ? null : this.chosen.key), true);
   private readonly close = el("div", { className: "pl-merveilles__chosen", hidden: true });
   private owned: readonly Merveille[] = [];
   private companion: string | null = null;
@@ -22,7 +22,8 @@ export class MerveillesTab {
 
   constructor(panel: HTMLElement, studio: Studio | null, private readonly assetsUrl: string, hear: ((text: string) => void) | null) {
     this.card = new MerveilleCard(studio, assetsUrl, hear);
-    this.list.setAttribute("aria-label", "Your merveilles");
+    this.list.setAttribute("aria-label", "Tes merveilles");
+    this.list.lang = "fr";
     this.close.append(this.card.element, this.follow);
     panel.replaceChildren(this.count, this.close, this.list);
   }
@@ -30,7 +31,7 @@ export class MerveillesTab {
   show(owned: readonly Merveille[], companion: string | null): void {
     this.owned = owned;
     this.companion = companion;
-    this.count.replaceChildren(el("strong", { textContent: String(owned.length) }), ` of ${MERVEILLES.length}`, ...(owned.length === 0 ? [". The underground train gives one each trip."] : []));
+    this.count.replaceChildren(el("strong", { textContent: String(owned.length) }), ` sur ${MERVEILLES.length}`, ...(owned.length === 0 ? [". The underground train gives one each trip."] : []));
     this.list.replaceChildren(...owned.map((m) => {
       const choose = el("button", { type: "button", className: "pl-merveilles__one", title: m.name }, el("img", { src: `${this.assetsUrl}/${pictureOf(m)}`, alt: "", width: 64, height: 64, loading: "lazy" }), el("span", { lang: "fr", textContent: m.name }), el("span", { className: "mt-sr-only", textContent: ` (${m.en})` }));
       choose.dataset.merveille = m.key;

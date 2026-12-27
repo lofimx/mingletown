@@ -72,7 +72,7 @@ module Pali
       player = @conversation.player
       learner = Learner.for(player, @language, newcomer_level: @persona.newcomer_level)
       Prompt.messages(language: @language, persona: @persona, learner:, history: @conversation.history(@language, before: @said),
-                      player: @said.text, memory: @conversation.summary, scene: Quests.new(player).scene(@persona))
+                      player: @said.text, memory: @conversation.summary, scene: Quests.new(player).scene(@persona, gift: @said.gift))
     end
 
     def streamed(messages)

@@ -20,6 +20,7 @@ steps:
     judge: >-
       The learner asked about the carrot, was kind about it, or offered to help, in any words.
   - id: bring
+    easy: true
     npcs: [ ga_grognon ]
     takes: [ carotte ]
     gives: arc

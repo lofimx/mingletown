@@ -1,5 +1,5 @@
 import { shopTrouble, type Hung } from "../core/Library";
-import { button, el, sheet, statusLine } from "./sheet";
+import { bouton, el, inFrench, sheet, statusLine } from "./sheet";
 
 /** The bookshop's wall: what visitors drew or wrote, with their names. Yours can be taken down; an admin can take down any. */
 export class GalleryDialog {
@@ -10,9 +10,10 @@ export class GalleryDialog {
   takeDown: (id: number) => Promise<void> = () => Promise.reject(new Error("unavailable"));
 
   constructor(host: HTMLElement) {
-    const { dialog } = sheet(host, "gallery", "Drawn from the story");
+    const { dialog, heading } = sheet(host, "gallery", "Dessins de l'histoire");
+    inFrench(heading, "Drawn from the story");
     this.dialog = dialog;
-    dialog.append(this.status, this.wall, button("Close", () => dialog.close(), true));
+    dialog.append(this.status, this.wall, bouton("Fermer", "Close", () => dialog.close(), true));
   }
 
   async open(): Promise<void> {
@@ -36,10 +37,11 @@ export class GalleryDialog {
     const what = d.image ? el("img", { src: d.image, alt: d.seen, width: 400, height: 300, loading: "lazy" }) : el("blockquote", { textContent: d.words ?? "" });
     const li = el("li", {}, el("figure", {}, what, el("figcaption", { textContent: d.artist })));
     if (d.mine || admin) {
-      const down = button("Take down", () => {
+      const down = bouton("Décrocher", "Take down", () => {
         if (down.dataset.sure) return void this.remove(d, li);
         down.dataset.sure = "true"; // asked once more
-        down.textContent = "Really take it down?";
+        down.textContent = "Vraiment décrocher ?";
+        down.title = "Really take it down?";
       }, true);
       down.setAttribute("aria-describedby", `pl-hung-${d.id}`);
       li.querySelector("figcaption")!.id = `pl-hung-${d.id}`;

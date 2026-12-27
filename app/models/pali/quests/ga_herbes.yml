@@ -19,6 +19,7 @@ steps:
     judge: >-
       The learner agreed, or mentioned the herbs or a colour, in any words.
   - id: bring
+    easy: true
     npcs: [ ga_zephyr ]
     takes: [ herbe-bleue, herbe-rouge, herbe-argent ]
     gives: plume

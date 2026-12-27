@@ -15,6 +15,15 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/kenneymini/spaces/book-club"
   end
 
+  test "a claimed name goes back to the world it last played, on a new device too" do
+    User.create!(username: "Mo", password: "password1")
+    Pali::SeedMap.seed!
+    Kenneymini::Player.for(username("Mo")).enter(town.home_map)
+    travel(1.minute) { Pali::Player.for(username("Mo")).enter(Pali::Space.town.home_map) }
+    log_in "mo", password: "password1"
+    assert_redirected_to "/pali"
+  end
+
   test "the world picker is at /worlds, and / takes you where you'd land" do
     log_in "Lena"
     get root_path

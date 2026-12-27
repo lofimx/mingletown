@@ -5,6 +5,7 @@ import { kittenInWorker } from "./kittenWorker";
 import { localeOf, speakRequest, worldChoice, worldEngines, type NpcVoice, type Said, type WorldSpeech } from "./core/Speaking";
 import { Silence } from "./core/Silence";
 import { Recorder } from "./Recorder";
+import { Sound } from "./Sound";
 import { Cancelled, type Speech, type TtsEngine } from "./types";
 import { WebSpeechEngine } from "./WebSpeechEngine";
 
@@ -21,8 +22,7 @@ import { WebSpeechEngine } from "./WebSpeechEngine";
  */
 export class WorldVoice {
   private readonly engines = new Map<string, TtsEngine>();
-  private audio: HTMLAudioElement | null = null;
-  private url: string | null = null;
+  private readonly sound = Sound.shared; // from the first tap on, so it may speak when a reply comes
   private turn = 0;
 
   /** +french+: the French spoken here (fr-CA, fr-FR), for the device's voices; +preferred+: the engine the player chose. */
@@ -50,10 +50,7 @@ export class WorldVoice {
       const speech = await this.made(engine, said, voice, slow, () => turn === this.turn);
       if (!speech) return;
       if (turn !== this.turn || !speech.audio) return; // cut short, or the device spoke it itself
-      this.url = URL.createObjectURL(speech.audio);
-      this.audio = new Audio(this.url);
-      for (const [event, sounding] of [["playing", true], ["ended", false], ["pause", false]] as const) this.audio.addEventListener(event, () => onSound?.(sounding));
-      await this.audio.play();
+      await this.sound.play(speech.audio, onSound);
     } catch (error) {
       if (!(error instanceof Cancelled)) console.warn("[Pali] couldn't speak", error); // the line is still written
     } finally {
@@ -75,21 +72,7 @@ export class WorldVoice {
       if (!speech) return "none";
       if (!play || !speech.audio) return play ? "played" : "made";
       if (turn !== this.turn) return "made"; // something else is being said
-      this.url = URL.createObjectURL(speech.audio);
-      const audio = (this.audio = new Audio(this.url));
-      try {
-        await audio.play();
-        return "played";
-      } catch {
-        const later = () => {
-          removeEventListener("pointerdown", later, true);
-          removeEventListener("keydown", later, true);
-          if (this.audio === audio) void audio.play().catch(() => {});
-        };
-        addEventListener("pointerdown", later, true);
-        addEventListener("keydown", later, true);
-        return "waiting";
-      }
+      return await this.sound.play(speech.audio);
     } catch (error) {
       if (!(error instanceof Cancelled)) console.warn("[Pali] couldn't make the welcome", error);
       return "none";
@@ -99,10 +82,7 @@ export class WorldVoice {
   stop(): void {
     this.turn++;
     for (const engine of this.engines.values()) engine.cancel?.();
-    this.audio?.pause();
-    this.audio = null;
-    if (this.url) URL.revokeObjectURL(this.url);
-    this.url = null;
+    this.sound.stop();
     if (WebSpeechEngine.available()) globalThis.speechSynthesis.cancel();
   }
 

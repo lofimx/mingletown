@@ -35,6 +35,7 @@ steps:
       The investigation goes on. You suspect everybody except your wife, the mayor, who's far too
       busy; the learner might ask her whether she's seen anything.
   - id: bring
+    easy: true
     npcs: [ ga_galopin ]
     takes: [ etoile ]
     gives: epee

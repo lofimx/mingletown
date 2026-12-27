@@ -8,6 +8,7 @@ done: >-
   The learner paid the toll with a ruby. They may cross for ever, and are expected for tea.
 steps:
   - id: pay
+    easy: true
     npcs: [ ga_peage ]
     takes: [ rubis ]
     gives: caillou

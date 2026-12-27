@@ -21,7 +21,12 @@ module Pali
         raise ArgumentError, "art must be #{WIDTH}×#{HEIGHT}" unless rows.size == HEIGHT && rows.all? { it.length == WIDTH }
 
         rows.each_with_index do |row, z|
-          row.each_char.with_index { |c, x| object(legend.fetch(c), x, z) unless c == "." }
+          row.each_char.with_index do |c, x|
+            next if c == "."
+
+            model, rot = legend.fetch(c)
+            object(model, x, z, rot: rot || 0)
+          end
         end
       end
 

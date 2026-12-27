@@ -1,13 +1,13 @@
 import { shopTrouble, type Story } from "../core/Library";
 import { type QuestOutcome } from "../core/Items";
 import { Strokes } from "../core/Strokes";
-import { button, el, inEnglish, sheet, statusLine } from "./sheet";
+import { bouton, el, inEnglish, inFrench, sheet, statusLine } from "./sheet";
 
 const WIDTH = 800;
 const HEIGHT = 600;
 const PAPER = "#ffffff";
-const COLOURS = [["black", "#2b211a"], ["grey", "#8b8b93"], ["white", PAPER], ["red", "#c62f3b"], ["orange", "#e8832a"], ["yellow", "#f2c530"], ["green", "#4d8f3a"], ["blue", "#2f6fb5"], ["purple", "#7a4bb5"], ["brown", "#8a5a2b"], ["pink", "#ec9dbb"]] as const;
-const WIDTHS = [["thin", 0.006], ["thick", 0.02], ["very thick", 0.06]] as const;
+const COLOURS = [["noir", "black", "#2b211a"], ["gris", "grey", "#8b8b93"], ["blanc", "white", PAPER], ["rouge", "red", "#c62f3b"], ["orange", "orange", "#e8832a"], ["jaune", "yellow", "#f2c530"], ["vert", "green", "#4d8f3a"], ["bleu", "blue", "#2f6fb5"], ["violet", "purple", "#7a4bb5"], ["marron", "brown", "#8a5a2b"], ["rose", "pink", "#ec9dbb"]] as const;
+const WIDTHS = [["fin", "thin", 0.006], ["épais", "thick", 0.02], ["très épais", "very thick", 0.06]] as const;
 
 export interface Judged {
   readonly hung: boolean;
@@ -30,15 +30,16 @@ export class DrawingBoard {
   private readonly status = statusLine();
   private readonly undoing: HTMLButtonElement;
   private strokes = Strokes.none;
-  private colour: string = COLOURS[0][1];
-  private width: number = WIDTHS[1][1];
+  private colour: string = COLOURS[0][2];
+  private width: number = WIDTHS[1][2];
   private busy = false;
   /** Shows it to the shop (a PNG, or words); rejects with a word for shopTrouble. */
   send: (made: { image: Blob } | { words: string }) => Promise<Judged> = () => Promise.reject(new Error("unavailable"));
   onHung: (judged: Judged) => void = () => {};
 
   constructor(host: HTMLElement, story: Story, artist: string) {
-    const { dialog } = sheet(host, "drawing", "What is the story about?");
+    const { dialog, heading } = sheet(host, "drawing", "De quoi parle l'histoire ?");
+    inFrench(heading, "What is the story about?");
     this.dialog = dialog;
 
     this.canvas = el("canvas", { width: WIDTH, height: HEIGHT, className: "pl-shop__paper" });
@@ -47,19 +48,19 @@ export class DrawingBoard {
     this.context = this.canvas.getContext("2d")!;
     this.bindPointer();
 
-    this.undoing = button("Undo", () => this.draw(this.strokes.undo()), true);
-    const clear = button("Start again", () => this.draw(Strokes.none), true);
+    this.undoing = bouton("Annuler", "Undo", () => this.draw(this.strokes.undo()), true);
+    const clear = bouton("Recommencer", "Start again", () => this.draw(Strokes.none), true);
     this.words = el("textarea", { id: "pl-drawing-words", className: "pl-talk__input", rows: 3, maxLength: 600, lang: "fr" });
 
-    const hang = button("Hang up my drawing", () => void this.hangDrawing());
-    const hangWords = button("Hang up my words", () => void this.hangWords(), true);
+    const hang = bouton("Accrocher mon dessin", "Hang up my drawing", () => void this.hangDrawing());
+    const hangWords = bouton("Accrocher mes mots", "Hang up my words", () => void this.hangWords(), true);
     dialog.append(
       el("p", { className: "pl-shop__french", lang: "fr", textContent: story.question }), inEnglish(story.question_english),
       el("p", { className: "pl-sheet__text", textContent: `What you make will hang in the bookshop with your name, ${artist}, for everyone here to see. A computer program in the cloud looks at it first. Please don't put your real name or address in it.` }),
-      this.picker("Colour", "colour", COLOURS, (c) => (this.colour = c), COLOURS[0][1]), this.picker("Line", "line", WIDTHS, (w) => (this.width = w), WIDTHS[1][1]),
+      this.picker("Couleur", "colour", COLOURS, (c) => (this.colour = c), COLOURS[0][2]), this.picker("Trait", "line", WIDTHS, (w) => (this.width = w), WIDTHS[1][2]),
       this.canvas, el("div", { className: "pl-shop__buttons" }, hang, this.undoing, clear),
-      el("div", { className: "pl-shop__form" }, el("label", { htmlFor: "pl-drawing-words", textContent: "Or say it in words, in French if you can" }), this.words, hangWords),
-      this.status, button("Close", () => dialog.close(), true),
+      el("div", { className: "pl-shop__form" }, el("label", { htmlFor: "pl-drawing-words", lang: "fr", title: "Or say it in words, in French if you can", textContent: "Ou dis-le avec des mots" }), this.words, hangWords),
+      this.status, bouton("Fermer", "Close", () => dialog.close(), true),
     );
     this.draw(Strokes.none);
   }
@@ -70,12 +71,12 @@ export class DrawingBoard {
   }
 
   /** Radio buttons drawn as what they choose: a colour, or a line. */
-  private picker<T extends string | number>(name: string, kind: string, choices: readonly (readonly [string, T])[], choose: (value: T) => void, first: T): HTMLElement {
-    return el("fieldset", { className: `pl-shop__swatches pl-shop__swatches--${kind}` }, el("legend", { textContent: name }), ...choices.map(([label, value]) => {
+  private picker<T extends string | number>(name: string, kind: string, choices: readonly (readonly [string, string, T])[], choose: (value: T) => void, first: T): HTMLElement {
+    return el("fieldset", { className: `pl-shop__swatches pl-shop__swatches--${kind}` }, el("legend", { lang: "fr", textContent: name }), ...choices.map(([label, english, value]) => {
       const radio = el("input", { type: "radio", name: `pl-drawing-${kind}`, checked: value === first });
-      radio.setAttribute("aria-label", label);
+      inFrench(radio, english).setAttribute("aria-label", label);
       radio.addEventListener("change", () => choose(value));
-      const swatch = el("span", { title: label });
+      const swatch = el("span", { title: `${label} (${english})` });
       if (typeof value === "string") swatch.style.setProperty("--swatch", value);
       else swatch.style.setProperty("--thick", `${Math.round(6 + Number(value) * 300)}px`);
       return el("label", {}, radio, swatch);

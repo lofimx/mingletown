@@ -4380,7 +4380,8 @@
     "dream": "a baguette from Monsieur Levain's oven"
    },
    "verb": "take",
-   "quest": true
+   "quest": true,
+   "serving": "une baguette"
   },
   "fromage": {
    "name": "cheese",
@@ -4393,7 +4394,8 @@
     "dream": "a piece of cheese from Madame Tomme"
    },
    "verb": "take",
-   "quest": true
+   "quest": true,
+   "serving": "du fromage"
   },
   "menthe": {
    "name": "mint",
@@ -4405,7 +4407,8 @@
    "carried": {
     "dream": "a sprig of fresh mint"
    },
-   "verb": "pick"
+   "verb": "pick",
+   "serving": "de la menthe"
   },
   "the": {
    "name": "mint tea",
@@ -4418,7 +4421,8 @@
     "dream": "a pot of mint tea from Églantine, still hot"
    },
    "verb": "take",
-   "quest": true
+   "quest": true,
+   "serving": "du thé à la menthe"
   },
   "panier": {
    "name": "picnic basket",
@@ -4480,7 +4484,8 @@
    "carried": {
     "dream": "an enormous carrot"
    },
-   "verb": "take"
+   "verb": "take",
+   "serving": "une carotte"
   },
   "herbe-bleue": {
    "name": "blue herb",
@@ -4491,7 +4496,8 @@
    "carried": {
     "dream": "a herb with blue flowers"
    },
-   "verb": "pick"
+   "verb": "pick",
+   "serving": "de l'herbe bleue"
   },
   "herbe-rouge": {
    "name": "red herb",
@@ -4502,7 +4508,8 @@
    "carried": {
     "dream": "a herb with red flowers"
    },
-   "verb": "pick"
+   "verb": "pick",
+   "serving": "de l'herbe rouge"
   },
   "herbe-argent": {
    "name": "silver herb",
@@ -4513,7 +4520,8 @@
    "carried": {
     "dream": "a herb with silver flowers"
    },
-   "verb": "pick"
+   "verb": "pick",
+   "serving": "de l'herbe argentée"
   },
   "tambour": {
    "name": "drum",
@@ -4524,7 +4532,8 @@
    "carried": {
     "dream": "the mushroom people's red drum"
    },
-   "verb": "take"
+   "verb": "take",
+   "serving": "un tambour"
   },
   "plume": {
    "name": "pegasus feather",
@@ -4548,7 +4557,8 @@
     "dream": "a big red ruby"
    },
    "verb": "take",
-   "quest": true
+   "quest": true,
+   "serving": "un rubis"
   },
   "etoile": {
    "name": "sheriff's star",
@@ -4560,7 +4570,8 @@
     "dream": "the sheriff's golden star, freshly polished"
    },
    "verb": "take",
-   "quest": true
+   "quest": true,
+   "serving": "une étoile"
   },
   "baton": {
    "name": "stick",
@@ -4635,7 +4646,8 @@
    },
    "verb": "take",
    "quest": false,
-   "phrase": "some coal"
+   "phrase": "some coal",
+   "serving": "du charbon"
   },
   "lanterne": {
    "name": "lantern",
@@ -4659,7 +4671,8 @@
     "dream": "a cobweb with its spider still in it"
    },
    "verb": "take",
-   "quest": false
+   "quest": false,
+   "serving": "une toile d'araignée"
   },
   "plume-noire": {
    "name": "black feather",
@@ -4671,7 +4684,8 @@
     "dream": "a black feather from a crow"
    },
    "verb": "take",
-   "quest": false
+   "quest": false,
+   "serving": "une plume noire"
   },
   "grande-paix": {
    "name": "peace",
@@ -4720,7 +4734,8 @@
     "dream": "a clown's red nose"
    },
    "verb": "take",
-   "quest": false
+   "quest": false,
+   "serving": "un nez rouge"
   },
   "cle-ciel": {
    "name": "key of the sky",

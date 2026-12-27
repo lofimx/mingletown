@@ -96,7 +96,7 @@
         <% if @map.beds? %>
           <li>
             <button type="button" class="pl-menu__item" data-sleep>
-              <%= pl_icon(:sleep) %><span><%= era.dream? ? "Wake up (in a bed)" : "Fall asleep (in a bed)" %></span>
+              <%= pl_icon(:sleep) %><% if era.dream? %><span lang="fr" title="Wake up (in a bed)">Se réveiller (dans un lit)</span><% else %><span>Fall asleep (in a bed)</span><% end %>
             </button>
           </li>
         <% end %>

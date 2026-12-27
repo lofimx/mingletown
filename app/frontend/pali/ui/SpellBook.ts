@@ -3,6 +3,7 @@ import type { Item } from "../core/Items";
 import type { LanguageCode } from "../core/Languages";
 import { hearingTrouble } from "../speech/core/Speaking";
 import type { PanelEars } from "./ConversationPanel";
+import { inFrench } from "./sheet";
 
 /**
  * Magic (core/Spells): a wand button in the HUD opens the spell book, where
@@ -22,14 +23,16 @@ export class SpellBook {
   onCast: (cast: { spell: string } | { text: string }) => void = () => {};
 
   constructor(
-    host: HTMLElement, private readonly assetsUrl: string, private readonly language: LanguageCode, languageName: string,
+    host: HTMLElement, private readonly assetsUrl: string, private readonly language: LanguageCode,
     private readonly wordOf: (item: Item) => string, private readonly ears: PanelEars | null,
   ) {
     this.button = Object.assign(document.createElement("button"), { type: "button", className: "mt-attack-button pl-magic", hidden: true });
     this.button.dataset.testid = "magic";
-    this.button.setAttribute("aria-label", "Magic words");
+    this.button.setAttribute("aria-label", "Mots magiques");
+    this.button.lang = "fr";
+    this.button.setAttribute("aria-description", "Magic words");
     this.button.setAttribute("aria-haspopup", "dialog");
-    tooltip(this.button, "Magic words");
+    tooltip(this.button, "Mots magiques");
     this.button.append(wand());
     this.button.addEventListener("click", () => this.open());
 
@@ -37,15 +40,15 @@ export class SpellBook {
     this.dialog.className = "pl-sheet pl-spells";
     this.dialog.dataset.testid = "spells";
     this.dialog.setAttribute("aria-labelledby", "pl-spells-title");
-    const title = Object.assign(document.createElement("h2"), { id: "pl-spells-title", className: "pl-sheet__title", textContent: "Magic words" });
+    const title = Object.assign(document.createElement("h2"), { id: "pl-spells-title", className: "pl-sheet__title", lang: "fr", title: "Magic words", textContent: "Mots magiques" });
     this.list = Object.assign(document.createElement("ul"), { className: "pl-spells__list" });
     const form = Object.assign(document.createElement("form"), { className: "pl-talk__form" });
-    const label = Object.assign(document.createElement("label"), { className: "pl-talk__label", htmlFor: "pl-spells-input", textContent: `Or say one, in ${languageName}` });
+    const label = Object.assign(document.createElement("label"), { className: "pl-talk__label", htmlFor: "pl-spells-input", lang: "fr", title: "Or say one", textContent: "Ou dis-en un" });
     this.input = Object.assign(document.createElement("input"), { id: "pl-spells-input", className: "pl-talk__input", autocomplete: "off", maxLength: 100, spellcheck: false });
     this.mic = Object.assign(document.createElement("button"), { type: "button", className: "pl-icon-button pl-talk__swap", hidden: ears === null });
     this.mic.addEventListener("click", () => void this.listen());
     this.renderMic(false);
-    const say = Object.assign(document.createElement("button"), { type: "submit", className: "pl-button pl-talk__say", textContent: "Say" });
+    const say = Object.assign(document.createElement("button"), { type: "submit", className: "pl-button pl-talk__say", lang: "fr", title: "Say", textContent: "Dire" });
     form.append(label, this.input, this.mic, say);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -53,7 +56,7 @@ export class SpellBook {
     });
     this.status = Object.assign(document.createElement("p"), { className: "pl-talk__status" });
     this.status.setAttribute("role", "status");
-    const close = Object.assign(document.createElement("button"), { type: "button", className: "pl-button pl-button--quiet", textContent: "Close" });
+    const close = Object.assign(document.createElement("button"), { type: "button", className: "pl-button pl-button--quiet", lang: "fr", title: "Close", textContent: "Fermer" });
     close.addEventListener("click", () => this.dialog.close());
     this.dialog.append(title, this.list, form, this.status, close);
     this.dialog.addEventListener("close", () => {
@@ -123,7 +126,8 @@ export class SpellBook {
 
   private renderMic(listening: boolean): void {
     this.mic.setAttribute("aria-pressed", String(listening));
-    this.mic.setAttribute("aria-label", listening ? "Stop, and have it heard" : "Speak");
+    this.mic.setAttribute("aria-label", listening ? "Terminer" : "Parler");
+    inFrench(this.mic, listening ? "Stop, and have it heard" : "Speak");
     this.mic.innerHTML = `<svg class="pl-icon" aria-hidden="true" focusable="false"><use href="#pl-icon-${listening ? "stop" : "mic"}"></use></svg>`;
   }
 }

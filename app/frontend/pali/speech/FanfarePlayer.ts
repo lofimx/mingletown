@@ -1,14 +1,13 @@
 import { hertz, type Tune } from "../core/Fanfare";
+import { Sound } from "./Sound";
 
 const LOUDNESS = 0.42; // held back by the compressor when several notes sound at once
 
 /** Plays a fanfare (core/Fanfare) with Web Audio: nothing to download. Silent where the browser has no sound, or won't play yet. */
 export class FanfarePlayer {
-  private context: AudioContext | null = null;
-
   async play(tune: Tune): Promise<void> {
     try {
-      const context = (this.context ??= new AudioContext());
+      const context = Sound.shared.music;
       if (context.state === "suspended") await context.resume();
       const out = context.createGain();
       out.gain.value = LOUDNESS;

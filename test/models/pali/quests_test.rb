@@ -108,6 +108,29 @@ class Pali::QuestsTest < ActiveSupport::TestCase
     assert_nil state("ga_lapin")
   end
 
+  test "Églantine takes the mint whatever the learner says, though her answer proposes nothing" do
+    @player.keep("menthe")
+    assert_equal [ "ask" ], quests.apply(french("ga_eglantine", "Bonjour")).map(&:step)
+    done = quests.apply(french("ga_eglantine", "voilà la mante")).sole
+    assert_equal [ "bring", true, %w[ the ], %w[ menthe ] ], done.to_h.values_at(:step, :done, :given, :taken)
+  end
+
+  test "what's held out is taken at once, even before it was asked for, and by somebody tired" do
+    @player.keep("menthe")
+    outcomes = quests.apply(french("ga_eglantine", "Voici de la menthe !", status: "tired"), gift: Pali::Gift.of("menthe"))
+    assert_equal %w[ ask bring ], outcomes.map(&:step)
+    assert_equal [ "the" ], @player.reload.bag
+  end
+
+  test "what's held out to somebody who doesn't want it, or still wants more, stays in the bag" do
+    %w[ menthe baguette ].each { @player.keep(it) }
+    assert_empty quests.apply(french("ga_levain", "Voici !", [ "english" ]), gift: Pali::Gift.of("menthe"))
+    quests.apply(french("ga_mirabelle", "Voici une baguette !"), gift: Pali::Gift.of("baguette"))
+    assert_equal %w[ menthe baguette ], @player.reload.bag
+    assert_match "what else you still need", quests.scene(persona("ga_mirabelle"), gift: Pali::Gift.of("baguette"))
+    assert_match "as you hoped: take it", quests.scene(persona("ga_eglantine"), gift: Pali::Gift.of("menthe"))
+  end
+
   test "an event is refused if it's not the NPC's to give, not yet, or the item isn't there" do
     assert_empty quests.apply(answer("daughter", [ "step_done", { quest: "goat", step: "bring" } ])), "not found yet"
     assert_empty quests.apply(answer("daughter", [ "give_item", { item: "bowl" } ])), "not yet"

@@ -19,6 +19,7 @@ steps:
     judge: >-
       The learner agreed, or mentioned the drum, the party or the music, in any words.
   - id: bring
+    easy: true
     npcs: [ ga_girolle, ga_cep ]
     takes: [ tambour ]
     gives: rubis

@@ -12,9 +12,9 @@ module Pali
       }
     end
 
-    # A round button on the ride's remote, with a picture (under the assets).
-    def pl_remote_button(press, name, picture, **options)
-      tag.button(type: "button", class: "pl-remote__button", "aria-label": name, data: { press:, name:, tooltip: name }, **options) do
+    # A round button on the ride's remote, with a picture (under the assets): named in French, described in English.
+    def pl_remote_button(press, name, english, picture, **options)
+      tag.button(type: "button", class: "pl-remote__button", "aria-label": name, "aria-description": english, data: { press:, name:, tooltip: name }, **options) do
         image_tag("/pali/assets/#{picture}.png", alt: "", width: 96, height: 96)
       end
     end

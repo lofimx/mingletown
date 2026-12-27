@@ -70,7 +70,8 @@ export class RideView {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.domElement.className = "pl-ride__canvas";
     renderer.domElement.setAttribute("role", "img");
-    renderer.domElement.setAttribute("aria-label", "Your train under the ground");
+    renderer.domElement.setAttribute("aria-label", "Ton train sous la terre");
+    renderer.domElement.lang = "fr";
     host.append(renderer.domElement);
     this.scene.fog = this.fog;
     this.scene.background = new Color("#3a2d5c");

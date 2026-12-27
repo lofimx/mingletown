@@ -40,7 +40,7 @@ class PaliDreamTest < ApplicationSystemTestCase
     assert_equal "lapin-perdu", pali_player("Alice").map.slug
     stand("Alice", 3, 9, NORTH, map: "lapin-perdu")
     press :space
-    within("dialog[data-testid=sleep][open]") { click_on "Close your eyes, and wake up" }
+    within("dialog[data-testid=sleep][open]") { click_on "Fermer les yeux, et se réveiller" }
     assert_selector "[data-testid=place]", text: "Gāma", wait: PALI_LOAD
     assert_equal "village", pali_player("Alice").reload.map.slug
   end
@@ -107,8 +107,8 @@ class PaliDreamTest < ApplicationSystemTestCase
       press :escape
     end
     find("[data-testid=magic]").click
-    fill_in "Or say one, in French", with: "lumiere"
-    within("dialog[data-testid=spells]") { click_on "Say" }
+    fill_in "Ou dis-en un", with: "lumiere"
+    within("dialog[data-testid=spells]") { click_on "Dire" }
     assert_announced "It works! The way is open."
     assert_equal [ [ 18, 5, "cleared" ] ], Pali::Deed.where(player: pali_player("Alice")).pluck(:x, :z, :kind)
     stand("Alice", 18, 6, NORTH, map: "foret")

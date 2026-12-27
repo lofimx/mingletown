@@ -12,7 +12,17 @@ import { textFor, type SpeakRequest, type Speech, type TtsEngine, type Voice } f
  * device itself (never a cloud voice the browser lists).
  */
 export class WebSpeechEngine implements TtsEngine {
-  constructor(readonly info: EngineInfo, private readonly synth: SpeechSynthesis | undefined = globalThis.speechSynthesis) {}
+  constructor(readonly info: EngineInfo, private readonly synth: SpeechSynthesis | undefined = globalThis.speechSynthesis) {
+    if (synth && typeof window !== "undefined") window.addEventListener("click", () => this.wake(), { once: true, capture: true });
+  }
+
+  /** Safari only lets a page speak by itself once it has spoken in a tap: so it says nothing, in the first. */
+  private wake(): void {
+    if (!this.synth || this.synth.speaking) return;
+    const nothing = new SpeechSynthesisUtterance(" ");
+    nothing.volume = 0;
+    this.synth.speak(nothing);
+  }
 
   static available(): boolean {
     return typeof globalThis.speechSynthesis !== "undefined";

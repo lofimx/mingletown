@@ -1,5 +1,5 @@
 import type { Story } from "../core/Library";
-import { button, el, inEnglish, sheet } from "./sheet";
+import { bouton, el, inEnglish, sheet } from "./sheet";
 
 /**
  * A story read page by page, in simple French, with English to unfold and,
@@ -21,12 +21,12 @@ export class StoryDialog {
     heading.lang = "fr";
     this.page = el("div", { className: "pl-shop__page" });
     this.page.setAttribute("aria-live", "polite");
-    this.count = el("p", { className: "pl-shop__count" });
-    this.back = button("Back", () => this.turn(-1), true);
-    this.next = button("Next", () => this.turn(1));
+    this.count = el("p", { className: "pl-shop__count", lang: "fr" });
+    this.back = bouton("Retour", "Back", () => this.turn(-1), true);
+    this.next = bouton("Suivant", "Next", () => this.turn(1));
     const buttons = el("div", { className: "pl-shop__buttons" }, this.back, this.next);
-    if (voice) buttons.append(button("Listen", () => voice.speak(this.french()), true));
-    buttons.append(button("Close the book", () => dialog.close(), true));
+    if (voice) buttons.append(bouton("Écouter", "Listen", () => voice.speak(this.french()), true));
+    buttons.append(bouton("Fermer le livre", "Close the book", () => dialog.close(), true));
     dialog.append(el("p", { className: "pl-sheet__text", lang: "fr", textContent: story.author }), this.page, this.count, buttons);
     dialog.addEventListener("close", () => voice?.stop());
   }
@@ -61,7 +61,7 @@ export class StoryDialog {
     const ended = this.at === this.last;
     this.page.replaceChildren(el("p", { className: "pl-shop__french", lang: "fr", textContent: this.french() }), inEnglish(english),
       ...(ended ? [el("p", { className: "pl-sheet__text", textContent: "There's paper on the easel, if you'd like to draw your answer, or write it." })] : []));
-    this.count.textContent = ended ? "The end" : `Page ${this.at + 1} of ${this.last}`;
+    this.count.textContent = ended ? "Fin" : `Page ${this.at + 1} sur ${this.last}`;
     this.back.hidden = this.at === 0;
     this.next.hidden = ended;
   }

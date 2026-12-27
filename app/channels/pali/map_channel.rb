@@ -32,11 +32,13 @@ module Pali
   # {quests, marks, up, escorts} (Pali::Journal) comes before each one.
   #
   # Sleeping, spells and monsters: Pali::DreamActions. The underground
-  # rollercoaster, eating and merveilles: Pali::UndergroundActions.
+  # rollercoaster, eating and merveilles: Pali::UndergroundActions. Handing
+  # things over: Pali::GiftActions.
   class MapChannel < ApplicationCable::Channel
     include Framework::MapChannelActions
     include DreamActions
     include UndergroundActions
+    include GiftActions
 
     HISTORY = 20 # lines the panel shows on opening
     WORDS = 500 # per language, in the "Words I know" list
@@ -70,12 +72,7 @@ module Pali
       text = clean(data["text"])
       return not_said(persona, "length") unless text.length.between?(1, TalkConfig.current.max_message)
 
-      conversation = Conversation.with(@player, persona)
-      return transmit({ type: "npc_busy", npc: persona.id }) if conversation.pending?
-
-      said = conversation.utterances.create!(speaker: "learner", language: language.code, text:)
-      transmit({ type: "said", npc: persona.id, utterance: said.as_wire })
-      NpcReplyJob.perform_later(said.id)
+      put(persona, language, text, gift: (Gift.offered(text, @player.bag(@map.era)) if gifts?))
     end
 
     # Pali's own uses (take); the rest are the framework's.
@@ -142,6 +139,17 @@ module Pali
     end
 
     private
+
+    # Says +text+ to +persona+ for the learner, perhaps holding something out (+gift+); the reply comes later.
+    def put(persona, language, text, gift: nil)
+      conversation = Conversation.with(@player, persona)
+      return transmit({ type: "npc_busy", npc: persona.id }) if conversation.pending?
+
+      said = conversation.utterances.create!(speaker: "learner", language: language.code, text:, events: gift ? [ gift.as_event ] : [])
+      transmit({ type: "said", npc: persona.id, utterance: said.as_wire })
+      hand(gift, persona) if gift
+      NpcReplyJob.perform_later(said.id)
+    end
 
     # How much help to give with reading Japanese (the client's core/Japanese.ts).
     def reading_help

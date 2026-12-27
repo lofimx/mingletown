@@ -22,6 +22,16 @@ export function button(text: string, onClick: () => void, quiet = false): HTMLBu
   return b;
 }
 
+/** Says +element+ in French, as controls in the dream realm are; its English is its tooltip. */
+export function inFrench<E extends HTMLElement>(element: E, english: string): E {
+  element.lang = "fr";
+  element.title = english;
+  return element;
+}
+
+/** A button in French. */
+export const bouton = (french: string, english: string, onClick: () => void, quiet = false): HTMLButtonElement => inFrench(button(french, onClick, quiet), english);
+
 /** A polite line of news at the foot of a sheet. */
 export function statusLine(): HTMLParagraphElement {
   const p = el("p", { className: "pl-shop__status" });

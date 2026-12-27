@@ -1,5 +1,6 @@
 import type { MapUsable } from "../../framework/grid/Usables";
 import { chooseLanguage, gestureClip, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
+import type { Item } from "../core/Items";
 import { LANGUAGE_NAMES, type LanguageCode } from "../core/Languages";
 import type { EraKey, RegionKey } from "../core/MapData";
 import { pictureOf, picturesIn, type Named } from "../core/Pictures";
@@ -10,6 +11,7 @@ import type { Stage, Studio } from "../render/Studio";
 import { drawWritten, runNodes } from "./drawWritten";
 import { CardReader } from "./CardReader";
 import { PictureWindow } from "./PictureWindow";
+import { Giving } from "./Giving";
 import { WordGloss } from "./WordGloss";
 
 /** What speaks NPC lines aloud (speech/WorldVoice). */
@@ -128,6 +130,7 @@ export class ConversationPanel {
   private readonly voiceSwitch: HTMLButtonElement;
   private readonly mic: HTMLButtonElement;
   private readonly voiceEntry: HTMLDivElement;
+  private readonly giving: Giving;
   private entry: "voice" | "text";
   private readonly review: HTMLInputElement;
   private speaking: boolean;
@@ -262,8 +265,11 @@ export class ConversationPanel {
       this.picture.show([pictureOf(lemma, language) ?? []].flat(), language);
     });
 
+    this.giving = new Giving(assetsUrl, (item) => this.give(item));
+    this.giving.element.addEventListener("click", () => (this.log.scrollTop = this.log.scrollHeight)); // its list takes some of the log's room
+
     // The AI notice is in Account settings (the Pali section).
-    this.chat.append(header, this.languages, this.log, this.typing, this.status, this.voiceEntry, this.form);
+    this.chat.append(header, this.languages, this.log, this.typing, this.status, this.giving.element, this.voiceEntry, this.form);
     this.dialog.append(this.person, this.chat, this.gloss.element);
     host.append(this.dialog);
     this.renderEntry();
@@ -329,6 +335,11 @@ export class ConversationPanel {
     this.wanted = items;
   }
 
+  /** What you could hand over here (in the dream realm). */
+  carries(items: readonly Item[]): void {
+    this.giving.offer(items);
+  }
+
   /** Opens the conversation with +npc+ and asks the server for what was said before. */
   open(npc: Npc): void {
     if (this.npc?.id !== npc.id) {
@@ -372,6 +383,7 @@ export class ConversationPanel {
 
   private renderEntry(): void {
     const choosing = this.card.reading !== null && !this.card.awaitsReading;
+    this.giving.away(this.card.reading !== null);
     this.voiceEntry.hidden = choosing || this.entry !== "voice";
     this.form.hidden = choosing || this.entry !== "text";
   }
@@ -671,6 +683,17 @@ export class ConversationPanel {
     if (this.entry === "text" && this.ears && this.read(ENTRY_KEY) !== "text") this.enterBy("voice", false); // only here to check what was heard
   }
 
+  /** Holds +item+ out to whoever you're talking to: nobody has to say it, or be heard right. */
+  private give(item: Item): void {
+    if (!this.npc) return;
+    if (this.pending) return this.say(`Wait for ${this.plainName()} to answer.`);
+    if (this.ears?.listening) this.stopListening();
+    this.voice?.stop();
+    this.giving.close();
+    this.perform("give", { x: this.npc.x, z: this.npc.z, item: item.key });
+    this.focusEntry();
+  }
+
   /** What was read of the card, heard or +typed+: the server says whether it's near enough. */
   private tryCard(text: string, typed: boolean): void {
     if (!this.npc) return;
@@ -776,6 +799,7 @@ export class ConversationPanel {
     this.gloss.close();
     this.voice?.stop();
     this.card.show(null);
+    this.giving.close();
     this.person.dataset.speaking = "false";
     if (this.ears?.listening) this.ears.cancel();
     this.renderMic(false);

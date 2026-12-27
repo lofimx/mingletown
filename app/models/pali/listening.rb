@@ -3,7 +3,7 @@
 # and given back as canonical text. The clean-up only changes the script
 # (Devanagari read as Latin: Pali::Script.normalise), never the words: the
 # learner's mistakes are theirs to see. The recogniser is helped with the
-# learner's known words and the NPC's names as keyterms (where the model
+# NPC's names, what the learner carries and the words they know as keyterms (where the model
 # takes them), never a sentence it could echo back. Each clip is recorded
 # (Pali::Hearing) for the limits in Pali::Usage.
 class Pali::Listening
@@ -27,7 +27,8 @@ class Pali::Listening
 
   def keyterms(player, language, persona)
     names = persona ? [ persona.name(language) ].compact.flat_map(&:split) : []
-    names + player.vocab.in_language(language).known.order(last_seen_at: :desc).limit(Pali::Speech::Stt::MAX_KEYTERMS).pluck(:lemma)
+    carried = player.inventory_items.order(:created_at, :id).pluck(:item).filter_map { Pali::Catalogue.item(it)&.word(language) }
+    names + carried + player.vocab.in_language(language).known.order(last_seen_at: :desc).limit(Pali::Speech::Stt::MAX_KEYTERMS).pluck(:lemma)
   end
 
   def transcribe(engine, language, audio, keyterms)

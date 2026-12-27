@@ -2,24 +2,25 @@
 <% content_for :entrypoint, "pali_ride" %>
 <%# The underground rollercoaster (pali/ride/RideGame): the way seen from the train, and the remote that works it. %>
 <%= tag.main id: "pl-ride", class: "pl-ride", data: { config: pl_ride_config(@ride, @destination).to_json, ready: "false" } do %>
-  <h1 class="mt-sr-only">The underground rollercoaster, to <%= @destination.name %></h1>
+  <h1 class="mt-sr-only" lang="fr">Les montagnes russes souterraines, vers <%= @destination.name %></h1>
   <div class="pl-ride__scene" data-scene></div>
-  <section class="pl-remote" data-remote aria-label="Remote">
-    <progress class="pl-remote__way" value="0" max="100" aria-label="The way to <%= @destination.name %>"></progress>
+  <%# In French, as everything that's only in Insomnia is; the English is each button's description, for screen readers. %>
+  <section class="pl-remote" data-remote aria-label="Télécommande" lang="fr">
+    <progress class="pl-remote__way" value="0" max="100" aria-label="Le chemin vers <%= @destination.name %>"></progress>
     <div class="pl-remote__buttons" data-awake>
-      <%= pl_remote_button "reclined", "Lie back", "ride/voiture-allongee" %>
-      <%= pl_remote_button "asleep", "Sleep, with your bunny and blanket", "ride/sieste" %>
-      <%= pl_remote_button "slow", "Slow", "pictures/tortue" %>
-      <%= pl_remote_button "fast", "Fast", "pictures/fusee" %>
-      <%= pl_remote_button "meal", "A meal", "ride/repas" %>
-      <%= pl_remote_button "snack", "A snack", "ride/gouter" %>
-      <%= pl_remote_button "merveille", "A merveille", "ride/oeuf" %>
-      <button type="button" class="pl-remote__button pl-remote__button--exit" data-press="exit" aria-label="Exit: straight to <%= @destination.name %>" data-tooltip="Exit"><%= pl_icon(:exit) %></button>
+      <%= pl_remote_button "reclined", "S'allonger", "Lie back", "ride/voiture-allongee" %>
+      <%= pl_remote_button "asleep", "Dormir, avec doudou et couverture", "Sleep, with your bunny and blanket", "ride/sieste" %>
+      <%= pl_remote_button "slow", "Mode tortue", "Slow", "pictures/tortue" %>
+      <%= pl_remote_button "fast", "Mode fusée", "Fast", "pictures/fusee" %>
+      <%= pl_remote_button "meal", "Un repas", "A meal", "ride/repas" %>
+      <%= pl_remote_button "snack", "Une collation", "A snack", "ride/gouter" %>
+      <%= pl_remote_button "merveille", "Une merveille", "A creature to collect", "ride/oeuf" %>
+      <button type="button" class="pl-remote__button pl-remote__button--exit" data-press="exit" aria-label="Sortie : directement vers <%= @destination.name %>" aria-description="Exit: straight there" data-tooltip="Sortie"><%= pl_icon(:exit) %></button>
     </div>
     <div class="pl-remote__sleeping" data-sleeping hidden>
-      <button type="button" class="pl-remote__button pl-remote__button--wake" data-press="wake">
+      <button type="button" class="pl-remote__button pl-remote__button--wake" data-press="wake" aria-description="Wake up">
         <%= image_tag "/pali/assets/pictures/soleil.png", alt: "", width: 128, height: 128 %>
-        <span>Wake up</span>
+        <span>Se réveiller</span>
       </button>
     </div>
   </section>
