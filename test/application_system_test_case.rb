@@ -20,6 +20,15 @@ Capybara.default_max_wait_time = 10
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include BrowserInput
 
+  # A socket of the last test's can still be at work once its transaction has
+  # been rolled back, and what it saves then stays in this worker's database.
+  # A lock on a name's direct messages would keep them from every later test
+  # that uses that name ("Alice"), and a presence could refuse its login.
+  setup do
+    [ Kenneymini, Kenneytiny, Doom, Pali ].each { it::DmLock.delete_all }
+    Presence.delete_all
+  end
+
   # The status of a GET made with this browser's cookies. For bare error
   # responses (head :not_found), which Chromium won't navigate to.
   def http_status(path)
