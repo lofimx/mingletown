@@ -32,7 +32,7 @@ class PaliCastleTest < ApplicationSystemTestCase
     find("button[data-portal=chateau-bottes]").click
     on_map "chateau-bottes"
     assert_no_selector "button[data-portal=chateau-grotte]", visible: :all
-    assert_equal %w[ chateau-bottes ], Pali::Castle.of(pali_player("Alice")).rooms
+    wait_until { Pali::Castle.of(pali_player("Alice")).rooms == %w[ chateau-bottes ] } # noted once the page is connected
   end
 
   test "up the ladder for the dried flower, sliding along the shelves, and down again" do
@@ -68,7 +68,7 @@ class PaliCastleTest < ApplicationSystemTestCase
     prompt "Jump on the trampoline"
     press :space
     assert_selector "#pl-game[data-self-cell='13,8']"
-    pali_player("Alice").reload.then { assert_equal [ 13.0, 8.0 ], [ it.x, it.z ] }
+    wait_until { pali_player("Alice").then { [ it.x, it.z ] } == [ 13.0, 8.0 ] }
     stand("Alice", 15, 7, EAST, map: "chateau-cuisine")
     prompt(/broomstick pretzel/i)
     press :space
