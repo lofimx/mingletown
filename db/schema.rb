@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -651,6 +651,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200000) do
     t.decimal "cost", precision: 12, scale: 8, default: "0.0", null: false
     t.integer "ms"
     t.datetime "created_at", null: false
+    t.text "text"
+    t.jsonb "keyterms", default: [], null: false
     t.index ["created_at"], name: "index_pl_hearings_on_created_at"
     t.index ["player_id", "created_at"], name: "index_pl_hearings_on_player_id_and_created_at"
     t.index ["player_id"], name: "index_pl_hearings_on_player_id"
@@ -746,6 +748,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["player_id", "quest"], name: "index_pl_quest_states_on_player_id_and_quest", unique: true
+  end
+
+  create_table "pl_recordings", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.bigint "hearing_id"
+    t.string "source", null: false
+    t.string "language", null: false
+    t.string "persona"
+    t.string "outcome", null: false
+    t.float "seconds", null: false
+    t.text "expected"
+    t.text "truth"
+    t.text "note"
+    t.string "doubts", default: [], null: false, array: true
+    t.jsonb "context", default: {}, null: false
+    t.jsonb "telemetry", default: {}, null: false
+    t.jsonb "answers", default: {}, null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_pl_recordings_on_created_at"
+    t.index ["doubts"], name: "index_pl_recordings_on_doubts", using: :gin
+    t.index ["hearing_id"], name: "index_pl_recordings_on_hearing_id"
+    t.index ["player_id", "created_at"], name: "index_pl_recordings_on_player_id_and_created_at"
   end
 
   create_table "pl_rides", force: :cascade do |t|
@@ -965,6 +991,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200000) do
   add_foreign_key "pl_opened_containers", "pl_maps", column: "map_id"
   add_foreign_key "pl_players", "pl_maps", column: "map_id", on_delete: :nullify
   add_foreign_key "pl_quest_states", "pl_players", column: "player_id"
+  add_foreign_key "pl_recordings", "pl_hearings", column: "hearing_id", on_delete: :nullify
+  add_foreign_key "pl_recordings", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_rides", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_sign_notes", "pl_maps", column: "map_id"
   add_foreign_key "pl_space_passes", "pl_spaces", column: "space_id"

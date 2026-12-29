@@ -9,7 +9,7 @@
 # echo back. Each clip is recorded
 # (Pali::Hearing) for the limits in Pali::Usage.
 class Pali::Listening
-  Heard = Data.define(:text, :canonical, :ms)
+  Heard = Data.define(:text, :canonical, :ms, :hearing)
 
   MAX_KEYTERMS = 40 # with more, some models hear nothing at all
   LAST_LINES = 2 # of the NPC's
@@ -23,9 +23,27 @@ class Pali::Listening
 
   def hear(player:, language:, audio:, persona: nil)
     engine = @config.defaults.dig("asr", language.code, "engine") or raise NotHeard, "no recogniser for #{language.code}"
-    transcript = transcribe(engine, language, audio, keyterms(player, language, persona))
-    Pali::Hearing.create!(player:, language: language.code, engine:, seconds: transcript.seconds, cost: transcript.cost.to_f, ms: transcript.ms)
-    Heard.new(text: transcript.text, canonical: transcript.text.present? ? Pali::Script.normalise(transcript.text, language) : "", ms: transcript.ms)
+    hints = keyterms(player, language, persona)
+    transcript = transcribe(engine:, language:, audio:, keyterms: hints)
+    hearing = Pali::Hearing.create!(player:, language: language.code, engine:, seconds: transcript.seconds, cost: transcript.cost.to_f, ms: transcript.ms, text: transcript.text, keyterms: hints)
+    Heard.new(text: transcript.text, canonical: transcript.text.present? ? Pali::Script.normalise(transcript.text, language) : "", ms: transcript.ms, hearing:)
+  end
+
+  # What +engine+ ("stt:<model>") makes of +audio+: a Transcript.
+  def transcribe(engine:, language:, audio:, keyterms: [])
+    kind, model_id = engine.split(":", 2)
+    case kind
+    when "stt"
+      model = Pali::Speech::Catalogue.fetch(@client, kind: :stt).find { it.id == model_id } or raise NotHeard, "no STT model #{model_id}"
+      Pali::Speech::Stt.transcribe(@client, model:, audio:, format: "wav", language: @config.stt_language(language), keyterms:)
+    when "chat"
+      Pali::Speech::AudioChat.transcribe(Pali::Llm.new(client: @client), model: model_id, language:, audio:, format: "wav", expected: nil, known: keyterms)
+    when "local"
+      local = Pali::Speech::LocalHttp.configured or raise NotHeard, "no local ASR server"
+      local.transcribe(audio:, language:, prompt: nil)
+    else
+      raise NotHeard, "unknown engine #{engine}"
+    end
   end
 
   private
@@ -44,21 +62,5 @@ class Pali::Listening
     lines = Pali::Utterance.joins(:conversation).where(conversation: { player_id: player.id, persona: persona.id })
                            .where(speaker: "npc", language: language.code).order(id: :desc).limit(LAST_LINES)
     lines.flat_map { |line| line.tokens.filter_map { it["text"].to_s.downcase if it["text"].to_s.match?(/\p{L}/) } }.uniq
-  end
-
-  def transcribe(engine, language, audio, keyterms)
-    kind, model_id = engine.split(":", 2)
-    case kind
-    when "stt"
-      model = Pali::Speech::Catalogue.fetch(@client, kind: :stt).find { it.id == model_id } or raise NotHeard, "no STT model #{model_id}"
-      Pali::Speech::Stt.transcribe(@client, model:, audio:, format: "wav", language: @config.stt_language(language), keyterms:)
-    when "chat"
-      Pali::Speech::AudioChat.transcribe(Pali::Llm.new(client: @client), model: model_id, language:, audio:, format: "wav", expected: nil, known: keyterms)
-    when "local"
-      local = Pali::Speech::LocalHttp.configured or raise NotHeard, "no local ASR server"
-      local.transcribe(audio:, language:, prompt: nil)
-    else
-      raise NotHeard, "unknown engine #{engine}"
-    end
   end
 end

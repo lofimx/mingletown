@@ -1,7 +1,7 @@
 module Pali
   # Reading a passage aloud to the crowd (Pali::Recital), standing where one
   # does (a map object to read at, in reach): a 16 kHz mono WAV (audio), or
-  # the passage typed (text). The recording is never kept. Heard clips count
+  # the passage typed (text). The recording is kept, unless the player has switched that off (keep: "0"). Heard clips count
   # towards the day's limit (Pali::Usage), as push-to-talk does.
   #
   # Answers { accuracy, drama, comment, comment_english, won, quest: {...} |
@@ -40,7 +40,9 @@ module Pali
       llm = Llm.configured(timeout: config.reading_timeout, account: player.cloud_account("reading")) or return refuse("unavailable", :service_unavailable)
       call = llm.complete(model: config.reading_model, messages: Recital.messages(passage:, audio:), schema: Recital::SCHEMA, schema_name: "reading",
                           **ModelParameters.filter(config.reading_model, config.reading_options))
-      Hearing.create!(player:, language: "fr", engine: "chat:#{config.reading_model}", seconds: info.seconds, cost: call.cost.to_f, ms: call.ms)
+      hearing = Hearing.create!(player:, language: "fr", engine: "chat:#{config.reading_model}", seconds: info.seconds, cost: call.cost.to_f, ms: call.ms,
+                                text: Recital.said(call.content))
+      Recording.keep(player:, audio:, source: "recital", language: "fr", outcome: hearing.text.present? ? "heard" : "empty", expected: passage.text, hearing:, user_agent: request.user_agent.to_s.first(300)) unless params[:keep] == "0"
       Recital.parse(call.content, passage:) || refuse("not_heard", :bad_gateway)
     end
 

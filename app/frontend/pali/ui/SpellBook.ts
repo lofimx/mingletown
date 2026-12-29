@@ -60,7 +60,7 @@ export class SpellBook {
     close.addEventListener("click", () => this.dialog.close());
     this.dialog.append(title, this.list, form, this.status, close);
     this.dialog.addEventListener("close", () => {
-      if (this.ears?.listening) this.ears.cancel();
+      this.ears?.cancel();
       this.renderMic(false);
     });
     host.append(this.button, this.dialog);
@@ -102,6 +102,7 @@ export class SpellBook {
     if (!this.ears || this.hearing) return;
     try {
       if (!this.ears.listening) {
+        this.status.textContent = "Wait… the microphone is opening.";
         await this.ears.start((why) => {
           if (why === "finished") return void this.listen();
           this.ears?.cancel();

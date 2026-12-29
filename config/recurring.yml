@@ -17,3 +17,7 @@ production:
   expire_kenneymini_space_roles:
     command: "Kenneymini::SpaceRole.expire_stale!"
     schedule: every hour at minute 42
+  # What players said, once it's old and nobody has written down what it was (see Pali::Recording).
+  sweep_pali_recordings:
+    command: "Pali::Recording.sweep"
+    schedule: at 9am every day

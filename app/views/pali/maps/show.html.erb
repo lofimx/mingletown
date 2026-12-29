@@ -34,6 +34,7 @@
         host: (player.host.username if @map.castle? && !player.at_home?),
         speech: Pali::Speech::Config.current.to_world.to_json,
         hearings_url: (pali_hearings_path if Pali::OpenRouter.api_key.present?),
+        recordings_url: pali_recordings_path,
         hearing_seconds: Pali::Speech::Config.current.world_max_seconds,
         ready: "false"
       } do %>

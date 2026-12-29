@@ -53,6 +53,13 @@ class Pali::Recital
     nil
   end
 
+  # The words heard in +json+, or nil.
+  def self.said(json)
+    JSON.parse(json.to_s[/\{.*\}/m].to_s)["heard"].to_s.presence
+  rescue JSON::ParserError
+    nil
+  end
+
   def self.typed(text, passage:) = Result.new(accuracy: accuracy(passage.text, text), drama: nil, comment: nil, comment_english: nil)
 
   # How much of +text+'s words +said+ has, in order (0 to 1): its longest

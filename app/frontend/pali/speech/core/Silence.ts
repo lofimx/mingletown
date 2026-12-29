@@ -47,10 +47,24 @@ const MOST = 10; // times louder, at most
 
 /** +voice+ made as loud as somebody close to the microphone: recognisers miss more of a quiet one. Never made quieter. */
 export function raised(voice: Float32Array): Float32Array {
+  const times = raisedBy(voice);
+  return times > 1 ? voice.map((s) => s * times) : voice;
+}
+
+/** How many times louder raised() makes it: 1 or more. */
+export function raisedBy(voice: Float32Array): number {
   let peak = 0;
   for (const s of voice) peak = Math.max(peak, Math.abs(s));
-  const times = peak > 0 ? Math.min(MOST, PEAK / peak) : 1;
-  return times > 1 ? voice.map((s) => s * times) : voice;
+  return peak > 0 ? Math.max(1, Math.min(MOST, PEAK / peak)) : 1;
+}
+
+const FAINTEST_DB = -55;
+const LOUDEST_DB = -10;
+
+/** How loud +level+ (RMS) seems, from 0 to 1: ears hear in decibels, so a soft voice shows, too. */
+export function pulse(level: number): number {
+  const db = 20 * Math.log10(Math.max(level, 1e-6));
+  return Math.min(1, Math.max(0, (db - FAINTEST_DB) / (LOUDEST_DB - FAINTEST_DB)));
 }
 
 /**
@@ -59,6 +73,12 @@ export function raised(voice: Float32Array): Float32Array {
  * it, and a recording ends with three (QUIET_MS).
  */
 export function spokenPart(samples: Float32Array, rate: number): Float32Array | null {
+  const span = voicedSpan(samples, rate);
+  return span && samples.slice(...span);
+}
+
+/** Where that part is, from sample to sample. */
+export function voicedSpan(samples: Float32Array, rate: number): [from: number, to: number] | null {
   const frame = Math.round(rate * FRAME_S);
   const levels = Array.from({ length: Math.floor(samples.length / frame) }, (_, i) => loudness(samples.subarray(i * frame, (i + 1) * frame)));
   if (levels.length === 0) return null;
@@ -67,5 +87,5 @@ export function spokenPart(samples: Float32Array, rate: number): Float32Array | 
   if (voiced.length * FRAME_S < WORD_S) return null;
   const from = voiced[0] * frame - BEFORE_S * rate;
   const to = (voiced[voiced.length - 1] + 1) * frame + AFTER_S * rate;
-  return samples.slice(Math.max(0, Math.round(from)), Math.min(samples.length, Math.round(to)));
+  return [Math.max(0, Math.round(from)), Math.min(samples.length, Math.round(to))];
 }

@@ -8,7 +8,7 @@ module Pali
         character: "characters/#{Character.model(player.character, destination.era)}",
         kitchen: Galley::KINDS.index_with { |kind| { question: Galley.question(kind).to_h, menu: Galley.menu(kind).map { pl_dish(it) } } },
         speech: speech.to_world,
-        hearing: ({ url: pali_hearings_path, maxSeconds: speech.world_max_seconds } if OpenRouter.api_key.present?)
+        hearing: ({ url: pali_hearings_path, keepUrl: pali_recordings_path, maxSeconds: speech.world_max_seconds } if OpenRouter.api_key.present?)
       }
     end
 

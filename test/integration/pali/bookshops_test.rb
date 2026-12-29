@@ -45,13 +45,17 @@ class Pali::BookshopsTest < ActionDispatch::IntegrationTest
     assert_equal [ false, nil ], json.values_at("won", "quest")
   end
 
-  test "read aloud, it's heard by the reading model, and the recording isn't kept" do
+  test "read aloud, it's heard by the reading model, and the recording is kept, unless they'd rather not" do
     answering(heard: PASSAGE.text, drama: 4, comment: "Bravo !", comment_english: "Bravo!") do |fake|
       post pali_recitals_path, params: { passage: "corbeau", audio: wav }
       assert_equal [ true, 4, "Bravo !" ], json.values_at("won", "drama", "comment")
       assert_equal "deny", fake.sent("chat/completions").sole.json.dig("provider", "data_collection")
     end
     assert_equal 1, Pali::Hearing.where(player: @player).count
+    kept = Pali::Recording.sole
+    assert_equal [ "recital", "heard", PASSAGE.text, PASSAGE.text ], [ kept.source, kept.outcome, kept.heard, kept.expected ]
+    answering(heard: PASSAGE.text, drama: 4, comment: "Bravo !", comment_english: "Bravo!") { post pali_recitals_path, params: { passage: "corbeau", audio: wav, keep: "0" } }
+    assert_equal 1, Pali::Recording.count
   end
 
   test "only on the stage, only a known passage, and only a short WAV" do

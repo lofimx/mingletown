@@ -22,7 +22,7 @@ export class SewingDialog {
     const speak = speakButton(ears, "Parler", "Say it", (text) => {
       this.input.value = text;
       this.make();
-    }, (words) => { this.status.textContent = words; });
+    }, (words) => { this.status.textContent = words; }, () => ({ source: "sewing" }));
     const form = el("form", { className: "pl-talk__form" }, inFrench(el("label", { htmlFor: this.input.id, className: "pl-talk__label", textContent: "Je voudrais…" }), "I'd like…"), this.input);
     if (speak) form.append(speak.button);
     form.append(inFrench(el("button", { type: "submit", className: "pl-button", textContent: "Coudre" }), "Sew it"));

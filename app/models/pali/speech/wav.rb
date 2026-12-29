@@ -32,6 +32,24 @@ module Pali::Speech::Wav
     nil
   end
 
+  # The samples from +from+ to +to+ of a WAV of the lab's (lab_format?), +gain+ times louder.
+  def clip(bytes, from, to, gain: 1)
+    samples = data(bytes)[(from * 2)...(to * 2)].to_s.unpack("s<*")
+    samples = samples.map { (it * gain).round.clamp(-32_768, 32_767) } if gain != 1
+    encode(samples.pack("s<*"))
+  end
+
+  # What a WAV holds, without its header.
+  def data(bytes)
+    bytes = bytes.b
+    at = 12
+    at += 8 + bytes[at + 4, 4].unpack1("V").then { it + it % 2 } until bytes[at, 4] == "data" || at + 8 > bytes.bytesize
+    bytes[(at + 8), bytes[at + 4, 4].to_s.unpack1("V").to_i].to_s
+  end
+
+  # 16-bit mono samples (bytes) at 16 kHz as a WAV.
+  def encode(data) = [ "RIFF", 36 + data.bytesize, "WAVE", "fmt ", 16, 1, 1, 16_000, 32_000, 2, 16, "data", data.bytesize ].pack("a4Va4a4VvvVVvva4V") + data
+
   # Is it what the lab records: 16 kHz, 16-bit mono?
   def lab_format?(info) = info && info.sample_rate == 16_000 && info.channels == 1 && info.bits == 16
 end

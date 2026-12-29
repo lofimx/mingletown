@@ -40,7 +40,8 @@ import { gestureClip, type Line } from "./core/Conversation";
 import { LANGUAGE_NAMES, type LanguageCode } from "./core/Languages";
 import { VOICE_KEY, voiceOn, welcome, type WorldSpeech } from "./speech/core/Speaking";
 import { FanfarePlayer } from "./speech/FanfarePlayer";
-import { Ears, WorldVoice } from "./speech/WorldVoice";
+import { Ears } from "./speech/Ears";
+import { WorldVoice } from "./speech/WorldVoice";
 import { bagAfter, found, itemPhrase, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
 import { chime, fanfare, isGreat, smallFanfare } from "./core/Fanfare";
 import { parseJournal, parseNext, stepWords, type Journal } from "./core/Journal";
@@ -133,7 +134,7 @@ export interface GameConfig {
   /** The browser voices NPCs may speak with (Pali::Speech::Config#to_world, parsed). */
   readonly speech: WorldSpeech;
   /** Where push-to-talk sends what it hears, and the longest clip; none if listening isn't available. */
-  readonly hearing: { readonly url: string; readonly maxSeconds: number } | null;
+  readonly hearing: { readonly url: string; readonly keepUrl: string | null; readonly maxSeconds: number } | null;
 }
 
 const NOTE_MS = 5000;
@@ -289,7 +290,7 @@ export class PaliGame {
       if (sign) drawSign(text, sign, gloss, this.writing);
     };
     this.talk = new ConversationPanel(this.root, { era: this.map.era, region: this.map.region, languages: this.config.languages }, this.config.assetsUrl, this.writing,
-      (action, data) => this.performAction(action, data), (this.voice = new WorldVoice(this.config.speech, this.writing.french, VoiceChoice.current())), this.ears());
+      (action, data) => this.performAction(action, data), (this.voice = new WorldVoice(this.config.speech, this.writing.french, VoiceChoice.current())), this.ears("conversation"));
     this.studio = Studio.open(this.library, () => this.reducedMotion.matches);
     if (this.studio) this.talk.live(this.studio, `characters/${this.characterModel(this.config.player.character)}`);
     this.talk.knows(this.config.people);
@@ -834,7 +835,7 @@ export class PaliGame {
   /** The dream realm's monsters, magic and hearts. */
   private dreamUp(monsters: unknown): void {
     const language = this.config.languages[0];
-    this.spells = new SpellBook(this.root, this.config.assetsUrl, language, (item) => item.words[language] ?? item.name, this.ears());
+    this.spells = new SpellBook(this.root, this.config.assetsUrl, language, (item) => item.words[language] ?? item.name, this.ears("spell"));
     this.spells.dialog.addEventListener("close", () => this.view.canvas.focus({ preventScroll: true }));
     const game = this;
     this.dream = new Dreamland(this.root, this.announcer, this.view, this.spells, {
@@ -876,7 +877,7 @@ export class PaliGame {
       leaving: () => { this.leaving = true; },
       go: (slug, how) => this.go(slug, how),
       leave: () => this.view.canvas.focus({ preventScroll: true }),
-    }, this.view, this.library, { assets: this.config.assetsUrl, map: (slug) => `${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}.json` }, this.studio, () => this.ears(),
+    }, this.view, this.library, { assets: this.config.assetsUrl, map: (slug) => `${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}.json` }, this.studio, () => this.ears("book"),
     this.voice.canSpeak("fr") ? { speak: (text) => void this.voice.speak({ text, code: "fr" }, null, { slow: true }), stop: () => this.voice.stop() } : null);
     this.castle.begin();
     this.offerUsables();
@@ -994,11 +995,11 @@ export class PaliGame {
   }
 
   /** Push-to-talk, where the server listens and the browser can record. */
-  private ears(): Ears | null {
+  private ears(source: string): Ears | null {
     const hearing = this.config.hearing;
     if (!hearing || typeof MediaRecorder === "undefined" || !navigator.mediaDevices) return null;
     const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
-    return new Ears(hearing.url, csrf, hearing.maxSeconds);
+    return new Ears({ ...hearing, csrf }, { source, language: this.config.languages[0] });
   }
 
   /** A quest step finished (or something taken): the bag changes, and you're told (in the conversation, if it's open). */

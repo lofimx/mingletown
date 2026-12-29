@@ -64,6 +64,7 @@ export function recitedWords({ accuracy, drama, won }: Recited): string {
 export function shopTrouble(error: string): string {
   switch (error) {
     case "microphone": return "The microphone isn't available. You can type instead.";
+    case "cancelled": return "";
     case "nothing": return "That was too short to hear. Try again.";
     case "away": return "You've wandered too far away. Come back and try again.";
     case "too_long": return "That was longer than a minute. Try again, a little faster.";

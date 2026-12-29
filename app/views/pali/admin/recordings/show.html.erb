@@ -1,0 +1,53 @@
+<% r = @recording %>
+<% content_for :title, "A recording of #{r.player.username} · Pali" %>
+
+<section class="mt-card">
+  <h1><%= r.player.username %>, <%= r.created_at.utc.strftime("%Y-%m-%d %H:%M:%S") %></h1>
+  <p id="pl-whole">All of it, <%= r.seconds.round(1) %> seconds:</p>
+  <audio controls preload="none" src="<%= audio_pali_admin_recording_path(r) %>" aria-labelledby="pl-whole"></audio>
+  <% if r.telemetry["cut"] %>
+    <p id="pl-sent">What the recogniser was given, <%= (r.telemetry["cut"].reduce(:-).abs / 16_000.0).round(1) %> seconds (from <%= (r.telemetry["cut"][0] / 16_000.0).round(2) %>), <%= r.telemetry["gain"] || 1 %> times louder:</p>
+    <audio controls preload="none" src="<%= audio_pali_admin_recording_path(r, sent: 1) %>" aria-labelledby="pl-sent"></audio>
+  <% end %>
+
+  <% levels = r.telemetry["levels"].to_a %>
+  <% if levels.any? %>
+    <h2>Loudness</h2>
+    <svg width="100%" height="120" viewBox="0 0 <%= levels.size %> 60" preserveAspectRatio="none" role="img" aria-label="Loudness every 50 ms; the loudest <%= levels.max %>, where a voice begins at <%= Pali::Recording::Doubts::LOUD %>">
+      <% if r.telemetry["cut"] %><% from, to = r.telemetry["cut"].map { it / 800.0 } %><rect x="<%= from %>" y="0" width="<%= to - from %>" height="60" fill="#ffd02e" opacity="0.35"/><% end %>
+      <% levels.each_with_index do |level, i| %><% height = [ [ (20 * Math.log10([ level, 1e-6 ].max) + 60), 1 ].max, 60 ].min.round(1) %><rect x="<%= i %>" y="<%= 60 - height %>" width="0.8" height="<%= height %>" fill="currentColor"/><% end %>
+    </svg>
+    <p>Shaded: what was sent.</p>
+  <% end %>
+
+  <h2>What was heard</h2>
+  <dl>
+    <dt>At the time</dt><dd><%= r.heard.presence || r.outcome %><%= " (#{r.hearing.engine}, #{r.hearing.ms} ms)" if r.hearing %></dd>
+    <% if r.expected.present? %><dt>Asked to say</dt><dd><%= r.expected %></dd><% end %>
+    <% r.answers.each do |way, text| %><dt><%= way.sub("|", ", ") %></dt><dd><%= text.presence || "nothing" %></dd><% end %>
+    <% if r.hearing&.keyterms.present? %><dt>Hints given</dt><dd><%= r.hearing.keyterms.join(", ") %></dd><% end %>
+  </dl>
+
+  <h2>What was really said</h2>
+  <%= form_with model: r, scope: :recording, url: pali_admin_recording_path(r), method: :patch do |f| %>
+    <p><%= f.label :truth, "Every word, as it was said" %><br><%= f.text_field :truth, lang: r.language_value.tag, size: 50 %></p>
+    <p><%= f.label :note, "Notes" %><br><%= f.text_area :note, rows: 2, cols: 50 %></p>
+    <%= f.submit "Write it down" %>
+  <% end %>
+
+  <h2>The moment</h2>
+  <dl>
+    <dt>Where</dt><dd><%= [ r.source, r.persona, r.context["map"], r.language ].compact.join(", ") %></dd>
+    <dt>Doubts</dt><dd><%= r.doubts.map { Pali::Recording::Doubts::ALL[it] }.compact.join("; ").presence || "none" %></dd>
+    <dt>Microphone</dt><dd><%= r.telemetry["opened_ms"] ? "listening after #{r.telemetry["opened_ms"]} ms#{", already open" if r.telemetry["warm"]}" : "unknown" %>; <%= r.telemetry["microphone"].to_h.map { |k, v| "#{k}: #{v}" }.join(", ") %></dd>
+    <dt>Stopped</dt><dd><%= r.telemetry["stopped"] || "unknown" %></dd>
+    <dt>Browser</dt><dd><%= r.user_agent %></dd>
+    <% if r.context["quests"].present? %><dt>Quests</dt><dd><%= r.context["quests"].map { |quest, step| "#{quest} (#{step})" }.join(", ") %></dd><% end %>
+  </dl>
+  <% if r.context["lines"].present? %>
+    <h2>Said around then</h2>
+    <ul><% r.context["lines"].each do |line| %><li><%= line["speaker"] == "npc" ? r.persona : r.player.username %>: <%= line["text"] %></li><% end %></ul>
+  <% end %>
+  <%= button_to "Delete this recording", pali_admin_recording_path(r), method: :delete %>
+  <p><%= link_to "All recordings", pali_admin_recordings_path %></p>
+</section>

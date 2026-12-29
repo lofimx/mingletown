@@ -3,7 +3,7 @@
 # speaker's consent to that use; whether they're fluent or a learner, and
 # what a learner meant to say if it differs from what they said; and, for
 # French, which French (accent: Québec's fr-CA or France's fr-FR). Only ever recorded in the lab, never from
-# calls or the world; deleting it deletes the audio.
+# calls; what players say in the world is Pali::Recording's; deleting it deletes the audio.
 class Pali::SpeechClip < ApplicationRecord
   MAX_SECONDS = 60
   ACCENTS = { "fr" => %w[ fr-CA fr-FR ] }.freeze

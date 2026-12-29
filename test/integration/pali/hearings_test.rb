@@ -23,12 +23,12 @@ class Pali::HearingsTest < ActionDispatch::IntegrationTest
     FakeOpenRouter.new.on("audio/transcriptions/models", body: STT).on("audio/transcriptions", body: { text:, usage: { seconds: 1, cost: } })
   end
 
-  test "what you said comes back as canonical text, script changed and nothing else; the clip is counted, not kept" do
+  test "what you said comes back as canonical text, script changed and nothing else; the clip is counted, and what was heard noted" do
     player = enter
     with_open_router(fake(text: "बुद्धं सरणं गच्छामी")) do |open_router|
       post pali_hearings_path, params: { audio: wav_upload, language: "pi", npc: "potter" }
       assert_response :success
-      assert_equal({ "text" => "बुद्धं सरणं गच्छामी", "canonical" => "buddhaṃ saraṇaṃ gacchāmī" }, response.parsed_body) # the learner's ī stays
+      assert_equal({ "text" => "बुद्धं सरणं गच्छामी", "canonical" => "buddhaṃ saraṇaṃ gacchāmī", "id" => Pali::Hearing.sole.id }, response.parsed_body) # the learner's ī stays
       sent = open_router.sent("audio/transcriptions").find { it.method == :post }.json
       assert_equal "mistralai/voxtral-small-24b-2507-stt", sent["model"] # the Pali default
       assert_not sent.key?("prompt"), "never a sentence to echo"

@@ -24,10 +24,12 @@ class PaliVoiceTest < ApplicationSystemTestCase
 
   teardown { Pali::NpcReplyJob.disable_test_adapter }
 
-  def talk_to_the_potter
+  # Runs +before+ (JavaScript) on her page first, if it's given.
+  def talk_to_the_potter(before: nil)
     pali_player("Alice").update!(x: 14.0, z: 10.0, facing: 0.0) # in her yard, facing Bhaddā
     visit pali_space_map_path(pali_space, pali_space.home_map)
     assert_pali_ready
+    execute_script(before) if before
     press :space
     assert_selector "dialog[data-testid=conversation][open]"
   end
@@ -189,6 +191,82 @@ class PaliVoiceTest < ApplicationSystemTestCase
       assert_field "Your reply, in Pali"
       click_on "Speak instead"
       assert_equal "Speak", evaluate_script("document.activeElement.getAttribute('aria-label')")
+    end
+  end
+
+  # The microphone takes a second and a half to open, as real ones may: how many times it's opened is counted.
+  SLOW_MICROPHONE = <<~JS.freeze
+    window.opened = 0;
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (wanted) => { window.opened++; await new Promise((r) => setTimeout(r, 1500)); return open(wanted); };
+  JS
+
+  test "it says it's listening only once it is, however often you press; then it's ready at once; and all of it is kept, unless you'd rather not" do
+    with_open_router(@fake) do
+      enter_pali_as "Alice"
+      talk_to_the_potter before: SLOW_MICROPHONE + "navigator.permissions.query = async () => ({ state: 'prompt' });"
+      within "dialog[data-testid=conversation][open]" do
+        assert_text "What you say is recorded"
+        click_on "Speak"
+        assert_selector ".pl-talk__mic[data-opening=true]"
+        assert_selector "[role=status]", text: "Wait… the microphone is opening."
+        assert_accessible within: "dialog[data-testid=conversation]"
+        click_on "Speak" # impatient
+        assert_selector ".pl-talk__mic[aria-pressed=true]"
+        assert_equal 1, evaluate_script("window.opened")
+        sleep 1
+        click_on "Stop, and have it heard"
+        assert_selector ".pl-talk__line--learner", text: "namo tassa", count: 1
+        wait_until { Pali::Recording.count == 1 }
+        first = Pali::Recording.sole
+        assert_equal [ "conversation", "potter", "pi", "heard", "namo tassa" ], [ first.source, first.persona, first.language, first.outcome, first.heard ]
+        assert_includes first.doubts, "slow"
+        assert_operator first.telemetry["levels"].size, :>, 10
+        assert_operator first.telemetry["levels"].max, :>, 0
+        assert_operator first.seconds, :>=, 0.9
+
+        assert_selector ".pl-talk__line--npc", text: "Āvuso"
+        click_on "Speak"
+        assert_selector ".pl-talk__mic[aria-pressed=true]"
+        sleep 1
+        click_on "Stop, and have it heard"
+        wait_until { Pali::Recording.count == 2 }
+        assert_equal [ true, 1 ], [ Pali::Recording.last.telemetry["warm"], evaluate_script("window.opened") ]
+        assert_operator Pali::Recording.last.telemetry["opened_ms"], :<, 1500
+      end
+
+      claimed("Ada").update!(admin: true)
+      using_session "Ada" do
+        log_in_as "Ada", password: "hunter2hunter2"
+        visit pali_admin_recordings_path
+        assert_selector "#mt-loading", visible: :hidden
+        assert_accessible
+        click_on "slow"
+        first("td a[href*='/pali/admin/recordings/']").click
+        assert_selector "h2", text: "What was really said"
+        assert_selector "#mt-loading", visible: :hidden # faded out, so axe doesn't check it mid-fade
+        assert_accessible
+        fill_in "Every word, as it was said", with: "namo tassa bhagavato"
+        click_on "Write it down"
+        assert_field "Every word, as it was said", with: "namo tassa bhagavato"
+        assert_equal "namo tassa bhagavato", Pali::Recording.first.truth
+      end
+
+      visit settings_path
+      assert_accessible within: "[data-world-settings=pali]"
+      find("[data-keep-recordings]").click
+      assert_selector "[data-keep-recordings][aria-checked=false]", text: "Off"
+      talk_to_the_potter
+      within "dialog[data-testid=conversation][open]" do
+        assert_no_text "What you say is recorded"
+        click_on "Speak"
+        assert_selector ".pl-talk__mic[aria-pressed=true]"
+        sleep 1
+        click_on "Stop, and have it heard"
+        assert_selector ".pl-talk__line--learner", text: "namo tassa", minimum: 3
+        sleep 0.5
+        assert_equal 2, Pali::Recording.count
+      end
     end
   end
 

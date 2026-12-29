@@ -1,4 +1,5 @@
 import { hearingTrouble } from "../../speech/core/Speaking";
+import type { About } from "../../speech/Ears";
 import type { PanelEars } from "../ConversationPanel";
 import { el, inFrench } from "../sheet";
 
@@ -7,7 +8,7 @@ import { el, inFrench } from "../sheet";
  * stop (or press it again), and gives what was heard, or what went wrong,
  * in words. Null where nothing can listen: there's always another way.
  */
-export function speakButton(ears: PanelEars | null, french: string, english: string, heard: (text: string) => void, news: (words: string, wrong: boolean) => void): { button: HTMLButtonElement; cancel(): void } | null {
+export function speakButton(ears: PanelEars | null, french: string, english: string, heard: (text: string) => void, news: (words: string, wrong: boolean) => void, about: () => Partial<About> = () => ({})): { button: HTMLButtonElement; cancel(): void } | null {
   if (!ears) return null;
   const button = el("button", { type: "button", className: "pl-button pl-castle__speak" });
   let busy = false;
@@ -33,12 +34,13 @@ export function speakButton(ears: PanelEars | null, french: string, english: str
   button.addEventListener("click", () => {
     if (busy) return;
     if (ears.listening) return void finish();
+    news("Wait… the microphone is opening.", false);
     ears.start((why) => {
       if (why === "finished") return void finish();
       ears.cancel();
       draw(false);
       news(hearingTrouble(why), true);
-    }).then(() => {
+    }, undefined, about()).then(() => {
       draw(true);
       news("Listening… It stops by itself when you do.", false);
     }, (error: unknown) => news(hearingTrouble(error instanceof Error ? error.message : ""), true));
@@ -47,7 +49,7 @@ export function speakButton(ears: PanelEars | null, french: string, english: str
   return {
     button,
     cancel: () => {
-      if (ears.listening) ears.cancel();
+      ears.cancel();
       draw(false);
     },
   };

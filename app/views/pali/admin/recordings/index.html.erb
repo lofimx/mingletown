@@ -1,0 +1,57 @@
+<% content_for :title, "Recordings · Pali" %>
+
+<section class="mt-card">
+  <h1>What players said</h1>
+  <%= form_with url: pali_admin_recordings_path, method: :get do |f| %>
+    <% { language: Pali::Language.all.map { [ it.name, it.code ] }, source: Pali::Recording::SOURCES, outcome: Pali::Recording.distinct.pluck(:outcome).sort, doubt: Pali::Recording::Doubts::ALL.keys }.each do |field, options| %>
+      <%= f.label field, field.to_s.capitalize %>
+      <%= f.select field, options, { include_blank: "Any", selected: params[field] } %>
+    <% end %>
+    <%= f.label :player, "Player" %>
+    <%= f.text_field :player, value: params[:player] %>
+    <%= f.submit "Show", name: nil %>
+  <% end %>
+
+  <p><%= pluralize @total, "recording" %><%= @outcomes.map { |language, counts| "; #{Pali::Language.fetch(language).name}: #{counts.map { |(_, outcome), n| "#{n} #{outcome}" }.join(", ")}" }.join %>.</p>
+
+  <h2>What may have gone wrong</h2>
+  <table class="pl-admin-table">
+    <thead><tr><th scope="col">Doubt</th><th scope="col">What it means</th><th scope="col">How many</th></tr></thead>
+    <tbody>
+      <% @counts.each do |doubt, count| %>
+        <tr>
+          <td><%= link_to doubt, pali_admin_recordings_path(**filters, player: params[:player].presence, doubt:) %></td>
+          <td><%= Pali::Recording::Doubts::ALL[doubt] %></td>
+          <td><%= count %><%= " (#{number_to_percentage(100.0 * count / @total, precision: 0)})" if @total.positive? %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h2>Recordings</h2>
+  <% if @recordings.empty? %>
+    <p>None.</p>
+  <% else %>
+    <table class="pl-admin-table">
+      <thead><tr><th scope="col">When</th><th scope="col">Player</th><th scope="col">Where</th><th scope="col">Heard</th><th scope="col">Should be</th><th scope="col">Doubts</th></tr></thead>
+      <tbody>
+        <% @recordings.each do |recording| %>
+          <tr>
+            <td><%= link_to recording.created_at.utc.strftime("%Y-%m-%d %H:%M:%S"), pali_admin_recording_path(recording) %></td>
+            <td><%= recording.player.username %></td>
+            <td><%= [ recording.source, recording.persona, recording.language ].compact.join(", ") %></td>
+            <td lang="<%= recording.language_value.tag %>"><%= recording.heard.presence || tag.em(recording.outcome, lang: "en") %></td>
+            <td lang="<%= recording.language_value.tag %>"><%= recording.reference %></td>
+            <td><%= recording.doubts.join(", ") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <nav aria-label="Pages">
+    <% query = { **filters, player: params[:player].presence, doubt: params[:doubt].presence } %>
+    <% if @page > 1 %><%= link_to "Newer", pali_admin_recordings_path(**query, page: @page - 1) %><% end %>
+    <% if @more %><%= link_to "Older", pali_admin_recordings_path(**query, page: @page + 1) %><% end %>
+  </nav>
+  <p><%= link_to "Conversations", pali_admin_conversations_path %> · <%= link_to "Speech lab", pali_admin_speech_path %> · <%= link_to "Admin", admin_path %></p>
+</section>

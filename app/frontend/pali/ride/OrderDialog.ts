@@ -1,6 +1,6 @@
 import { tooltip } from "../../framework/ui/Tooltip";
 import { hearingTrouble } from "../speech/core/Speaking";
-import type { Ears } from "../speech/WorldVoice";
+import type { Ears } from "../speech/Ears";
 import { button, el, inFrench, sheet, statusLine } from "../ui/sheet";
 
 /** A sentence of the train's: French, with its English. */
@@ -64,7 +64,7 @@ export class OrderDialog {
     this.choices.append(this.list, form);
     this.dialog.append(this.choices, this.served, this.status, this.thanks);
     this.dialog.addEventListener("close", () => {
-      if (this.ears?.listening) this.ears.cancel();
+      this.ears?.cancel();
       this.renderMic(false);
     });
   }
@@ -111,6 +111,7 @@ export class OrderDialog {
     if (!this.ears || this.busy) return;
     try {
       if (!this.ears.listening) {
+        this.status.textContent = "Wait… the microphone is opening.";
         await this.ears.start((why) => {
           if (why === "finished") return void this.listen();
           this.ears?.cancel();

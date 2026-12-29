@@ -52,7 +52,7 @@ export class LibraryDialog {
     this.speak = speakButton(ears, "Je lis !", "Read it aloud", (text) => this.say({ text }), (words, wrong) => {
       this.status.textContent = words;
       if (wrong) this.missed();
-    });
+    }, () => ({ source: "book", expected: this.reading?.page.text ?? "" }));
     this.back = bouton("Retour", "Back a page", () => this.turn(-1), true);
     this.next = bouton("Continuer", "Go on", () => this.goOn());
     const buttons = el("div", { className: "pl-shop__buttons" });

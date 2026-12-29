@@ -1,6 +1,7 @@
 import type { QuestOutcome } from "./core/Items";
 import { parseOutcome } from "./core/Items";
 import { parseRecited, parseWall, type Library } from "./core/Library";
+import { keepsRecordings } from "./speech/Ears";
 import { Recorder } from "./speech/Recorder";
 import { DrawingBoard, type Judged } from "./ui/DrawingBoard";
 import { GalleryDialog } from "./ui/GalleryDialog";
@@ -41,7 +42,10 @@ export class Bookshops {
       const recital = new RecitalDialog(host, library.passages, config.listens ? stage() : null);
       recital.perform = async (passage, take) => {
         const body = form({ passage: passage.id, ...("text" in take ? { text: take.text } : {}) });
-        if ("audio" in take) body.set("audio", take.audio, "reading.wav");
+        if ("audio" in take) {
+          body.set("audio", take.audio, "reading.wav");
+          body.set("keep", keepsRecordings() ? "1" : "0");
+        }
         return parseRecited(await this.ask("POST", config.recitalsUrl, body));
       };
       recital.onDone = ({ quest }) => quest && reader.quest(quest);
@@ -98,10 +102,14 @@ function stage(): Stage | null {
   if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices) return null;
   const recorder = new Recorder();
   let timer = 0;
+  let ready = false; // a press while it opens mustn't stop it
   return {
-    get recording() { return recorder.recording; },
+    get recording() { return ready && recorder.recording; },
     async start(onLimit) {
-      await recorder.start().catch(() => { throw new Error("microphone"); });
+      ready = false;
+      await recorder.start().catch((error: Error) => { throw error.message === "cancelled" ? error : new Error("microphone"); });
+      ready = true;
+      window.clearTimeout(timer);
       timer = window.setTimeout(onLimit, TAKE_SECONDS * 1000 - 500);
     },
     async stop() {
@@ -112,7 +120,7 @@ function stage(): Stage | null {
     },
     cancel() {
       window.clearTimeout(timer);
-      if (recorder.recording) void recorder.stop().catch(() => {});
+      recorder.cancel();
     },
   };
 }

@@ -138,6 +138,7 @@ export const voiceOn = (stored: string | null): boolean => stored !== "off";
 /** What to tell the player when push-to-talk fails (HearingsController's errors, and the microphone's). */
 export function hearingTrouble(error: string): string {
   switch (error) {
+    case "cancelled": return "";
     case "microphone": return "The microphone isn't available. You can still type.";
     case "tired": return "You've spoken a lot today. You can still type.";
     case "too_long": return "That was too long. Say a shorter line, or type it.";

@@ -28,6 +28,21 @@ namespace :pali do
     end
   end
 
+  desc "Try recognisers again on what players said (Pali::Backtest): bin/rails pali:backtest LANGUAGE=fr ENGINES=stt:a,stt:b LIMIT=50 (costs money; the engine in use by default)"
+  task backtest: :environment do
+    language = Pali::Language.fetch(ENV.fetch("LANGUAGE", "fr"))
+    recordings = Pali::Recording.referenced.where(language: language.code).order(id: :desc).limit(ENV.fetch("LIMIT", 50).to_i).to_a
+    abort "No recordings in #{language.name} with a reference yet: write some down at /pali/admin/recordings." if recordings.empty?
+
+    client = Pali::OpenRouter.configured(timeout: 60, account: Pali::CloudUsage::Account.new(service: "lab")) or abort "OpenRouter isn't configured."
+    engines = ENV["ENGINES"]&.split(",") || [ Pali::Speech::Config.current.defaults.dig("asr", language.code, "engine") ]
+    backtest = Pali::Backtest.new(listening: Pali::Listening.new(client:))
+    backtest.run(recordings, engines:)
+    puts "#{recordings.size} recordings in #{language.name}, #{recordings.count { it.truth.present? }} written down by a person (the rest: what they were asked to say)."
+    puts format("%-55s %-6s %6s %8s %8s", "engine", "sent", "clips", "right", "errors")
+    Pali::Backtest.report(recordings).each { puts format("%-55s %-6s %6d %7d%% %7d%%", *it.key.split("|"), it.clips, it.right * 100, it.errors * 100) }
+  end
+
   desc "Where the storyboard (doc/storyboard.md) and the game disagree: bin/rails pali:storyboard"
   task storyboard: :environment do
     differences = Pali::Storyboard.current.differences

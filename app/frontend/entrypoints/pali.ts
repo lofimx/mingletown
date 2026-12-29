@@ -75,7 +75,7 @@ if (root) {
       recitalsUrl: data.recitalsUrl!,
       drawingsUrl: data.drawingsUrl!,
       speech: parseWorldSpeech(JSON.parse(data.speech ?? "{}")),
-      hearing: data.hearingsUrl ? { url: data.hearingsUrl, maxSeconds: Number(data.hearingSeconds) || 15 } : null,
+      hearing: data.hearingsUrl ? { url: data.hearingsUrl, keepUrl: data.recordingsUrl ?? null, maxSeconds: Number(data.hearingSeconds) || 15 } : null,
     },
     new RosterPanel(root.querySelector("[data-testid=roster-count]")!, root.querySelector("#pl-roster")!, "pl"),
     root.querySelector("#pl-overlay")!,

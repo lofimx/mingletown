@@ -333,6 +333,8 @@ body.pl:has(.pl-picker) { background: #f3e9d2; }
 .pl-talk__speak .pl-talk__mic { width: 6.5rem; height: 6.5rem; color: #fff; background: var(--pl-accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
 .pl-talk__speak .pl-talk__mic .pl-icon { width: 3.4rem; height: 3.4rem; }
 .pl-talk__mic:hover { filter: brightness(1.15); }
+.pl-talk__mic[data-opening="true"] { opacity: 0.45; }
+.pl-talk__kept { flex-basis: 100%; margin: 0; font-size: 0.8rem; color: var(--pl-muted); text-align: center; }
 .pl-talk__mic[aria-pressed="true"] { box-shadow: 0 0 0 calc(4px + var(--level, 0) * 22px) rgba(255, 208, 46, 0.75); transition: box-shadow 0.08s linear; }
 .pl-talk__chat[data-hearing] .pl-talk__mic { opacity: 0.55; }
 .pl-talk__swap { box-shadow: inset 0 0 0 2px var(--pl-muted); }

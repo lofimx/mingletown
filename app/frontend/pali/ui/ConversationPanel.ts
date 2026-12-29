@@ -1,3 +1,4 @@
+import { keepsRecordings, type About } from "../speech/Ears";
 import type { MapUsable } from "../../framework/grid/Usables";
 import { chooseLanguage, gestureClip, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
 import type { Item } from "../core/Items";
@@ -21,10 +22,13 @@ export interface PanelVoice {
   stop(): void;
 }
 
-/** What hears the learner (speech/WorldVoice's Ears). */
+/** What hears the learner (speech/Ears). */
 export interface PanelEars {
   readonly listening: boolean;
-  start(onStop: (why: "finished" | "nothing") => void, onLevel?: (level: number) => void): Promise<void>;
+  start(onStop: (why: "finished" | "nothing") => void, onLevel?: (level: number) => void, about?: Partial<About>): Promise<void>;
+  /** Has the microphone ready; lets go of it. */
+  warm(): Promise<void>;
+  release(): void;
   hear(code: LanguageCode, npc: string): Promise<{ canonical: string }>;
   cancel(): void;
 }
@@ -243,6 +247,11 @@ export class ConversationPanel {
     this.mic.setAttribute("aria-pressed", "false");
     this.voiceEntry = el("div", "pl-talk__speak");
     this.voiceEntry.append(this.mic, iconButton("Type instead", "keyboard", "pl-talk__swap", () => this.enterBy("text", true)));
+    if (keepsRecordings()) {
+      const kept = el("p", "pl-talk__kept");
+      kept.textContent = "What you say is recorded, to help us hear you better (Settings).";
+      this.voiceEntry.append(kept);
+    }
     const useMic = iconButton("Speak instead", "mic", "pl-talk__swap", () => this.enterBy("voice", true));
     useMic.hidden = ears === null;
     this.entry = ears === null || this.read(ENTRY_KEY) === "text" ? "text" : "voice";
@@ -360,6 +369,7 @@ export class ConversationPanel {
     if (!this.dialog.open) this.dialog.showModal();
     this.showPerson(npc);
     this.focusEntry();
+    if (this.entry === "voice") void this.ears?.warm();
     this.quietLog();
     this.perform("talk", { x: npc.x, z: npc.z });
   }
@@ -611,14 +621,20 @@ export class ConversationPanel {
     if (!this.ears.listening) {
       if (this.pending && !this.card.reading) return this.say(`Wait for ${this.plainName()} to answer.`);
       this.voice?.stop();
+      const card = this.card.reading;
+      this.mic.dataset.opening = "true";
+      this.say("Wait… the microphone is opening.");
       try {
         await this.ears.start((why) => {
           if (why === "finished") return void this.toggleListening();
           this.stopListening();
           this.say(hearingTrouble(why));
-        }, (level) => this.chat.style.setProperty("--level", String(Math.min(1, level * 6).toFixed(2))));
+        }, (level) => this.chat.style.setProperty("--level", level.toFixed(2)),
+        { source: card ? "card" : "conversation", language: card?.language ?? this.language, npc: this.npc.id, expected: card?.text ?? "" });
       } catch (error) {
         return this.say(hearingTrouble((error as Error).message));
+      } finally {
+        delete this.mic.dataset.opening;
       }
       this.renderMic(true);
       return this.say("Listening… It stops by itself when you do.");
@@ -801,7 +817,8 @@ export class ConversationPanel {
     this.card.show(null);
     this.giving.close();
     this.person.dataset.speaking = "false";
-    if (this.ears?.listening) this.ears.cancel();
+    this.ears?.cancel();
+    this.ears?.release();
     this.renderMic(false);
     this.onClose();
   }

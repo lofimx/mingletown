@@ -3,8 +3,6 @@ import { phonemise } from "./phonemise";
 import type { KittenSettings } from "./KittenEngine";
 import { kittenInWorker } from "./kittenWorker";
 import { localeOf, speakRequest, worldChoice, worldEngines, type NpcVoice, type Said, type WorldSpeech } from "./core/Speaking";
-import { Silence } from "./core/Silence";
-import { Recorder } from "./Recorder";
 import { Sound } from "./Sound";
 import { Cancelled, type Speech, type TtsEngine } from "./types";
 import { WebSpeechEngine } from "./WebSpeechEngine";
@@ -108,73 +106,5 @@ export class WorldVoice {
   private defaultVoice(code: LanguageCode): NpcVoice | null {
     const name = this.speech.defaults[code]?.voice;
     return name ? { name, pali: null, speed: 1 } : null;
-  }
-}
-
-export interface Heard {
-  /** What was heard, as canonical text (Latin). */
-  readonly canonical: string;
-}
-
-/**
- * Push-to-talk (phase 7): the microphone recorded as a 16 kHz WAV, sent to
- * the server's recogniser (HearingsController), at most +maxSeconds+ long.
- * Errors are words for hearingTrouble: "microphone", or the server's.
- */
-export class Ears {
-  private readonly recorder = new Recorder();
-  private timer = 0;
-
-  constructor(private readonly url: string, private readonly csrf: string, readonly maxSeconds: number) {}
-
-  get listening(): boolean {
-    return this.recorder.recording;
-  }
-
-  /**
-   * Starts listening. +onStop+ runs once you've finished ("finished": you
-   * spoke, then were quiet, or the clip is at its longest) or never began
-   * ("nothing"); +onLevel+ hears how loud you are.
-   */
-  async start(onStop: (why: "finished" | "nothing") => void, onLevel: (level: number) => void = () => {}): Promise<void> {
-    let silence = Silence.start;
-    let over = false;
-    const stop = (why: "finished" | "nothing") => {
-      if (!over) onStop(why);
-      over = true;
-    };
-    try {
-      await this.recorder.start((level, ms) => {
-        onLevel(level);
-        silence = silence.hear(level, ms);
-        if (silence.state !== "listening") stop(silence.state);
-      });
-    } catch {
-      throw new Error("microphone");
-    }
-    this.timer = window.setTimeout(() => stop("finished"), this.maxSeconds * 1000 - 250);
-  }
-
-  /** Stops listening, and asks the server what it heard. */
-  async hear(code: LanguageCode, npc: string): Promise<Heard> {
-    window.clearTimeout(this.timer);
-    const wav = await this.recorder.stopAndTrim();
-    if (!wav) throw new Error("nothing");
-    const body = new FormData();
-    body.set("audio", wav, "clip.wav");
-    body.set("language", code);
-    body.set("npc", npc);
-    const response = await fetch(this.url, { method: "POST", body, headers: { "X-CSRF-Token": this.csrf } });
-    const json = (await response.json().catch(() => null)) as { canonical?: unknown; error?: unknown } | null;
-    if (!response.ok) throw new Error(typeof json?.error === "string" ? json.error : String(response.status));
-    const canonical = typeof json?.canonical === "string" ? json.canonical : "";
-    if (canonical === "") throw new Error("nothing");
-    return { canonical };
-  }
-
-  /** Stops listening and forgets the clip. */
-  cancel(): void {
-    window.clearTimeout(this.timer);
-    if (this.recorder.recording) void this.recorder.stop().catch(() => {});
   }
 }

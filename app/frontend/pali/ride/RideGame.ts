@@ -5,7 +5,8 @@ import { merveille } from "../core/Merveilles";
 import { Studio } from "../render/Studio";
 import { VOICE_KEY, voiceOn, type WorldSpeech } from "../speech/core/Speaking";
 import { FanfarePlayer } from "../speech/FanfarePlayer";
-import { Ears, WorldVoice } from "../speech/WorldVoice";
+import { Ears } from "../speech/Ears";
+import { WorldVoice } from "../speech/WorldVoice";
 import { MerveilleCard } from "../ui/MerveilleCard";
 import { button, sheet } from "../ui/sheet";
 import { VoiceChoice } from "../ui/VoiceChoice";
@@ -27,7 +28,7 @@ export interface RideConfig {
   readonly character: string;
   readonly kitchen: Readonly<Record<"meal" | "snack", { readonly question: Line; readonly menu: readonly Dish[] }>>;
   readonly speech: WorldSpeech;
-  readonly hearing: { readonly url: string; readonly maxSeconds: number } | null;
+  readonly hearing: { readonly url: string; readonly keepUrl: string | null; readonly maxSeconds: number } | null;
 }
 
 const REPORT_EVERY = 4; // seconds
@@ -67,7 +68,7 @@ export class RideGame {
     this.view = RideView.open(root.querySelector<HTMLElement>("[data-scene]")!, library);
     this.remote = new Remote(root.querySelector<HTMLElement>("[data-remote]")!, (b) => this.press(b));
     const { hearing } = config;
-    const ears = hearing && typeof MediaRecorder !== "undefined" && navigator.mediaDevices ? new Ears(hearing.url, this.csrf, hearing.maxSeconds) : null;
+    const ears = hearing && typeof MediaRecorder !== "undefined" && navigator.mediaDevices ? new Ears({ ...hearing, csrf: this.csrf }, { source: "order", language: "fr" }) : null;
     this.orders = new OrderDialog(root, config.assetsUrl, ears, (what) => this.order(what), (text) => this.say(text));
     this.found = this.merveilleDialog(Studio.open(library, () => this.reducedMotion.matches));
     for (const dialog of [this.orders.dialog, this.found.dialog]) dialog.addEventListener("close", () => this.voice.stop());
