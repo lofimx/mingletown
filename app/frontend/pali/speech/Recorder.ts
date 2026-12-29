@@ -1,5 +1,5 @@
-import { loudness } from "./core/Silence";
-import { encodeWav, mono, resample } from "./core/Wav";
+import { loudness, spokenPart } from "./core/Silence";
+import { encodeWav, mono } from "./core/Wav";
 
 export const ASR_RATE = 16000;
 const METER_MS = 50;
@@ -44,6 +44,16 @@ export class Recorder {
 
   /** Stops, and gives the recording as a 16 kHz WAV with its length. */
   async stop(): Promise<{ wav: Blob; seconds: number }> {
+    return toWav(await this.finish());
+  }
+
+  /** Stops, and gives only the part with a voice in it (a 16 kHz WAV), or null if nobody spoke. */
+  async stopAndTrim(): Promise<Blob | null> {
+    const spoken = spokenPart(await toSamples(await this.finish()), ASR_RATE);
+    return spoken && wavOf(spoken);
+  }
+
+  private async finish(): Promise<Blob> {
     const recorder = this.recorder;
     if (!recorder) throw new Error("not recording");
     if (this.meter) {
@@ -56,19 +66,20 @@ export class Recorder {
     await stopped;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.recorder = null;
-    return toWav(new Blob(this.parts, { type: recorder.mimeType }));
+    return new Blob(this.parts, { type: recorder.mimeType });
   }
 }
 
 /** Any audio the browser can decode, as a 16 kHz mono WAV. */
 export async function toWav(blob: Blob): Promise<{ wav: Blob; seconds: number }> {
-  const context = new AudioContext();
-  try {
-    const decoded = await context.decodeAudioData(await blob.arrayBuffer());
-    const channels = Array.from({ length: decoded.numberOfChannels }, (_, i) => decoded.getChannelData(i));
-    const samples = resample(mono(channels), decoded.sampleRate, ASR_RATE);
-    return { wav: new Blob([encodeWav(samples, ASR_RATE)], { type: "audio/wav" }), seconds: samples.length / ASR_RATE };
-  } finally {
-    void context.close();
-  }
+  const samples = await toSamples(blob);
+  return { wav: wavOf(samples), seconds: samples.length / ASR_RATE };
+}
+
+const wavOf = (samples: Float32Array): Blob => new Blob([encodeWav(samples, ASR_RATE)], { type: "audio/wav" });
+
+/** Decoding resamples to the context's rate, filtering out what 16 kHz can't hold (else an "f" or "s" folds back as noise). */
+async function toSamples(blob: Blob): Promise<Float32Array> {
+  const decoded = await new OfflineAudioContext(1, 1, ASR_RATE).decodeAudioData(await blob.arrayBuffer());
+  return mono(Array.from({ length: decoded.numberOfChannels }, (_, i) => decoded.getChannelData(i)));
 }

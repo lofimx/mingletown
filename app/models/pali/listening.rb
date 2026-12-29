@@ -2,12 +2,17 @@
 # by the language's default recogniser (config/pali/speech.yml defaults.asr)
 # and given back as canonical text. The clean-up only changes the script
 # (Devanagari read as Latin: Pali::Script.normalise), never the words: the
-# learner's mistakes are theirs to see. The recogniser is helped with the
-# NPC's names, what the learner carries and the words they know as keyterms (where the model
-# takes them), never a sentence it could echo back. Each clip is recorded
+# learner's mistakes are theirs to see. The recogniser is helped with
+# keyterms, where the model takes them (alone, a word as short as « feu » is
+# anybody's guess): the NPC's names, the words it has just said, what the
+# learner carries and the words they know, but never a sentence it could
+# echo back. Each clip is recorded
 # (Pali::Hearing) for the limits in Pali::Usage.
 class Pali::Listening
   Heard = Data.define(:text, :canonical, :ms)
+
+  MAX_KEYTERMS = 40 # with more, some models hear nothing at all
+  LAST_LINES = 2 # of the NPC's
 
   class NotHeard < StandardError; end
 
@@ -28,7 +33,17 @@ class Pali::Listening
   def keyterms(player, language, persona)
     names = persona ? [ persona.name(language) ].compact.flat_map(&:split) : []
     carried = player.inventory_items.order(:created_at, :id).pluck(:item).filter_map { Pali::Catalogue.item(it)&.word(language) }
-    names + carried + player.vocab.in_language(language).known.order(last_seen_at: :desc).limit(Pali::Speech::Stt::MAX_KEYTERMS).pluck(:lemma)
+    known = player.vocab.in_language(language).known.order(last_seen_at: :desc).limit(MAX_KEYTERMS).pluck(:lemma)
+    (names + just_said(player, language, persona) + carried + known).uniq.first(MAX_KEYTERMS)
+  end
+
+  # The words of the NPC's last lines, the latest first.
+  def just_said(player, language, persona)
+    return [] unless persona
+
+    lines = Pali::Utterance.joins(:conversation).where(conversation: { player_id: player.id, persona: persona.id })
+                           .where(speaker: "npc", language: language.code).order(id: :desc).limit(LAST_LINES)
+    lines.flat_map { |line| line.tokens.filter_map { it["text"].to_s.downcase if it["text"].to_s.match?(/\p{L}/) } }.uniq
   end
 
   def transcribe(engine, language, audio, keyterms)

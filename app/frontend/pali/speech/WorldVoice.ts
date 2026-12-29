@@ -158,8 +158,8 @@ export class Ears {
   /** Stops listening, and asks the server what it heard. */
   async hear(code: LanguageCode, npc: string): Promise<Heard> {
     window.clearTimeout(this.timer);
-    const { wav, seconds } = await this.recorder.stop();
-    if (seconds < 0.3) throw new Error("nothing");
+    const wav = await this.recorder.stopAndTrim();
+    if (!wav) throw new Error("nothing");
     const body = new FormData();
     body.set("audio", wav, "clip.wav");
     body.set("language", code);

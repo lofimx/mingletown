@@ -2,7 +2,7 @@
 
 <section class="mt-card">
   <h1>Pali models</h1>
-  <p>Which cloud model does what. A change is used from the next reply on: nothing needs restarting. Players' words, drawings and voices only go to hosts that say they keep nothing and train on nothing.</p>
+  <p>Which cloud model does what. A change is used from the next reply on: nothing needs restarting. Players' words, drawings and readings aloud only go to hosts that say they keep nothing and train on nothing.</p>
   <% @uses.each do |use| %>
     <% current = @chosen.fetch(use.id, use.default) %>
     <%= form_with url: pali_admin_models_path, method: :patch, class: "mt-form", id: "model-#{use.id}" do |form| %>

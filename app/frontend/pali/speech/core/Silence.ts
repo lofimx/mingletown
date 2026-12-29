@@ -34,3 +34,27 @@ export function loudness(samples: ArrayLike<number>): number {
   for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
   return samples.length > 0 ? Math.sqrt(sum / samples.length) : 0;
 }
+
+const FRAME_S = 0.02;
+const FAINT = 0.004; // quieter than this (RMS) is never a voice
+const NOISIEST = 0.012; // a room louder than this: better to send noise than to miss a word
+const WORD_S = 0.06; // a word is at least this long
+const BEFORE_S = 0.25; // kept around the voice: an "f" is far quieter than its vowel
+const AFTER_S = 0.35;
+
+/**
+ * The part of a recording with the voice in it, and a moment either side; null
+ * if nobody spoke. Recognisers given seconds of quiet make up sentences to fill
+ * it, and a recording ends with three (QUIET_MS).
+ */
+export function spokenPart(samples: Float32Array, rate: number): Float32Array | null {
+  const frame = Math.round(rate * FRAME_S);
+  const levels = Array.from({ length: Math.floor(samples.length / frame) }, (_, i) => loudness(samples.subarray(i * frame, (i + 1) * frame)));
+  if (levels.length === 0) return null;
+  const room = Math.min(NOISIEST, [...levels].sort((a, b) => a - b)[Math.floor(levels.length / 10)]);
+  const voiced = levels.flatMap((level, i) => (level > Math.max(FAINT, room * ABOVE) ? [i] : []));
+  if (voiced.length * FRAME_S < WORD_S) return null;
+  const from = voiced[0] * frame - BEFORE_S * rate;
+  const to = (voiced[voiced.length - 1] + 1) * frame + AFTER_S * rate;
+  return samples.slice(Math.max(0, Math.round(from)), Math.min(samples.length, Math.round(to)));
+}

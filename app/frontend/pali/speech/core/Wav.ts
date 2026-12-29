@@ -48,20 +48,6 @@ export function wavInfo(buffer: ArrayBuffer): WavInfo {
   throw new Error("WAV without data");
 }
 
-/** Linear resampling: fine for speech going to an ASR model at 16 kHz. */
-export function resample(samples: Float32Array, from: number, to: number): Float32Array {
-  if (from === to) return samples;
-  const out = new Float32Array(Math.max(0, Math.floor((samples.length * to) / from)));
-  const step = from / to;
-  for (let i = 0; i < out.length; i++) {
-    const x = i * step;
-    const j = Math.floor(x);
-    const t = x - j;
-    out[i] = samples[j] * (1 - t) + (samples[Math.min(j + 1, samples.length - 1)] ?? 0) * t;
-  }
-  return out;
-}
-
 /** Mixes channels down to mono. */
 export function mono(channels: Float32Array[]): Float32Array {
   if (channels.length === 1) return channels[0];

@@ -51,6 +51,24 @@ class Pali::HearingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the words the NPC has just said to you are hints, latest first; not to anyone else, nor in another language" do
+    player = enter
+    cook = Pali::Persona.fetch("cook")
+    say = lambda do |who, language, *words|
+      Pali::Conversation.with(who, cook).utterances.create!(speaker: "npc", language:, text: words.join(" "), tokens: [ *words, "!" ].map { { "text" => it, "lemma" => it } })
+    end
+    say.(player, "hi", "पुराना")
+    say.(player, "hi", "रोटी", "गरम")
+    say.(player, "hi", "आग")
+    say.(player, "pi", "aggi")
+    say.(Pali::Player.for(username("Quinn")), "hi", "नमक")
+    with_open_router(fake(text: "आग")) do |open_router|
+      post pali_hearings_path, params: { audio: wav_upload, language: "hi", npc: "cook" }
+      sent = open_router.sent("audio/transcriptions").find { it.method == :post }.json
+      assert_equal [ "सुनीता", "राई", "आग", "रोटी", "गरम" ], sent["keyterms"]
+    end
+  end
+
   test "only 16 kHz mono WAVs, and not too long" do
     enter
     with_open_router(fake) do

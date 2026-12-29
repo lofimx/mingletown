@@ -46,7 +46,8 @@ class Pali::Speech::ConfigTest < ActiveSupport::TestCase
       assert_includes(kind == "chat" ? config.chat_models : config.to_lab[:stt_compare], id)
     end
     assert_equal "stt:nvidia/nemotron-3.5-transcribe", config.defaults.dig("asr", "hi", "engine")
-    config.defaults["asr"].each_value { assert config.open_weights.key?(it["engine"].delete_prefix("stt:")), "#{it['engine']}: open weights only" }
+    closed = config.defaults["asr"].reject { |_, choice| config.open_weights.key?(choice["engine"].delete_prefix("stt:")) }
+    assert_equal({ "fr" => { "engine" => "stt:mistralai/voxtral-mini-transcribe-3-1" } }, closed, "open weights, but for French")
     assert_equal "open", config.open_weights.dig("nvidia/nemotron-3.5-transcribe", "tier")
     assert_empty config.chat_compare - config.chat_models
   end

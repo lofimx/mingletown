@@ -144,7 +144,8 @@ shared:
       # The device's own voice first (local ones only), else Mini.
       ja: { engine: browser-voice, voice: yuki }
     asr:
-      # Open weights only (Steven, 2026-12-25), chosen in the lab: Voxtral
+      # Open weights wherever they are on a par (Steven, 2026-12-25 and
+      # 2026-12-28; French is the one exception), chosen in the lab: Voxtral
       # Small 24B 2507 (Apache 2.0) was the best open model in Pali (14%,
       # unhinted, where the next was 34%) and Sanskrit (exact, hinted), and
       # took the "sa" code; Nemotron 3.5 Transcribe (OpenMDW 1.1) the best
@@ -154,9 +155,13 @@ shared:
       # Nemotron 3.5 Transcribe (open weights, OpenMDW 1.1) was exact on
       # every Hindi run in the lab, as good as GPT-4o for a third the price.
       hi: { engine: "stt:nvidia/nemotron-3.5-transcribe" }
-      # Provisional, from what each model lists, until French and Japanese
-      # clips are recorded and compared in the lab.
-      fr: { engine: "stt:mistralai/voxtral-small-24b-2507-stt" }
+      # Closed weights: an exception. The best open models were far behind on
+      # short words (« feu » heard as "F."), and this one takes keyterms: 40
+      # of 42 clips right, where Voxtral Small had 34 and Whisper large v3 35.
+      # Go back to open weights as soon as one is on a par.
+      fr: { engine: "stt:mistralai/voxtral-mini-transcribe-3-1" }
+      # Provisional, from what the model lists, until Japanese clips are
+      # recorded and compared in the lab.
       ja: { engine: "stt:qwen/qwen3-asr-1.7b" }
 
 development:

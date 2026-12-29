@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeWav, mono, resample, wavInfo } from "./Wav";
+import { encodeWav, mono, wavInfo } from "./Wav";
 
 describe("Wav", () => {
   it("writes 16-bit mono PCM that reads back with its format and length", () => {
@@ -11,12 +11,6 @@ describe("Wav", () => {
 
   it("refuses what isn't a WAV", () => {
     expect(() => wavInfo(new TextEncoder().encode("OggS....").buffer)).toThrow(/not a WAV/);
-  });
-
-  it("resamples linearly to the ASR rate", () => {
-    expect([...resample(Float32Array.from([0, 1, 0, -1]), 48000, 24000)]).toEqual([0, 0]);
-    expect([...resample(Float32Array.from([0, 1]), 16000, 32000)]).toEqual([0, 0.5, 1, 1]);
-    expect(resample(Float32Array.from([0.1]), 16000, 16000)[0]).toBeCloseTo(0.1);
   });
 
   it("mixes stereo down to mono", () => {
