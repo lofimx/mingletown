@@ -1,0 +1,13 @@
+# A book of the castle's library (Pali::Books), read aloud to its end: it's yours, with its magic word.
+era: dream
+region: gallia
+name: "Sleeping Beauty"
+title_fr: "La Belle au bois dormant"
+starts: []
+steps:
+  - id: read
+    hint: "Read « La Belle au bois dormant » aloud, in the castle's library."
+    hint_fr: "Lis le livre à voix haute."
+    action: book
+    gives: livre-belle
+    also: [ bonne-nuit ]

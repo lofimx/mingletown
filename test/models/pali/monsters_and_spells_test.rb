@@ -16,8 +16,11 @@ class Pali::MonstersAndSpellsTest < ActiveSupport::TestCase
     Pali::Monster.all.each do |monster|
       assert monster.words["fr"].present?, monster.id
       assert Pali::Catalogue::ASSETS.join("#{monster.model}.glb").file?, monster.id
-      assert Pali::Catalogue.item(monster.weak).spell, monster.id
-      assert_operator monster.harm(monster.weak), :>, monster.harm("plume")
+      assert_not_empty Array(monster.weak), monster.id
+      Array(monster.weak).each do |weakness|
+        assert Pali::Catalogue.item(weakness).spell, "#{monster.id}: #{weakness}"
+        assert_operator monster.harm(weakness), :>, monster.harm("plume")
+      end
     end
     assert_raises(KeyError) { Pali::Monster.fetch("dragon") }
   end

@@ -1,0 +1,19 @@
+# The witch's castle, first of three: see every room, and the garden
+# (Pali::Castle::ROOMS), in any order.
+era: dream
+region: gallia
+name: "The witch's castle"
+title_fr: "Le château de la sorcière"
+starts: [ ga_chateau ]
+done: >-
+  The learner has seen every room of you, and the garden. You're proud, and it tickles.
+steps:
+  - id: explore
+    hint: "Explore the whole castle: every room upstairs and down, and the garden."
+    hint_fr: "Explore tout le château."
+    action: explore
+    coins: 5
+    meanwhile: >-
+      You'd love the learner to see all your rooms: below, the boot room, the silly toilet, the
+      kitchen; above, the bedroom, the library, the potion room; and the garden, behind the
+      kitchen. Name one or two they could go to now, and how: the doors, the stairs, the zipline.

@@ -1,0 +1,74 @@
+# The castle library's books (Pali::Books): our own short retellings, in
+# simple French, of stories long in the public domain. A page's scene is
+# [model, x, z, scale, turn, y] for each thing in its picture (models under
+# public/pali/assets; x and z from -2 to 2).
+fees:
+  title: Les Fées
+  author: d'après Charles Perrault
+  source: "Charles Perrault, « Les Fées », Histoires ou contes du temps passé, 1697"
+  colour: blue
+  pages:
+    - { text: "Une fille gentille va chercher de l'eau.", english: "A kind girl goes to fetch water.", scene: [ [ pictures/seau, 0.7, 0.4, 0.8 ], [ pictures/arbre, -1, -0.8, 1.6 ], [ pictures/eau, -0.4, 0.5, 1 ] ] }
+    - { text: "Une vieille dame a soif.", english: "An old lady is thirsty.", scene: [ [ characters/npc/ga_bric, 0, 0, 1.4 ], [ pictures/arbre, -1.3, -0.8, 1.5 ] ] }
+    - { text: "« Buvez, madame ! » dit la fille.", english: '"Drink, madam!" says the girl.', scene: [ [ characters/npc/ga_bric, 0.7, 0, 1.4, -1 ], [ pictures/verre, -0.5, 0.4, 1 ] ] }
+    - { text: "La dame est une fée. Elle dit : « Merci ! »", english: 'The lady is a fairy. She says: "Thank you!"', scene: [ [ characters/npc/ga_bric, 0, 0, 1.4 ], [ lumiere, 0.9, 0.2, 1.3, 0, 0.6 ], [ lumiere, -0.9, 0.2, 1.3, 0, 0.6 ] ] }
+    - { text: "La fille parle. Des fleurs tombent de sa bouche !", english: "The girl speaks. Flowers fall from her mouth!", scene: [ [ pictures/bouche, 0, -0.3, 1.2, 0, 0.5 ], [ pictures/fleur, -0.8, 0.5, 0.9 ], [ pictures/rose, 0.8, 0.5, 0.9 ] ] }
+    - { text: "Sa sœur est méchante avec la fée.", english: "Her sister is nasty to the fairy.", scene: [ [ characters/npc/ga_bric, 0.8, 0, 1.3, -1 ], [ pictures/nuage, -0.7, 0, 1.3, 0, 0.7 ] ] }
+    - { text: "Elle parle. Des serpents tombent de sa bouche !", english: "She speaks. Snakes fall from her mouth!", scene: [ [ pictures/bouche, 0, -0.3, 1.2, 0, 0.5 ], [ pictures/serpent, -0.8, 0.5, 1 ], [ pictures/serpent, 0.8, 0.5, 1, 2 ] ] }
+    - { text: "Un mot gentil est un trésor.", english: "A kind word is a treasure.", scene: [ [ couronne, 0, 0.2, 1.8 ], [ pictures/fleur, -1, 0, 0.9 ], [ pictures/coeur, 1, 0, 0.9 ] ] }
+chene:
+  title: Le Chêne et le Roseau
+  author: d'après Jean de La Fontaine
+  source: "Jean de La Fontaine, « Le Chêne et le Roseau », Fables, livre I, 1668"
+  colour: green
+  pages:
+    - { text: "Le chêne est un grand arbre.", english: "The oak is a big tree.", scene: [ [ giant-tree, 0, 0, 0.6 ] ] }
+    - { text: "Le roseau est petit et fin.", english: "The reed is small and thin.", scene: [ [ menthe, 0, 0.3, 2 ], [ pictures/eau, 0.8, 0.3, 1 ] ] }
+    - { text: "« Je suis fort ! » dit le chêne.", english: '"I am strong!" says the oak.', scene: [ [ giant-tree, -0.4, -0.3, 0.6 ], [ menthe, 1.2, 0.8, 1.2 ] ] }
+    - { text: "« Et toi, tu as peur d'un oiseau ! »", english: '"And you, you are afraid of a bird!"', scene: [ [ menthe, -0.7, 0.3, 1.8 ], [ pictures/oiseau, 0.7, 0.2, 1.2 ] ] }
+    - { text: "« Je plie, mais je ne casse pas », dit le roseau.", english: '"I bend, but I do not break," says the reed.', scene: [ [ menthe, 0, 0.2, 2.2, 1 ] ] }
+    - { text: "Alors arrive un grand vent.", english: "Then a great wind comes.", scene: [ [ pictures/nuage, -0.9, 0, 1.4, 0, 0.8 ], [ pictures/nuage, 0.9, -0.3, 1.4, 0, 1 ], [ pictures/feuille, 0, 0.8, 0.9 ] ] }
+    - { text: "Le roseau plie. Le chêne tombe !", english: "The reed bends. The oak falls!", scene: [ [ menthe, -1.1, 0.6, 1.6 ], [ pictures/feuille, 0.2, 0.7, 0.9 ], [ roadblock, 0.8, 0, 1 ] ] }
+    - { text: "Le petit roseau est encore là.", english: "The little reed is still there.", scene: [ [ menthe, 0, 0.3, 2.2 ], [ pictures/soleil, 0.9, -0.6, 1.2, 0, 0.8 ] ] }
+gland:
+  title: Le Gland et la Citrouille
+  author: d'après Jean de La Fontaine
+  source: "Jean de La Fontaine, « Le Gland et la Citrouille », Fables, livre IX, 1678"
+  colour: yellow
+  pages:
+    - { text: "Garo regarde une grosse citrouille.", english: "Garo looks at a big pumpkin.", scene: [ [ pumpkin, 0, 0, 1.4 ], [ pictures/feuille, 1, 0.4, 0.9 ] ] }
+    - { text: "Elle est par terre. Sa tige est petite.", english: "It is on the ground. Its stem is small.", scene: [ [ pumpkin, 0, 0, 1.6 ] ] }
+    - { text: "Le gland est petit. Il est en haut du grand chêne.", english: "The acorn is small. It is at the top of the big oak.", scene: [ [ giant-tree, 0, 0, 0.6 ] ] }
+    - { text: "« C'est bizarre ! » dit Garo.", english: '"That is odd!" says Garo.', scene: [ [ characters/npc/ga_loyal, 0, 0, 1.4 ] ] }
+    - { text: "« Moi, je mets la citrouille dans l'arbre ! »", english: '"Me, I would put the pumpkin in the tree!"', scene: [ [ giant-tree, -0.3, -0.3, 0.6 ], [ pumpkin, 1.2, 0.8, 0.8 ] ] }
+    - { text: "Garo a sommeil. Il dort sous le chêne.", english: "Garo is sleepy. He sleeps under the oak.", scene: [ [ giant-tree, 0, -0.4, 0.6 ], [ bed-dream, 0.9, 0.8, 0.9 ] ] }
+    - { text: "Paf ! Un gland tombe sur son nez.", english: "Bam! An acorn falls on his nose.", scene: [ [ pictures/nez, 0, 0, 1.6 ], [ acorn, 0.4, 0.3, 0.6, 0, 0.9 ] ] }
+    - { text: "« Aïe ! Merci, petit gland ! Pas de citrouille là-haut ! »", english: '"Ouch! Thank you, little acorn! No pumpkins up there!"', scene: [ [ characters/npc/ga_loyal, -0.4, 0, 1.4 ], [ pumpkin, 0.9, 0.5, 0.9 ] ] }
+belle:
+  title: La Belle au bois dormant
+  author: d'après Charles Perrault
+  source: "Charles Perrault, « La Belle au bois dormant », Histoires ou contes du temps passé, 1697"
+  colour: pink
+  pages:
+    - { text: "Une princesse est née. Quelle fête !", english: "A princess is born. What a party!", scene: [ [ couronne, 0, 0.2, 1.6 ], [ pictures/gateau, -1, 0.3, 1 ], [ pictures/cadeau, 1, 0.3, 1 ] ] }
+    - { text: "Mais une vieille fée est en colère.", english: "But an old fairy is angry.", scene: [ [ characters/npc/ga_bric, 0, 0, 1.5 ] ] }
+    - { text: "« Un jour, tu vas dormir cent ans ! »", english: '"One day, you will sleep a hundred years!"', scene: [ [ pictures/lune, 0, -0.3, 1.5, 0, 0.6 ], [ pictures/horloge, 1, 0.3, 1 ] ] }
+    - { text: "La princesse touche un fuseau. Elle dort.", english: "The princess touches a spindle. She sleeps.", scene: [ [ bed-dream, 0, 0, 1.6 ], [ couronne, 1.1, 0.5, 1 ] ] }
+    - { text: "Le roi dort. Le chat dort. Tout le château dort.", english: "The king sleeps. The cat sleeps. The whole castle sleeps.", scene: [ [ pictures/chateau, -0.4, -0.4, 1.6 ], [ pictures/chat, 0.9, 0.7, 1 ] ] }
+    - { text: "Une grande forêt pousse autour du château.", english: "A great forest grows round the castle.", scene: [ [ pictures/chateau, 0, -0.4, 1.4 ], [ night-tree, -1.3, 0.4, 0.9 ], [ night-tree, 1.3, 0.4, 0.9 ] ] }
+    - { text: "Cent ans après, un prince arrive.", english: "A hundred years later, a prince arrives.", scene: [ [ pictures/cheval, 0, 0.2, 1.5 ], [ night-tree, -1.3, -0.6, 1 ] ] }
+    - { text: "La princesse ouvre les yeux. « Bonjour ! »", english: 'The princess opens her eyes. "Good morning!"', scene: [ [ pictures/oeil, 0, 0, 1.4 ], [ pictures/soleil, 1, -0.5, 1.1, 0, 0.7 ], [ couronne, -1, 0.3, 1 ] ] }
+alibaba:
+  title: Ali Baba et les quarante voleurs
+  author: d'après Antoine Galland
+  source: "Antoine Galland, « Histoire d'Ali Baba et de quarante voleurs », Les Mille et Une Nuits, 1717"
+  colour: red
+  pages:
+    - { text: "Ali Baba coupe du bois dans la forêt.", english: "Ali Baba is cutting wood in the forest.", scene: [ [ pictures/foret, 0, -0.3, 1.7 ], [ baton, 0.9, 0.7, 1.2 ] ] }
+    - { text: "Il voit quarante voleurs !", english: "He sees forty thieves!", scene: [ [ pictures/cheval, -0.8, 0, 1.1 ], [ pictures/cheval, 0.2, 0.3, 1.1 ], [ pictures/cheval, 1.1, 0, 1.1 ] ] }
+    - { text: "Le chef dit : « Sésame, ouvre-toi ! »", english: 'The chief says: "Open, sesame!"', scene: [ [ characters/npc/ga_garde, -0.7, 0.4, 1.2, 1 ], [ stone-door, 0.7, -0.2, 1.1 ] ] }
+    - { text: "Une porte s'ouvre dans le rocher.", english: "A door opens in the rock.", scene: [ [ cave-mouth, 0, 0, 1.2 ] ] }
+    - { text: "Dans la grotte, il y a de l'or partout !", english: "In the cave, there is gold everywhere!", scene: [ [ hoard, 0, 0, 0.8 ] ] }
+    - { text: "Ali Baba prend un sac d'or.", english: "Ali Baba takes a bag of gold.", scene: [ [ pictures/sac, 0, 0.2, 1.6 ], [ pedestal-gold, 1.1, 0, 0.9 ] ] }
+    - { text: "Les voleurs sont dans des jarres. Morgiane est maligne !", english: "The thieves are in jars. Morgiane is clever!", scene: [ [ water-pot, -0.9, 0, 1.6 ], [ water-pot, 0, 0.3, 1.6 ], [ water-pot, 0.9, 0, 1.6 ] ] }
+    - { text: "Adieu, les voleurs ! Vive Morgiane !", english: "Goodbye, thieves! Hurrah for Morgiane!", scene: [ [ couronne, 0, 0.3, 1.6 ], [ pictures/cadeau, -1, 0, 1 ], [ lumiere, 1, 0.2, 1.4, 0, 0.5 ] ] }

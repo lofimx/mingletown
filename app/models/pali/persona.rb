@@ -7,7 +7,7 @@ class Pali::Persona
   FIELDS = %i[ role personality speech knows relationships day quest_hooks ].freeze
   DIR = Rails.root.join("app/models/pali/npcs")
 
-  attr_reader :id, :era, :region, :map, :newcomer_level, :voice, :at, :places, *FIELDS
+  attr_reader :id, :era, :region, :map, :newcomer_level, :voice, :at, :places, :mark, *FIELDS
 
   def self.all
     @all ||= Dir[DIR.join("*.yml")].sort.map { new(File.basename(it, ".yml"), YAML.load_file(it)) }.freeze
@@ -25,6 +25,7 @@ class Pali::Persona
     @voice = data.fetch("voice", {}).slice("name", "pali", "speed").freeze # how the browser speaks them: a voice of their language's engine, and abroad one for their Pali
     @at = data["at"] # the hall they stand in, if any
     @places = Array(data["places"]).freeze # the models they talk about, all on their map
+    @mark = data["mark"] # what's over their head when there's something new to do with them, if not the usual (Pali::Journal::MARKS)
     FIELDS.each { instance_variable_set("@#{it}", data[it.to_s]) }
   end
 

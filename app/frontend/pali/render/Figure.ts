@@ -1,9 +1,11 @@
-import { AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, type AnimationAction } from "three";
+import { AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, type AnimationAction, type Object3D } from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { angleDelta } from "../../framework/grid/Movement";
 import type { PlayerState, Vec2 } from "../../framework/grid/types";
 import type { ModelLibrary } from "../../framework/three/ModelLibrary";
 import type { Mark } from "../core/Journal";
+import type { Outfit } from "../core/Outfits";
+import { dress } from "./wardrobe";
 
 const TURN_RATE = 12; // radians/sec toward target facing
 const REMOTE_FOLLOW = 10; // remote players close 1/10 s of their gap per frame-second
@@ -32,6 +34,11 @@ export class Figure {
   private gesturing: AnimationAction | null = null;
   /** Seated (to meditate) until they walk or get up. */
   private sitting = false;
+  /** How high the ground is under them (a table top), and how far over it they are: lying in a bed, on a ladder, mid-jump. */
+  private ground = 0;
+  private over = 0;
+  private body: Object3D | null = null;
+  private outfit: Outfit = {};
   /** How tall they are, once loaded. */
   height = 0.8;
   private readonly glowing: MeshStandardMaterial[] = [];
@@ -74,6 +81,8 @@ export class Figure {
       });
       this.ring.scale.setScalar(Math.max(1, Math.min(2.2, this.height)));
       this.root.add(object);
+      this.body = object;
+      dress(object, this.outfit);
       this.mixer = new AnimationMixer(object);
       this.mixer.addEventListener("finished", (e) => {
         if (e.action === this.gesturing) this.gesturing = null;
@@ -94,6 +103,19 @@ export class Figure {
     this.target = { x, z };
     this.targetFacing = facing;
     if (!this.remote) this.root.position.set(x, this.root.position.y, z);
+  }
+
+  /** Stands on something +ground+ high, and is +over+ it by so much. */
+  setHeight(ground: number, over = 0): void {
+    this.ground = ground;
+    if (!this.sitting) this.over = over;
+    if (!this.remote) this.root.position.y = this.ground + this.over;
+  }
+
+  /** Wears what they made at the castle's sewing table, and nothing they wore before. */
+  wear(outfit: Outfit): void {
+    this.outfit = outfit;
+    if (this.body) dress(this.body, outfit);
   }
 
   setMoving(moving: boolean): void {
@@ -129,7 +151,8 @@ export class Figure {
 
   private hold(on: boolean, clip: string, height: number): void {
     this.sitting = on;
-    this.root.position.y = on ? height : 0;
+    this.over = on ? height : 0;
+    this.root.position.y = this.ground + this.over;
     const action = this.clips.get(clip);
     if (!on || !action) return;
     action.setLoop(LoopOnce, 1);
@@ -178,6 +201,7 @@ export class Figure {
       const dz = this.target.z - this.root.position.z;
       this.root.position.x += dx * k;
       this.root.position.z += dz * k;
+      this.root.position.y += (this.ground + this.over - this.root.position.y) * k;
       this.moving = Math.hypot(dx, dz) > 0.02;
     }
     const d = angleDelta(this.root.rotation.y, this.targetFacing);

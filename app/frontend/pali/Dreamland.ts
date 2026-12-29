@@ -20,6 +20,9 @@ import type { SpellBook } from "./ui/SpellBook";
 const SWING_MS = 1100; // a little over the server's second (Framework::Health::ATTACK_EVERY)
 const STRIKE_FROM = 4.5; // cells: further than any weapon reaches; the server decides
 
+/** What some magic words throw about, in place of stars. */
+const GLYPHS: Readonly<Record<string, string>> = { "eau-claire": "💧", "grand-vent": "🍃", pousse: "🌱", "bonne-nuit": "🌙", sesame: "🗝️" };
+
 /** What the dream realm needs of the world (PaliGame). */
 export interface Dreamer {
   readonly figure: Figure;
@@ -30,6 +33,8 @@ export interface Dreamer {
   note(sentences: readonly string[]): void;
   /** A thing on the map is gone for this player: a spell cleared it, or they took it. */
   remove(x: number, z: number): void;
+  /** They took what lay here before: it's gone, but what it lay on isn't. */
+  took(x: number, z: number): void;
   /** What waited at +x+, +z+ is done: whoever was waiting for it comes. */
   reveal(x: number, z: number): void;
   /** A bell sounds. */
@@ -132,6 +137,7 @@ export class Dreamland {
         for (const deed of (Array.isArray(msg.deeds) ? msg.deeds : []) as { x: number; z: number; kind: string; back_at?: number }[]) {
           const living = this.living.get(`${deed.x},${deed.z}`);
           if (deed.kind === "befriended") this.befriended(deed);
+          else if (deed.kind === "taken") this.you.took(deed.x, deed.z);
           else if (deed.kind !== "beaten") this.you.remove(deed.x, deed.z);
           else if (living) living.backAt = deed.back_at ?? null;
         }
@@ -266,7 +272,7 @@ export class Dreamland {
     stars.dataset.kind = kind;
     stars.setAttribute("aria-hidden", "true");
     for (let i = 0; i < 8; i++) {
-      const star = Object.assign(document.createElement("span"), { textContent: "✦" });
+      const star = Object.assign(document.createElement("span"), { textContent: GLYPHS[kind] ?? "✦" });
       star.style.setProperty("--turn", `${i * 45}deg`);
       stars.append(star);
     }

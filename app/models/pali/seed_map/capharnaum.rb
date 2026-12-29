@@ -359,7 +359,7 @@ module Pali
         b.object("toile", 21, 16, "item" => "toile")
         b.sign(17, 12, Signs.fetch("graves"))
         Gallia.way(b, WEST, "bazar", EAST)
-        Gallia.way(b, EAST, "montagne", WEST)
+        Gallia.way(b, EAST, "chateau", WEST) # the witch's castle, on the way to the mountain
         finish(b, "cathedrale", "Capharnaüm", spawn: [ 2, 9 ], refuge: true, wake: GRAVEYARD)
       end
 
@@ -372,7 +372,7 @@ module Pali
         b.object("monster", 18, 13, "monster" => "loup")
         b.object("monster", 6, 14, "monster" => "chauve-souris")
         b.sign(11, 7, Signs.fetch("mountain"))
-        Gallia.way(b, WEST, "cathedrale", EAST)
+        Gallia.way(b, WEST, "chateau", EAST)
         Gallia.way(b, EAST, "grottes", WEST, needs: %w[ lanterne ])
         Gallia.way(b, NORTH, "escaliers", SOUTH, needs: %w[ enigmes ])
         finish(b, "montagne", "La montagne", spawn: [ 2, 9 ], refuge: "cathedrale")

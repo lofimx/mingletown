@@ -15,6 +15,8 @@ export interface Placement {
   readonly x: number;
   readonly z: number;
   readonly rot: number;
+  /** How high it is, in half cells; on the ground if it doesn't say. */
+  readonly level?: number;
 }
 
 export interface ObjectPlacement extends Placement {
@@ -23,6 +25,8 @@ export interface ObjectPlacement extends Placement {
   readonly spell?: string;
   /** Someone who isn't there until what's at another cell is done (the great dragon, once a friend). */
   readonly awaits?: Vec2;
+  /** Part of a bar (a raised drawbridge, a hollow wall): in the way until it's lifted. */
+  readonly bar?: string;
 }
 
 /** Walking onto this cell takes you to another map. */
@@ -49,8 +53,13 @@ export interface Place {
 
 export class MapDataError extends Error {}
 
+/** How high a level is, in cells. */
+export const LEVEL = 0.5;
+
 /** Immutable map description, parsed from pl_maps.map_data (see Pali::Map for the format). */
 export class MapData {
+  private readonly levels: ReadonlyMap<string, number>;
+
   private constructor(
     readonly era: EraKey,
     readonly region: RegionKey,
@@ -61,7 +70,9 @@ export class MapData {
     readonly ground: readonly Placement[],
     readonly objects: readonly ObjectPlacement[],
     readonly portals: readonly Portal[],
-  ) {}
+  ) {
+    this.levels = new Map(ground.flatMap((g) => (g.level ? [[`${g.x},${g.z}`, g.level]] : [])));
+  }
 
   static parse(json: unknown): MapData {
     const data = asRecord(json, "map");
@@ -76,6 +87,7 @@ export class MapData {
       blocks: asRecord(o, `objects[${i}]`).blocks !== false,
       ...(typeof (o as Record<string, unknown>).spell === "string" ? { spell: (o as Record<string, unknown>).spell as string } : {}),
       ...awaits((o as Record<string, unknown>).awaits),
+      ...(typeof (o as Record<string, unknown>).bar === "string" ? { bar: (o as Record<string, unknown>).bar as string } : {}),
     }));
     const portals = asArray(data.portals ?? [], "portals").map((p, i) => {
       const r = asRecord(p, `portals[${i}]`);
@@ -87,6 +99,21 @@ export class MapData {
 
   portalAt(cx: number, cz: number): Portal | undefined {
     return this.portals.find((p) => p.x === cx && p.z === cz);
+  }
+
+  /** How high you stand on a cell. */
+  heightAt(at: Vec2): number {
+    return (this.levels.get(`${Math.round(at.x)},${Math.round(at.z)}`) ?? 0) * LEVEL;
+  }
+
+  /** The heights there are to stand at, the highest first. */
+  get heights(): number[] {
+    return [...new Set([...this.levels.values()].map((level) => level * LEVEL))].sort((a, b) => b - a);
+  }
+
+  /** The bar on a cell, by name. */
+  barAt(x: number, z: number): string | undefined {
+    return this.objects.find((o) => o.bar && o.x === x && o.z === z)?.bar;
   }
 
   /** Every distinct model the map draws. */
@@ -115,6 +142,7 @@ function placement(value: unknown, path: string): Placement {
     x: asInt(p.x, `${path}.x`),
     z: asInt(p.z, `${path}.z`),
     rot: p.rot === undefined ? 0 : asInt(p.rot, `${path}.rot`) % 4,
+    ...(p.level === undefined ? {} : { level: asInt(p.level, `${path}.level`) }),
   };
 }
 

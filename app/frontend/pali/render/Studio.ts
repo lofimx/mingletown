@@ -92,6 +92,8 @@ export class Stage {
   private readonly size = new Vector3(1, 1, 1);
   private readonly clips = new Map<string, AnimationAction>();
   private mixer: AnimationMixer | null = null;
+  /** Whoever else is in a picture of several things, standing. */
+  private readonly others: AnimationMixer[] = [];
   private current: AnimationAction | null = null;
   private shown: Shown = {};
   private turn = 0;
@@ -135,6 +137,33 @@ export class Stage {
     }
   }
 
+  /** Puts several things on the stage, each in its place: a book's picture. What can't be loaded is left out. */
+  async compose(things: readonly { readonly model: string; readonly x: number; readonly y: number; readonly z: number; readonly scale: number; readonly turn: number }[]): Promise<void> {
+    const asked = `scene ${JSON.stringify(things)}`;
+    this.asked = asked;
+    const loaded = await Promise.all(things.map((thing) => this.library.instance(thing.model).then((it) => ({ ...it, thing }), () => null)));
+    if (this.asked !== asked) return;
+    this.clear(asked);
+    this.shown = {};
+    const scene = new Group();
+    for (const it of loaded) {
+      if (!it) continue;
+      it.object.position.set(it.thing.x, it.thing.y, it.thing.z);
+      it.object.rotation.y = it.thing.turn;
+      it.object.scale.multiplyScalar(it.thing.scale);
+      scene.add(it.object);
+      const idle = it.animations.find((a) => a.name === "idle");
+      if (!idle) continue;
+      const mixer = new AnimationMixer(it.object);
+      mixer.clipAction(idle).play();
+      mixer.update(0);
+      this.others.push(mixer);
+    }
+    if (scene.children.length === 0) return;
+    this.fill(scene, null);
+    this.wake();
+  }
+
   /** Something happened off the stage (the canvas is on show again): draw. */
   resume(): void {
     this.wake();
@@ -153,6 +182,7 @@ export class Stage {
     this.asked = asked;
     this.mixer?.stopAllAction();
     this.mixer = null;
+    this.others.length = 0;
     this.current = null;
     this.clips.clear();
     this.body.clear();
@@ -167,7 +197,7 @@ export class Stage {
     const width = Math.round(this.canvas.clientWidth * ratio), height = Math.round(this.canvas.clientHeight * ratio);
     if (this.canvas.width !== width || this.canvas.height !== height) Object.assign(this.canvas, { width, height });
     this.look(width / height);
-    if (!still) this.mixer?.update(dt);
+    if (!still) for (const mixer of [this.mixer, ...this.others]) mixer?.update(dt);
     if (this.shown.spin) this.body.rotation.y = still ? -0.5 : (this.turn += TURN * dt) - 0.5;
     else this.body.rotation.y = 0;
     renderer.setSize(width, height, false);

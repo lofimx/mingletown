@@ -82,11 +82,36 @@ module Framework
       (occupant_keys - [ username.key ]).size >= capacity
     end
 
+    # Its chat room (ChatRoom.map).
+    def chat_id = id.to_s
+
+    # Whether +player+, at +x+, +z+, couldn't get away from there (Trapped).
+    # Only where the map is a grid of ground and objects: Doom's walls are its WAD's.
+    def trapped?(x, z, player = nil)
+      open = open_cells(player) or return false
+
+      start = spawn.values_at("x", "z").map(&:round)
+      Trapped.at?([ x.round, z.round ], open:, outs: ways_out(player), start:, hops: hops)
+    end
+
     def in_bounds?(x, z)
       x.between?(-0.5, map_data["width"] - 0.5) && z.between?(-0.5, map_data["height"] - 0.5)
     end
 
     private
+
+    # The cells +player+ can stand on, or nil if the map isn't a grid.
+    def open_cells(_player)
+      return unless map_data["ground"].is_a?(Array)
+
+      map_data["ground"].map { it.values_at("x", "z") }.to_set - map_data.fetch("objects", []).select { it["blocks"] }.map { it.values_at("x", "z") }
+    end
+
+    # The cells from which +player+ can leave the map.
+    def ways_out(_player) = visible_portals.map { it.values_at("x", "z") }.to_set
+
+    # Steps further than the next cell, by where they're taken from.
+    def hops = {}
 
     def world = self.class.module_parent
 

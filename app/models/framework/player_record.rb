@@ -37,8 +37,12 @@ module Framework
       elsif map_id != map.id || x.nil?
         update!(map: map, x: map.spawn["x"], z: map.spawn["z"], facing: map.spawn["facing"] || 0.0)
       end
+      free(map) if map.trapped?(x, z, self)
       touch # they're playing here now (last_played), even where they were already
     end
+
+    # Whether they were just put somewhere else because they couldn't get out of where they were.
+    def freed? = @freed == true
 
     # A move reported on +on+ (the map whose channel sent it). It's ignored,
     # returning false, if they've gone to another map since: a portal's last
@@ -99,5 +103,14 @@ module Framework
     end
 
     def up_for_a_fight? = combat_on_at.present?
+
+    private
+
+    # Out of a place there's no way out of: to where they'd wake out of
+    # hearts, the map's spawn (a world may know better).
+    def free(map)
+      update!(x: map.spawn["x"], z: map.spawn["z"], facing: map.spawn["facing"] || 0.0)
+      @freed = true
+    end
   end
 end

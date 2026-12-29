@@ -6,6 +6,7 @@ module Pali
   #           and any they've begun elsewhere
   #   marks   { persona => kind }, the most pressing of (MARKS):
   #             next   who to see next, or who starts something new here
+  #             heart  the same, for the one who loves everybody (a persona's own mark)
   #             read   the same, for a reading quest
   #             offer  who always has something for you, for a coin or a few
   #             wait   whose quest you're in, waiting for something
@@ -19,7 +20,7 @@ module Pali
   # (Insomnia's French, with each word to look up, as its signs are), and in
   # English for screen readers and everywhere else.
   class Journal
-    MARKS = %w[ next read offer wait talk ].freeze
+    MARKS = %w[ next heart read offer wait talk ].freeze
     BEGINNER = 2 # the highest level (Pali::Level) at which everyone new is marked
 
     def initialize(player, map)
@@ -55,7 +56,7 @@ module Pali
       going = current.flat_map { |q| (step(q).hidden ? [] : seek(step(q))).map { [ it, q.reading? ? "read" : "next" ] } }
       waiting = current.flat_map { |q| q.starts + (step(q).hidden ? [] : step(q).npcs) }.map { [ it, "wait" ] }
       offers = here.select { it.errand? && it.name && !served?(it) }.flat_map(&:starts).map { [ it, "offer" ] }
-      (new + going + waiting + offers + strangers).sort_by { |_, kind| -MARKS.index(kind) }.to_h # the last of each wins
+      (new + going + waiting + offers + strangers).sort_by { |_, kind| -MARKS.index(kind) }.to_h.to_h { |id, kind| [ id, kind == "next" ? Persona.fetch(id).mark || kind : kind ] } # the last of each wins
     end
 
     def up

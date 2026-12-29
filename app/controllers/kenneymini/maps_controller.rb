@@ -33,6 +33,7 @@ module Kenneymini
 
       source = space.maps.find_by(slug: params[:from])
       player.enter(@map, at: source&.portal_to(@map)&.dig("arrive"))
+      flash.now[:notice] = "There was no way out of where you were, so you're back at the start." if player.freed?
       render "kenneymini/world/show"
     end
   end

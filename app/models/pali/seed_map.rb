@@ -24,7 +24,7 @@ module Pali
       "village" => { name: "Village", video_mode: "explicit", capacity: nil },
       "jetavana" => { name: "Jetavana", video_mode: "explicit", capacity: nil },
       "sineru" => { name: "Dhamma Sineru", video_mode: "explicit", capacity: nil },
-      **Quebec::MAPS, **France::MAPS, **Japan::MAPS, **Gallia::MAPS, **Capharnaum::MAPS, **Sewers::MAPS
+      **Quebec::MAPS, **France::MAPS, **Japan::MAPS, **Gallia::MAPS, **Capharnaum::MAPS, **Sewers::MAPS, **Chateau::MAPS
     }.freeze
 
     SIGNS = {
@@ -66,7 +66,7 @@ module Pali
     end
 
     # The map +slug+'s map_data.
-    def self.draw(slug) = [ self, Quebec, France, Japan, Gallia, Capharnaum, Sewers ].find { it.respond_to?(slug.underscore) }.public_send(slug.underscore)
+    def self.draw(slug) = [ self, Quebec, France, Japan, Gallia, Capharnaum, Sewers, Chateau ].find { it.respond_to?(slug.underscore) }.public_send(slug.underscore)
 
     # The 16 meditation cells round a pagoda, numbered clockwise from the
     # north-west, each open towards the pagoda: [number, x, z, rot]. The

@@ -34,6 +34,8 @@ import { hallAt, hallSizes, hallsIn, type Hall } from "./core/Halls";
 import { ModelLibrary } from "../framework/three/ModelLibrary";
 import { Bookshops } from "./Bookshops";
 import { Dreamland, nearestOf } from "./Dreamland";
+import { isCastleDoor, LANDINGS, WitchCastle, type Landing } from "./WitchCastle";
+import { parseOutfit, type Outfit } from "./core/Outfits";
 import { gestureClip, type Line } from "./core/Conversation";
 import { LANGUAGE_NAMES, type LanguageCode } from "./core/Languages";
 import { VOICE_KEY, voiceOn, welcome, type WorldSpeech } from "./speech/core/Speaking";
@@ -80,6 +82,7 @@ const ARRIVALS = {
   asleep: "You're dreaming.",
   awake: "You wake up.",
   fainted: "Out of hearts! You wake up somewhere safe, with everything you had.",
+  freed: "You were stuck, with no way out. Now you're somewhere safe, with everything you had.",
 } as const;
 
 const HALL_SIZES = hallSizes(catalogue.models);
@@ -111,8 +114,12 @@ export interface GameConfig {
   readonly people: readonly Named[];
   /** They arrived by meditating (they open their eyes here). */
   readonly meditated: boolean;
-  /** They arrived by falling asleep, by waking up from a dream, or by running out of hearts in one. */
-  readonly slept: "asleep" | "awake" | "fainted" | null;
+  /** They arrived by falling asleep, by waking up from a dream, by running out of hearts in one, or out of a place there was no way out of. */
+  readonly slept: keyof typeof ARRIVALS | null;
+  /** They came into this room of the witch's castle by its zipline, slide or pole. */
+  readonly landed: Landing | null;
+  /** Whose castle this is, if it's somebody else's. */
+  readonly host: string | null;
   /** Gold coins they have. */
   readonly coins: number;
   /** The weapon in their hand, by its item (null: whichever's best). */
@@ -134,7 +141,9 @@ const BED_HEIGHT = 0.24; // what lies in a bed lies this high (script/pali/model
 const FADE_MS = 1500; // the slow fade between times (none under reduced motion)
 
 
+const FOOT_MS = 1000;
 const HEARTBEAT_MS = 15_000;
+const cellHere = ({ x, z }: Vec2): Vec2 => ({ x: Math.round(x), z: Math.round(z) });
 
 /**
  * Imperative shell for the Pali world: wires the cable, input, renderer,
@@ -148,7 +157,7 @@ const HEARTBEAT_MS = 15_000;
  * and the words you've met (WordsDialog). You can fall asleep in a bed (SleepDialog), into the dream
  * realm and out of it; its gates, fights and magic are Dreamland's. There
  * you can eat what the underground train cooked, and a merveille may
- * follow you; its train is a page of its own (ride/RideGame). A
+ * follow you; its train is a page of its own (ride/RideGame), and the witch's castle is WitchCastle's. A
  * finished quest gets a big fanfare and its card (QuestCard), and each step a
  * small one and a smaller card; both are told as notes, in the conversation if
  * it's open.
@@ -219,9 +228,15 @@ export class PaliGame {
   private bed: MapUsable | null = null;
   /** The dream realm's monsters and magic (null in the waking world). */
   private dream: Dreamland | null = null;
+  /** The witch's castle's ways and toys (null in the waking world). */
+  private castle: WitchCastle | null = null;
+  private outfit: Outfit;
+  private raised = false;
   private spells: SpellBook | null = null;
   /** What's gone from this map for you: cells ("x,z") cleared by a spell, or whose thing you took. */
   private readonly gone = new Set<string>();
+  /** What you took from here before: not to be seen, though what it lay on is still in the way. */
+  private readonly had = new Set<string>();
   private shops: Bookshops | null = null;
   /** People who aren't here until something's done (an object's awaits): not to be seen, met or bumped into. */
   private readonly expected = new Set<string>();
@@ -245,6 +260,7 @@ export class PaliGame {
     this.coins = config.coins;
     this.wielding = config.wielding;
     this.companionKey = config.companion;
+    this.outfit = parseOutfit((config.player as unknown as Record<string, unknown>).outfit);
     this.writing = { ...config.writing, ...ScriptSwitch.current() };
     this.library = new ModelLibrary(config.assetsUrl);
     this.speaker.follow(this.media);
@@ -318,6 +334,7 @@ export class PaliGame {
     const start = this.walk.canOccupy(this.config.player.x, this.config.player.z) ? this.config.player : { ...this.config.player, ...this.map.spawn };
     this.self = this.figureFor(start, false);
     this.view.add(this.self.root);
+    if (this.map.era === "dream") this.openCastle(mapData.usables);
     this.view.follow(this.self.position, 0, true);
     this.portals = PortalWatch.at(start);
     this.root.dataset.selfCell = cellOf(start);
@@ -328,7 +345,8 @@ export class PaliGame {
     this.view.render();
     this.hideOverlay();
     if (this.config.meditated || this.config.slept) this.fade(false); // opening your eyes
-    if (this.config.slept === "fainted") this.showNote([ARRIVALS.fainted], []);
+    if (this.config.slept === "fainted" || this.config.slept === "freed") this.showNote([ARRIVALS[this.config.slept]], []);
+    if (this.config.landed) this.castle?.land(this.config.landed);
 
     // Start keyboard users in the world. The camera and mic are asked for when a call starts (MediaGate).
     this.view.canvas.focus({ preventScroll: true });
@@ -355,6 +373,8 @@ export class PaliGame {
 
   private figureFor(p: PlayerState, remote: boolean): Figure {
     const figure = new Figure(p.username, p, remote);
+    figure.setHeight(this.map.heightAt(p));
+    figure.wear(parseOutfit((p as unknown as Record<string, unknown>).outfit));
     void figure.load(this.library, `characters/${this.characterModel(p.character)}`);
     return figure;
   }
@@ -412,7 +432,7 @@ export class PaliGame {
     if (msg.type === "conversation" && Number.isInteger(msg.level)) { // Japanese: how much of it they read by now
       this.rewrite({ reader: { level: msg.level as number, known: new Set(Array.isArray(msg.known) ? msg.known.map(String) : []) } });
     }
-    if (this.dream?.receive(msg)) return;
+    if (this.dream?.receive(msg) || this.castle?.receive(msg)) return;
     if (this.talk.receive(msg) || this.actions.receive(msg) || this.signs.receive(msg)) return;
     switch (msg.type) {
       case "roster":
@@ -454,6 +474,10 @@ export class PaliGame {
         this.showNote([notTakenWords(String(msg.reason), usable?.name ?? "it", source?.follows ?? false)], []);
         return;
       }
+      case "dressed":
+        if (this.isSelf(String(msg.username))) this.castle?.dressed(msg.outfit);
+        else this.figures.get(String(msg.username).toLowerCase())?.wear(parseOutfit(msg.outfit));
+        return;
       case "boarded":
         this.board();
         return;
@@ -503,8 +527,8 @@ export class PaliGame {
     const map = this.config.mapName;
     if (!this.rosterLoaded) {
       this.rosterLoaded = true;
-      const how = this.config.meditated ? "You open your eyes. " : this.config.slept ? `${ARRIVALS[this.config.slept]} ` : "";
-      this.announcer.say(`${how}${arrival(this.placeName(), this.config.period, others(next))}`);
+      const how = this.config.meditated ? "You open your eyes. " : this.config.slept ? `${ARRIVALS[this.config.slept]} ` : this.config.landed ? `${LANDINGS[this.config.landed]} ` : "";
+      this.announcer.say(`${how}${arrival(this.placeName(), this.config.period, others(next))}${this.config.host ? ` This is ${this.config.host}'s castle.` : ""}`);
       return;
     }
     const { joined, left } = this.roster.changesTo(next);
@@ -531,7 +555,10 @@ export class PaliGame {
       if (this.isSelf(p.username)) continue;
       const key = p.username.toLowerCase();
       const figure = this.figures.get(key);
-      if (figure) figure.setState(p.x, p.z, p.facing);
+      if (figure) {
+        figure.setState(p.x, p.z, p.facing);
+        figure.setHeight(this.map.heightAt(p));
+      }
       else {
         const added = this.figureFor(p, true);
         this.figures.set(key, added);
@@ -578,6 +605,13 @@ export class PaliGame {
   }
 
   private moveSelf(dt: number, now: number): void {
+    if (this.castle?.update(dt, this.keyboard.keys)) { // in the air, or on a ladder
+      this.path = PathFollower.idle;
+      this.pendingUse = null;
+      this.self.setMoving(false);
+      this.actions.update(this.self.position, this.facing);
+      return;
+    }
     const from = this.self.position;
     let dir = keysToWorldDirection(this.keyboard.keys);
     let walkFor = dt;
@@ -598,6 +632,12 @@ export class PaliGame {
     if (!moved && !this.path.done && dt > 0) this.path = PathFollower.idle; // blocked: give up
     this.self.setState(to.x, to.z, this.facing);
     this.self.setMoving(moved);
+    if (!this.self.seated) this.self.setHeight(this.map.heightAt(to));
+    const raised = this.castle?.raised ?? false;
+    if (raised !== this.raised) {
+      this.raised = raised;
+      this.offerUsables();
+    }
 
     const [reporter, report] = this.reporter.observe(to, this.facing, now);
     this.reporter = reporter;
@@ -625,7 +665,10 @@ export class PaliGame {
   /** Through a portal, unless it's a gate and you lack something it needs: then you're told what. */
   private goThrough(portal: Portal): void {
     const missing = missingFor(portal, this.bag);
-    if (missing.length === 0) return this.travel(portal.to);
+    if (missing.length === 0) {
+      if (this.castle && isCastleDoor(this.config.mapSlug, portal.to)) return this.castle.knock(portal.to);
+      return this.travel(portal.to);
+    }
     this.path = PathFollower.idle;
     this.showNote([`${portal.label}: closed. You need ${missing.map(itemPhrase).join(" and ")}.`], missing.map((i) => i.picture));
   }
@@ -643,6 +686,7 @@ export class PaliGame {
       if (usable?.kind === "sleep") return this.lieDown(usable);
       if (usable?.kind === "enchanted") return this.enchanted(usable);
       if (usable?.kind === "locked") return this.locked(usable);
+      if (usable && this.castle?.use(usable)) return;
       if (usable?.kind === "ride") return this.performAction("board", { x: usable.x, z: usable.z });
       if (usable?.kind === "bell") return this.performAction("ring", { x: usable.x, z: usable.z });
       if (usable) {
@@ -654,6 +698,17 @@ export class PaliGame {
     if (!this.connection.online) return this.connection.refuse();
     const at = this.self.position;
     this.subscription.perform(action, { ...data, at: { x: at.x, z: at.z, facing: this.facing } });
+    if (this.castle?.foot) window.setTimeout(() => this.backToFoot(), FOOT_MS);
+  }
+
+  /**
+   * To the server, you're up a ladder only for as long as it takes to reach
+   * something: nobody can stand there, should you come back later. (Not at
+   * once: messages sent together may be dealt with in any order.)
+   */
+  private backToFoot(): void {
+    const foot = this.castle?.foot ?? this.self.position;
+    if (!this.leaving) this.subscription.perform("move", { ...foot, facing: this.facing });
   }
 
   /** Turns to look at a point, near or far. */
@@ -786,6 +841,7 @@ export class PaliGame {
       perform: (action, data) => this.performAction(action, data),
       note: (sentences) => this.showNote(sentences, []),
       remove: (x, z) => this.removeFromMap(x, z),
+      took: (x, z) => this.took(x, z),
       reveal: (x, z) => this.reveal(x, z),
       chime: (note) => void this.fanfares.play(chime(note)),
       held: (weapon) => {
@@ -793,6 +849,45 @@ export class PaliGame {
         this.renderBag();
       },
     }, parseMonsters(monsters), this.library, language);
+  }
+
+  /** The witch's castle: its ways, its toys, its books. */
+  private openCastle(usables: unknown): void {
+    const game = this;
+    this.castle = new WitchCastle(this.root, usables, {
+      get figure() { return game.self; },
+      get map() { return game.map; },
+      get still() { return game.reducedMotion.matches; },
+      get outfit() { return game.outfit; },
+      set outfit(outfit: Outfit) { game.outfit = outfit; },
+      model: `characters/${this.characterModel(this.config.player.character)}`,
+      place: (at, facing) => {
+        this.facing = facing;
+        this.self.setState(at.x, at.z, facing);
+      },
+      perform: (action, data = {}) => this.performAction(action, data),
+      note: (sentences, pictures = []) => this.showNote(sentences, pictures),
+      offer: () => this.offerUsables(),
+      setBar: (name, open) => this.setBar(name, open),
+      leaving: () => { this.leaving = true; },
+      go: (slug, how) => this.go(slug, how),
+      leave: () => this.view.canvas.focus({ preventScroll: true }),
+    }, this.view, this.library, { assets: this.config.assetsUrl, map: (slug) => `${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}.json` }, this.studio, () => this.ears(),
+    this.voice.canSpeak("fr") ? { speak: (text) => void this.voice.speak({ text, code: "fr" }, null, { slow: true }), stop: () => this.voice.stop() } : null);
+    this.castle.begin();
+    this.offerUsables();
+  }
+
+  /** What bars the way (a drawbridge, a hollow wall) is lifted, or back. */
+  private setBar(name: string, open: boolean, still = this.reducedMotion.matches): void {
+    for (const o of this.map.objects.filter((it) => it.bar === name)) {
+      if (open) this.gone.add(`${o.x},${o.z}`);
+      else this.gone.delete(`${o.x},${o.z}`);
+    }
+    this.view.setBar(name, open, still);
+    this.walk = this.walkable();
+    this.offerUsables();
+    this.addPortalLabels();
   }
 
   /** Something in the way that a spell clears: what it is, and the spell book if you know any. */
@@ -815,7 +910,8 @@ export class PaliGame {
   }
 
   private offerUsables(): void {
-    this.actions.setUsables(this.usables.filter((u) => !this.gone.has(`${u.x},${u.z}`) && !this.expected.has(`${u.x},${u.z}`)));
+    const here = this.usables.filter((u) => ![this.gone, this.had, this.expected].some((away) => away.has(`${u.x},${u.z}`)));
+    this.actions.setUsables(this.castle?.offered(here) ?? here);
   }
 
   /** Where you can walk: not what's gone for you, nor who isn't here yet (nor, should they come while you stand there, are you stuck in them). */
@@ -824,8 +920,17 @@ export class PaliGame {
     return Walkability.fromMap({ width: this.map.width, height: this.map.height, ground: this.map.ground, objects: this.map.objects.filter((o) => !open(o)) });
   }
 
-  /** A spell cleared what was on a cell, or you took what lay there: it's gone, for you, and no longer in the way. */
+  /** You took what lay on a cell: it's gone, for you. */
+  private took(x: number, z: number): void {
+    this.had.add(`${x},${z}`);
+    this.view.setObjectShown(x, z, false);
+    this.offerUsables();
+  }
+
+  /** A spell (or a lever) cleared what was on a cell: it's gone, for you, and no longer in the way. */
   private removeFromMap(x: number, z: number): void {
+    const bar = this.map.barAt(x, z);
+    if (bar) return this.setBar(bar, true, true);
     this.gone.add(`${x},${z}`);
     this.view.setObjectShown(x, z, false);
     this.walk = this.walkable();
@@ -898,7 +1003,7 @@ export class PaliGame {
     this.coins += outcome.coins;
     if (outcome.fed) this.dream?.fed();
     if (this.map.era === "dream" && !outcome.by) { // you took it: it's gone from the map for good
-      for (const source of this.sources.filter((s) => outcome.given.some((i) => i.key === s.item))) this.removeFromMap(source.x, source.z);
+      for (const source of this.sources.filter((s) => !s.plenty && outcome.given.some((i) => i.key === s.item))) this.took(source.x, source.z);
     }
     this.renderBag();
     this.syncFollower();
@@ -1095,7 +1200,7 @@ export class PaliGame {
       this.follower.dispose();
       this.follower = null;
     }
-    for (const source of this.sources) this.view.setObjectShown(source.x, source.z, !this.gone.has(`${source.x},${source.z}`) && !this.bag.some((i) => i.key === source.item));
+    for (const source of this.sources.filter((s) => !s.plenty)) this.view.setObjectShown(source.x, source.z, !this.had.has(`${source.x},${source.z}`) && !this.bag.some((i) => i.key === source.item));
   }
 
   /**
@@ -1119,8 +1224,20 @@ export class PaliGame {
     this.leaving = true;
     const label = this.map.portals.find((p) => p.to === slug)?.label;
     if (label) this.announcer.say(`Going to ${label}…`);
+    const at = cellHere(this.self.position);
     this.subscription.perform("move", { x: this.self.position.x, z: this.self.position.z, facing: this.facing });
-    window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}?from=${encodeURIComponent(this.config.mapSlug)}`);
+    this.go(slug, { from: this.config.mapSlug, ...(this.map.barAt(at.x, at.z) === "mur" ? { by: "pole" } : {}) });
+  }
+
+  /** The page of another map, saying how you come to it. */
+  private go(slug: string, how: Record<string, string>): void {
+    this.leaving = true;
+    const { x, z } = this.self.position;
+    if (how.chez !== undefined) { // in at the castle's door
+      this.subscription.perform("move", { x, z, facing: this.facing });
+      how = { from: this.config.mapSlug, ...how };
+    }
+    window.location.assign(`${this.config.spaceUrl}/maps/${encodeURIComponent(slug)}?${new URLSearchParams(how)}`);
   }
 
   /** The people who live here (npc usables), standing where the map puts them, named in the chosen language and script. */
@@ -1186,7 +1303,7 @@ export class PaliGame {
 
   private addPortalLabels(): void {
     for (const label of this.portalLabels) this.view.remove(label);
-    this.portalLabels = this.map.portals.map((portal) => {
+    this.portalLabels = this.map.portals.filter((p) => !this.map.barAt(p.x, p.z) || this.gone.has(`${p.x},${p.z}`)).map((portal) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pl-portal";
@@ -1229,6 +1346,7 @@ export class PaliGame {
         this.actions.useAt(usable);
         return;
       }
+      if (!npc && this.castle?.tooHigh({ x: Math.round(at.x), z: Math.round(at.z) })) this.showNote(["That's too high to reach from down here. Is there a way up?"], []);
       this.walkTo(npc ?? at);
       this.pendingUse = usable ?? null;
     });

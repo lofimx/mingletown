@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -533,6 +533,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
     t.index ["digest"], name: "index_pl_audio_on_digest", unique: true
   end
 
+  create_table "pl_book_readings", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "book", null: false
+    t.integer "page", default: 0, null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "book"], name: "index_pl_book_readings_on_player_id_and_book", unique: true
+  end
+
   create_table "pl_call_threads", force: :cascade do |t|
     t.string "token", null: false
     t.string "map_slug", null: false
@@ -540,6 +550,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["token"], name: "index_pl_call_threads_on_token", unique: true
+  end
+
+  create_table "pl_castles", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.jsonb "rooms", default: [], null: false
+    t.datetime "won_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id"], name: "index_pl_castles_on_player_id", unique: true
   end
 
   create_table "pl_chat_messages", force: :cascade do |t|
@@ -713,6 +732,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
     t.jsonb "dream_spot"
     t.string "refuge"
     t.string "companion"
+    t.string "host_key"
+    t.jsonb "outfit"
     t.index ["map_id"], name: "index_pl_players_on_map_id"
     t.index ["username_key"], name: "index_pl_players_on_username_key", unique: true
   end
@@ -827,6 +848,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
     t.index ["user_id"], name: "index_pl_speech_ratings_on_user_id"
   end
 
+  create_table "pl_stored_items", force: :cascade do |t|
+    t.bigint "player_id", null: false
+    t.string "place", null: false
+    t.string "item", null: false
+    t.integer "count", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "place", "item"], name: "index_pl_stored_items_on_player_id_and_place_and_item", unique: true
+  end
+
   create_table "pl_treasure_rolls", force: :cascade do |t|
     t.string "username_key", null: false
     t.bigint "map_id", null: false
@@ -922,6 +953,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
   add_foreign_key "kt_space_passes", "kt_spaces", column: "space_id"
   add_foreign_key "kt_space_roles", "kt_spaces", column: "space_id"
   add_foreign_key "kt_treasure_rolls", "kt_maps", column: "map_id"
+  add_foreign_key "pl_book_readings", "pl_players", column: "player_id", on_delete: :cascade
+  add_foreign_key "pl_castles", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_conversations", "pl_players", column: "player_id"
   add_foreign_key "pl_deeds", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_drawings", "pl_players", column: "player_id", on_delete: :cascade
@@ -938,6 +971,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
   add_foreign_key "pl_space_roles", "pl_spaces", column: "space_id"
   add_foreign_key "pl_speech_clips", "users"
   add_foreign_key "pl_speech_ratings", "users"
+  add_foreign_key "pl_stored_items", "pl_players", column: "player_id", on_delete: :cascade
   add_foreign_key "pl_treasure_rolls", "pl_maps", column: "map_id"
   add_foreign_key "pl_utterances", "pl_conversations", column: "conversation_id"
   add_foreign_key "pl_vocab", "pl_players", column: "player_id"

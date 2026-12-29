@@ -51,6 +51,7 @@ module Framework
 
       @player = player
       @player.enter(@map)
+      @map = place(@player)
       Presence.locate(username, presence_token, world: world::WORLD, location: @map.location)
 
       stream_from @map.stream
@@ -220,6 +221,9 @@ module Framework
     private
 
     def world = self.class.module_parent
+
+    # The map as +player+ finds it (a world may have several of one: Pali's castles).
+    def place(_player) = @map
 
     # The space closed, or its access changed: tell this player if they must leave.
     def recheck_access

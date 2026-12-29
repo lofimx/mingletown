@@ -96,7 +96,7 @@ class PaliQuestGuideTest < ApplicationSystemTestCase
     within("li[data-quest=ga_the]") { click_on "menthe", match: :first }
     within("[data-testid=gloss]") { assert_selector "dd", text: "mint" }
     press :escape
-    assert_selector ".pl-quests__key li", count: 5
+    assert_selector ".pl-quests__key li", count: 6
     assert_selector ".pl-quests__key li", text: "Is waiting for something from you."
     find(".pl-quests__key").execute_script("this.scrollIntoView({ block: 'end' })")
     page.save_screenshot(Rails.root.join("tmp/quests.png").to_s)

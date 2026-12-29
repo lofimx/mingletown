@@ -4,6 +4,7 @@ import type { Model } from "../geometry.ts";
 import type { Colour } from "../palette.ts";
 import * as france from "./france.ts";
 import * as gallia from "./gallia.ts";
+import * as castle from "./castle.ts";
 import * as capharnaum from "./capharnaum.ts";
 import * as japan from "./japan.ts";
 import * as jetavana from "./jetavana.ts";
@@ -93,6 +94,25 @@ export const GENERATED: Readonly<Record<string, () => Model>> = {
   ...sewers.ground,
   manhole: sewers.manhole, ladder: sewers.ladder, "sewer-wall": sewers.wall, "sewer-pipe": sewers.pipe, "coaster-track": sewers.track, coaster: sewers.train,
   "sewer-lamp": sewers.lamp, "rubber-duck": sewers.duck,
+  // The witch's castle
+  ...castle.ground,
+  "witch-castle": castle.castle, drawbridge: castle.drawbridge, lever: castle.lever, "castle-wall": castle.wall, "castle-door": castle.door,
+  doormat: castle.doormat, "spiral-stairs": castle.spiral, zipline: castle.zipline, slide: castle.slide, "cushion-green": castle.cushion,
+  "hollow-wall": castle.hollow, "fireman-pole": castle.pole, "sewing-table": castle.sewingTable, "boot-shelf": castle.bootShelf,
+  "rolling-ladder": castle.rollingLadder, "hat-pile": castle.hatPile, "fabric-rolls": castle.fabric, "silly-toilet": castle.toilet,
+  "paper-lever": castle.paperLever, "paper-rolls": castle.paper, "coin-bath": castle.bath, "bubble-shower": castle.shower, bubbles: castle.bubbles,
+  trampoline: castle.trampoline, "high-table": castle.highTable, springboard: castle.springboard, teapot: castle.teapot, genie: castle.genie,
+  "witch-oven": castle.oven, placard: castle.placard, "witch-chest": castle.chest, "bed-stars": castle.bedStars, "bed-moons": castle.bedMoons,
+  stuffie: castle.stuffie, "bookcase-cool": castle.bookcaseCool, "bookcase-warm": castle.bookcaseWarm, armchair: castle.armchair,
+  "open-book": castle.openBook, cauldron: castle.cauldron, "mortar-table": castle.mortar, "herb-rope": castle.herbRope,
+  "lantern-plant": castle.lanternPlant, "gem-stalagmite": castle.gemStalagmite, "pedestal-diamond": castle.pedestalDiamond,
+  "pedestal-amethyst": castle.pedestalAmethyst, "pedestal-gold": castle.pedestalGold, "pedestal-tall": castle.pillar, "ledge-rock": castle.ledgeRock,
+  "crystal-steps": castle.crystalSteps, "crystal-slope": castle.crystalSlope, "giant-tree": castle.giantTree, "hanging-vines": castle.vines,
+  "lichen-rock": castle.lichenRock, pumpkin: castle.pumpkin, acorn: castle.acorn, lavande: castle.lavender, "amour-en-cage": castle.lanternFlower,
+  "fleur-sechee": castle.driedFlower, grimoire: castle.grimoire, poudre: castle.powder, "rubis-sorciere": castle.bigRuby, ecaille: castle.scaleOf,
+  "cle-chateau": castle.castleKey, bretzel: castle.pretzel, "pomme-amour": castle.candiedApple, "bonbon-mais": castle.candyCorn,
+  "the-sorciere": castle.cup, "livre-fees": castle.bookFees, "livre-chene": castle.bookChene, "livre-gland": castle.bookGland,
+  "livre-belle": castle.bookBelle, "livre-alibaba": castle.bookAlibaba,
   bed: gallia.bed, futon: gallia.futon, "sleeping-mat": gallia.sleepingMat,
 };
 

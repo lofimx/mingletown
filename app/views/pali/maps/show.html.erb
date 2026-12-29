@@ -30,6 +30,8 @@
         drawings_url: pali_drawings_path,
         meditated: @meditated ? "true" : nil,
         slept: @slept,
+        landed: @landed,
+        host: (player.host.username if @map.castle? && !player.at_home?),
         speech: Pali::Speech::Config.current.to_world.to_json,
         hearings_url: (pali_hearings_path if Pali::OpenRouter.api_key.present?),
         hearing_seconds: Pali::Speech::Config.current.world_max_seconds,
@@ -47,6 +49,7 @@
       <span class="pl-hud__era" data-testid="era">· <%= @map.setting %></span>
     </p>
     <% if place && place["text"] != @map.name %><p class="pl-hud__map" data-map-name><%= @map.name %></p><% end %>
+    <% if @map.castle? && !player.at_home? %><p class="pl-hud__map" lang="fr" title="At <%= player.host.username %>'s" data-testid="host">Chez <%= player.host.username %></p><% end %>
     <details class="pl-roster" open>
       <summary class="pl-roster__count" data-testid="roster-count">Connecting…</summary>
       <ul class="pl-roster__list" id="pl-roster" aria-label="Players on this map"></ul>
@@ -78,7 +81,7 @@
         </button>
       </div>
       <ul class="pl-menu__items">
-        <li data-places-item <%= "hidden" if @map.visible_portals.empty? && @map.travels.empty? %>>
+        <li data-places-item <%= "hidden" if @map.portals_for(player).empty? && @map.travels.empty? %>>
           <button type="button" class="pl-menu__item" data-submenu="places" aria-controls="pl-menu-places">
             <%= pl_icon(:door) %><span>Go to</span><span class="pl-menu__chevron" aria-hidden="true">›</span>
           </button>
@@ -114,7 +117,7 @@
         <h2 class="pl-menu__title" id="pl-menu-places-title">Go to</h2>
       </div>
       <ul class="pl-menu__items" aria-labelledby="pl-menu-places-title" data-places>
-        <% @map.visible_portals.each do |portal| %>
+        <% @map.portals_for(player).each do |portal| %>
           <li>
             <button type="button" class="pl-menu__item" data-portal-to="<%= portal["to"] %>">
               <%= pl_icon(:door) %><span>Go to <%= portal["label"] %></span>
