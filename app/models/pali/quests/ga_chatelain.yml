@@ -1,0 +1,19 @@
+# The castle is won: the server finishes this once the three others are done (Pali::Castle.crown).
+era: dream
+region: gallia
+name: "The castle is yours!"
+title_fr: "Le château est à toi !"
+starts: [ ga_chateau ]
+done: >-
+  You belong to the learner now: you're their castle. Everything in you is theirs, the chest and the
+  cupboard too, and their friends may visit.
+steps:
+  - id: own
+    hint: "Explore the castle, find its secret, and help the crocodile."
+    hint_fr: "Explore le château, trouve le secret et aide le crocodile."
+    action: own
+    gives: cle-chateau
+    coins: 20
+    meanwhile: >-
+      You're looking for somebody to belong to: whoever sees all your rooms, finds your secret, and
+      is kind to Luc, the crocodile in the moat.

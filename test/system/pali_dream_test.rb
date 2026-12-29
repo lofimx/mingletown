@@ -117,6 +117,7 @@ class PaliDreamTest < ApplicationSystemTestCase
 
   test "a will-o'-the-wisp goes out at the word for ice, and drops its coins" do
     dream "glace"
+    Pali::Deed.create!(player: pali_player("Alice"), map_slug: "foret", x: 4, z: 5, kind: "cleared") # over the frozen ford
     stand("Alice", 7, 4, NORTH, map: "foret")
     assert_selector "[data-testid=attack]"
     find("[data-testid=magic]").click

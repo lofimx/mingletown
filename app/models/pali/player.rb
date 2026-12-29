@@ -51,8 +51,21 @@ module Pali
     # All its hearts back.
     def rest! = update_columns(hearts: Framework::Health::MAX, last_hit_at: nil)
 
-    # Going to another map ends a ride.
+    # Whose castle they're in, or would be: their own, unless they're visiting (host_key).
+    def host = host_key ? self.class.find_by(username_key: host_key) || self : self
+
+    def at_home? = host_key.nil?
+
+    has_one :castle, dependent: :delete
+    has_many :stored_items, class_name: "Pali::StoredItem", dependent: :delete_all
+    has_many :book_readings, class_name: "Pali::BookReading", dependent: :delete_all
+
+    # As other players see them: in what they've made to wear, too.
+    def as_wire(**) = super.merge({ outfit: Outfit.valid(outfit) }.compact)
+
+    # Going to another map ends a ride; leaving the castle, a visit.
     def enter(target, at: nil)
+      update!(host_key: nil) if host_key && !Castle.inside?(target.slug)
       ride&.destroy! if map_id != target.id
       left = map if map && map.era.dream? != target.era.dream?
       spot = { "map" => left.slug, "x" => x, "z" => z } if left && x
@@ -73,5 +86,19 @@ module Pali
 
     # Takes an item out of the bag: false if it wasn't there.
     def hand_over(item) = inventory_items.where(item:).delete_all.positive?
+
+    private
+
+    # Trapped in the dream realm, they wake in the last village they reached, as when they're out of hearts.
+    def free(map)
+      return super unless map.era.dream?
+
+      home = map.space.maps.live.find_by(slug: refuge) || map.space.maps.live.find_by(slug: Dreams::START)
+      at = home&.wake
+      return super if home.nil? || home.id == map.id && map.trapped?(at["x"], at["z"], self)
+
+      update!(map: home, x: at["x"], z: at["z"], facing: 0.0)
+      @freed = true
+    end
   end
 end

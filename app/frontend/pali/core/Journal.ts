@@ -5,6 +5,7 @@ import { parseItems, type Item } from "./Items";
 /** What a mark over someone's head means (Pali::Journal::MARKS), the most pressing first. */
 export const MARKS = {
   next: "has a quest for you, or is next in one",
+  heart: "loves everybody, and has something for you",
   read: "has something for you to read",
   offer: "always has something for you",
   wait: "is waiting for something from you",

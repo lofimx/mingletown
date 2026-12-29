@@ -33,12 +33,13 @@ module Pali
   #
   # Sleeping, spells and monsters: Pali::DreamActions. The underground
   # rollercoaster, eating and merveilles: Pali::UndergroundActions. Handing
-  # things over: Pali::GiftActions.
+  # things over: Pali::GiftActions. The witch's castle: Pali::CastleActions.
   class MapChannel < ApplicationCable::Channel
     include Framework::MapChannelActions
     include DreamActions
     include UndergroundActions
     include GiftActions
+    include CastleActions
 
     HISTORY = 20 # lines the panel shows on opening
     WORDS = 500 # per language, in the "Words I know" list
@@ -49,6 +50,7 @@ module Pali
 
       stream_from Conversation.stream(@player)
       transmit({ type: "deeds", deeds: Deed.wire(@player, @map) }) if dreaming?
+      settle_in if @map.castle?
     end
 
     def talk(data)
@@ -161,7 +163,7 @@ module Pali
       item = Catalogue.item(usable["item"]) or return
       x, z = usable.values_at("x", "z")
       result = Taking.call(@player.reload, item, taken: dreaming? && Deed.at(@player, @map, x, z).present?)
-      Deed.note(@player, @map, x, z, "taken") if dreaming? && !result.refused
+      Deed.note(@player, @map, x, z, "taken") if dreaming? && !result.refused && !usable["plenty"]
       if result.outcome then quest(result.outcome)
       elsif result.kept
         journal
@@ -182,9 +184,13 @@ module Pali
 
     # A quest step done: where that leaves you, and what happened.
     def quest(outcome)
+      crowned = Castle.crown(@player)
       journal
-      transmit({ type: "quest", **Journal.new(@player, @map).told(outcome) })
+      [ outcome, crowned ].compact.each { transmit({ type: "quest", **Journal.new(@player, @map).told(it) }) }
     end
+
+    # Rooms of a castle are its owner's (Pali::Castle).
+    def place(player) = @map.hosted_by(player.host)
 
     def journal = transmit({ type: "journal", **Journal.new(@player, @map).as_wire })
 

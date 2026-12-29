@@ -1,0 +1,13 @@
+# A book of the castle's library (Pali::Books), read aloud to its end: it's yours, with its magic word.
+era: dream
+region: gallia
+name: "Ali Baba and the forty thieves"
+title_fr: "Ali Baba et les quarante voleurs"
+starts: []
+steps:
+  - id: read
+    hint: "Read « Ali Baba et les quarante voleurs » aloud, in the castle's library."
+    hint_fr: "Lis le livre à voix haute."
+    action: book
+    gives: livre-alibaba
+    also: [ sesame ]

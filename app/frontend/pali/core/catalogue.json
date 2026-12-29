@@ -1,5 +1,5 @@
 {
- "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era) and regions (Pali::Region; India unless given), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language spoken where and when it's found (Pali and Sanskrit in IAST, Hindi in ISO 15919, French, with fr-CA or fr-FR beside it where a country says it differently, and Japanese with its reading, ja-Hira). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item), ride (the underground train; a map object carrying \"ride\": {to, arrive}). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): (eat: meal or snack, what the underground train serves, eaten for all your hearts; serving: its French name as it's served) each one's English name (and phrase, where \"a <name>\" won't do: \"two baguettes\"), its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
+ "_about": "Pali's models and the characters players choose. Each model: its English name, its eras (no anachronism within an era) and regions (Pali::Region; India unless given), whether it's ground, whether it blocks walking (default yes), what the action button does with it, and its word in every language spoken where and when it's found (Pali and Sanskrit in IAST, Hindi in ISO 15919, French, with fr-CA or fr-FR beside it where a country says it differently, and Japanese with its reading, ja-Hira). The models themselves are built by script/pali/build_models.ts into public/pali/assets/<key>.glb. A hall ([w, d]) is a building you walk into: w × d cells round its anchor, walls on its edge cells (which block), a door in the middle of its front (+z, before rot) and its roof hidden while you're inside. Uses: npc (talk), sign (read), meditate (sit; at a place carrying travel, open your eyes in the other era), take (a map object carrying \"item\": <item key> gives you that item), ride (the underground train; a map object carrying \"ride\": {to, arrive}). A model may say what the action button says (verb: \"meditate in\") and, for a place to sit, which way you face once seated (sit: front, the way the model faces; back, the other way). The witch's castle has its own (see Pali::CastleActions): zip, slide and hop (which carry their ways), climb (a ladder), sew, mix, spread, books, store; and toys that are only for fun: play, bathe, cuddle, silly. castle: true, on an item, keeps it off the train's menu. Two have no model: block (the rest of a big building's cells) and npc (where someone to talk to stands, with their persona; drawn as a character). Read by Pali::Catalogue and the client. Items are what players carry (Pali::Player#bag): (eat: meal or snack, what the underground train serves, eaten for all your hearts; serving: its French name as it's served) each one's English name (and phrase, where \"a <name>\" won't do: \"two baguettes\"), its model (and picture, public/pali/assets/items/<key>.png), its word in every language, how an NPC sees it carried in each era, whether it follows you (an animal led on a rope), what taking it is called (verb: lead, take), and whether it's a quest item (quest: only taken while a quest wants it).",
  "models": {
   "ground/grass": {
    "name": "grass",
@@ -4169,6 +4169,1065 @@
    "words": {
     "fr": "canard en plastique"
    }
+  },
+  "ground/castle-floor": {
+   "name": "purple flagstones",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "dalles violettes"
+   }
+  },
+  "ground/castle-tiles": {
+   "name": "tiles",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "carrelage"
+   }
+  },
+  "ground/castle-boards": {
+   "name": "polished floorboards",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "parquet"
+   }
+  },
+  "ground/table-top": {
+   "name": "table top",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "dessus de table"
+   }
+  },
+  "ground/ledge": {
+   "name": "ledge",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "ground": true,
+   "blocks": false,
+   "words": {
+    "fr": "corniche"
+   }
+  },
+  "witch-castle": {
+   "name": "witch's castle",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "château de la sorcière"
+   }
+  },
+  "drawbridge": {
+   "name": "drawbridge",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "pont-levis"
+   }
+  },
+  "lever": {
+   "name": "lever",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "levier"
+   }
+  },
+  "castle-wall": {
+   "name": "castle wall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "mur du château"
+   }
+  },
+  "castle-door": {
+   "name": "door",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "porte"
+   }
+  },
+  "doormat": {
+   "name": "doormat",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "paillasson"
+   }
+  },
+  "spiral-stairs": {
+   "name": "spiral staircase",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "escalier en colimaçon"
+   }
+  },
+  "zipline": {
+   "name": "zipline",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "tyrolienne"
+   },
+   "use": "zip",
+   "verb": "ride"
+  },
+  "slide": {
+   "name": "slide",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "toboggan"
+   },
+   "use": "slide",
+   "verb": "go down"
+  },
+  "cushion-green": {
+   "name": "big green cushion",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "gros coussin vert"
+   }
+  },
+  "hollow-wall": {
+   "name": "hollow wall",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "mur creux"
+   },
+   "use": "spread",
+   "verb": "look closely at"
+  },
+  "fireman-pole": {
+   "name": "fireman's pole",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "mât de pompier"
+   }
+  },
+  "sewing-table": {
+   "name": "sewing table",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "table de couture"
+   },
+   "use": "sew",
+   "verb": "make clothes at"
+  },
+  "boot-shelf": {
+   "name": "shelf of witch's things",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "étagère de sorcière"
+   }
+  },
+  "rolling-ladder": {
+   "name": "rolling ladder",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "échelle à roulettes"
+   },
+   "use": "climb",
+   "verb": "climb"
+  },
+  "hat-pile": {
+   "name": "pile of witch's hats",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "pile de chapeaux"
+   }
+  },
+  "fabric-rolls": {
+   "name": "rolls of white cloth",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "rouleaux de tissu"
+   }
+  },
+  "silly-toilet": {
+   "name": "silly toilet",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "toilettes"
+   },
+   "use": "silly",
+   "verb": "look at"
+  },
+  "paper-lever": {
+   "name": "lever",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "levier"
+   },
+   "use": "play",
+   "verb": "pull"
+  },
+  "paper-rolls": {
+   "name": "coloured toilet paper",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "papier toilette"
+   }
+  },
+  "coin-bath": {
+   "name": "bathtub of gold coins",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "baignoire de pièces d'or"
+   },
+   "use": "bathe",
+   "verb": "bathe in"
+  },
+  "bubble-shower": {
+   "name": "bubble shower",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "douche à bulles"
+   },
+   "use": "play",
+   "verb": "turn on"
+  },
+  "bubbles": {
+   "name": "bubbles",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "bulles"
+   }
+  },
+  "trampoline": {
+   "name": "trampoline",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "trampoline"
+   },
+   "use": "hop",
+   "verb": "jump on"
+  },
+  "high-table": {
+   "name": "high table",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "table haute"
+   }
+  },
+  "springboard": {
+   "name": "springboard",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "tremplin"
+   },
+   "use": "hop",
+   "verb": "jump off"
+  },
+  "teapot": {
+   "name": "teapot of Arabian Witches Tea",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "théière"
+   },
+   "use": "play",
+   "verb": "lift the lid of"
+  },
+  "genie": {
+   "name": "genie",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "génie"
+   }
+  },
+  "witch-oven": {
+   "name": "oven",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "four"
+   }
+  },
+  "placard": {
+   "name": "cupboard",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "placard"
+   },
+   "use": "store",
+   "verb": "open"
+  },
+  "witch-chest": {
+   "name": "chest",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "coffre"
+   },
+   "use": "store",
+   "verb": "open"
+  },
+  "bed-stars": {
+   "name": "bed with stars",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lit aux étoiles"
+   },
+   "use": "sleep",
+   "verb": "lie down in"
+  },
+  "bed-moons": {
+   "name": "bed with moons",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lit aux lunes"
+   },
+   "use": "sleep",
+   "verb": "lie down in"
+  },
+  "stuffie": {
+   "name": "bunny in a witch's hat",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "lapin en peluche"
+   },
+   "use": "cuddle",
+   "verb": "cuddle"
+  },
+  "bookcase-cool": {
+   "name": "purple, blue and green books",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "livres violets, bleus et verts"
+   }
+  },
+  "bookcase-warm": {
+   "name": "yellow, red and pink books",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "livres jaunes, rouges et roses"
+   }
+  },
+  "armchair": {
+   "name": "reading chair",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "fauteuil"
+   },
+   "use": "books",
+   "verb": "read in"
+  },
+  "open-book": {
+   "name": "open book",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "livre ouvert"
+   },
+   "use": "sign",
+   "verb": "read"
+  },
+  "cauldron": {
+   "name": "giant cauldron",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "chaudron géant"
+   }
+  },
+  "mortar-table": {
+   "name": "mortar and pestle",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "mortier"
+   },
+   "use": "mix",
+   "verb": "grind herbs with"
+  },
+  "herb-rope": {
+   "name": "drying herbs",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "herbes qui sèchent"
+   }
+  },
+  "lantern-plant": {
+   "name": "Chinese lantern plant",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "amour en cage"
+   }
+  },
+  "gem-stalagmite": {
+   "name": "stalagmite with gems",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "stalagmite à pierres précieuses"
+   }
+  },
+  "pedestal-diamond": {
+   "name": "blue diamond",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "diamant bleu"
+   }
+  },
+  "pedestal-amethyst": {
+   "name": "amethyst",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "améthyste"
+   }
+  },
+  "pedestal-gold": {
+   "name": "lump of gold",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "pépite d'or"
+   }
+  },
+  "pedestal-tall": {
+   "name": "tall pillar",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "grand pilier"
+   }
+  },
+  "ledge-rock": {
+   "name": "ledge of rock",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "corniche de pierre"
+   }
+  },
+  "crystal-steps": {
+   "name": "crystal steps",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "marches de cristal"
+   },
+   "use": "hop",
+   "verb": "jump up"
+  },
+  "crystal-slope": {
+   "name": "crystal slope",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "pente de cristal"
+   },
+   "use": "hop",
+   "verb": "slide down"
+  },
+  "giant-tree": {
+   "name": "giant tree",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "arbre géant"
+   }
+  },
+  "hanging-vines": {
+   "name": "hanging vines",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lianes"
+   }
+  },
+  "lichen-rock": {
+   "name": "rock with lichen",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "rocher couvert de lichen"
+   }
+  },
+  "lavande": {
+   "name": "dried lavender",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "lavande séchée"
+   },
+   "use": "take"
+  },
+  "amour-en-cage": {
+   "name": "lantern flower",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "amour en cage"
+   },
+   "use": "take"
+  },
+  "fleur-sechee": {
+   "name": "dried flower",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "fleur séchée"
+   },
+   "use": "take"
+  },
+  "grimoire": {
+   "name": "book of secret potions",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "grimoire"
+   },
+   "use": "take"
+  },
+  "poudre": {
+   "name": "sparkly powder",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "poudre magique"
+   }
+  },
+  "rubis-sorciere": {
+   "name": "witch's ruby",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "rubis de la sorcière"
+   },
+   "use": "take"
+  },
+  "ecaille": {
+   "name": "crocodile's scale",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "écaille"
+   }
+  },
+  "cle-chateau": {
+   "name": "key of the castle",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "clé du château"
+   }
+  },
+  "bretzel": {
+   "name": "broomstick pretzel",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "bretzel balai"
+   },
+   "use": "take"
+  },
+  "pomme-amour": {
+   "name": "candied apple",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "pomme d'amour"
+   },
+   "use": "take"
+  },
+  "bonbon-mais": {
+   "name": "candy corn",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "bonbons à la citrouille"
+   },
+   "use": "take"
+  },
+  "the-sorciere": {
+   "name": "Arabian Witches Tea",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "thé des sorcières"
+   },
+   "use": "take"
+  },
+  "livre-fees": {
+   "name": "The Fairies",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "Les Fées"
+   }
+  },
+  "livre-chene": {
+   "name": "The Oak and the Reed",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "Le Chêne et le Roseau"
+   }
+  },
+  "livre-gland": {
+   "name": "The Acorn and the Pumpkin",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "Le Gland et la Citrouille"
+   }
+  },
+  "livre-belle": {
+   "name": "Sleeping Beauty",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "La Belle au bois dormant"
+   }
+  },
+  "livre-alibaba": {
+   "name": "Ali Baba",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": false,
+   "words": {
+    "fr": "Ali Baba"
+   }
+  },
+  "pumpkin": {
+   "name": "pumpkin",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "citrouille"
+   }
+  },
+  "acorn": {
+   "name": "acorn",
+   "eras": [
+    "dream"
+   ],
+   "regions": [
+    "gallia"
+   ],
+   "blocks": true,
+   "words": {
+    "fr": "gland"
+   }
   }
  },
  "items": {
@@ -5079,6 +6138,292 @@
    "verb": "take",
    "eat": "snack",
    "serving": "ton goûter"
+  },
+  "lavande": {
+   "name": "dried lavender",
+   "phrase": "some dried lavender",
+   "model": "lavande",
+   "words": {
+    "fr": "lavande séchée"
+   },
+   "carried": {
+    "dream": "a bunch of dried lavender"
+   },
+   "verb": "pick",
+   "serving": "de la lavande"
+  },
+  "amour-en-cage": {
+   "name": "lantern flower",
+   "model": "amour-en-cage",
+   "words": {
+    "fr": "amour en cage"
+   },
+   "carried": {
+    "dream": "an orange lantern flower, glowing"
+   },
+   "verb": "pick",
+   "serving": "un amour en cage"
+  },
+  "fleur-sechee": {
+   "name": "dried flower",
+   "model": "fleur-sechee",
+   "words": {
+    "fr": "fleur séchée"
+   },
+   "carried": {
+    "dream": "a dried flower from the top shelf"
+   },
+   "verb": "pick",
+   "serving": "une fleur séchée"
+  },
+  "grimoire": {
+   "name": "book of secret potions",
+   "model": "grimoire",
+   "words": {
+    "fr": "grimoire"
+   },
+   "carried": {
+    "dream": "the witch's book of secret potions"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "poudre": {
+   "name": "sparkly powder",
+   "phrase": "some sparkly powder",
+   "model": "poudre",
+   "words": {
+    "fr": "poudre magique"
+   },
+   "carried": {
+    "dream": "a pot of sparkly magic powder"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "rubis-sorciere": {
+   "name": "witch's ruby",
+   "model": "rubis-sorciere",
+   "words": {
+    "fr": "rubis de la sorcière"
+   },
+   "carried": {
+    "dream": "the witch's huge red ruby, from the secret cave"
+   },
+   "verb": "take",
+   "serving": "le rubis de la sorcière"
+  },
+  "ecaille": {
+   "name": "crocodile's scale",
+   "model": "ecaille",
+   "words": {
+    "fr": "écaille"
+   },
+   "carried": {
+    "dream": "a shiny green scale from Luc the crocodile, to say thank you"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "cle-chateau": {
+   "name": "key of the castle",
+   "model": "cle-chateau",
+   "words": {
+    "fr": "clé du château"
+   },
+   "carried": {
+    "dream": "the key of the witch's castle, which is theirs now"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "bretzel": {
+   "name": "broomstick pretzel",
+   "model": "bretzel",
+   "words": {
+    "fr": "bretzel balai"
+   },
+   "carried": {
+    "dream": "a pretzel shaped like a witch's broom"
+   },
+   "verb": "take",
+   "serving": "un bretzel",
+   "eat": "snack",
+   "castle": true
+  },
+  "pomme-amour": {
+   "name": "candied apple",
+   "model": "pomme-amour",
+   "words": {
+    "fr": "pomme d'amour"
+   },
+   "carried": {
+    "dream": "a candied apple dipped in purple glitter"
+   },
+   "verb": "take",
+   "serving": "une pomme d'amour",
+   "eat": "snack",
+   "castle": true
+  },
+  "bonbon-mais": {
+   "name": "candy corn",
+   "phrase": "some candy corn",
+   "model": "bonbon-mais",
+   "words": {
+    "fr": "bonbons à la citrouille"
+   },
+   "carried": {
+    "dream": "some candy corn that tastes of pumpkin"
+   },
+   "verb": "take",
+   "serving": "des bonbons",
+   "eat": "snack",
+   "castle": true
+  },
+  "the-sorciere": {
+   "name": "Arabian Witches Tea",
+   "phrase": "a cup of Arabian Witches Tea",
+   "model": "the-sorciere",
+   "words": {
+    "fr": "thé des sorcières"
+   },
+   "carried": {
+    "dream": "a cup of Arabian Witches Tea"
+   },
+   "verb": "pour",
+   "serving": "du thé",
+   "eat": "snack",
+   "castle": true
+  },
+  "livre-fees": {
+   "name": "The Fairies",
+   "phrase": "the book « Les Fées »",
+   "model": "livre-fees",
+   "words": {
+    "fr": "Les Fées"
+   },
+   "carried": {
+    "dream": "their own copy of « Les Fées », which they read aloud"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "livre-chene": {
+   "name": "The Oak and the Reed",
+   "phrase": "the book « Le Chêne et le Roseau »",
+   "model": "livre-chene",
+   "words": {
+    "fr": "Le Chêne et le Roseau"
+   },
+   "carried": {
+    "dream": "their own copy of « Le Chêne et le Roseau », which they read aloud"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "livre-gland": {
+   "name": "The Acorn and the Pumpkin",
+   "phrase": "the book « Le Gland et la Citrouille »",
+   "model": "livre-gland",
+   "words": {
+    "fr": "Le Gland et la Citrouille"
+   },
+   "carried": {
+    "dream": "their own copy of « Le Gland et la Citrouille », which they read aloud"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "livre-belle": {
+   "name": "Sleeping Beauty",
+   "phrase": "the book « La Belle au bois dormant »",
+   "model": "livre-belle",
+   "words": {
+    "fr": "La Belle au bois dormant"
+   },
+   "carried": {
+    "dream": "their own copy of « La Belle au bois dormant », which they read aloud"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "livre-alibaba": {
+   "name": "Ali Baba",
+   "phrase": "the book « Ali Baba »",
+   "model": "livre-alibaba",
+   "words": {
+    "fr": "Ali Baba"
+   },
+   "carried": {
+    "dream": "their own copy of « Ali Baba », which they read aloud"
+   },
+   "verb": "take",
+   "quest": true
+  },
+  "eau-claire": {
+   "name": "clear water",
+   "model": "pictures/eau",
+   "words": {
+    "fr": "eau claire"
+   },
+   "carried": {
+    "dream": "the magic word for clear water"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "grand-vent": {
+   "name": "great wind",
+   "model": "pictures/nuage",
+   "words": {
+    "fr": "grand vent"
+   },
+   "carried": {
+    "dream": "the magic word for a great wind"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "pousse": {
+   "name": "grow",
+   "model": "pictures/feuille",
+   "words": {
+    "fr": "pousse"
+   },
+   "carried": {
+    "dream": "the magic word for making things grow"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "bonne-nuit": {
+   "name": "good night",
+   "model": "pictures/lune",
+   "words": {
+    "fr": "bonne nuit"
+   },
+   "carried": {
+    "dream": "the magic word for sending things to sleep"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
+  },
+  "sesame": {
+   "name": "open sesame",
+   "model": "cle-ciel",
+   "words": {
+    "fr": "sésame, ouvre-toi"
+   },
+   "carried": {
+    "dream": "the magic word for opening what's shut"
+   },
+   "verb": "take",
+   "quest": true,
+   "spell": true
   }
  },
  "characters": {

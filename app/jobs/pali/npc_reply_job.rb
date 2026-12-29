@@ -21,6 +21,8 @@ module Pali
     def quests(answer, gift)
       player = answer.conversation.player
       outcomes = Quests.new(player, llm: Llm.configured(timeout: TalkConfig.current.timeout, account: player.cloud_account("judge"))).apply(answer, gift:)
+      crowned = Castle.crown(player) if outcomes.any?
+      outcomes += [ crowned ] if crowned
       Journal.tell(player)
       return if outcomes.empty?
 

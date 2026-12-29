@@ -7,6 +7,7 @@ module Pali
   # arrive: {x, z}} to other maps of this space, each checked like a portal).
   class MapValidator < Framework::MapValidator
     MAX_PLACE = 40
+    MAX_LEVEL = 8
     MAX_WAYS = 8 # from one place to meditate
 
     def call
@@ -60,15 +61,19 @@ module Pali
       return nil unless placed
       return error("The ground tile at #{placed['x']}, #{placed['z']} isn't ground.") unless model.ground
 
-      placed
+      placed.merge(level(p))
     end
+
+    # How high it's drawn, in half cells.
+    def level(p) = p["level"].is_a?(Integer) && p["level"].between?(1, MAX_LEVEL) ? { "level" => p["level"] } : {}
 
     def object(p)
       model, placed = model_placement(p, "object")
       return nil unless placed
       return error("The object at #{placed['x']}, #{placed['z']} is ground.") if model.ground
 
-      placed = placed.merge("blocks" => p.key?("blocks") ? p["blocks"] == true : model.blocks)
+      placed = placed.merge(level(p)).merge("blocks" => p.key?("blocks") ? p["blocks"] == true : model.blocks)
+      placed = castle(placed, p) or return nil
       return npc(placed, p["npc"], p["awaits"]) if model.use == "npc"
       return with_item(placed, p["item"]) if model.use == "take"
       return travel(placed, p["travel"]) if model.use == "meditate" && p.key?("travel")
@@ -82,6 +87,38 @@ module Pali
 
       with_sign(placed, p)
     end
+
+    # What the witch's castle's things carry (see Pali::Map).
+    def castle(placed, p)
+      at = "#{placed['x']}, #{placed['z']}"
+      placed = placed.merge(p.slice("bar").select { |_, name| name.is_a?(String) && name.length <= MAX_LABEL }, p.slice("high", "plenty").select { |_, on| on == true })
+      if p.key?("pulls")
+        return error("The lever at #{at} pulls a bar that isn't there.") unless list("objects").any? { it["bar"] && it["bar"] == p["pulls"] }
+
+        placed = placed.merge("pulls" => p["pulls"])
+      end
+      %w[ hop shows ].select { p.key?(it) }.each do |field|
+        cell = p[field].is_a?(Hash) ? p[field].slice("x", "z") : {}
+        return error("What's at #{at} needs a cell of this map to #{field}.") unless inside?(cell)
+
+        placed = placed.merge(field => cell)
+      end
+      if p.key?("rail")
+        return error("The ladder at #{at} needs a rail: two columns, left to right.") unless p["rail"].is_a?(Array) && p["rail"].size == 2 && p["rail"].all?(Integer) && p["rail"][0] <= p["rail"][1] && p["rail"].all? { inside?("x" => it, "z" => placed["z"]) }
+
+        placed = placed.merge("rail" => p["rail"])
+      end
+      p.key?("glide") ? glide(placed, p["glide"], at) : placed
+    end
+
+    def glide(placed, ways, at)
+      return error("The ride at #{at} must be a list of ways (up to #{MAX_WAYS}).") unless ways.is_a?(Array) && ways.size.between?(1, MAX_WAYS)
+
+      checked = ways.map { way(it, at) or return nil }
+      placed.merge("glide" => checked.map { it.except("flag") })
+    end
+
+    def inside?(cell) = cell.values_at("x", "z").all?(Integer) && cell["x"].between?(0, @data["width"].to_i - 1) && cell["z"].between?(0, @data["height"].to_i - 1)
 
     # Something to take gives one of the catalogue's items, or nothing.
     def with_item(placed, item)

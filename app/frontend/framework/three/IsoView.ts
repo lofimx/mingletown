@@ -101,8 +101,9 @@ export class IsoView {
     this.camera.lookAt(this.focus);
   }
 
-  /** Ground position under a screen point, or null if the ray misses the ground. */
-  groundAt(clientX: number, clientY: number): Vec2 | null {
+  /** Ground position under a screen point (on ground +height+ up), or null if the ray misses the ground. */
+  groundAt(clientX: number, clientY: number, height = 0): Vec2 | null {
+    this.groundPlane.constant = -height;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);

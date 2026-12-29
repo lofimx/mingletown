@@ -6,15 +6,17 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
 
   def blocked(data) = data["objects"].select { it["blocks"] }.map { [ it["x"], it["z"] ] }.to_set
 
-  # Every cell you can walk to from the spawn (4-way, as a body must pass), once every spell is known, every guardian beaten and every tune rung.
+  # Every cell you can walk to from the spawn (4-way, as a body must pass), once every spell is known, every guardian beaten, every tune rung and every bar lifted; or be sent to, by a trampoline.
   def reachable(data)
-    open = data["ground"].map { [ it["x"], it["z"] ] }.to_set - blocked(data.merge("objects" => data["objects"].reject { it["spell"] || it["guard"] || it["tune"] }))
+    open = data["ground"].map { [ it["x"], it["z"] ] }.to_set - blocked(data.merge("objects" => data["objects"].reject { it["spell"] || it["guard"] || it["tune"] || it["bar"] }))
+    hops = data["objects"].select { it["hop"] }.map { [ it.values_at("x", "z"), it["hop"].values_at("x", "z") ] }
     seen = Set[data["spawn"].values_at("x", "z")]
     queue = seen.to_a
     while (x, z = queue.shift)
       [ [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ] ].each do |dx, dz|
         cell = [ x + dx, z + dz ]
         queue << cell if open.include?(cell) && seen.add?(cell)
+        hops.each { |from, to| queue << to if from == cell && seen.add?(to) }
       end
     end
     seen
@@ -58,7 +60,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     end
 
     test "#{slug}: portals and travel arrive somewhere free and reachable on their map" do
-      ways = data["portals"] + data["objects"].flat_map { Pali::Travel.ways(it) }
+      ways = data["portals"] + data["objects"].flat_map { Pali::Travel.ways(it) + (it["glide"] || []) }
       assert_not_empty ways
       ways.each do |way|
         target = MAPS.fetch(way["to"])
@@ -74,7 +76,7 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
   test "each country has its centre and village, by road; other countries only by meditating" do
     regions = MAPS.group_by { |_, data| data["region"] }.transform_values { |maps| maps.map(&:first) }
     assert_equal({ "india" => %w[ village jetavana sineru ], "quebec" => %w[ suttama montebello ], "france" => %w[ mahi champignelles ], "japan" => %w[ adicca mutsuzawa ],
-                   "gallia" => %w[ lapin-perdu lapin-perdu-place route toulapin foret quatre-vents oreillac chanterelle pont portes bazar ruelles cirque cathedrale montagne grottes antre escaliers temple egouts-lapin-perdu egouts-chanterelle ] }, regions)
+                   "gallia" => %w[ lapin-perdu lapin-perdu-place route toulapin foret quatre-vents oreillac chanterelle pont portes bazar ruelles cirque cathedrale montagne grottes antre escaliers temple egouts-lapin-perdu egouts-chanterelle chateau chateau-bottes chateau-toilettes chateau-cuisine chateau-chambre chateau-livres chateau-potions chateau-grotte chateau-jardin ] }, regions)
     MAPS.each_value { |data| data["portals"].each { assert_equal data["region"], MAPS.fetch(it["to"])["region"] } }
   end
 
@@ -126,8 +128,33 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
 
   test "a wild map past the city sends you to the graveyard to wake, on a cell you can walk from" do
     wild = MAPS.select { |_, data| data["refuge"] == "cathedrale" }.keys
-    assert_equal %w[ montagne grottes antre escaliers temple ], wild
+    assert_equal %w[ montagne grottes antre escaliers temple ], wild.reject { it.start_with?("chateau") }
+    assert_equal Pali::Castle::INSIDE.to_set + [ Pali::Castle::GROUNDS ], wild.select { it.start_with?("chateau") }.to_set
     assert_includes reachable(MAPS["cathedrale"]), MAPS["cathedrale"]["wake"].values_at("x", "z")
+  end
+
+  test "the road goes past the witch's castle: nobody has to go in to reach the mountain" do
+    data = MAPS["chateau"]
+    closed = data.merge("objects" => data["objects"].map { it.except("bar") })
+    cells = reachable(closed)
+    data["portals"].reject { it["to"].start_with?("chateau-") }.tap { |ways| assert_equal %w[ cathedrale montagne ], ways.map { it["to"] } }
+                   .each { assert_includes cells, it.values_at("x", "z") }
+    assert_not_includes cells, [ 12, 4 ], "the door's behind the drawbridge"
+    data["objects"].select { it["pulls"] }.tap { assert_equal 2, it.size, "a lever on each side" }
+  end
+
+  test "each room of the castle has a door or stairs, a zipline to the others on its floor, and a cushion; the slide goes to all of those below" do
+    Pali::SeedMap::Chateau::FLOORS.each do |floor|
+      floor.each do |slug|
+        zip = MAPS[slug]["objects"].find { it["model"] == "zipline" }
+        assert_equal floor - [ slug ], zip["glide"].map { it["to"] }, slug
+        assert_equal floor - [ slug ], MAPS[slug]["portals"].map { it["to"] } & floor, slug
+        cushion = MAPS[slug]["objects"].find { it["model"] == "cushion-green" }.values_at("x", "z")
+        MAPS.values.flat_map { it["objects"] }.flat_map { it["glide"] || [] }.select { it["to"] == slug }.each { assert_equal cushion, it["arrive"].values_at("x", "z"), slug }
+      end
+    end
+    assert_equal Pali::SeedMap::Chateau::FLOORS.first, MAPS["chateau-chambre"]["objects"].find { it["model"] == "slide" }["glide"].map { it["to"] }
+    assert_equal "chateau-livres", MAPS["chateau-bottes"]["portals"].find { Pali::SeedMap::Chateau::STAIRS == it.values_at("x", "z") }["to"]
   end
 
   test "two ways up the mountain: guards all along one, and not a monster on the other" do

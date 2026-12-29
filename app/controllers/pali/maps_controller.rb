@@ -39,10 +39,23 @@ module Pali
         return redirect_to(fallback ? pali_space_map_path(space, fallback) : worlds_path, alert: "#{@map.name} is full (#{@map.capacity} people). Try again soon.")
       end
 
+      visit(source)
       travel = source && !source.portal_to(@map) ? source.travel_to(@map, player) : nil
       @meditated = travel.present? # the page says you open your eyes here
-      @slept = params[:sleep].presence_in(%w[ asleep awake fainted ]) # only words: how the page greets you
+      @slept = params[:sleep].presence_in(%w[ asleep awake fainted freed ]) # only words: how the page greets you
       player.enter(@map, at: player.map_id == @map.id && @slept ? nil : source&.portal_to(@map)&.dig("arrive") || travel&.dig("arrive"))
+      return redirect_to(pali_space_map_path(space, player.map, sleep: "freed")) if player.map_id != @map.id
+
+      @slept ||= "freed" if player.freed?
+      @landed = params[:by].presence_in(%w[ zip slide pole ]) # and how you come in
+    end
+
+    # Crossing the drawbridge: into the castle they chose, if its door is open to them (Pali::Castle.doors), else their own.
+    def visit(source)
+      return unless source&.slug == Castle::GROUNDS && @map.castle?
+
+      chosen = Castle.doors(player, source).find { it.username_key == params[:chez] } || player
+      player.update!(host_key: (chosen.username_key unless chosen == player))
     end
 
     def open_to_player?(source)

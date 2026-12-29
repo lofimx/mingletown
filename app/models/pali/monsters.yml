@@ -1,6 +1,6 @@
 # The dream realm's monsters (Pali::Monster). None is cruel: a beaten one
 # runs off, and is back later.
-#   hearts: hits it takes; weak: the spell (a catalogue item) that costs it
+#   hearts: hits it takes; weak: the spell or spells (catalogue items) that cost it
 #   STRONG hearts; magic_only: weapons go straight through it; coins: gold
 #   sovereigns it drops; speed: cells a second; sight: how near you must come;
 #   exit: how it leaves, said when it's beaten.
@@ -9,7 +9,7 @@ gobelin:
   words: { fr: gobelin grognon }
   model: monsters/gobelin
   hearts: 3
-  weak: feu
+  weak: [ feu, bonne-nuit ]
   coins: 2
   speed: 1.5
   sight: 3.5
@@ -19,7 +19,7 @@ zombie:
   words: { fr: zombie en pyjama }
   model: monsters/zombie
   hearts: 4
-  weak: lumiere
+  weak: [ lumiere, bonne-nuit ]
   coins: 3
   speed: 0.8
   sight: 3
@@ -39,7 +39,7 @@ feu-follet:
   words: { fr: feu follet }
   model: monsters/feu-follet
   hearts: 2
-  weak: glace
+  weak: [ glace, eau-claire ]
   magic_only: true
   coins: 3
   speed: 1.9
@@ -50,7 +50,7 @@ chauve-souris:
   words: { fr: chauve-souris }
   model: monsters/chauve-souris
   hearts: 3
-  weak: lumiere
+  weak: [ lumiere, grand-vent ]
   coins: 2
   speed: 2.2
   sight: 3.5

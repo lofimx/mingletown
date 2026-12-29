@@ -29,14 +29,16 @@ export interface ItemSource {
   readonly z: number;
   readonly item: string;
   readonly follows: boolean;
+  /** There's always another one. */
+  readonly plenty: boolean;
 }
 
 export function itemSources(usables: unknown): ItemSource[] {
   if (!Array.isArray(usables)) return [];
   return usables.flatMap((u) => {
-    const { kind, x, z, item, follows } = (u ?? {}) as Record<string, unknown>;
+    const { kind, x, z, item, follows, plenty } = (u ?? {}) as Record<string, unknown>;
     return kind === "take" && Number.isInteger(x) && Number.isInteger(z) && typeof item === "string"
-      ? [{ x: x as number, z: z as number, item, follows: follows === true }] : [];
+      ? [{ x: x as number, z: z as number, item, follows: follows === true, plenty: plenty === true }] : [];
   });
 }
 

@@ -44,8 +44,9 @@ module Pali
     # kind, used in fights) or a spell (spell: true; its word casts it: Pali::Spells).
     # Something to eat (eat: "meal" or "snack": the train's, Pali::Galley) also has
     # its French name as it's served ("une pizza"); so do things people in the
-    # dream realm ask for ("de la menthe"), as they're handed over.
-    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest, :weapon, :spell, :eat, :serving) do
+    # dream realm ask for ("de la menthe"), as they're handed over. What the
+    # witch's castle has to eat (castle) isn't on the train's menu.
+    Item = Data.define(:key, :name, :phrase, :model, :words, :carried, :follows, :verb, :quest, :weapon, :spell, :eat, :serving, :castle) do
       def word(language, region = nil) = Catalogue.word(words, language, region)
 
       def carried_in(era) = carried.fetch(era.key)
@@ -96,7 +97,7 @@ module Pali
         items = json.fetch("items").to_h do |key, i|
           [ key, Item.new(key:, name: i.fetch("name"), phrase: i["phrase"], model: i.fetch("model"), words: i.fetch("words").freeze, carried: i.fetch("carried").freeze,
                           follows: i["follows"] == true, verb: i.fetch("verb", "take"), quest: i["quest"] == true,
-                          weapon: i["weapon"], spell: i["spell"] == true, eat: i["eat"], serving: i["serving"]) ]
+                          weapon: i["weapon"], spell: i["spell"] == true, eat: i["eat"], serving: i["serving"], castle: i["castle"] == true) ]
         end
         { models: models.freeze, items: items.freeze, characters: json.fetch("characters").freeze }
       end

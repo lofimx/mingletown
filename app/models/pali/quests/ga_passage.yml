@@ -1,0 +1,38 @@
+# The second: the secret passage. The book at the top of the library, three
+# herbs in the potion room's mortar, and the powder on the boot room's hollow wall.
+era: dream
+region: gallia
+name: "The secret passage"
+title_fr: "Le passage secret"
+starts: [ ga_chateau ]
+done: >-
+  The learner found your secret: the cave under the boot room. Only a real witch could have.
+steps:
+  - id: find
+    hint: "Look for a book of potions at the top of the library's ladder."
+    hint_fr: "Cherche un grimoire en haut de l'échelle."
+    action: take
+    gives: grimoire
+    meanwhile: >-
+      You have a secret, and you're bursting to tell. One of your walls here sounds hollow. How it
+      opens is written in a book (un grimoire) upstairs in the library, right at the top, where the
+      ladder goes.
+  - id: mix
+    hint: "Grind lavender, a lantern flower and a dried flower in the mortar."
+    hint_fr: "Mélange trois herbes dans le mortier."
+    action: mix
+    takes: [ lavande, amour-en-cage, fleur-sechee ]
+    gives: poudre
+    meanwhile: >-
+      The learner has the book of potions. The powder takes three things: lavender (la lavande) and
+      a lantern flower (un amour en cage) from the potion room, and a dried flower (une fleur
+      séchée) from the top shelf here. They grind them in the mortar (le mortier) upstairs.
+  - id: spread
+    hint: "Throw the powder on the hollow wall in the boot room."
+    hint_fr: "Jette la poudre sur le mur creux."
+    action: spread
+    takes: [ poudre ]
+    coins: 5
+    meanwhile: >-
+      The learner has the magic powder! Tell them, whispering, to throw it on the hollow wall (le
+      mur creux) in this very room.

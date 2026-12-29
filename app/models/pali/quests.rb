@@ -61,7 +61,7 @@ module Pali
       Quest.all.each do |quest|
         next if done?(quest)
 
-        step = quest.open_steps(at(quest)).find { it.action == action && (item.nil? || it.gives == item) } or next
+        step = quest.open_steps(at(quest)).find { it.action == action && (item.nil? || it.gives == item) && @player.carries_all?(it.takes) } or next
         return finish(quest, step, by: nil)
       end
       nil
@@ -178,7 +178,7 @@ module Pali
         state = @states[quest.id] ||= QuestState.create_or_find_by!(player: @player, quest: quest.id)
         again = state.done?
         taken = step.takes.select { @player.hand_over(it) }
-        given = step.gives && @player.keep(step.gives) ? [ step.gives ] : []
+        given = step.gifts.select { @player.keep(it) }
         Player.update_counters(@player.id, coins: step.coins) if step.coins.positive?
         @player.rest! if step.feeds
         next_step = quest.index(step) + 1

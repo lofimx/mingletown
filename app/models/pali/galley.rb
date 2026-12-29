@@ -31,7 +31,7 @@ module Pali::Galley
   module_function
 
   # The picture buttons for +kind+: ten dishes.
-  def menu(kind) = Pali::Catalogue.items.values.select { it.eat == kind && GENERIC.values.exclude?(it.key) }
+  def menu(kind) = Pali::Catalogue.items.values.select { it.eat == kind && !it.castle && GENERIC.values.exclude?(it.key) }
 
   def dishes = KINDS.flat_map { menu(it) }
 

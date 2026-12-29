@@ -25,7 +25,7 @@ Pali::Monster = Data.define(:id, :name, :words, :model, :hearts, :weak, :magic_o
   def harm(spell)
     return 0 if finish && spell == finish
 
-    spell == weak ? self.class::STRONG : 1
+    Array(weak).include?(spell) ? self.class::STRONG : 1
   end
 
   # Whether +spell+, with +left+ hearts to go, makes it a friend.

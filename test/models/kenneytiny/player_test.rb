@@ -34,8 +34,9 @@ class Kenneytiny::PlayerTest < ActiveSupport::TestCase
 
   test "entering at an arrival point overrides the last position, unless it's off the map" do
     player = Kenneytiny::Player.for(username("Kim"))
-    player.enter(dungeon, at: { "x" => 3, "z" => 4 })
-    assert_equal [ dungeon.id, 3.0, 4.0 ], [ player.map_id, player.x, player.z ]
+    x, z = dungeon.portals.first.values_at("x", "z")
+    player.enter(dungeon, at: { "x" => x, "z" => z })
+    assert_equal [ dungeon.id, x.to_f, z.to_f ], [ player.map_id, player.x, player.z ]
 
     player.enter(town_square, at: { "x" => 999, "z" => 4 })
     assert_equal [ town_square.id, *town_square.spawn.values_at("x", "z").map(&:to_f) ], [ player.map_id, player.x, player.z ]

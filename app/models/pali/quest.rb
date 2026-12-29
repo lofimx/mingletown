@@ -19,17 +19,20 @@
 class Pali::Quest
   DIR = Rails.root.join("app/models/pali/quests")
 
-  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :coins, :cost, :feeds, :judge, :optional, :easy, :hidden, :hint, :hint_fr, :card) do
+  Step = Data.define(:id, :npcs, :at, :tell, :meanwhile, :events, :action, :takes, :gives, :also, :coins, :cost, :feeds, :judge, :optional, :easy, :hidden, :hint, :hint_fr, :card) do
     # What whoever holds up a card is told, unless the quest says better.
     CARD = "You're holding a big card for the learner to read: « %s ». If they ask about it, tell them to press the book beside you; don't say what it means."
 
     def self.from(data)
       new(id: data.fetch("id"), npcs: Array(data["npcs"]).freeze, at: data["at"], tell: data["tell"] || (format(CARD, data["text"]) if data["action"] == "card"), meanwhile: data["meanwhile"],
-          events: Array(data["events"]).freeze, action: data["action"], takes: Array(data["takes"]).freeze, gives: data["gives"], coins: data.fetch("coins", 0),
+          events: Array(data["events"]).freeze, action: data["action"], takes: Array(data["takes"]).freeze, gives: data["gives"], also: Array(data["also"]).freeze, coins: data.fetch("coins", 0),
           cost: data.fetch("cost", 0), feeds: data["feeds"] == true,
           judge: data["judge"], optional: data["optional"] == true, easy: data["easy"] == true, hidden: data["hidden"] == true,
           hint: data["hint"], hint_fr: data["hint_fr"], card: (data.slice("text", "picture", "others").freeze if data["action"] == "card"))
     end
+
+    # Everything it gives: the thing itself, and what comes with it (also: a book's magic word).
+    def gifts = [ gives, *also ].compact
 
     # Whether +event+ ({"type", "quest", "step", "item"}) from +persona+
     # would finish this step of +quest+: named outright, or by its item.
@@ -88,7 +91,7 @@ class Pali::Quest
   # What finishing it is remembered by, as item keys: what it gave to keep,
   # else what it was all about; perhaps nothing.
   def trophies
-    given, taken = steps.filter_map(&:gives), steps.flat_map(&:takes)
+    given, taken = steps.flat_map(&:gifts), steps.flat_map(&:takes)
     (given - taken).presence || taken
   end
 

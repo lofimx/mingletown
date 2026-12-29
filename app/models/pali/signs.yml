@@ -83,6 +83,34 @@ signs:
     Les montagnes russes
     Ce train va à Lapin-Perdu.
     Montez, c'est gratuit !
+  castle: |-
+    Le château de la sorcière
+    Tirez le levier : le pont descend.
+    Le crocodile est gentil.
+    (Pour la montagne : tout droit !)
+  boots: |-
+    La salle des bottes
+    Ici, un mur sonne creux…
+    Montez à la bibliothèque, puis à la salle des potions !
+  silly-toilet: |-
+    Les toilettes rigolotes
+    Tirez le levier ! Mais ce ne sont pas de vraies toilettes.
+    Explorez tout le château : il y a des secrets.
+  crocodiles: |-
+    Le livre des crocodiles
+    Le crocodile est vert. Il nage la nuit.
+    Il aime les pierres rouges.
+  gems: |-
+    Le livre des pierres
+    Le diamant est bleu. L'améthyste est violette. L'or est jaune.
+    Le rubis est rouge. Les crocodiles et les sorcières aiment les rubis.
+  animals: |-
+    Le livre des animaux
+    Le lapin saute. Le chat dort. La chauve-souris dort aussi, la tête en bas.
+  recipe: |-
+    La poudre magique
+    De la lavande, un amour en cage et une fleur séchée.
+    Mélangez dans le mortier. Jetez la poudre sur le mur creux !
   bells: |-
     « D'abord le jour, puis la nuit, puis un vœu. »
   lair: |-
@@ -349,3 +377,64 @@ glossary:
   ciel: [ ciel, sky, n. m. sg. ]
   drôles: [ drôle, funny, adj. pl. ]
   histoires: [ histoire, story, n. f. pl. ]
+  # The witch's castle
+  château: [ château, castle, n. m. sg. ]
+  sorcière: [ sorcière, witch, n. f. sg. ]
+  sorcières: [ sorcière, witch, n. f. pl. ]
+  tirez: [ tirer, to pull, impér. ]
+  levier: [ levier, lever, n. m. sg. ]
+  descend: [ descendre, to come down, prés. ]
+  crocodile: [ crocodile, crocodile, n. m. sg. ]
+  crocodiles: [ crocodile, crocodile, n. m. pl. ]
+  gentil: [ gentil, "kind, nice", adj. m. sg. ]
+  tout: [ tout, "all, the whole", adj. m. sg. ]
+  tout droit: [ tout droit, straight on, adv. ]
+  salle: [ salle, "room, hall", n. f. sg. ]
+  bottes: [ botte, boot, n. f. pl. ]
+  mur: [ mur, wall, n. m. sg. ]
+  sonne creux: [ sonner creux, to sound hollow, prés. ]
+  creux: [ creux, hollow, adj. m. sg. ]
+  bibliothèque: [ bibliothèque, library, n. f. sg. ]
+  potions: [ potion, potion, n. f. pl. ]
+  toilettes: [ toilettes, toilet, n. f. pl. ]
+  rigolotes: [ rigolo, "funny, silly", adj. f. pl. ]
+  vraies: [ vrai, "real, true", adj. f. pl. ]
+  explorez: [ explorer, to explore, impér. ]
+  explore: [ explorer, to explore, impér. ]
+  il y a: [ il y a, "there is, there are", loc. ]
+  secrets: [ secret, secret, n. m. pl. ]
+  secret: [ secret, secret, n. m. sg. ]
+  vert: [ vert, green, adj. m. sg. ]
+  nage: [ nager, to swim, prés. ]
+  aime: [ aimer, "to love, to like", prés. ]
+  aiment: [ aimer, "to love, to like", prés. ]
+  pierres: [ pierre, stone, n. f. pl. ]
+  rouges: [ rouge, red, adj. pl. ]
+  diamant: [ diamant, diamond, n. m. sg. ]
+  bleu: [ bleu, blue, adj. m. sg. ]
+  améthyste: [ améthyste, amethyst, n. f. sg. ]
+  violette: [ violet, purple, adj. f. sg. ]
+  jaune: [ jaune, yellow, adj. sg. ]
+  chat: [ chat, cat, n. m. sg. ]
+  dort: [ dormir, to sleep, prés. ]
+  chauve-souris: [ chauve-souris, bat, n. f. sg. ]
+  aussi: [ aussi, "too, also", adv. ]
+  la tête en bas: [ la tête en bas, upside down, loc. ]
+  poudre: [ poudre, powder, n. f. sg. ]
+  lavande: [ lavande, lavender, n. f. sg. ]
+  amour en cage: [ amour en cage, "lantern flower (love in a cage)", n. m. sg. ]
+  fleur: [ fleur, flower, n. f. sg. ]
+  séchée: [ séché, dried, adj. f. sg. ]
+  mélangez: [ mélanger, to mix, impér. ]
+  mélange: [ mélanger, to mix, impér. ]
+  mortier: [ mortier, "mortar (a bowl to grind in)", n. m. sg. ]
+  jetez: [ jeter, to throw, impér. ]
+  jette: [ jeter, to throw, impér. ]
+  sur: [ sur, on, prép. ]
+  toi: [ toi, you, pron. ]
+  aide: [ aider, to help, impér. ]
+  quarante: [ quarante, forty, num. ]
+  voleurs: [ voleur, thief, n. m. pl. ]
+  passage: [ passage, passage, n. m. sg. ]
+  en haut de: [ en haut de, at the top of, loc. ]
+  au bois dormant: [ au bois dormant, "in the sleeping wood", loc. ]

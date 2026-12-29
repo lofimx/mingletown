@@ -65,12 +65,12 @@ class Pali::Storyboard
     [ ("May be skipped." if step.optional), ("Easy." if step.easy), ("Hidden." if step.hidden),
       ("Card: « #{step.card["text"]} »" if step.card), ("Do: #{step.action}." if step.action && !step.card),
       ("Takes: #{items.(step.takes)}." if step.takes.any?), ("Costs: #{step.cost}." if step.cost.positive?),
-      ("Gives: #{items.([ step.gives ])}." if step.gives), ("Pays: #{step.coins}." if step.coins.positive?), ("Feeds you." if step.feeds) ].compact.join(" ")
+      ("Gives: #{items.(step.gifts)}." if step.gifts.any?), ("Pays: #{step.coins}." if step.coins.positive?), ("Feeds you." if step.feeds) ].compact.join(" ")
   end
 
   # What's great to have: magic words, weapons, and whatever a quest gives that no quest takes back; and the ways it opens.
   def self.prizes(quests)
-    from = quests.flat_map { |q| q.steps.filter_map { |s| [ s.gives, q.id ] if s.gives } }.group_by(&:first).transform_values { |pairs| pairs.map(&:last).uniq.sort }
+    from = quests.flat_map { |q| q.steps.flat_map { |s| s.gifts.map { [ it, q.id ] } } }.group_by(&:first).transform_values { |pairs| pairs.map(&:last).uniq.sort }
     taken = quests.reject(&:errand?).flat_map(&:steps).flat_map(&:takes)
     great = Pali::Catalogue.items.values.select { it.spell || it.weapon || (from.key?(it.key) && taken.exclude?(it.key)) }
     great.to_h { [ it.key, Prize.new(name: it.name, french: it.words["fr"].to_s, from: from.fetch(it.key, []), opens: gates.fetch(it.key, [])) ] }

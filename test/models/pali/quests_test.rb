@@ -21,7 +21,7 @@ class Pali::QuestsTest < ActiveSupport::TestCase
 
   test "every quest is well formed: its people live in its era, its items exist, its events are Reply's" do
     Pali::Quest.all.each do |quest|
-      assert_not_empty quest.starts, quest.id
+      assert quest.starts.any? || quest.steps.first.action, "#{quest.id}: somebody starts it, or you do"
       quest.people.each { assert_equal quest.era, persona(it).era, "#{quest.id}: #{it}" }
       quest.steps.each do |step|
         at = "#{quest.id}/#{step.id}"

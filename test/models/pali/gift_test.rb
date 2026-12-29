@@ -25,6 +25,6 @@ class Pali::GiftTest < ActiveSupport::TestCase
 
   test "whatever somebody in the dream realm asks for has its French for handing over" do
     dream = Pali::Quest.all.select { it.era.dream? && !it.errand? }
-    dream.flat_map(&:steps).flat_map(&:takes).each { assert Pali::Catalogue.item(it).serving, it }
+    dream.flat_map(&:steps).select { it.npcs.any? }.flat_map(&:takes).each { assert Pali::Catalogue.item(it).serving, it }
   end
 end

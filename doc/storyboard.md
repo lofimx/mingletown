@@ -266,6 +266,62 @@ L'antre du Graoully. Starts with Graoully. The great dragon under the mountain. 
 
 1. `peace`: Tire her out, and on her last heart say Madame Bric's sentence. She gives you the lost crown. *Do: befriend. Gives: crown of Gallia.*
 
+### The witch's castle · Le château de la sorcière (`ga_visite`)
+
+La salle des bottes. Starts with Château. Between the cathedral and the mountain stands a castle with three spires, a moat, and a witch's hat over the door. You needn't go in: the road goes on. Pull the lever and the drawbridge comes down. In an old mirror by the boots, the castle itself says hello. Its witch flew away long ago, and it would love somebody to see all of it: three rooms below, three above, and a garden with one giant tree.
+
+1. `explore`: Every room, in any order, by door, stairs, zipline or slide. *Do: explore. Pays: 5.*
+
+### The secret passage · Le passage secret (`ga_passage`)
+
+La salle des bottes. Starts with Château. One of its walls sounds hollow, and the castle is bursting to tell you why.
+
+1. `find`: The book of potions is right at the top of the library, where the ladder goes. *Do: take. Gives: book of secret potions.*
+2. `mix`: Three dry things go in the mortar, and sparkly powder comes out. *Do: mix. Takes: dried lavender, lantern flower, dried flower. Gives: sparkly powder.*
+3. `spread`: Throw it on the hollow wall. Behind it, a fireman's pole goes down into the dark. *Do: spread. Takes: sparkly powder. Pays: 5.*
+
+### A crocodile's heart · Le cœur d'un crocodile (`ga_luc`)
+
+Le château de la sorcière. Starts with Luc. A big friendly crocodile floats in the moat, with a red heart over his head. He has lost his ruby, red like his heart. It's on the tallest pillar of the secret cave.
+
+1. `ruby`, with Luc: He holds it to his heart, and gives you one of his scales to remember him by. *Easy. Takes: witch's ruby. Gives: crocodile's scale. Pays: 10.*
+
+### The castle is yours! · Le château est à toi ! (`ga_chatelain`)
+
+La salle des bottes. Starts with Château. When you've seen all of it, found its secret and been kind to Luc, the castle speaks up: it belongs to you now. You can keep things in its chest and its cupboard, and your friends can visit.
+
+1. `own`: The castle gives you its key. *Do: own. Gives: key of the castle. Pays: 20.*
+
+### The Fairies · Les Fées (`ga_livre_fees`)
+
+La bibliothèque du château. A kind girl gives an old lady some water, and flowers fall from her mouth when she speaks. Her sister isn't kind, and gets snakes.
+
+1. `read`: Read it aloud, a page at a time. The book is yours to keep, and it has taught you a magic word. *Do: book. Gives: The Fairies, clear water.*
+
+### The Oak and the Reed · Le Chêne et le Roseau (`ga_livre_chene`)
+
+La bibliothèque du château. The big oak is proud. The little reed only bends. Then the wind comes.
+
+1. `read`: Read it aloud, a page at a time. The book is yours to keep, and it has taught you a magic word. *Do: book. Gives: The Oak and the Reed, great wind.*
+
+### The Acorn and the Pumpkin · Le Gland et la Citrouille (`ga_livre_gland`)
+
+La bibliothèque du château. Garo thinks pumpkins ought to grow on oaks, until he takes a nap under one.
+
+1. `read`: Read it aloud, a page at a time. The book is yours to keep, and it has taught you a magic word. *Do: book. Gives: The Acorn and the Pumpkin, grow.*
+
+### Sleeping Beauty · La Belle au bois dormant (`ga_livre_belle`)
+
+La bibliothèque du château. A princess sleeps for a hundred years, and so does the cat.
+
+1. `read`: Read it aloud, a page at a time. The book is yours to keep, and it has taught you a magic word. *Do: book. Gives: Sleeping Beauty, good night.*
+
+### Ali Baba and the forty thieves · Ali Baba et les quarante voleurs (`ga_livre_alibaba`)
+
+La bibliothèque du château. A cave full of gold, a magic word, and clever Morgiane.
+
+1. `read`: Read it aloud, a page at a time. The book is yours to keep, and it has taught you a magic word. *Do: book. Gives: Ali Baba, open sesame.*
+
 ## India
 
 ### Kāḷī the goat (`goat`)
@@ -413,6 +469,19 @@ Magic words, weapons, and whatever a quest gives you to keep.
 | `plume-feu` | phoenix feather | plume de phénix | `ga_phenix` |  | Still warm. No use yet. |
 | `couronne` | crown of Gallia | couronne | `ga_graoully` |  | The greatest prize there is. No use yet. |
 | `grande-epee` | knight's sword | grande épée | `ga_epee` |  | The best weapon. |
+| `grimoire` | book of secret potions | grimoire | `ga_passage` |  | The witch's own. |
+| `ecaille` | crocodile's scale | écaille | `ga_luc` |  | Shiny and green, from Luc. |
+| `cle-chateau` | key of the castle | clé du château | `ga_chatelain` |  | The castle is yours, and everything in it. |
+| `livre-fees` | The Fairies | Les Fées | `ga_livre_fees` |  | Your own copy. |
+| `livre-chene` | The Oak and the Reed | Le Chêne et le Roseau | `ga_livre_chene` |  | Your own copy. |
+| `livre-gland` | The Acorn and the Pumpkin | Le Gland et la Citrouille | `ga_livre_gland` |  | Your own copy. |
+| `livre-belle` | Sleeping Beauty | La Belle au bois dormant | `ga_livre_belle` |  | Your own copy. |
+| `livre-alibaba` | Ali Baba | Ali Baba | `ga_livre_alibaba` |  | Your own copy. |
+| `eau-claire` | clear water | eau claire | `ga_livre_fees` |  | Magic: puts out burning monsters. |
+| `grand-vent` | great wind | grand vent | `ga_livre_chene` |  | Magic: blows bats about. |
+| `pousse` | grow | pousse | `ga_livre_gland` |  | Magic: leaves everywhere. Only pretty, for now. |
+| `bonne-nuit` | good night | bonne nuit | `ga_livre_belle` |  | Magic: even monsters need their sleep. |
+| `sesame` | open sesame | sésame, ouvre-toi | `ga_livre_alibaba` |  | Magic: doors of light. Only pretty, for now. |
 
 ## Ideas
 

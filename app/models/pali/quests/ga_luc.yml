@@ -1,0 +1,23 @@
+# The third: Luc's ruby, from the tallest pillar in the secret cave.
+era: dream
+region: gallia
+name: "A crocodile's heart"
+title_fr: "Le cœur d'un crocodile"
+starts: [ ga_luc ]
+done: >-
+  The learner brought you your ruby. You love them for ever. (You did already.)
+steps:
+  - id: ruby
+    easy: true
+    npcs: [ ga_luc ]
+    takes: [ rubis-sorciere ]
+    gives: ecaille
+    coins: 10
+    events: [ give_item, ask_for, step_done ]
+    tell: >-
+      The learner has your ruby, the witch's ruby! Ask for it (Mon rubis, s'il te plaît !), hold it
+      to your heart, thank them with all your might, give them one of your scales (une écaille) to
+      remember you by, and add the event give_item with item "ecaille".
+    meanwhile: >-
+      You miss your ruby (mon rubis), red like your heart. It's in a secret cave under the castle.
+      Ask the learner, kindly, whether they'd look for it. The drawbridge comes down with the lever.

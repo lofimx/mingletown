@@ -241,6 +241,35 @@ export function boulder(): Animal {
   }), 1.15);
 }
 
+/** Luc: a big gentle crocodile, afloat, smiling with all his teeth. */
+export function crocodile(): Animal {
+  const coat: Colour = "flag-green";
+  const head: Part[] = [
+    block(0.3, 0.17, 0.26, coat, 0, 0, 0.1, 0.05), block(0.24, 0.07, 0.36, coat, 0, 0.07, 0.38, 0.03), block(0.21, 0.05, 0.34, "dragon-belly", 0, 0.015, 0.36, 0.02), ...[-0.05, 0.05].map((x) => move(dome(0.028, 0.03, "carrot-top", 7, 2), x, 0.135, 0.52)),
+    ...[-1, 1].flatMap((s) => [...[0.28, 0.37, 0.46].map((z) => move(turnX(prism(4, 0.018, 0.045, "white", 0.002), Math.PI), s * 0.105, 0.08, z)), move(dome(0.065, 0.09, coat, 9, 3), s * 0.085, 0.15, 0.12), block(0.055, 0.055, 0.02, "eye-white", s * 0.085, 0.165, 0.175, 0.015), block(0.028, 0.035, 0.012, "eye", s * 0.08, 0.17, 0.185, 0.005)]),
+  ];
+  const ridge = [0.28, 0.14, 0, -0.14, -0.28].map((z) => move(prism(4, 0.05, 0.08, "carrot-top", 0.004), 0, 0.19, z));
+  const { rig, clips } = quadruped({
+    name: "crocodile", body: [0.36, 0.2, 0.74], legLength: 0.05, legWidth: 0.1, coat, hoof: "carrot-top", head, neck: 0.12,
+    tail: [0, 1, 2].map((i) => block(0.2 - i * 0.055, 0.12 - i * 0.025, 0.2, coat, 0, -0.1, -0.08 - i * 0.17, 0.03)), extras: [block(0.3, 0.05, 0.66, "dragon-belly", 0, -0.005, 0.02, 0.02), ...ridge], stride: 0.25, pace: 0.9,
+  });
+  return sized({ rig, clips: [...clips, ...creatureGestures({ head: "head", body: "body", left: "leg-front-left", right: "leg-front-right", fours: true })] }, 1.15);
+}
+
+/** The witch's castle, as it shows itself: a face in an old gold mirror, with a hat on. */
+export function mirror(): Animal {
+  const oval = (r: number, d: number, colour: Colour, z: number): Part => move(scale(turnX(prism(20, r, d, colour), Math.PI / 2), 0.78, 1.1, 1), 0, 0, z);
+  return sized(upright({
+    name: "mirror", legs: 0.06, hip: 0.14, bodyHeight: 0.42, pace: 1, hop: 0.01,
+    leg: () => [block(0.08, 0.06, 0.14, "horn-gold", 0, -0.08, 0, 0.02)],
+    body: [block(0.44, 0.1, 0.2, "horn-gold", 0, 0, 0, 0.03), block(0.1, 0.36, 0.08, "horn-gold", 0, 0.08, 0, 0.02)],
+    shoulder: [0.26, 0.42, 0],
+    arm: (s) => [move(turnZ(block(0.06, 0.16, 0.05, "horn-gold", 0, -0.14, 0, 0.015), s * 0.9), 0, 0, 0)],
+    head: [move(oval(0.36, 0.08, "horn-gold", -0.04), 0, 0.28, 0), move(oval(0.3, 0.09, "wisp-pale", -0.035), 0, 0.28, 0), move(oval(0.24, 0.095, "lilac", -0.035), 0, 0.27, 0), ...eyes(0.17, 0.33, 0.065, 0.05), move(scale(turnX(prism(12, 0.09, 0.02, "ruby"), Math.PI / 2), 1, 0.4, 1), 0, 0.17, 0.055), ...[-0.13, 0.13].map((x) => block(0.06, 0.03, 0.012, "blossom", x, 0.22, 0.062, 0.005)),
+      move(prism(14, 0.3, 0.03, "aubergine", 0.28), 0, 0.62, 0), move(prism(12, 0.17, 0.2, "aubergine", 0.09), 0, 0.64, 0), move(prism(12, 0.175, 0.06, "carrot-top", 0.155), 0, 0.65, 0), move(turnZ(prism(10, 0.09, 0.18, "aubergine", 0.01), -0.45), 0, 0.83, 0)],
+  }), 1);
+}
+
 /** Péage the troll: enormous, green, with a nose like a potato and a tie. */
 export function troll(): Animal {
   return sized(upright({
@@ -427,6 +456,9 @@ export const CREATURES: Readonly<Record<string, () => Animal>> = {
   ga_enigme: sphinx,
   ga_cendrillon: phoenix,
   ga_graoully: greatDragon,
+  // The witch's castle
+  ga_luc: crocodile,
+  ga_chateau: mirror,
 };
 
 /** Creatures that only live there (catalogue animals/<name>). */

@@ -55,7 +55,7 @@ describe("items", () => {
 
   it("finds the things on the map to take", () => {
     expect(itemSources([{ kind: "take", x: 18, z: 5, item: "goat", follows: true }, { kind: "npc", x: 1, z: 1 }, { kind: "take", x: 1, z: 1 }, null]))
-      .toEqual([{ x: 18, z: 5, item: "goat", follows: true }]);
+      .toEqual([{ x: 18, z: 5, item: "goat", follows: true, plenty: false }]);
   });
 
   it("says why something can't be taken", () => {

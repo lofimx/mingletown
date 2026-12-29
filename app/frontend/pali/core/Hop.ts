@@ -1,0 +1,34 @@
+import type { Vec2 } from "../../framework/grid/types";
+
+/** A leap from one place to another, each at its own height, over an arc. */
+export interface Hop {
+  readonly from: Vec2 & { readonly y: number };
+  readonly to: Vec2 & { readonly y: number };
+}
+
+export const HOP_SECONDS = 0.9;
+const OVER = 1; // cells above the higher end
+
+/** Where you are +t+ (0 to 1) of the way. */
+export function hopAt({ from, to }: Hop, t: number): Vec2 & { y: number } {
+  const k = Math.min(1, Math.max(0, t));
+  const over = Math.max(from.y, to.y) + OVER;
+  // The parabola through both ends with its top at +over+.
+  const a = Math.sqrt(over - from.y), b = Math.sqrt(over - to.y);
+  const s = a - (a + b) * k;
+  return { x: from.x + (to.x - from.x) * k, z: from.z + (to.z - from.z) * k, y: over - s * s };
+}
+
+export const LAND_SECONDS = 1.3;
+const FALL = 0.35; // of that time, falling from +DROP+; then a big bounce and a small one
+const DROP = 2.4;
+
+/** How high over the cushion you are, +t+ (0 to 1) after coming out over it. */
+export function bounce(t: number): number {
+  if (t >= 1) return 0;
+  if (t < FALL) return DROP * (1 - (t / FALL) ** 2);
+  const k = (t - FALL) / (1 - FALL);
+  const [start, length, height] = k < 0.6 ? [0, 0.6, 0.6] : [0.6, 0.4, 0.2];
+  const s = (k - start) / length;
+  return 4 * height * s * (1 - s);
+}

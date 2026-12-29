@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Pali::QuestCheckTest < ActiveSupport::TestCase
+  MAPS_OF_CASTLE = -> { Pali::SeedMap::MAPS.keys.grep(/\Achateau/).to_h { [ it, Pali::SeedMap.draw(it) ] }.each_value { |data| data["portals"].select! { it["to"].start_with?("chateau") } } }
+
   def maps = Pali::SeedMap::MAPS.keys.to_h { [ it, Pali::SeedMap.draw(it) ] }
 
   def problems(maps) = Pali::QuestCheck.problems(maps:, home: Pali::SeedMap::HOME)
@@ -18,7 +20,7 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
   test "Gallia can be finished by falling asleep alone, without the sister villages' beds" do
     dream = maps.select { |_, data| data["era"] == "dream" }.each_value { |data| data["objects"].each { it.delete("twin") } }
     quests = Pali::Quest.all.select { it.era.dream? }
-    assert_equal 37, quests.size
+    assert_equal 46, quests.size
     assert_empty Pali::QuestCheck.problems(maps: dream, home: Pali::Dreams::START, quests:)
   end
 
@@ -28,6 +30,16 @@ class Pali::QuestCheckTest < ActiveSupport::TestCase
     through = Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier"])
     assert_not through["foret"].include?([ 18, 4 ]), "the dragon's clearing is behind shadows"
     assert Pali::QuestCheck.reachable(maps, "lapin-perdu", Set["cle-barriere", "panier", "lumiere"])["foret"].include?([ 18, 4 ])
+  end
+
+  test "the castle's drawbridge and its secret are ways in, and its table and its ruby are only a hop away" do
+    dream = ->(slug = nil, field = nil) { MAPS_OF_CASTLE.call.tap { |maps| maps[slug]["objects"].each { it.delete(field) } if slug } }
+    ledge, table = [ 15, 6 ], [ 13, 8 ]
+    whole = Pali::QuestCheck.explore(dream.call, "chateau")
+    assert_includes whole["chateau-grotte"], ledge
+    assert_includes whole["chateau-cuisine"], table
+    assert_empty Pali::QuestCheck.explore(dream.call("chateau", "pulls"), "chateau")["chateau-bottes"], "no lever for the drawbridge"
+    assert_not_includes Pali::QuestCheck.explore(dream.call("chateau-grotte", "hop"), "chateau")["chateau-grotte"], ledge, "no way up to the ruby"
   end
 
   test "a gate is guarded until its monster can be got to, and a door with a tune until its bells can" do

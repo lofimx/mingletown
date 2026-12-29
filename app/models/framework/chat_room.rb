@@ -2,7 +2,7 @@ module Framework
   # A chat room's identity, parsed from / formatted to its key. Immutable value.
   #
   #   space:<id>            everyone in that space
-  #   map:<id>              everyone on that map
+  #   map:<id>              everyone on that map (<id>.<player>: in that player's own)
   #   dm:<key>|<key>        two people (name keys, sorted)
   #   call:<token>          a click-to-call group's thread
   ChatRoom = Data.define(:kind, :id) do
@@ -21,7 +21,7 @@ module Framework
       kind, id = key.to_s.split(":", 2)
       case kind
       when "space" then space(id) if id.to_s.match?(/\A[0-9]+\z/)
-      when "map" then map(id) if id.to_s.match?(/\A[0-9]+\z/)
+      when "map" then map(id) if id.to_s.match?(/\A[0-9]+(\.[0-9]+)?\z/)
       when "call" then call(id) if id.to_s.match?(/\A[0-9a-f-]{36}\z/)
       when "dm"
         a, b = id.to_s.split("|", 2)
