@@ -76,6 +76,37 @@ class PaliCastleTest < ApplicationSystemTestCase
     assert_accessible
   end
 
+  test "down from the high table: off any edge, by its springboard, and by tapping somewhere on the floor" do
+    dream
+    onto_table = -> { stand("Alice", 13, 8, EAST, map: "chateau-cuisine") }
+    %i[ arrow_left arrow_down arrow_up arrow_right ].each do |key|
+      onto_table.call
+      off_table { key_down(key) }
+      key_up(key)
+    end
+    onto_table.call
+    off_table { find("button[data-portal=chateau-jardin]").click }
+    stand("Alice", 13, 8, WEST, map: "chateau-cuisine")
+    prompt "Jump off the springboard"
+    press :space
+    assert_selector "#pl-game[data-self-cell='8,11']"
+  end
+
+  test "and from the ledge in the secret cave" do
+    dream
+    Pali::Deed.create!(player: pali_player("Alice"), map_slug: "chateau-bottes", **Pali::SeedMap.draw("chateau-bottes")["objects"].find { it["bar"] }.slice("x", "z").symbolize_keys, kind: "cleared")
+    stand("Alice", 15, 6, SOUTH, map: "chateau-grotte")
+    key_down(:arrow_down)
+    wait_until(timeout: 15) { pali_player("Alice").z >= 8 }
+    key_up(:arrow_down)
+  end
+
+  # Does the block, and waits until they're on the kitchen's floor (or already through a door).
+  def off_table
+    yield
+    wait_until(timeout: 15) { pali_player("Alice").then { it.map.slug != "chateau-cuisine" || !(it.x.round.between?(12, 16) && it.z.round.between?(6, 9)) } }
+  end
+
   test "under reduced motion, the slide is only a few words, and so is the trampoline" do
     emulate_media :light
     dream

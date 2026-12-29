@@ -177,6 +177,8 @@ export class PaliGame {
   private view!: PaliView;
   private map!: MapData;
   private walk!: Walkability;
+  /** Where to walk on to, once down from a high place. */
+  private onward: Vec2 | null = null;
   private self!: Figure;
   private subscription!: Subscription;
   private call!: CallSession;
@@ -612,6 +614,7 @@ export class PaliGame {
       this.actions.update(this.self.position, this.facing);
       return;
     }
+    if (this.onward) this.walkTo(this.onward); // down from a high place
     const from = this.self.position;
     let dir = keysToWorldDirection(this.keyboard.keys);
     let walkFor = dt;
@@ -633,6 +636,7 @@ export class PaliGame {
     this.self.setState(to.x, to.z, this.facing);
     this.self.setMoving(moved);
     if (!this.self.seated) this.self.setHeight(this.map.heightAt(to));
+    this.castle?.push(dt, keysToWorldDirection(this.keyboard.keys), !moved, (cell) => this.walk.canOccupy(cell.x, cell.z), (cell) => this.actions.at(cell.x, cell.z));
     const raised = this.castle?.raised ?? false;
     if (raised !== this.raised) {
       this.raised = raised;
@@ -1359,6 +1363,11 @@ export class PaliGame {
   /** Click-to-move: a path around walls and through doors (or as close as you can get). */
   private walkTo(target: Vec2): void {
     this.pendingUse = null;
+    this.onward = null;
+    if (this.castle?.hopDown(target, (cell) => this.walk.canOccupy(cell.x, cell.z))) {
+      this.onward = target;
+      return;
+    }
     this.path = PathFollower.along(findPath(this.walk, this.self.position, target));
   }
 

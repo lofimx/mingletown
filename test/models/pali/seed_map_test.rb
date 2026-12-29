@@ -238,4 +238,17 @@ class Pali::SeedMapTest < ActiveSupport::TestCase
     assert_equal Pali::SeedMap.village, village.reload.map_data
     assert_equal Pali::SeedMap.jetavana, space.maps.find_by!(slug: "jetavana").map_data
   end
+
+  test "whoever is up on something is offered a way down again" do
+    raised = Pali::SeedMap::MAPS.keys.filter_map do |slug|
+      data = Pali::SeedMap.draw(slug)
+      heights = data["ground"].to_h { [ it.values_at("x", "z"), it["level"].to_i ] }
+      [ slug, data, heights ] if heights.values.any?(&:positive?)
+    end
+    assert_equal %w[ chateau-cuisine chateau-grotte ], raised.map(&:first).sort
+    raised.each do |slug, data, heights|
+      down = data["objects"].select { it["hop"] && heights.fetch(it["hop"].values_at("x", "z")).zero? }
+      assert down.any? { Pali::Usables.describe(it)["high"] }, "#{slug}: the browser offers what's high up only if it's told so"
+    end
+  end
 end

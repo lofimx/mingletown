@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseBooks, Reading } from "./CastleBooks";
 import { contraptions, withinReach } from "./Contraptions";
 import { glideAt, propsBeside, sights, SLIDE, ZIP_LENGTH } from "./Glide";
-import { bounce, hopAt } from "./Hop";
+import { bounce, hopAt, landing } from "./Hop";
 import { itemSources } from "./Items";
 import { Ladder } from "./Ladder";
 import { MapData } from "./MapData";
@@ -135,5 +135,23 @@ describe("the castle's books", () => {
     const on = Reading.of(book).turned(1);
     expect([on.at, on.mayGoOn, on.last]).toEqual([2, false, true]);
     expect(Reading.of({ ...book, owned: true, at: 0 }).turned(1).mayGoOn).toBe(true);
+  });
+});
+
+describe("getting down from a high place", () => {
+  // A table on cells 2 to 4 of a row of eight, its middle to stand on; something's in the way at 5.
+  const heightAt = ({ x }: { x: number }) => (x >= 2 && x <= 4 ? 1.5 : 0);
+  const free = ({ x, z }: { x: number; z: number }) => z === 0 && [0, 1, 3, 6, 7].includes(x);
+
+  it("lands on the first free cell of the floor, past the edge and whatever's in the way", () => {
+    expect(landing({ x: 3, z: 0 }, { x: -1, z: 0 }, free, heightAt)).toEqual({ x: 1, z: 0 });
+    expect(landing({ x: 3.2, z: 0 }, { x: 5, z: 0 }, free, heightAt)).toEqual({ x: 6, z: 0 });
+    expect(landing({ x: 3, z: 0 }, { x: -1, z: 1 }, free, heightAt)).toEqual({ x: 1, z: 0 }); // out of a corner
+  });
+
+  it("goes nowhere without floor that way, without a way, or from the floor", () => {
+    expect(landing({ x: 3, z: 0 }, { x: 0, z: 1 }, free, heightAt)).toBeNull();
+    expect(landing({ x: 3, z: 0 }, { x: 0, z: 0 }, free, heightAt)).toBeNull();
+    expect(landing({ x: 0, z: 0 }, { x: 1, z: 0 }, free, heightAt)).toBeNull();
   });
 });

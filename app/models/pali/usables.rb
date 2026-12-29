@@ -18,7 +18,7 @@ module Pali
       return { "kind" => "bell", "name" => model.name, "verb" => "ring", "note" => object["note"] } if object["note"]
       return { "kind" => "lever", "name" => model.name, "verb" => "pull" } if object["pulls"]
       return { "kind" => "glide", "name" => model.name, "verb" => model.verb, "ways" => object["glide"].map { it.slice("to", "label") } } if object["glide"]
-      return { "kind" => "hop", "name" => model.name, "verb" => model.verb, "to" => object["hop"] } if object["hop"]
+      return { "kind" => "hop", "name" => model.name, "verb" => model.verb, "to" => object["hop"], **object.slice("high") } if object["hop"]
       case model.use
       when nil then nil
       when "npc" then npc(object)
@@ -27,7 +27,7 @@ module Pali
       else
         travel = model.use == "meditate" ? Travel.offered(object) : []
         { "kind" => model.use, "name" => model.name, **({ "verb" => model.verb } if model.verb),
-          **({ "travel" => travel } if travel.any?), **object.slice("shows", "rail") }
+          **({ "travel" => travel } if travel.any?), **object.slice("shows", "rail", "high") }
       end
     end
 

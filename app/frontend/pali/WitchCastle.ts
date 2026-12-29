@@ -5,7 +5,7 @@ import type { ModelLibrary } from "../framework/three/ModelLibrary";
 import { parseBooks } from "./core/CastleBooks";
 import { contraptions, withinReach, type Contraption } from "./core/Contraptions";
 import { CALM_SECONDS, isGlide, sights, type GlideKind } from "./core/Glide";
-import { bounce, HOP_SECONDS, hopAt, LAND_SECONDS, type Hop } from "./core/Hop";
+import { bounce, HOP_SECONDS, hopAt, LAND_SECONDS, landing, PUSH_SECONDS, type Hop } from "./core/Hop";
 import { itemPhrase, parseItems } from "./core/Items";
 import { Ladder } from "./core/Ladder";
 import type { MapData } from "./core/MapData";
@@ -267,6 +267,35 @@ export class WitchCastle {
     this.you.note([outfitWords(this.you.outfit)]);
   }
 
+  private pushing = 0;
+
+  /**
+   * Each frame, on foot: pushing at the edge of a high place for a moment
+   * hops you down off it (or off its springboard, if that's what's there).
+   * Not where something lies that you may be turning to.
+   */
+  push(dt: number, dir: Vec2, stopped: boolean, free: (cell: Vec2) => boolean, thingAt: (cell: Vec2) => MapUsable | undefined): void {
+    const { figure: { position: from }, map } = this.you;
+    const length = Math.hypot(dir.x, dir.z);
+    if (!stopped || length === 0 || map.heightAt(from) <= 0) return void (this.pushing = 0);
+    const ahead = thingAt({ x: Math.round(from.x + dir.x / length), z: Math.round(from.z + dir.z / length) });
+    if (ahead && ahead.kind !== "hop") return void (this.pushing = 0);
+    this.pushing += dt;
+    if (this.pushing < PUSH_SECONDS) return;
+    this.pushing = 0;
+    const to = (ahead && this.things.get(`${ahead.x},${ahead.z}`)?.hop) ?? landing(from, dir, free, (cell) => map.heightAt(cell));
+    if (to) this.jump(to);
+  }
+
+  /** Hops down towards a place on the floor; false if you're not high up, or it isn't on the floor. */
+  hopDown(target: Vec2, free: (cell: Vec2) => boolean): boolean {
+    const { figure: { position: from }, map } = this.you;
+    if (this.climbing || this.hop || map.heightAt(target) > 0) return false;
+    const to = landing(from, { x: target.x - from.x, z: target.z - from.z }, free, (cell) => map.heightAt(cell));
+    if (to) this.jump(to);
+    return to !== null;
+  }
+
   private toggle(cell: Vec2, shows: Vec2): void {
     const key = `${shows.x},${shows.z}`, on = !this.shown.has(key);
     if (on) this.shown.add(key);
@@ -303,7 +332,7 @@ export class WitchCastle {
   private arrive(to: Vec2, facing: number): void {
     this.you.place({ x: to.x, z: to.z }, facing);
     this.you.offer();
-    if (this.you.map.heightAt(to) > 0) this.you.note(["Up you go! You're standing high up."]);
+    if (this.you.map.heightAt(to) > 0) this.you.note(["Up you go! To get down again, just walk off the edge."]);
   }
 
   /** On to the ladder: it's where you are, from now on. */
