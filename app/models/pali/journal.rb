@@ -4,8 +4,13 @@ module Pali
   #   quests  each one done, current (with what's next) or unknown (nothing
   #           said of it but that it's there); those of the place they're in,
   #           and any they've begun elsewhere
-  #   marks   { persona => "next" | "read" }: who to see next, or who starts
-  #           something new here; "read" for a reading quest
+  #   marks   { persona => kind }, the most pressing of (MARKS):
+  #             next   who to see next, or who starts something new here
+  #             read   the same, for a reading quest
+  #             offer  who always has something for you, for a coin or a few
+  #             wait   whose quest you're in, waiting for something
+  #             talk   whom you've never talked to (for beginners only: whoever
+  #                    knows the language better needs no invitation)
   #   up      what to do now: the quest last moved on, else someone on this map
   #           who starts one
   #   cards   { persona => card } to read (Pali::Reading)
@@ -14,6 +19,9 @@ module Pali
   # (Insomnia's French, with each word to look up, as its signs are), and in
   # English for screen readers and everywhere else.
   class Journal
+    MARKS = %w[ next read offer wait talk ].freeze
+    BEGINNER = 2 # the highest level (Pali::Level) at which everyone new is marked
+
     def initialize(player, map)
       @player = player
       @map = map
@@ -43,15 +51,17 @@ module Pali
     def marks
       here = Quest.all.select { local?(it) }
       new = here.reject { it.errand? || state(it) != "unknown" }.flat_map { |q| q.starts.map { [ it, q.reading? ? "read" : "next" ] } }
-      going = here.select { state(it) == "current" }.flat_map { |q| (step(q).hidden ? [] : seek(step(q))).map { [ it, q.reading? ? "read" : "next" ] } }
-      (new + going).sort_by { |_, kind| kind == "next" ? 1 : 0 }.to_h # what's next wins over a book
+      current = here.select { state(it) == "current" }
+      going = current.flat_map { |q| (step(q).hidden ? [] : seek(step(q))).map { [ it, q.reading? ? "read" : "next" ] } }
+      waiting = current.flat_map { |q| q.starts + (step(q).hidden ? [] : step(q).npcs) }.map { [ it, "wait" ] }
+      offers = here.select { it.errand? && it.name && !served?(it) }.flat_map(&:starts).map { [ it, "offer" ] }
+      (new + going + waiting + offers + strangers).sort_by { |_, kind| -MARKS.index(kind) }.to_h # the last of each wins
     end
 
     def up
       moving = Quest.all.select { local?(it) && !it.reading? && state(it) == "current" }.max_by { @states[it.id]&.updated_at || Time.at(0) }
       return { quest: moving.id, **following(moving) } if moving
 
-      people = @map.map_data.fetch("objects", []).filter_map { it["npc"] }
       fresh = Quest.all.find { local?(it) && !it.errand? && !it.reading? && state(it) == "unknown" && (it.starts & people).any? }
       { quest: fresh.id, **talk_to(fresh.starts & people) } if fresh
     end
@@ -70,8 +80,26 @@ module Pali
       (@states[quest.id]&.step.to_i.positive? || heard_of?(quest)) ? "current" : "unknown"
     end
 
-    # Whoever starts it was talked to, and it goes on with somebody (or something) else.
-    def heard_of?(quest) = (quest.starts & @talked.to_a).any? && (step(quest).npcs & quest.starts).empty?
+    # Whoever starts it was talked to, and it goes on with somebody else, or with something you haven't got yet.
+    def heard_of?(quest)
+      next_step = step(quest)
+      (quest.starts & @talked.to_a).any? && ((next_step.npcs & quest.starts).empty? || lacking(next_step).any?)
+    end
+
+    # Everyone who lives on this map.
+    def people = @people ||= @map.map_data.fetch("objects", []).filter_map { it["npc"] }
+
+    # Whom a beginner here has never talked to.
+    def strangers
+      language = @map.languages.first
+      return [] if Level.of(known: @player.vocab.in_language(language).known.count) > BEGINNER
+
+      hiding = Quest.all.select { local?(it) && !@states[it.id]&.done? }.flat_map(&:steps).select(&:hidden).flat_map(&:npcs)
+      (people - @talked.to_a - hiding).map { [ it, "talk" ] }
+    end
+
+    # Whether what an errand sells is still in the bag.
+    def served?(errand) = errand.steps.any? { it.gives && @bag.include?(it.gives) }
 
     # The step that has to be done next (past any that may be skipped).
     def step(quest) = quest.open_steps(@states[quest.id]&.step.to_i).last

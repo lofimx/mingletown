@@ -33,6 +33,7 @@ class PaliQuestGuideTest < ApplicationSystemTestCase
       assert_selector "[data-testid=quest-card].pl-quest--step", text: "Cherche Noisette derrière les fleurs.", visible: :all
       assert_selector "[data-testid=next-hint] img[src*='ga_noisette']"
       assert_nil label("Noisette")["data-mark"], "she's hiding"
+      assert_equal "wait", label("Pompon")["data-mark"]
 
       stand "Alice", 18, 3, NORTH, map: "lapin-perdu"
       talk("Coucou", language: "French") { assert_selector ".pl-talk__line--note", text: "Step 2 of 3 done!" }
@@ -44,6 +45,17 @@ class PaliQuestGuideTest < ApplicationSystemTestCase
       stand "Alice", 9, 8, NORTH, map: "lapin-perdu"
       assert_selector "[data-testid=action-prompt]", text: /Noisette/
       talk("Salut", language: "French") { assert_selector ".pl-talk__line--npc", text: "Bravo" }
+    end
+  end
+
+  test "the troll: a mark, and once he's asked for his ruby, a quest to find it" do
+    with_chatty_open_router(scripted("Péage" => [ npc_reply([ [ "HALTE", "stop" ], [ "rubis", "ruby" ] ]) ])) do
+      stand "Alice", 10, 8, NORTH / 2, map: "pont"
+      assert_equal "next", label("Péage")["data-mark"]
+      page.save_screenshot(Rails.root.join("tmp/troll.png").to_s)
+      talk("Bonjour", language: "French") { assert_selector ".pl-talk__line--npc", text: "HALTE" }
+      assert_selector ".pl-label[data-mark=wait]", text: "Péage"
+      assert_selector "[data-testid=next-hint]", text: "Trouve : rubis."
     end
   end
 
@@ -84,6 +96,9 @@ class PaliQuestGuideTest < ApplicationSystemTestCase
     within("li[data-quest=ga_the]") { click_on "menthe", match: :first }
     within("[data-testid=gloss]") { assert_selector "dd", text: "mint" }
     press :escape
+    assert_selector ".pl-quests__key li", count: 5
+    assert_selector ".pl-quests__key li", text: "Is waiting for something from you."
+    find(".pl-quests__key").execute_script("this.scrollIntoView({ block: 'end' })")
     page.save_screenshot(Rails.root.join("tmp/quests.png").to_s)
     press :escape
     assert_no_selector "#{screen}[open]"

@@ -40,7 +40,7 @@ import { VOICE_KEY, voiceOn, welcome, type WorldSpeech } from "./speech/core/Spe
 import { FanfarePlayer } from "./speech/FanfarePlayer";
 import { Ears, WorldVoice } from "./speech/WorldVoice";
 import { bagAfter, found, itemPhrase, itemSources, notTakenWords, outcomeWords, parseItem, parseItems, parseOutcome, type Item, type ItemSource, type QuestOutcome } from "./core/Items";
-import { chime, fanfare, stepChime } from "./core/Fanfare";
+import { chime, fanfare, isGreat, smallFanfare } from "./core/Fanfare";
 import { parseJournal, parseNext, stepWords, type Journal } from "./core/Journal";
 import { pointedAt } from "./core/Pointing";
 import { parseLibrary } from "./core/Library";
@@ -149,8 +149,8 @@ const HEARTBEAT_MS = 15_000;
  * realm and out of it; its gates, fights and magic are Dreamland's. There
  * you can eat what the underground train cooked, and a merveille may
  * follow you; its train is a page of its own (ride/RideGame). A
- * finished quest gets a fanfare and its card (QuestCard), and each step a
- * chime and a smaller one; both are told as notes, in the conversation if
+ * finished quest gets a big fanfare and its card (QuestCard), and each step a
+ * small one and a smaller card; both are told as notes, in the conversation if
  * it's open.
  */
 export class PaliGame {
@@ -853,7 +853,7 @@ export class PaliGame {
     this.bag = this.bag.filter((i) => i.key !== item.key);
     this.dream?.fed();
     this.renderBag();
-    void this.fanfares.play(stepChime(this.config.languages[0]));
+    void this.fanfares.play(smallFanfare(this.config.languages[0]));
     this.showNote([`You eat the ${item.name}.`, "Delicious! Your hearts are full."], [item.picture]);
     if (!this.character.dialog.open) return;
     const buttons = [...this.root.querySelectorAll<HTMLElement>(".pl-bag button")]; // the one you pressed is gone
@@ -912,8 +912,9 @@ export class PaliGame {
     else if (sentences.length === 0) sentences.push("Well done!");
     if (this.talk.isOpen) this.talk.note(sentences, pictures);
     else this.showNote(sentences, pictures);
+    const language = this.config.languages[0];
+    void this.fanfares.play(isGreat(outcome) ? fanfare(language) : smallFanfare(language)); // in its music
     if (outcome.done && outcome.name) return this.celebrate(outcome.name, outcome);
-    void this.fanfares.play(stepChime(this.config.languages[0]));
     if (!outcome.progress || outcome.done) return;
     const upcoming = next ? [...next.people.map((p) => `characters/previews/${p.id}.png`), ...next.things.map((t) => t.picture)] : [];
     this.quests.step(outcome.progress, upcoming.slice(0, 4), next?.hint ? inBoth(next.words, next.hint, langOf(this.config.languages[0], this.writing)) : []);
@@ -981,10 +982,9 @@ export class PaliGame {
     this.offerUsables();
   }
 
-  /** A quest finished: a fanfare in the music of the language spoken here, and its card. */
+  /** A quest finished: its card, and you're glad. */
   private celebrate(name: string, { trophies, coins }: QuestOutcome): void {
     this.quests.show(name, trophies, coins);
-    void this.fanfares.play(fanfare(this.config.languages[0]));
     if (!this.reducedMotion.matches) this.self.gesture("emote-yes");
   }
 

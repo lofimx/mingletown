@@ -27,4 +27,11 @@ namespace :pali do
       lines.each { puts format("%-36s %10.4f %8d %7d %12d %12d", it.name, it.cost, it.calls, it.failures, it.prompt_tokens, it.completion_tokens) }
     end
   end
+
+  desc "Where the storyboard (doc/storyboard.md) and the game disagree: bin/rails pali:storyboard"
+  task storyboard: :environment do
+    differences = Pali::Storyboard.current.differences
+    puts differences.presence || "The storyboard and the game agree."
+    exit 1 if differences.any?
+  end
 end

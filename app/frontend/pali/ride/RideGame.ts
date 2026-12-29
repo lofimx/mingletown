@@ -1,6 +1,6 @@
 import { ModelLibrary } from "../../framework/three/ModelLibrary";
 import { Announcer } from "../../framework/ui/Announcer";
-import { fanfare, stepChime } from "../core/Fanfare";
+import { fanfare, smallFanfare } from "../core/Fanfare";
 import { merveille } from "../core/Merveilles";
 import { Studio } from "../render/Studio";
 import { VOICE_KEY, voiceOn, type WorldSpeech } from "../speech/core/Speaking";
@@ -114,7 +114,7 @@ export class RideGame {
     this.unreported += dt;
     if (before.progress < HALFWAY && this.journey.halfway && !this.journey.has("merveille")) {
       this.announcer.say("Halfway. The egg is ready.");
-      if (!this.journey.asleep) void this.fanfares.play(stepChime("fr"));
+      if (!this.journey.asleep) void this.fanfares.play(smallFanfare("fr"));
     }
     this.remote.show(this.journey);
     if (this.journey.arrived) return this.busy ? undefined : void this.arrive(); // the train waits while you order
@@ -160,7 +160,7 @@ export class RideGame {
   private async arrive(): Promise<void> {
     this.leaving = true;
     this.announcer.say(`You're there: ${this.config.destination}.`);
-    void this.fanfares.play(stepChime("fr"));
+    void this.fanfares.play(smallFanfare("fr"));
     const answer = await this.send("arrival");
     if (typeof answer?.url === "string") return window.location.assign(answer.url);
     if (answer?.error === "no_ride") return window.location.assign(this.config.url); // it's over (in another tab): wherever that leads
@@ -182,7 +182,7 @@ export class RideGame {
     this.journey = this.journey.given(answer!.ride);
     this.remote.show(this.journey);
     const item = answer!.item as { key: string; name: string; picture: string; words: { fr: string } } | null;
-    if (item) void this.fanfares.play(stepChime("fr"));
+    if (item) void this.fanfares.play(smallFanfare("fr"));
     return { say, dish: item && { key: item.key, name: item.name, word: item.words.fr, picture: item.picture } };
   }
 

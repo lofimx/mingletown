@@ -22,6 +22,34 @@ class Pali::JournalTest < ActiveSupport::TestCase
     assert_nil journal[:marks]["ga_noisette"]
   end
 
+  test "whoever wants something you haven't got: once they've said so, the quest has begun, and they wait" do
+    assert_equal "next", journal("pont")[:marks]["ga_peage"]
+    Pali::Conversation.with(@player, Pali::Persona.fetch("ga_peage"))
+    toll = quest("ga_troll", "pont")
+    assert_equal [ "current", [ "rubis" ] ], [ toll[:state], toll[:next][:things].pluck(:key) ]
+    assert_equal "wait", journal("pont")[:marks]["ga_peage"]
+    @player.keep("rubis")
+    assert_equal "next", journal("pont")[:marks]["ga_peage"]
+  end
+
+  test "whoever sells you something is marked, until you have it; the fox never is" do
+    assert_equal "offer", journal("portes")[:marks]["ga_garde"]
+    @player.keep("passeport")
+    assert_not_equal "offer", journal("portes")[:marks]["ga_garde"]
+    bazaar = journal("bazar")[:marks]
+    assert_equal "offer", bazaar["ga_suzette"]
+    assert_not_equal "offer", bazaar["ga_renard"]
+  end
+
+  test "a beginner is shown whom they've never talked to; someone who knows the language isn't" do
+    assert_equal "talk", journal("bazar")[:marks]["ga_renard"]
+    Pali::Conversation.with(@player, Pali::Persona.fetch("ga_renard"))
+    assert_nil journal("bazar")[:marks]["ga_renard"]
+    @player.conversations.delete_all
+    100.times { |i| @player.vocab.create!(language: "fr", lemma: "mot#{i}", produced: 1, first_seen_at: Time.current, last_seen_at: Time.current) }
+    assert_nil journal("bazar")[:marks]["ga_renard"]
+  end
+
   test "looking for Noisette: she's in the hint and its picture, but not marked: she's hiding" do
     at("ga_lapin", 1)
     up = journal[:up]
@@ -29,7 +57,7 @@ class Pali::JournalTest < ActiveSupport::TestCase
     assert_equal "Look for Noisette behind the giant flowers.", up[:hint]
     assert_equal "Cherche Noisette derrière les fleurs.", up[:words].map { it["text"] }.join
     assert_nil journal[:marks]["ga_noisette"]
-    assert_nil journal[:marks]["ga_pompon"]
+    assert_equal "wait", journal[:marks]["ga_pompon"]
     assert_equal [ 1, 3 ], quest("ga_lapin")[:progress]
     assert_equal "Le lapin perdu", quest("ga_lapin")[:title].map { it["text"] }.join
   end
@@ -55,7 +83,7 @@ class Pali::JournalTest < ActiveSupport::TestCase
     assert_equal %w[ baguette fromage ], following[:things].pluck(:key)
     assert_equal "Find: baguette, cheese.", following[:hint].sub("piece of ", "")
     assert_equal %w[ next next ], here[:marks].values_at("ga_levain", "ga_tomme")
-    assert_nil here[:marks]["ga_mirabelle"]
+    assert_equal "wait", here[:marks]["ga_mirabelle"]
     @player.keep("baguette")
     @player.keep("fromage")
     assert_equal "next", journal("lapin-perdu-place")[:marks]["ga_mirabelle"]

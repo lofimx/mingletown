@@ -1,4 +1,4 @@
-import { loudness, spokenPart } from "./core/Silence";
+import { loudness, raised, spokenPart } from "./core/Silence";
 import { encodeWav, mono } from "./core/Wav";
 
 export const ASR_RATE = 16000;
@@ -47,10 +47,10 @@ export class Recorder {
     return toWav(await this.finish());
   }
 
-  /** Stops, and gives only the part with a voice in it (a 16 kHz WAV), or null if nobody spoke. */
+  /** Stops, and gives only the part with a voice in it (a 16 kHz WAV), loud enough to hear, or null if nobody spoke. */
   async stopAndTrim(): Promise<Blob | null> {
     const spoken = spokenPart(await toSamples(await this.finish()), ASR_RATE);
-    return spoken && wavOf(spoken);
+    return spoken && wavOf(raised(spoken));
   }
 
   private async finish(): Promise<Blob> {

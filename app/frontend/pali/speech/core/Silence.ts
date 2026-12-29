@@ -42,6 +42,17 @@ const WORD_S = 0.06; // a word is at least this long
 const BEFORE_S = 0.25; // kept around the voice: an "f" is far quieter than its vowel
 const AFTER_S = 0.35;
 
+const PEAK = 0.7; // how loud a voice is sent, at its loudest
+const MOST = 10; // times louder, at most
+
+/** +voice+ made as loud as somebody close to the microphone: recognisers miss more of a quiet one. Never made quieter. */
+export function raised(voice: Float32Array): Float32Array {
+  let peak = 0;
+  for (const s of voice) peak = Math.max(peak, Math.abs(s));
+  const times = peak > 0 ? Math.min(MOST, PEAK / peak) : 1;
+  return times > 1 ? voice.map((s) => s * times) : voice;
+}
+
 /**
  * The part of a recording with the voice in it, and a moment either side; null
  * if nobody spoke. Recognisers given seconds of quiet make up sentences to fill

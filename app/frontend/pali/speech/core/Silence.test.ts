@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loudness, Silence, spokenPart } from "./Silence";
+import { Silence, loudness, raised, spokenPart } from "./Silence";
 
 /** Hears +parts+ ([level, seconds]) in steps of 50 ms, and says when it stops being "listening". */
 function until(parts: readonly (readonly [level: number, seconds: number])[]): [state: string, seconds: number] {
@@ -72,5 +72,22 @@ describe("the part of a recording with a voice in it", () => {
   it("when in doubt it's all kept: a very noisy room, or a clip that's all voice", () => {
     expect(seconds(spokenPart(recording([0.04, 1], [0.2, 0.5], [0.04, 1]), RATE))).toBe(2.5);
     expect(seconds(spokenPart(recording([0.1, 0.5]), RATE))).toBe(0.5);
+  });
+});
+
+describe("a quiet voice", () => {
+  const peak = (samples: Float32Array) => Math.max(...samples.map(Math.abs));
+
+  it("is raised to that of somebody close by, all of it alike", () => {
+    const heard = raised(new Float32Array([0.07, -0.14, 0]));
+    expect(peak(heard)).toBeCloseTo(0.7);
+    expect(heard[0] / heard[1]).toBeCloseTo(-0.5);
+  });
+
+  it("is never raised more than ten times, nor a loud one made quieter", () => {
+    expect(peak(raised(new Float32Array([0.01])))).toBeCloseTo(0.1);
+    const loud = new Float32Array([0.9, -1]);
+    expect(raised(loud)).toEqual(loud);
+    expect(raised(new Float32Array(3))).toEqual(new Float32Array(3));
   });
 });

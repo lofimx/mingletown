@@ -9,6 +9,7 @@ done: >-
   The learner brought back the drum, and the party has begun. It hasn't stopped since.
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_girolle, ga_cep ]
     events: [ step_done ]
     tell: >-

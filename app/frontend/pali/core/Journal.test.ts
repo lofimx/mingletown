@@ -7,12 +7,12 @@ describe("the journal", () => {
   it("reads quests, marks, what's next and who's come along, leaving out what it doesn't know", () => {
     const journal = parseJournal({
       quests: [{ id: "a", state: "current", place: "Insomnia", name: "The lost bunny", title: [word("Le")], progress: [1, 3], next: { people: [{ id: "n", name: "N" }], things: [], hint: "Look.", words: null } }, { id: "b", state: "odd" }],
-      marks: { p: "next", q: "read", r: "?" },
+      marks: { p: "next", q: "read", r: "?", s: "wait", t: "toString" },
       up: { people: [], things: [], hint: "Talk to P.", words: [word("Parle")] },
       escorts: [{ state: "following", map: "m", era: "dream", rot: 0, model: "characters/npc/n", usable: { npc: "n", name: "N", x: 1, z: 2 } }, { state: "gone" }],
     });
     expect(journal.quests.map((q) => [q.id, q.progress, q.next?.people[0].id])).toEqual([["a", [1, 3], "n"]]);
-    expect(journal.marks).toEqual({ p: "next", q: "read" });
+    expect(journal.marks).toEqual({ p: "next", q: "read", s: "wait" });
     expect(journal.up?.words[0].text).toBe("Parle");
     expect(journal.escorts.map((e) => e.usable.npc)).toEqual(["n"]);
     expect(parseJournal(null)).toEqual({ quests: [], marks: {}, up: null, cards: {}, escorts: [] });

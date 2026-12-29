@@ -1,4 +1,4 @@
-import { byPlace, type Journal, type QuestEntry } from "../core/Journal";
+import { byPlace, MARKS, type Journal, type Mark, type QuestEntry } from "../core/Journal";
 import type { LanguageCode } from "../core/Languages";
 import { langOf, type Writing } from "../core/Writing";
 import { icon } from "../../framework/ui/icons";
@@ -6,7 +6,7 @@ import { inBoth, nextPictures } from "./nextUp";
 import { el } from "./sheet";
 import type { WordGloss } from "./WordGloss";
 
-/** Every quest (the Character Screen's): what's next in those going on, stars for those done, and a "?" for each still to find. */
+/** Every quest (the Character Screen's): what's next in those going on, stars for those done, and a "?" for each still to find; then what the marks over people's heads mean. */
 export class QuestList {
   private readonly element: HTMLElement;
 
@@ -25,7 +25,17 @@ export class QuestList {
         el("h3", { className: "pl-quests__place" }, `${place} `, el("span", { className: "pl-quests__count", ariaHidden: "true", textContent: `★ ${done}/${quests.length}` }),
           el("span", { className: "mt-sr-only", textContent: `(${done} of ${quests.length} quests finished)` })),
         el("ul", { className: "pl-quests__list" }, ...known.map((q) => this.entry(q, writing)), ...(unknown > 0 ? [this.toFind(unknown)] : [])));
-    }));
+    }), this.key());
+  }
+
+  private key(): HTMLElement {
+    const marks = Object.entries(MARKS) as [Mark, string][];
+    return el("section", {}, el("h3", { className: "pl-quests__place", textContent: "Marks over people's heads" }),
+      el("ul", { className: "pl-quests__key" }, ...marks.map(([mark, means]) => {
+        const picture = el("span", { className: "pl-mark", ariaHidden: "true" });
+        picture.dataset.mark = mark;
+        return el("li", {}, picture, el("span", { textContent: `${means.charAt(0).toUpperCase()}${means.slice(1)}.` }));
+      })));
   }
 
   private entry(quest: QuestEntry, writing: Writing): HTMLElement {

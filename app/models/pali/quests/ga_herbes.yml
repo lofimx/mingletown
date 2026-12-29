@@ -10,6 +10,7 @@ done: >-
   own feathers.
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_zephyr ]
     events: [ step_done ]
     tell: >-

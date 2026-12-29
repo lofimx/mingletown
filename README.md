@@ -51,6 +51,10 @@ script/kenneytiny/import_assets.sh --fetch ~/Downloads   # or without --fetch, f
 
 The map editor's palette (names, ground tiles, walkable objects and multi-tile stamps) is hand-written in `app/models/kenneytiny/catalogue.yml`. Any tile on any sheet can still be placed from the editor's "Whole sheet" view.
 
+### The language-learning world's storyboard
+
+[doc/storyboard.md](doc/storyboard.md) tells every quest and everything great to win, for people to read and edit. `bin/rails pali:storyboard` lists where it and the game disagree; the tests want none.
+
 ## Tests and Checks
 
 ```bash

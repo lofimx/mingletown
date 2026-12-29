@@ -9,6 +9,7 @@ done: >-
   brightly. The sheriff has bought flowers.
 steps:
   - id: ask
+    easy: true
     npcs: [ ga_galopin ]
     events: [ step_done ]
     tell: >-
@@ -19,14 +20,15 @@ steps:
     judge: >-
       The learner agreed to help, or asked or said anything about the star, in any words.
   - id: star
+    easy: true
     hint: "Ask Madame Aurore about the star."
     hint_fr: "Parle de l'étoile à Aurore."
     npcs: [ ga_aurore ]
     gives: etoile
     events: [ give_item, step_done ]
     tell: >-
-      The learner is looking for the sheriff's star. When they ask about it, look left, look right,
-      « Chut ! », and confess: you have it! You were polishing it, as a surprise for your
+      The learner is looking for the sheriff's star. Whatever they say, even one word, look left, look
+      right, « Chut ! », and confess: you have it! You were polishing it, as a surprise for your
       anniversary: twenty years. It shines (elle brille) now. Ask them to take it back to him, and
       add the event give_item with item "etoile".
     judge: >-

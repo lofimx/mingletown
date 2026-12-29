@@ -105,11 +105,13 @@ shared:
     # The speech-to-text models the lab's "Run the comparison set" tries on a
     # clip, beside every chat model: open weights first (the lab sorts by
     # tier), proprietary ones kept as the bar to meet. Left out, though still
-    # in the lab's menu: Parakeet (European languages only) and Cohere
-    # Transcribe 2 (no Hindi: it answered a Hindi clip in katakana).
+    # in the lab's menu: Parakeet (European languages only). Cohere
+    # Transcribe 2 is for Japanese and French: it has no Hindi (it answered a
+    # Hindi clip in katakana).
     stt_compare:
       - nvidia/nemotron-3.5-transcribe
       - qwen/qwen3-asr-1.7b
+      - cohere/transcribe-2
       - mistralai/voxtral-small-24b-2507-stt
       - mistralai/voxtral-mini-3b-2507
       - openai/whisper-large-v3
@@ -160,9 +162,10 @@ shared:
       # of 42 clips right, where Voxtral Small had 34 and Whisper large v3 35.
       # Go back to open weights as soon as one is on a par.
       fr: { engine: "stt:mistralai/voxtral-mini-transcribe-3-1" }
-      # Provisional, from what the model lists, until Japanese clips are
-      # recorded and compared in the lab.
-      ja: { engine: "stt:qwen/qwen3-asr-1.7b" }
+      # Open weights (Apache 2.0). Qwen3 ASR 1.7B hears as well, but gave no
+      # answer within world_timeout for 10 of 24 clips (2026-12-29). Tried
+      # with our own voices only, until somebody's Japanese is recorded.
+      ja: { engine: "stt:cohere/transcribe-2" }
 
 development:
   # A self-hosted recogniser to try from the lab (Pali::Speech::LocalHttp).

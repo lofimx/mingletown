@@ -2,8 +2,16 @@ import { parseToken, type Token } from "./Conversation";
 import { parseCards, type Cards } from "./Reading";
 import { parseItems, type Item } from "./Items";
 
-/** A mark over someone's head: they're next in a quest (or start one), or have something to read. */
-export type Mark = "next" | "read";
+/** What a mark over someone's head means (Pali::Journal::MARKS), the most pressing first. */
+export const MARKS = {
+  next: "has a quest for you, or is next in one",
+  read: "has something for you to read",
+  offer: "always has something for you",
+  wait: "is waiting for something from you",
+  talk: "you haven't talked to them yet",
+} as const;
+export type Mark = keyof typeof MARKS;
+const isMark = (json: unknown): json is Mark => typeof json === "string" && Object.hasOwn(MARKS, json);
 
 /** What to do next in a quest: people to see or things to find, and a hint in English and (where only one language is spoken) in its words. */
 export interface Next {
@@ -76,7 +84,7 @@ function parseEscort(e: Record<string, unknown>): Escort[] {
 
 export function parseJournal(json: unknown): Journal {
   const j = (typeof json === "object" && json !== null ? json : {}) as Record<string, unknown>;
-  const marks = Object.entries((j.marks ?? {}) as Record<string, unknown>).filter((m): m is [string, Mark] => m[1] === "next" || m[1] === "read");
+  const marks = Object.entries((j.marks ?? {}) as Record<string, unknown>).filter((m): m is [string, Mark] => isMark(m[1]));
   return { quests: list(j.quests).flatMap(parseEntry), marks: Object.fromEntries(marks), up: parseNext(j.up), cards: parseCards(j.cards), escorts: list(j.escorts).flatMap(parseEscort) };
 }
 

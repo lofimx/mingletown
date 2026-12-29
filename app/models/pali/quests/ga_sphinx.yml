@@ -13,8 +13,9 @@ steps:
     events: [ step_done ]
     tell: >-
       Ask your first riddle, slowly: « Je suis grande quand je suis jeune, et petite quand je suis
-      vieille. Qui suis-je ? » (a candle: une bougie, une chandelle). Never say the answer, or its name in a hint, until they have. For a
+      vieille. Qui suis-je ? » (a candle: une bougie, une chandelle). Never say the answer, or its name in a hint, until they have (but see the choice below). For a
       wrong answer, give one hint in simple words (Je donne de la lumière. J'ai peur du vent.).
+      If two answers have been wrong, offer three things to choose from, the right one among them (une fleur, une bougie ou un chat ?).
       When they find it, incline your head, and add the event step_done with quest "ga_sphinx" and
       step "candle".
     judge: >-
@@ -27,8 +28,9 @@ steps:
     events: [ step_done ]
     tell: >-
       Ask your second riddle: « Je parle sans bouche. Je répète toujours ton dernier mot. Qui
-      suis-je ? » (an echo: l'écho). Never say the answer, or its name in a hint, until they have. Hints: Crie dans la montagne ! Je
-      réponds, réponds, réponds… When they find it, smile very slightly, and add the event
+      suis-je ? » (an echo: l'écho). Never say the answer, or its name in a hint, until they have (but see the choice below). Hints: Crie dans la montagne ! Je
+      réponds, réponds, réponds…
+      If two answers have been wrong, offer three things to choose from (un oiseau, un écho ou une porte ?). When they find it, smile very slightly, and add the event
       step_done with quest "ga_sphinx" and step "echo".
     judge: >-
       The learner answered an echo: écho or echo, whatever the spelling.
@@ -40,7 +42,8 @@ steps:
     events: [ give_item, step_done ]
     tell: >-
       Ask your last riddle: « Je te suis partout le jour. La nuit, je disparais. Qui suis-je ? »
-      (your shadow: l'ombre). Never say the answer, or its name in a hint, until they have. Hints: Je suis noire. Je suis à tes pieds.
+      (your shadow: l'ombre). Never say the answer, or its name in a hint, until they have (but see the choice below). Hints: Je suis noire. Je suis à tes pieds.
+      If two answers have been wrong, offer three things to choose from (une chaussure, une ombre ou une souris ?).
       When they find it, rise, spread your wings, give them the key of the sky (la clé du ciel)
       for the temple above, tell them the wind will carry up whoever has a pegasus's feather, and
       add the event give_item with item "cle-ciel".
