@@ -174,8 +174,8 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
   test "the bells, rung in their order, open the stone door" do
     dream
     stand("Alice", 10, 11, NORTH, map: "escaliers")
-    press :space
-    assert_announced(/bell rings/)
+    assert_text "Alice (you)" # connected: until then, there's nobody to ring it for
+    walk_and_ring(10, "bell rings")
     walk_and_ring(17, "bell rings")
     walk_and_ring(6, "stone door grinds open")
     assert Pali::Deed.exists?(player: alice, x: 12, z: 8, kind: "cleared")
@@ -212,7 +212,7 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
       assert_selector "#pl-game[data-self-cell='#{to},11']", wait: 20
       sleep 1 # the camera catches up
     end
-    assert_selector "[data-testid=action-prompt]", text: /Ring the #{{ 17 => "moon", 6 => "star" }.fetch(x)} bell/i
+    assert_selector "[data-testid=action-prompt]", text: /Ring the #{{ 10 => "sun", 17 => "moon", 6 => "star" }.fetch(x)} bell/i
     press :space
     assert_announced(/#{heard}/)
   end
