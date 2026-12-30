@@ -24,7 +24,13 @@ module PaliSystemHelpers
     turn_on_media if media == :with_media
   end
 
-  def assert_pali_ready = assert_selector("#pl-game[data-ready=true]", wait: PALI_LOAD)
+  # On a map (+slug+, if it's given), connected, and drawn: a key pressed any
+  # sooner finds nothing to use, or nobody to tell.
+  def assert_pali_ready(slug = nil)
+    assert_selector "#pl-game#{"[data-map-slug='#{slug}']" if slug}[data-ready=true]", wait: PALI_LOAD
+    assert_selector "#pl-roster .pl-roster__self", visible: :all, wait: 10
+    evaluate_async_script("const done = arguments[arguments.length - 1]; requestAnimationFrame(() => requestAnimationFrame(() => done(true)))")
+  end
 
   def pali_cell = find("#pl-game")["data-self-cell"]
 

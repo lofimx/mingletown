@@ -19,7 +19,7 @@ class PaliCastleTest < ApplicationSystemTestCase
 
   def prompt(text) = assert_selector("[data-testid=action-prompt]", text:)
 
-  def on_map(slug) = assert_selector("#pl-game[data-map-slug='#{slug}'][data-ready=true]", wait: PALI_LOAD)
+  def on_map(slug) = assert_pali_ready(slug)
 
   test "the lever, the drawbridge, and in at the door; past the castle, too, without going in" do
     dream
