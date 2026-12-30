@@ -12,7 +12,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
     assert_select "section[data-world-settings=doom] h2", "Doom"
     assert_select "section[data-world-settings=pali] h2", "Pali"
     assert_select "section[data-world-settings=pali] h3#pl-ai-notice", "AI notice"
-    assert_select "section[data-world-settings=pali] li", text: /played by an AI model/
+    assert_select "section[data-world-settings=pali] li", text: "Mingle Town may record ephemeral player data for up to 90 days."
     assert_select "section[data-world-settings] [role=switch]", text: /Walk with W A S D keys/, count: 4
     assert_select "section[data-world-settings] [role=switch]", text: /DM notifications/, count: 4
   end

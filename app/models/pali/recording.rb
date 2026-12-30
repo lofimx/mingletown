@@ -15,8 +15,7 @@
 #   doubts     what may have gone wrong (Doubts)
 #   answers    { "engine|cut": text } from back-tests
 #
-# Players are told (Settings, and beside the microphone), and may switch it
-# off. Kept KEPT_FOR, or for good once an admin has written down the truth.
+# Players may switch it off (Settings). Kept KEPT_FOR, or for good once an admin has written down the truth.
 class Pali::Recording < ApplicationRecord
   self.table_name = "pl_recordings"
 

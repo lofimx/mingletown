@@ -57,7 +57,6 @@ class PaliCapharnaumTest < ApplicationSystemTestCase
       page.current_window.resize_to(width, height)
       stand("Alice", 14, 8, NORTH, map: "ruelles")
       press :space
-      assert_selector sheet("recital"), text: "is kept for a while"
       assert_fits
       assert_accessible within: "dialog[data-testid=recital]"
       page.save_screenshot(Rails.root.join("tmp/recital-#{width}.png").to_s)

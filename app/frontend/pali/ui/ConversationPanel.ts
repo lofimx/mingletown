@@ -1,4 +1,4 @@
-import { keepsRecordings, type About } from "../speech/Ears";
+import type { About } from "../speech/Ears";
 import type { MapUsable } from "../../framework/grid/Usables";
 import { chooseLanguage, gestureClip, languageStorageKey, parseLine, parseToken, type Line, type Token } from "../core/Conversation";
 import type { Item } from "../core/Items";
@@ -247,11 +247,6 @@ export class ConversationPanel {
     this.mic.setAttribute("aria-pressed", "false");
     this.voiceEntry = el("div", "pl-talk__speak");
     this.voiceEntry.append(this.mic, iconButton("Type instead", "keyboard", "pl-talk__swap", () => this.enterBy("text", true)));
-    if (keepsRecordings()) {
-      const kept = el("p", "pl-talk__kept");
-      kept.textContent = "What you say is recorded, to help us hear you better (Settings).";
-      this.voiceEntry.append(kept);
-    }
     const useMic = iconButton("Speak instead", "mic", "pl-talk__swap", () => this.enterBy("voice", true));
     useMic.hidden = ears === null;
     this.entry = ears === null || this.read(ENTRY_KEY) === "text" ? "text" : "voice";

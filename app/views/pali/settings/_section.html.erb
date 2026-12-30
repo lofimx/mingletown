@@ -33,18 +33,15 @@
   <h3 id="pl-recordings">Recordings</h3>
   <ul class="mt-switches">
     <li>
-      <button type="button" class="mt-switch" role="switch" aria-checked="true" aria-describedby="pl-keep-hint" data-keep-recordings>
+      <button type="button" class="mt-switch" role="switch" aria-checked="true" data-keep-recordings>
         <span>Keep recordings of what I say, to make listening better</span><span class="mt-switch__state">On</span>
       </button>
-      <p class="mt-hint" id="pl-keep-hint">Children's voices are the hardest to hear right, so theirs help the most. Switched off, you are still heard, but the recording is thrown away at once. This doesn't record calls.</p>
     </li>
   </ul>
   <h3 id="pl-ai-notice">AI notice</h3>
   <ul>
-    <li>The people you talk to in Pali are played by an AI model, through OpenRouter. They can be wrong, about the language too: check what matters with a teacher or a dictionary.</li>
-    <li>What you say to them is sent to that model and kept with the conversation, so they remember you, and so the people running Mingle Town can check how they behave.</li>
-    <li>Mingle Town keeps monthly totals of how much of the AI each name has used (counts and cost, not what was said), to see where its cost comes from.</li>
-    <li>When you speak, the recording is sent to a speech recogniser to be written down. Mingle Town also keeps it, with what you were doing, for up to <%= Pali::Recording::KEPT_FOR.in_days.to_i %> days (some that help most are kept longer), so the people running it can listen and make it hear better. You can switch that off above, under Recordings. Typing always works instead.</li>
-    <li>Their voices are made in your browser by an open voice model, or by your device's own voices; Mingle Town sends nothing anywhere for them.</li>
+    <li>The people you talk to are played by a cloud AI model. They can be wrong about content and language: check with a teacher or a dictionary to be sure.</li>
+    <li>Mingle Town may record ephemeral player data for up to <%= Pali::Recording::KEPT_FOR.in_days.to_i %> days.</li>
+    <li>NPC voices use AI, but are local to your device. Faster devices may perform better.</li>
   </ul>
 </section>

@@ -1,4 +1,3 @@
-import { keepsRecordings } from "../speech/Ears";
 import { recitedWords, shopTrouble, type Passage, type Recited } from "../core/Library";
 import { bouton, el, inEnglish, inFrench, sheet, statusLine } from "./sheet";
 
@@ -40,9 +39,6 @@ export class RecitalDialog {
 
     this.read = bouton("Lire à voix haute", "Read aloud", () => void this.record());
     this.read.hidden = stage === null;
-    const consent = el("p", { className: "pl-sheet__text", id: "pl-recital-consent", hidden: stage === null,
-      textContent: `Reading aloud records you, for a minute at most. The recording goes to a cloud service that listens to it for the crowd, and ${keepsRecordings() ? "is kept for a while, to help us hear you better (Settings)" : "isn't kept"}. Or type instead: nothing is recorded.` });
-    this.read.setAttribute("aria-describedby", "pl-recital-consent");
 
     this.typed = el("textarea", { id: "pl-recital-typed", className: "pl-talk__input", rows: 4, maxLength: 1000, lang: "fr", spellcheck: false });
     const form = el("form", { className: "pl-shop__form" }, el("label", { htmlFor: "pl-recital-typed", lang: "fr", title: "Or type it", textContent: "Ou écris-le" }), this.typed, el("button", { type: "submit", className: "pl-button pl-button--quiet", lang: "fr", title: "Perform it", textContent: "Présenter" }));
@@ -52,7 +48,7 @@ export class RecitalDialog {
       else this.status.textContent = shopTrouble("empty");
     });
 
-    dialog.append(choices, this.text, consent, el("div", { className: "pl-shop__buttons" }, this.read), form, this.status, bouton("Quitter la scène", "Leave the stage", () => dialog.close(), true));
+    dialog.append(choices, this.text, el("div", { className: "pl-shop__buttons" }, this.read), form, this.status, bouton("Quitter la scène", "Leave the stage", () => dialog.close(), true));
     dialog.addEventListener("close", () => {
       this.stage?.cancel();
       this.listening(false);

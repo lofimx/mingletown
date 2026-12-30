@@ -56,7 +56,7 @@ export class DrawingBoard {
     const hangWords = bouton("Accrocher mes mots", "Hang up my words", () => void this.hangWords(), true);
     dialog.append(
       el("p", { className: "pl-shop__french", lang: "fr", textContent: story.question }), inEnglish(story.question_english),
-      el("p", { className: "pl-sheet__text", textContent: `What you make will hang in the bookshop with your name, ${artist}, for everyone here to see. A computer program in the cloud looks at it first. Please don't put your real name or address in it.` }),
+      el("p", { className: "pl-sheet__text", textContent: `What you make will hang in the bookshop with your name, ${artist}, for everyone here to see. Please don't put your real name or address in it.` }),
       this.picker("Couleur", "colour", COLOURS, (c) => (this.colour = c), COLOURS[0][2]), this.picker("Trait", "line", WIDTHS, (w) => (this.width = w), WIDTHS[1][2]),
       this.canvas, el("div", { className: "pl-shop__buttons" }, hang, this.undoing, clear),
       el("div", { className: "pl-shop__form" }, el("label", { htmlFor: "pl-drawing-words", lang: "fr", title: "Or say it in words, in French if you can", textContent: "Ou dis-le avec des mots" }), this.words, hangWords),

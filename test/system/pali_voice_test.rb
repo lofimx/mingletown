@@ -206,7 +206,6 @@ class PaliVoiceTest < ApplicationSystemTestCase
       enter_pali_as "Alice"
       talk_to_the_potter before: SLOW_MICROPHONE + "navigator.permissions.query = async () => ({ state: 'prompt' });"
       within "dialog[data-testid=conversation][open]" do
-        assert_text "What you say is recorded"
         click_on "Speak"
         assert_selector ".pl-talk__mic[data-opening=true]"
         assert_selector "[role=status]", text: "Wait… the microphone is opening."
@@ -258,7 +257,6 @@ class PaliVoiceTest < ApplicationSystemTestCase
       assert_selector "[data-keep-recordings][aria-checked=false]", text: "Off"
       talk_to_the_potter
       within "dialog[data-testid=conversation][open]" do
-        assert_no_text "What you say is recorded"
         click_on "Speak"
         assert_selector ".pl-talk__mic[aria-pressed=true]"
         sleep 1
